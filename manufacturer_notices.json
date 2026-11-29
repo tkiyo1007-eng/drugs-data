@@ -2,6 +2,101 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sandoz-xylocaine-pump-normal-202611",
+      "maker": "サンド",
+      "title": "キシロカインポンプスプレー8％ 限定出荷解除のご案内",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_007.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-25",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "9ede605feebb1c372d01b8c7b54f6eae56cba502cc5e356a07fdcd713490c02a",
+      "event_type": "resumed",
+      "reason": "製造元の生産と在庫が回復したためです。",
+      "maker_supply_status": {
+        "handling": "① 通常出荷",
+        "volume": "A 出荷量通常"
+      },
+      "targets": [
+        {
+          "yj_code": "1214701R1050",
+          "product_name": "キシロカインポンプスプレー８％",
+          "maker": "サンドファーマ",
+          "scope": "seller_route_and_package",
+          "seller": "サンド",
+          "source_pages": [
+            1
+          ],
+          "summary": "サンドは製造元の生産と在庫が回復したため、1瓶包装の限定出荷を解除しました。2026年11月20日以降に取引卸から受けた注文は通常出荷の対象です。",
+          "packages": [
+            {
+              "package": "1瓶",
+              "unified_product_code": "614433904",
+              "gs1_sales": "14987614433901",
+              "supply": {
+                "status": "normal",
+                "status_text": "11月20日以降の取引卸受注分から通常出荷",
+                "plans": []
+              }
+            }
+          ],
+          "previous_notice_id": "sandoz-xylocaine-pump-limited-202311"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "effective_at": "2026年11月20日以降の取引卸受注分から通常出荷へ移行"
+    },
+    {
+      "id": "sandoz-terbinafine125-limited-202611",
+      "maker": "サンド",
+      "title": "テルビナフィン錠125mg「サンド」　割当による限定出荷のご案内",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_011.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-25",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "6b51b71734e98b9fbc26f426aa0cb30d57189ae720500fe1bad92bfaadfd0be2",
+      "event_type": "limited",
+      "reason": "他社製品の出荷調整で需要が増えたため、すでに採用している医療機関への供給を優先します。",
+      "maker_supply_status": {
+        "handling": "③ 限定出荷（他社品の影響）",
+        "volume": "A 出荷量通常"
+      },
+      "targets": [
+        {
+          "yj_code": "6290005F1130",
+          "product_name": "テルビナフィン錠１２５ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "seller_route_and_package",
+          "seller": "サンド",
+          "source_pages": [
+            1
+          ],
+          "summary": "サンド販売分のPTP100錠は、2026年11月24日から卸への割当による限定出荷です。他社品の出荷調整で需要が増えたため、すでに採用している医療機関への供給を優先します。終了時期は未定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614255018",
+              "gs1_sales": "14987614255015",
+              "supply": {
+                "status": "limited",
+                "status_text": "2026年11月24日から卸への割当による限定出荷。終了時期は未定",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "expected_resumption": {
+        "display": "終了時期は未定（2026年11月の案内）"
+      }
+    },
+    {
       "id": "sandoz-methotrexate-discontinuation-202611",
       "maker": "サンド",
       "title": "メトトレキサートカプセル2mg「サンド」　販売中止のご案内",

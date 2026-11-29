@@ -61,6 +61,8 @@ JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 PACKAGE_UPDATE_EVENTS = {
+    "1214701R1050": "resumed",         # キシロカインポンプスプレー8％
+    "6290005F1130": "limited",         # テルビナフィン125mg「サンド」
     "2190024F1040": "resumed",         # 沈降炭酸カルシウム「三和」
     "2190103F1038": "discontinued",   # アマルエット3番「DSEP」
     "3999016M1080": "discontinued",   # メトトレキサート2mg「サンド」
@@ -74,6 +76,11 @@ TAGAMET_KEY = "2325001F1211"
 TAGAMET_INJECTION_KEY = "2325400A1077"
 TAGAMET_KEYS = {TAGAMET_KEY, TAGAMET_INJECTION_KEY}
 MOVICOL_LD_KEY = "2359110B1037"
+PACKAGE_OVERVIEW_SELLERS = {
+    MOVICOL_LD_KEY: "EAファーマ",
+    "1214701R1050": "サンド",
+    "6290005F1130": "サンド",
+}
 LAGNOS_NF_KEY = "3999001Q6029"
 ANTEBATE_LOTION_KEY = "2646730Q1026"
 KENACORT_KEYS = frozenset({"2454402A2037", "2454402A3033"})
@@ -1623,9 +1630,9 @@ def package_overview_notice(key, matches, bulletins):
     match = latest[0]
     notice, target = match["notice"], match["target"]
     package_scope = target["scope"] == "package" and not target.get("seller")
-    movicol_scope = (key == MOVICOL_LD_KEY and target["scope"] == "seller_route_and_package"
-                     and target.get("seller") == "EAファーマ")
-    if match["source_changed"] or not (package_scope or movicol_scope):
+    seller_scope = (key in PACKAGE_OVERVIEW_SELLERS and target["scope"] == "seller_route_and_package"
+                    and target.get("seller") == PACKAGE_OVERVIEW_SELLERS[key])
+    if match["source_changed"] or not (package_scope or seller_scope):
         return None
     pending = manufacturer_notice_needs_review(notice, bulletins)
     if pending and not (key in LIMITED_REASON_KEYS and dated_pdf_unchanged_before_daily_limit(notice, bulletins)):
@@ -1639,6 +1646,8 @@ def package_overview_notice(key, matches, bulletins):
     if not all(valid_package_supply(p.get("supply")) for p in packages):
         return None
     if key in PACKAGE_UPDATE_EVENTS:
+        if key in PACKAGE_OVERVIEW_SELLERS and not seller_scope:
+            return None
         return match if notice["event_type"] == PACKAGE_UPDATE_EVENTS[key] and target.get("summary") else None
     if key in BONZOL_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
@@ -1673,7 +1682,11 @@ def package_overview_content(key, match, display_name, status_label, official_re
     if key in PACKAGE_UPDATE_EVENTS:
         description = target["summary"]
         body = f'<p>{esc(description)}</p>'
-        if notice["event_type"] == "resumed":
+        if target.get("seller"):
+            action = "通常出荷への移行" if notice["event_type"] == "resumed" else "限定出荷"
+            hint = f'{target["seller"]}販売分の{action}'
+            label = f'{notice["maker"]}の{action}に関する案内（PDF）'
+        elif notice["event_type"] == "resumed":
             hint = scope + "の出荷再開"
             label = f'{notice["maker"]}の出荷再開案内（PDF）'
         elif key == "2190103F1038":
