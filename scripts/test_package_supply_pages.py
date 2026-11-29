@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from generate_item_pages import (load_manufacturer_notices, manufacturer_notices_html, page_html,
-                                 package_supply_html, valid_package_supply)
+                                 package_overview_notice, package_supply_html, valid_package_supply)
 
 
 class PackageSupplyPageTests(unittest.TestCase):
@@ -28,6 +28,18 @@ class PackageSupplyPageTests(unittest.TestCase):
 
     def test_missing_optional_supply_keeps_legacy_output(self):
         self.assertEqual("", package_supply_html({"packages": [{"package": "100錠"}]}))
+
+    def test_terbinafine_allocation_needs_the_confirmed_sales_route(self):
+        key = "6290005F1130"
+        notices = load_manufacturer_notices(Path(__file__).resolve().parent.parent / "manufacturer_notices.json")
+        notice = next(n for n in notices if n["id"] == "sandoz-terbinafine125-limited-202611")
+        target = notice["targets"][0]
+        match = {"notice": notice, "target": target, "source_changed": False}
+        self.assertIs(package_overview_notice(key, [match], {"items": []}), match)
+        for scope, seller in [("package", ""), ("seller_route_and_package", "第一三共エスファ")]:
+            with self.subTest(scope=scope, seller=seller):
+                other = dict(match, target=dict(target, scope=scope, seller=seller))
+                self.assertIsNone(package_overview_notice(key, [other], {"items": []}))
 
     def test_per_package_unknown_is_not_inherited_from_known_neighbor(self):
         output = package_supply_html(self.notice()["targets"][0])
