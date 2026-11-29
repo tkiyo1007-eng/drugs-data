@@ -60,7 +60,8 @@ PACKAGE_LANDING_KEYS = frozenset({
 JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
-PACKAGE_OVERVIEW_KEYS = frozenset({JUVELA_KEY, "3179106F1039"}) | HILNAMIN_TABLETS
+PACKAGE_UPDATE_EVENTS = {"2190024F1040": "resumed", "2190103F1038": "discontinued"}
+PACKAGE_OVERVIEW_KEYS = frozenset({JUVELA_KEY, "3179106F1039", *PACKAGE_UPDATE_EVENTS}) | HILNAMIN_TABLETS
 GENTACIN_KEY = "2634710M1077"
 ZESTAC_KEY = "2649865N1023"
 TAGAMET_KEY = "2325001F1211"
@@ -76,6 +77,7 @@ LIMITED_REASON_KEYS = frozenset({
 }) | KENACORT_KEYS
 BONZOL_STRENGTHS = {"2499007F1021": "100mg", "2499007F2028": "200mg"}
 BONZOL_KEYS = frozenset(BONZOL_STRENGTHS)
+BOXED_PACKAGE_BRIEF_KEYS = BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS | PACKAGE_UPDATE_EVENTS.keys()
 ZICTOR_KEY = "1147700S1028"
 PRODUCT_SUPPLY_LINKS = {
     JUVELA_KEY: ("juvela-ointment", "ユベラ軟膏の包装別案内"),
@@ -1630,6 +1632,8 @@ def package_overview_notice(key, matches, bulletins):
         return dict(match, daily_limit=pending) if notice.get("event_type") == "limited" and notice.get("reason") else None
     if not all(valid_package_supply(p.get("supply")) for p in packages):
         return None
+    if key in PACKAGE_UPDATE_EVENTS:
+        return match if notice["event_type"] == PACKAGE_UPDATE_EVENTS[key] and target.get("summary") else None
     if key in BONZOL_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
                          and notice.get("summary")) else None
@@ -1660,7 +1664,15 @@ def package_overview_content(key, match, display_name, status_label, official_re
     body = f'<p><strong>{esc(" ／ ".join(packages))}</strong></p>{source}'
     hint = scope + "のメーカー案内"
     description = f'{day}の{notice["maker"]}の案内には、{scope}の出荷対応が記載されています。'
-    if key in LIMITED_REASON_KEYS:
+    if key in PACKAGE_UPDATE_EVENTS:
+        resumed = notice["event_type"] == "resumed"
+        hint = scope + ("の出荷再開" if resumed else "の販売終了時期")
+        heading = "メーカー案内　" + esc(hint)
+        label = f'{notice["maker"]}の出荷再開案内（PDF）' if resumed else "メーカーの販売終了品目一覧"
+        description = target["summary"]
+        body = (f'<p>{esc(description)}</p><a class="source-link" data-dsn-event="official-source-open" '
+                f'href="{esc(notice["url"])}">{esc(label)}</a>')
+    elif key in LIMITED_REASON_KEYS:
         heading = "メーカーが案内した限定出荷の理由"
         hint = "メーカーが示した理由・対象包装"
         description = f'{day}の{notice["maker"]}の案内（{scope}）。{notice["reason"]}'
@@ -1789,7 +1801,7 @@ def package_overview_content(key, match, display_name, status_label, official_re
         )
         if alternatives:
             body += f'<p><strong>メーカーが示した代替候補</strong>　{esc("、".join(alternatives))}</p>'
-    css_class = "package-brief stbox supp-notice" if key in BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS else "package-brief"
+    css_class = "package-brief stbox supp-notice" if key in BOXED_PACKAGE_BRIEF_KEYS else "package-brief"
     section = (f'<section class="{css_class}" aria-labelledby="packageBriefTitle">'
                f'<h2 id="packageBriefTitle">{heading}</h2>{body}</section>')
     if key in TAGAMET_KEYS | BONZOL_KEYS:
@@ -1862,6 +1874,9 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     matches = matching_manufacturer_notices(row, notices, bulletins)
     if not matches:
         return ""
+    previous_ids = {m["target"]["previous_notice_id"] for m in matches
+                    if m["target"].get("previous_notice_id") and bulletins is not None
+                    and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
     cards = []
     for match in matches:
         notice, target = match["notice"], match["target"]
@@ -1994,9 +2009,13 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
         if (notice.get("event_type") == "discontinued" and bulletins is not None
                 and not manufacturer_notice_needs_review(notice, bulletins)):
             heading_scope = f'<span class="notice-heading-scope">{esc(discontinuation_heading_scope(target))}</span>'
-        cards.append(f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
-                     f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(notice["title"])}{heading_scope}</h3>'
-                     + "".join(parts) + '</article>')
+        card = (f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
+                f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(notice["title"])}{heading_scope}</h3>'
+                + "".join(parts) + '</article>')
+        if notice["id"] in previous_ids:
+            card = (f'<details><summary>過去の案内（{esc(notice_date_label(notice["announced_at"]))}）'
+                    f'　{esc(notice["title"])}</summary>{card}</details>')
+        cards.append(card)
     caution = (f'<p class="supp-warning">自動収集の確認注意：{esc(warning)}。原文を再確認してください。</p>'
                if warning else "")
     heading = ("確認済みメーカー案内" if any(not match["source_changed"] for match in matches)
@@ -2835,7 +2854,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .package-supply-row dd strong{font-size:12px}
 @media(max-width:520px){.package-supply-row{grid-template-columns:minmax(0,1fr)}}
 """ if 'class="package-supply"' in manufacturer_box else ""
-    if key in BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS and package_overview and not limited_layout:
+    if key in BOXED_PACKAGE_BRIEF_KEYS and package_overview and not limited_layout:
         package_styles += (".package-brief h2{margin:0 0 4px}.package-brief p+p{margin-top:5px}"
                            ".package-brief .source-link{display:inline-flex;align-items:center;"
                            "min-height:44px;font-weight:700;color:inherit}")
