@@ -2,6 +2,180 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sandoz-methotrexate-discontinuation-202611",
+      "maker": "サンド",
+      "title": "メトトレキサートカプセル2mg「サンド」　販売中止のご案内",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_015.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-25",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "aeda44469032039fb19194dcba88b1f66debbde7da74fda83334d8ca5037ef2d",
+      "event_type": "discontinued",
+      "reason": "2021年9月から出荷を停止しており、供給再開の見通しが立たなかったためです。",
+      "targets": [
+        {
+          "yj_code": "3999016M1080",
+          "product_name": "メトトレキサートカプセル２ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "サンドは11月25日に販売中止を案内しました。PTP20・30・40カプセルのメーカー在庫は、この案内の時点ですでに消尽しています。",
+          "packages": [
+            {
+              "package": "PTP20カプセル",
+              "unified_product_code": "614358306",
+              "gs1_sales": "14987614358303",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止。在庫消尽済み（2026年11月のメーカー案内）",
+                "plans": [],
+                "note": "供給を再開せず販売中止。"
+              }
+            },
+            {
+              "package": "PTP30カプセル",
+              "unified_product_code": "614358313",
+              "gs1_sales": "14987614358310",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止。在庫消尽済み（2026年11月のメーカー案内）",
+                "plans": [],
+                "note": "供給を再開せず販売中止。"
+              }
+            },
+            {
+              "package": "PTP40カプセル",
+              "unified_product_code": "614358320",
+              "gs1_sales": "14987614358327",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止。在庫消尽済み（2026年11月のメーカー案内）",
+                "plans": [],
+                "note": "供給を再開せず販売中止。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_015.pdf",
+          "target_yj_codes": [
+            "3999016M1080"
+          ],
+          "type": "メーカーが案内した同規格の代替品",
+          "products": [
+            {
+              "name": "メトトレキサートカプセル２ｍｇ「トーワ」",
+              "yj_code": "3999016M1064",
+              "maker": "東和薬品",
+              "scope": "PTP20・30カプセル"
+            }
+          ]
+        }
+      ],
+      "cautions": []
+    },
+    {
+      "id": "sandoz-fluconazole-discontinuation-202611",
+      "maker": "サンド",
+      "title": "フルコナゾールカプセル50mg・100mg「サンド」　販売中止のご案内",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_013.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-25",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "0b6c6c5cbd9f5b4a66058009a5d00fdbf71d40685e0db580727db261796f9642",
+      "event_type": "discontinued",
+      "reason": "2021年12月から出荷を停止しており、供給再開の見通しが立たなかったためです。",
+      "targets": [
+        {
+          "yj_code": "6290002M1151",
+          "product_name": "フルコナゾールカプセル５０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "サンドは11月25日に販売中止を案内しました。PTP50カプセルのメーカー在庫は、この案内の時点ですでに消尽しています。",
+          "packages": [
+            {
+              "package": "PTP50カプセル",
+              "unified_product_code": "614358405",
+              "gs1_sales": "14987614358402",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止。在庫消尽済み（2026年11月のメーカー案内）",
+                "plans": [],
+                "note": "供給を再開せず販売中止。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6290002M2158",
+          "product_name": "フルコナゾールカプセル１００ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "サンドは11月25日に販売中止を案内しました。PTP50カプセルのメーカー在庫は、この案内の時点ですでに消尽しています。",
+          "packages": [
+            {
+              "package": "PTP50カプセル",
+              "unified_product_code": "614358504",
+              "gs1_sales": "14987614358501",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止。在庫消尽済み（2026年11月のメーカー案内）",
+                "plans": [],
+                "note": "供給を再開せず販売中止。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_013.pdf",
+          "target_yj_codes": [
+            "6290002M1151"
+          ],
+          "type": "メーカーが案内した同規格の代替品",
+          "products": [
+            {
+              "name": "フルコナゾールカプセル５０ｍｇ「サワイ」",
+              "yj_code": "6290002M1135",
+              "maker": "沢井製薬",
+              "scope": "PTP50カプセル"
+            }
+          ]
+        },
+        {
+          "source_url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261125_013.pdf",
+          "target_yj_codes": [
+            "6290002M2158"
+          ],
+          "type": "メーカーが案内した同規格の代替品",
+          "products": [
+            {
+              "name": "フルコナゾールカプセル１００ｍｇ「サワイ」",
+              "yj_code": "6290002M2131",
+              "maker": "沢井製薬",
+              "scope": "PTP50カプセル"
+            }
+          ]
+        }
+      ],
+      "cautions": []
+    },
+    {
       "id": "sanwa-calcium-carbonate-ptp500-resumption-202611",
       "maker": "三和化学研究所",
       "title": "沈降炭酸カルシウム錠500mg「三和」PTP500錠包装の出荷再開に関するお知らせ",
@@ -49,31 +223,50 @@
     {
       "id": "dsep-amaluet-3-ptp100-end-list",
       "maker": "第一三共エスファ",
-      "title": "アマルエット配合錠3番「DSEP」PTP100錠の販売終了品目一覧（包装別）",
+      "title": "アマルエット配合錠3番「DSEP」PTP100錠・500錠の販売終了品目一覧",
       "url": "https://med.daiichisankyo-ep.co.jp/products/end_product_list.php?certification=1",
       "announced_at": "2025-12",
       "listed_at": "2025-12-02",
-      "verified_at": "2026-11-29",
-      "content_updated_at": "2026-11-29",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
       "sha256": "e5a9f0eb45875201391598dc5af44a8f6fb2456f26cdafa6a5505c8cfe527ff9",
       "collection_mode": "manual",
       "event_type": "discontinued",
-      "reason": "メーカーはこの包装を販売終了品目一覧に掲載しています。個別の終了理由は一覧に記載されていません。",
+      "reason": "第一三共エスファの販売終了品目一覧に掲載されています。個別の終了理由は記載されていません。",
       "targets": [
         {
           "yj_code": "2190103F1038",
           "product_name": "アマルエット配合錠３番「ＤＳＥＰ」",
           "maker": "第一三共エスファ",
           "scope": "package",
-          "summary": "第一三共エスファの販売終了品目一覧では、PTP100錠（10錠×10）の「販売終了時期（予定）」欄に2026年10月7日と記載されています。",
+          "summary": "メーカーの「販売終了時期（予定）」は、PTP100錠が2026年10月7日、PTP500錠が2026年3月末です。",
           "packages": [
             {
               "package": "PTP100錠",
               "unified_product_code": "081184477",
               "supply": {
                 "status": "unconfirmed",
-                "plans": [],
-                "note": "最終出荷製品のロットはQ3A0182。販売終了時期はPTP100錠の記載です。"
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "2026年10月7日"
+                  }
+                ],
+                "note": "最終出荷製品のロットはQ3A0182。"
+              }
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "081184484",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "2026年3月末"
+                  }
+                ],
+                "note": "最終出荷製品のロットはQ3A0181。"
               }
             }
           ]

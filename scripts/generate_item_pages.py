@@ -60,7 +60,13 @@ PACKAGE_LANDING_KEYS = frozenset({
 JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
-PACKAGE_UPDATE_EVENTS = {"2190024F1040": "resumed", "2190103F1038": "discontinued"}
+PACKAGE_UPDATE_EVENTS = {
+    "2190024F1040": "resumed",         # 沈降炭酸カルシウム「三和」
+    "2190103F1038": "discontinued",   # アマルエット3番「DSEP」
+    "3999016M1080": "discontinued",   # メトトレキサート2mg「サンド」
+    "6290002M1151": "discontinued",   # フルコナゾール50mg「サンド」
+    "6290002M2158": "discontinued",   # フルコナゾール100mg「サンド」
+}
 PACKAGE_OVERVIEW_KEYS = frozenset({JUVELA_KEY, "3179106F1039", *PACKAGE_UPDATE_EVENTS}) | HILNAMIN_TABLETS
 GENTACIN_KEY = "2634710M1077"
 ZESTAC_KEY = "2649865N1023"
@@ -1665,13 +1671,25 @@ def package_overview_content(key, match, display_name, status_label, official_re
     hint = scope + "のメーカー案内"
     description = f'{day}の{notice["maker"]}の案内には、{scope}の出荷対応が記載されています。'
     if key in PACKAGE_UPDATE_EVENTS:
-        resumed = notice["event_type"] == "resumed"
-        hint = scope + ("の出荷再開" if resumed else "の販売終了時期")
-        heading = "メーカー案内　" + esc(hint)
-        label = f'{notice["maker"]}の出荷再開案内（PDF）' if resumed else "メーカーの販売終了品目一覧"
         description = target["summary"]
-        body = (f'<p>{esc(description)}</p><a class="source-link" data-dsn-event="official-source-open" '
-                f'href="{esc(notice["url"])}">{esc(label)}</a>')
+        body = f'<p>{esc(description)}</p>'
+        if notice["event_type"] == "resumed":
+            hint = scope + "の出荷再開"
+            label = f'{notice["maker"]}の出荷再開案内（PDF）'
+        elif key == "2190103F1038":
+            hint = "包装別の販売終了時期（予定）"
+            label = "メーカーの販売終了品目一覧"
+            dates = {p["package"]: plan["timing"] for p in target["packages"]
+                     for plan in p["supply"]["plans"] if plan["event"] == "discontinuation"}
+            if all(name in dates for name in packages):
+                rows = (f'<li><strong>{esc(name)}</strong>　{esc(dates[name])}</li>' for name in packages)
+                body = '<ul>' + "".join(rows) + '</ul>'
+        else:
+            hint = "販売中止と対象包装"
+            label = f'{notice["maker"]}の販売中止案内（PDF）'
+        heading = "メーカー案内　" + esc(hint)
+        body += (f'<a class="source-link" data-dsn-event="official-source-open" '
+                 f'href="{esc(notice["url"])}">{esc(label)}</a>')
     elif key in LIMITED_REASON_KEYS:
         heading = "メーカーが案内した限定出荷の理由"
         hint = "メーカーが示した理由・対象包装"
