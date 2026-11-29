@@ -2,6 +2,87 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sanwa-calcium-carbonate-ptp500-resumption-202611",
+      "maker": "三和化学研究所",
+      "title": "沈降炭酸カルシウム錠500mg「三和」PTP500錠包装の出荷再開に関するお知らせ",
+      "url": "https://med.skk-net.com/significant/item/remove-1-2611i.pdf",
+      "source_index_url": "https://med.skk-net.com/significant/083786.html",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-26",
+      "verified_at": "2026-11-29",
+      "content_updated_at": "2026-11-29",
+      "sha256": "e66d5da292d932eb0be0409ce7003949c9bb456e05c9f37cf7e6fdad48e85b18",
+      "event_type": "resumed",
+      "reason": "熊本地震で被災した熊本工場の生産設備が復旧したためです。",
+      "maker_supply_status": {
+        "handling": "① 通常出荷",
+        "volume": "A 出荷量通常"
+      },
+      "targets": [
+        {
+          "yj_code": "2190024F1040",
+          "product_name": "沈降炭酸カルシウム錠５００ｍｇ「三和」",
+          "maker": "三和化学研究所",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "sanwa-calcium-carbonate-package-202610",
+          "summary": "三和化学研究所は11月26日、PTP500錠（10錠×50）の出荷再開を案内しました。再開時期は2026年11月で、再開後は通常出荷・出荷量通常です。",
+          "packages": [
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "086231831",
+              "gs1_sales": "14987086231838",
+              "supply": {
+                "status": "normal",
+                "status_text": "出荷再開後は通常出荷（2026年11月）",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "dsep-amaluet-3-ptp100-end-list",
+      "maker": "第一三共エスファ",
+      "title": "アマルエット配合錠3番「DSEP」PTP100錠の販売終了品目一覧（包装別）",
+      "url": "https://med.daiichisankyo-ep.co.jp/products/end_product_list.php?certification=1",
+      "announced_at": "2025-12",
+      "listed_at": "2025-12-02",
+      "verified_at": "2026-11-29",
+      "content_updated_at": "2026-11-29",
+      "sha256": "e5a9f0eb45875201391598dc5af44a8f6fb2456f26cdafa6a5505c8cfe527ff9",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "メーカーはこの包装を販売終了品目一覧に掲載しています。個別の終了理由は一覧に記載されていません。",
+      "targets": [
+        {
+          "yj_code": "2190103F1038",
+          "product_name": "アマルエット配合錠３番「ＤＳＥＰ」",
+          "maker": "第一三共エスファ",
+          "scope": "package",
+          "summary": "第一三共エスファの販売終了品目一覧では、PTP100錠（10錠×10）の「販売終了時期（予定）」欄に2026年10月7日と記載されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "081184477",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "最終出荷製品のロットはQ3A0182。販売終了時期はPTP100錠の記載です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
       "id": "dsep-teramuro-packaging-discontinuation-202407",
       "maker": "第一三共エスファ",
       "title": "テラムロ配合錠AP・BP「DSEP」の一部包装の販売終了",
