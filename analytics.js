@@ -1,3 +1,13 @@
+// Existing generated detail pages share this head entry. Load their appearance
+// independently of tracking preferences and the external analytics service.
+(function () {
+  const entry = document.currentScript;
+  if (!entry || !/\/(?:items|products)\/[^/]+\.html$/.test(location.pathname)) return;
+  const script = document.createElement("script");
+  script.setAttribute("blocking", "render");
+  script.src = new URL("seasons.js", entry.src).href;
+  document.head.append(script);
+})();
 (function(){
   "use strict";
 
