@@ -8,6 +8,17 @@ from generate_item_pages import (load_manufacturer_notices, manufacturer_notices
 
 
 class PackageSupplyPageTests(unittest.TestCase):
+    def test_biperiden_other_package_resumption_does_not_hide_discontinuation(self):
+        key = "1162001F1082"
+        notices = load_manufacturer_notices(Path(__file__).resolve().parent.parent / "manufacturer_notices.json")
+        discontinued = next(n for n in notices if n["id"] == "tanabe-biperiden-tablets-ptp1000-end-p20579")
+        resumed = next(n for n in notices if n["id"] == "tanabe-biperiden-tablets-resumed-p20580")
+        end_match = {"notice": discontinued, "target": discontinued["targets"][0], "source_changed": False}
+        restart_match = {"notice": resumed, "target": resumed["targets"][0], "source_changed": False}
+        self.assertIs(package_overview_notice(key, [end_match, restart_match], {"items": []}), end_match)
+        same_package = dict(restart_match, target=end_match["target"])
+        self.assertIsNone(package_overview_notice(key, [end_match, same_package], {"items": []}))
+
     def row(self):
         return {"商品名": "テスト錠5mg", "YJコード": "1172014F1027", "製造メーカー": "共和薬品工業"}
 

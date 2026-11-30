@@ -2,6 +2,135 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "tanabe-biperiden-tablets-ptp1000-end-p20579",
+      "maker": "田辺ファーマ",
+      "title": "ビペリデン塩酸塩錠1mg「ヨシトミ」 PTP1,000錠の販売中止",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5680_P20579.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/product/tas/",
+      "source_document_code": "P20579",
+      "announced_at": "2026-03",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "bc98fbc2299930e03204b8e190dbd0eb96032de3bfd6f6183bb8d1d0fe6f7715",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "田辺ファーマは諸般の事情により、PTP1,000錠の販売を中止すると案内しました。",
+      "targets": [
+        {
+          "yj_code": "1162001F1082",
+          "product_name": "ビペリデン塩酸塩錠１ｍｇ「ヨシトミ」",
+          "maker": "田辺ファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "販売中止はPTP1,000錠（10錠×100）が対象です。メーカーは2026年3月の案内に在庫消尽済みと記載しています。PTP100錠とバラ1,000錠は販売継続で、別の案内では2026年4月1日から出荷再開とされています。",
+          "packages": [
+            {
+              "package": "PTP1,000錠（10錠×100）",
+              "unified_product_code": "128-30925-2",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "2026年3月のメーカー案内で在庫消尽済み。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "tanabe-biperiden-tablets-resumed-p20580",
+      "maker": "田辺ファーマ",
+      "title": "ビペリデン塩酸塩錠1mg「ヨシトミ」 PTP100錠・バラ1,000錠の出荷再開",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5681_P20580.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/product/tas/",
+      "source_document_code": "P20580",
+      "announced_at": "2026-03",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "67cc488517e5eb861abcdda910055d8eae6fd34fbeb03887339cd8f62b1d1e57",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "製造体制が整い、安定供給の目処が立ったためです。",
+      "targets": [
+        {
+          "yj_code": "1162001F1082",
+          "product_name": "ビペリデン塩酸塩錠１ｍｇ「ヨシトミ」",
+          "maker": "田辺ファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "PTP100錠（10錠×10）とバラ1,000錠は、2026年4月1日から出荷再開と案内されました。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-06548-6",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "status_text": "2026年4月1日から通常出荷（メーカー案内）"
+              }
+            },
+            {
+              "package": "バラ1,000錠",
+              "unified_product_code": "128-27190-0",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "status_text": "2026年4月1日から通常出荷（メーカー案内）"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "tanabe-biperiden-powder-stopped-p20580",
+      "maker": "田辺ファーマ",
+      "title": "ビペリデン塩酸塩散1％「ヨシトミ」100gの出荷停止継続",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5681_P20580.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/product/tas/",
+      "source_document_code": "P20580",
+      "announced_at": "2026-03",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "67cc488517e5eb861abcdda910055d8eae6fd34fbeb03887339cd8f62b1d1e57",
+      "collection_mode": "manual",
+      "event_type": "stopped",
+      "reason": "田辺ファーマは錠剤の出荷再開を知らせた際、散1％の100g包装は引き続き出荷停止と発表しました。",
+      "targets": [
+        {
+          "yj_code": "1162001B1048",
+          "product_name": "ビペリデン塩酸塩散１％「ヨシトミ」",
+          "maker": "田辺ファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "summary": "散1％の100g包装は、2026年3月のメーカー案内で出荷停止が継続しています。この案内に再開時期の記載はありません。",
+          "packages": [
+            {
+              "package": "100g",
+              "unified_product_code": "128-14456-3",
+              "supply": {
+                "status": "stopped",
+                "plans": [],
+                "status_text": "出荷停止継続（2026年3月のメーカー案内）"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
       "id": "tanabe-sales-discontinuation-p20629-202611",
       "maker": "田辺ファーマ",
       "title": "販売中止のご案内（P20629）",
