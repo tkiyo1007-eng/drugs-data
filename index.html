@@ -99,29 +99,8 @@
 <link rel="stylesheet" media="print" onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap"></noscript>
+<script src="seasons.js"></script>
 <script src="analytics.js"></script>
-<script>
-// 10月（日本時間）だけの季節デザイン。見た目の飾りのみで、データ・検索・保存形式には関与しない。
-// 描画前にクラスを付けて切替時のちらつきを防ぐ。?season=halloween で期間外の確認、?season=off で無効化。
-(function(){
-  try{
-    var season = new URLSearchParams(location.search).get("season");
-    if(season !== "halloween" && season !== "autumn" && season !== "off") season = null;
-    var timer;
-    function refreshSeason(){
-      var jstNow = Date.now() + 9 * 3600 * 1000;
-      var jstMonth = new Date(jstNow).getUTCMonth();
-      document.documentElement.classList.toggle("season-halloween", season === "halloween" || (!season && jstMonth === 9));
-      document.documentElement.classList.toggle("season-autumn", season === "autumn" || (!season && jstMonth === 10));
-      clearTimeout(timer);
-      timer = setTimeout(refreshSeason, 86400000 - (jstNow % 86400000) + 100);
-    }
-    refreshSeason();
-    document.addEventListener("visibilitychange", function(){ if(!document.hidden) refreshSeason(); });
-    window.addEventListener("pageshow", refreshSeason);
-  }catch(e){}
-})();
-</script>
 <style>
 :root{
   --blue-deep:#1B3FA0;
@@ -1778,7 +1757,7 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <span class="eyebrow"><span class="pulse"></span>厚生労働省データ・毎日自動更新</span>
     <span class="autumn-label">🍁 11月・紅葉バージョン</span>
-    <h1 tabindex="-1"><span class="nb">医薬品の</span><br><span class="grad">出荷調整・供給状況を<span class="nb">調べる</span></span></h1>
+    <h1 tabindex="-1"><span class="nb">医薬品の</span><br><span class="grad">出荷調整・<span class="supply-phrase">供給状況を</span><span class="nb">調べる</span></span></h1>
     <p class="lede">薬品名・成分名・メーカー名・YJコードから無料で検索。厚労省の供給区分と、メーカーの販売中止などの補足情報を分けて確認できます。</p>
     <p class="season-note"><svg width="14" height="14" viewBox="0 0 64 56" aria-hidden="true"><ellipse cx="32" cy="33" rx="30" ry="21" fill="#E07A1F"/><path d="M31 10c0-5 2-8 6-9l2 3c-3 1-4 3-4 6Z" fill="#3E7A3A"/></svg><svg width="15" height="15" viewBox="0 0 64 64" aria-hidden="true"><path d="M34 4 20 44h28Z" fill="#4E2AA8"/><path d="M34 4c4 6 9 9 16 10-6 2-11 1-16-4Z" fill="#4E2AA8"/><ellipse cx="32" cy="46" rx="28" ry="7" fill="#3A2180"/><rect x="21" y="36" width="24" height="5" rx="1" fill="#E8A13A"/></svg>10月限定のハロウィンデザインです</p>
     <button class="watch-return" id="watchReturn" type="button" hidden>

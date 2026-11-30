@@ -11,7 +11,7 @@
  *
  * キャッシュを作り直したいときは CACHE_VERSION を上げる。
  */
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v10";
 const SHELL_CACHE = `dsn-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `dsn-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `dsn-asset-${CACHE_VERSION}`;
@@ -23,6 +23,7 @@ const REQUIRED_SHELL_FILES = [
   "./",
   "./index.html",
   "./analytics.js",
+  "./seasons.js",
 ];
 
 // 補助ページは取得できたものだけ予約する。これらの一時的な失敗で
@@ -284,8 +285,14 @@ self.addEventListener("fetch", event => {
 
   // 必須シェルとして保存したJSも実際にオフライン配信する。
   // 解析用関数を呼ぶ詳細表示・監視操作を、HTTPキャッシュの有無に依存させない。
-  if(url.pathname === new URL("./analytics.js", self.location.href).pathname){
+  if(["./analytics.js", "./seasons.js"].some(file => url.pathname === new URL(file, self.location.href).pathname)){
     event.respondWith(networkFirst(req, SHELL_CACHE, {fallbackOnHttpError:true, event}));
+    return;
+  }
+
+  // 季節素材は、表示したときだけ保存する。秋の利用者には冬景色を先読みしない。
+  if(url.pathname === new URL("./winter/theme.css", self.location.href).pathname){
+    event.respondWith(networkFirst(req, ASSET_CACHE, {fallbackOnHttpError:true, event}));
     return;
   }
 
@@ -302,7 +309,7 @@ self.addEventListener("fetch", event => {
   }
 
   // アイコン・画像・QRは即表示+背景再検証。
-  if(/\.(png|svg|ico)$/.test(url.pathname)){
+  if(/\.(png|svg|ico|webp)$/.test(url.pathname)){
     event.respondWith(staleWhileRevalidate(req, ASSET_CACHE, event).catch(() => fetch(req)));
     return;
   }

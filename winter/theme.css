@@ -1,0 +1,319 @@
+/* Winter sunlight in a glass atrium. All lettering stays in HTML. */
+html.season-winter {
+  --winter-ground: #eef6fc;
+  --winter-paper: #fff;
+  --winter-frost: #ffffff;
+  --winter-edge: #cbdfef;
+  --winter-ink: #193c60;
+  --winter-sub: #426176;
+  --winter-link: #215886;
+  --winter-search-edge: #80c4e4;
+  --winter-shadow: 0 12px 35px -22px #234b6966;
+  --winter-view: url("crystal-corridor-wide.webp");
+  --winter-prism: linear-gradient(110deg,#9edbe5,#89c9e8 22%,#bdb1e6 48%,#f7dba4 73%,#baddf1 91%);
+  --winter-canvas: radial-gradient(ellipse at 0 22%,#d2eafa,transparent 43%),
+                   radial-gradient(ellipse at 100% 10%,#eee7f9,transparent 37%),
+                   linear-gradient(155deg,#eff9ff,var(--winter-ground) 75%);
+}
+html.season-winter[data-color-scheme="dark"] {
+  --winter-ground: #0e1e2c;
+  --winter-canvas: radial-gradient(ellipse at 0 10%,#17364c,transparent 40%),
+                   linear-gradient(155deg,var(--winter-frost),var(--winter-ground) 70%);
+  --winter-paper: #192e3e;
+  --winter-frost: #142737;
+  --winter-edge: #395469;
+  --winter-ink: #edf6fc;
+  --winter-sub: #b6cbda;
+  --winter-link: #a2d6f5;
+  --winter-search-edge: #537892;
+  --winter-shadow: 0 14px 34px -22px #0009;
+}
+.season-winter body:has(.search-intro) {
+  --ink: var(--winter-ink);
+  --sub: var(--winter-sub);
+  background: var(--winter-ground);
+}
+.season-winter .aurora {
+  background: var(--winter-canvas);
+}
+.season-winter .aurora::before, .season-winter .aurora::after,
+.season-winter .aurora .blob, .season-winter .grain { display: none; }
+
+.season-winter .site-nav, .season-winter .demo-shell, .season-winter .modal {
+  background: var(--winter-paper);
+  border: 1px solid var(--winter-edge);
+  box-shadow: var(--winter-shadow);
+}
+.season-winter .site-nav {
+  box-shadow: 0 5px 23px -13px #2f749c55;
+}
+.season-winter .brand-mark {
+  background: linear-gradient(135deg,#addbeb,#559dc8 39%,#3678a9 40%,#355b9d 78%,#6b76a7);
+  box-shadow: inset 0 1px 1px #ffffff99, 0 3px 8px #1e547a30;
+}
+.season-winter .nav-cta, .season-winter .pill[data-f="all"].active {
+  color: #fff;
+  background: linear-gradient(115deg,#256590,#3a5892);
+  box-shadow: 0 3px 10px -5px #1e547a80;
+}
+
+/* A reserved panorama keeps loading, date changes and font swaps independent
+   of the image's intrinsic size. The text sits on the quiet side of the scene. */
+.season-winter .search-intro {
+  --winter-view: url("snowman-capsule-wide.webp");
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  padding: 106px max(24px,calc((100% - 1072px)/2)) 28px;
+  background: var(--winter-canvas);
+}
+.season-winter .search-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(90deg,#f3faff 8%,#f6faffeb 30%,#f1f7ff75 45%,transparent 66%),
+                    linear-gradient(0deg,var(--winter-ground),transparent 13%),
+                    var(--winter-view);
+  background-position: center,center,right center;
+  background-size: cover,cover,auto 100%;
+  background-repeat: no-repeat;
+}
+.season-winter .search-intro .eyebrow {
+  background: var(--winter-paper);
+  color: var(--winter-link);
+  border-color: var(--winter-edge);
+  font-size: .75rem;
+  margin-bottom: 13px;
+}
+.season-winter .eyebrow .pulse { animation: none; box-shadow: none; }
+.season-winter .search-intro h1 {
+  color: var(--winter-ink);
+  font-size: clamp(1.65rem,3.25vw,3rem);
+  letter-spacing: 0;
+  line-height: 1.28;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.season-winter .search-intro h1 .grad, .season-winter .search-intro h1 .grad .nb {
+  background: none;
+  color: inherit;
+}
+.season-winter .search-intro .lede {
+  max-width: min(31em,53vw);
+  color: var(--winter-sub);
+  font-size: .94rem;
+  line-height: 1.75;
+}
+.season-winter[data-color-scheme="dark"] .search-intro::before {
+  background-image: linear-gradient(90deg,var(--winter-frost) 11%,transparent 75%),
+                    linear-gradient(0deg,var(--winter-ground),transparent 20%),
+                    linear-gradient(#12304c80,#10263473),var(--winter-view);
+  background-size: cover,cover,cover,auto 100%;
+  background-position: center,center,center,right center;
+}
+.season-winter #demo { padding-top: 12px; opacity: 1; transform: none; transition: none; }
+.season-winter .demo-shell { position: relative; border-radius: 22px; }
+/* A sliver of refracted light follows the outer rim. Keep its facet clear
+   of the input and remove it in the compact results layout. */
+.season-winter #demo:not(.has-search-term) .demo-shell {
+  background: linear-gradient(var(--winter-paper),var(--winter-paper)) padding-box,
+              var(--winter-prism) border-box;
+  border: 1px solid transparent;
+  box-shadow: 7px -5px 22px -12px #f8d8a35e,-8px -5px 20px -11px #c0dcf582,var(--winter-shadow);
+}
+.season-winter #demo:not(.has-search-term) .demo-shell::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: clamp(25px,5%,64px);
+  width: 22px;
+  height: 25px;
+  pointer-events: none;
+  background: conic-gradient(from 20deg at 42% 44%,#fff4d8 0 16%,#eaba6e 16% 33%,#fbe4ab 33% 56%,#f7cd81 56% 72%,#fff8dc 72%);
+  clip-path: polygon(50% 0,88% 31%,100% 56%,48% 100%,0 52%,14% 25%);
+  transform: rotate(12deg);
+}
+.season-winter .search-box {
+  background: linear-gradient(120deg,var(--winter-paper),var(--winter-ground));
+  border-color: var(--winter-search-edge);
+  box-shadow: none;
+}
+.season-winter .search-box:focus-within {
+  outline: 2px solid var(--winter-link);
+  outline-offset: 2px;
+}
+.season-winter .search-box input::placeholder { color: var(--winter-sub); }
+.season-winter .drug-card {
+  animation: none;
+  background: var(--winter-paper);
+  border-color: var(--winter-edge);
+  box-shadow: 0 3px 12px -7px #234b692b;
+}
+.season-winter .pill:not(.active) { background: var(--winter-frost); border-color: var(--winter-edge); }
+.season-winter .drug-date, .season-winter .drug-spec, .season-winter .drug-ago {
+  color: var(--winter-sub);
+}
+.season-winter .drug-name, .season-winter #mTitle { overflow-wrap: anywhere; }
+
+.season-winter .modal { border-top: 3px solid #86b9cb; }
+.season-winter .modal-controls { background: var(--winter-paper); }
+
+@media (max-width: 760px) {
+  html.season-winter { --winter-view: url("crystal-corridor-mobile.webp"); }
+  .season-winter .search-intro {
+    --winter-view: url("snowman-capsule-mobile.webp");
+    padding: 97px 20px 12px;
+  }
+  .season-winter:not([data-color-scheme="dark"]) .search-intro { background: transparent; }
+  .season-winter:not([data-color-scheme="dark"]) .aurora {
+    background: radial-gradient(ellipse 40% 145px at 98% 295px,#f8d8a35e,transparent),
+                radial-gradient(ellipse 45% 215px at 3% 370px,#c0dcf582,transparent),var(--winter-canvas);
+  }
+  .season-winter .search-intro::before {
+    inset: 63px 0 auto;
+    height: clamp(160px,46vw,215px);
+    background-image: linear-gradient(90deg,#f2faff,#f2faffdd 29%,#f2faff60 45%,transparent 58%),
+                      linear-gradient(0deg,var(--winter-ground),transparent 13%),
+                      var(--winter-view);
+    background-size: cover,cover,auto 100%;
+    background-position: center,center,right top;
+    mask-image: linear-gradient(to bottom,transparent,#000 5%,#000 87%,transparent);
+  }
+  .season-winter[data-color-scheme="dark"] .search-intro::before {
+    background-image: linear-gradient(90deg,var(--winter-frost),#142737ee 27%,#14273770 46%,transparent 60%),
+                      linear-gradient(0deg,var(--winter-ground),transparent 15%),
+                      linear-gradient(#173b553b,#173b5522),var(--winter-view);
+    background-size: cover,cover,cover,auto 100%;
+    background-position: center,center,center,right top;
+  }
+  .season-winter .search-intro .eyebrow { margin-bottom: 9px; }
+  .season-winter .search-intro h1 {
+    max-width: 57%;
+    font-size: clamp(1.32rem,5.6vw,2rem);
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+  .season-winter .search-intro .supply-phrase { display: inline-block; }
+  .season-winter .search-intro .lede {
+    max-width: none;
+    font-size: .81rem;
+  }
+  .season-winter #demo { padding-top: 4px; }
+  .season-winter .drug-card { padding-inline: 15px 22px; }
+  .season-winter .drug-head { align-items: center; }
+  .season-winter .drug-head .drug-name { margin-bottom: 2px; }
+  .season-winter .drug-head .fav-btn { width: auto; font-size: .75rem; padding-inline: 8px; }
+  .season-winter .drug-head .fav-btn::before { content: none; }
+  .season-winter .search-box input { font-size: max(1rem,16px); }
+  .season-winter body:has(#demo.has-search-term) .search-intro { padding-top: 76px; }
+  .season-winter body:has(#demo.has-search-term) .search-intro::before { display: none; }
+  .season-winter body:has(#demo.has-search-term) .search-intro h1 {
+    max-width: none;
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+/* Product/strength pages use two existing templates. The decorative strip
+   reserves its own space, away from medicine names and status labels. */
+.season-winter .wrap > main::before {
+  content: "";
+  display: block;
+  height: clamp(54px,7vw,88px);
+  border-radius: 12px;
+  margin-block: 12px 16px;
+  background: #cbdfea var(--winter-view) center 65% / cover no-repeat;
+}
+.season-winter .wrap .site-with-top { background: #f2f7fa; }
+.season-winter .wrap:has(.bar) .intro { border-inline-start: 3px solid #91c0d1; padding-inline-start: 14px; }
+.season-winter .wrap .hero { border-color: #cadae4; }
+
+@media (max-width: 389px) {
+  .season-winter .search-intro .eyebrow { position: relative; top: -19px; }
+}
+
+@media (max-width: 375px) {
+  .season-winter .drug-head .fav-btn { width: 44px; min-height: 44px; font-size: 0; padding: 0; }
+  .season-winter .drug-head .fav-btn::before { content: "☆"; font-size: 1.15rem; }
+  .season-winter .drug-head .fav-btn.on::before { content: "★"; }
+}
+
+/* The limited-supply template has OS-dependent colours. Keep the same status
+   palette when the user explicitly selects the other appearance on the home page. */
+html.season-winter[data-winter-appearance="light"]:has(.bar) {
+  color-scheme: light;
+  --paper: #fff; --ground: #f4f9fd; --ink: #193c60; --muted: #426176;
+  --line: #cbdfef; --blue: #245c95; --tint: #edf5fb; --amber: #794600; --cream: #fff1cf;
+}
+html.season-winter[data-winter-appearance="dark"] {
+  color-scheme: dark;
+  --paper: #192e3e; --ground: #0e1e2c; --ink: #edf6fc; --muted: #b6cbda;
+  --line: #395469; --blue: #a2d6f5; --tint: #20384b; --amber: #ffe1a1; --cream: #48381e;
+  --sub: var(--muted);
+}
+.season-winter[data-winter-appearance="light"] #main .ok { color: #15503b; background: #def5e8; }
+.season-winter[data-winter-appearance="light"] #main :is(.stopped,.ended) { color: #86232a; background: #ffe7e5; }
+.season-winter[data-winter-appearance="dark"] #main .ok { color: #c2f5d9; background: #1b4938; }
+.season-winter[data-winter-appearance="dark"] #main :is(.stopped,.ended) { color: #ffd1cf; background: #532a30; }
+.season-winter[data-winter-appearance="dark"] body,
+.season-winter[data-winter-appearance="dark"] .wrap .site-with-top { background: var(--ground); }
+.season-winter[data-winter-appearance="dark"] .wrap > main::before {
+  background-image: linear-gradient(#16314c66,#10293f55),var(--winter-view);
+}
+.season-winter[data-supply-detail] .wrap > main::before {
+  --crystal-shade: transparent;
+  --crystal-height: clamp(124px,40vw,180px);
+  height: var(--crystal-height);
+  background: linear-gradient(var(--crystal-shade),var(--crystal-shade)),
+              url("morning-crystal.webp") center 44% / cover no-repeat;
+}
+.season-winter[data-supply-detail][data-winter-appearance="dark"] .wrap > main::before {
+  --crystal-shade: #10263e45;
+}
+@media (min-width: 480px), (max-height: 600px) {
+  .season-winter[data-supply-detail] .wrap > main::before {
+    /* Blend the left edge of the 2:1 artwork at either banner height. */
+    --crystal-edge: calc(100% - 2.24 * var(--crystal-height));
+    background: linear-gradient(var(--crystal-shade),var(--crystal-shade)),
+                linear-gradient(90deg,transparent calc(var(--crystal-edge) - 84px),#cbe6f7 var(--crystal-edge),transparent calc(var(--crystal-edge) + 84px)),
+                url("morning-crystal.webp") right 44% / auto 112% no-repeat,
+                url("morning-crystal.webp") left 77% / 220% auto no-repeat;
+  }
+}
+@media (max-height: 600px) and (max-width: 479px),
+       (max-height: 600px) and (pointer: coarse) {
+  .season-winter[data-supply-detail] .wrap > main::before {
+    --crystal-height: 96px;
+  }
+}
+.season-winter[data-winter-appearance="dark"] .wrap :is(.hero,.card,.intent,.product,.sib li,.list a,.strength-card,.strength-item,.top-link,.page-share button,.item-search input) {
+  color: var(--ink); background: var(--paper); border-color: var(--line);
+}
+.season-winter[data-winter-appearance="dark"] .wrap :is(.points,.evidence-item,.watch-card,.item-search,.quick-answers,.item-freshness,.stbox:not([class*="status-"]),.strength-nav a) {
+  background: var(--tint); border-color: var(--line);
+}
+.season-winter[data-winter-appearance="dark"] .wrap :is(.cta,.watch-button:not(.on),.item-search button,.actions .primary) { background: #24547b; color: #fff; }
+.season-winter[data-winter-appearance="dark"] .wrap .cta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin-block: 3px;
+  padding: 6px 14px;
+  border: 1px solid #d8eaf5;
+  border-radius: 999px;
+  background: #f2f8fc;
+  color: #174665;
+  font-weight: 700;
+  text-decoration: none;
+}
+.season-winter[data-winter-appearance="dark"] .wrap .cta a.ghost {
+  background: transparent;
+  color: #fff;
+}
+.season-winter[data-winter-appearance="dark"] .wrap .cta a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
