@@ -897,6 +897,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   animation:modalIn .32s cubic-bezier(.2,.8,.2,1) both;
 }
 .modal-controls{display:flex;justify-content:flex-end;gap:8px;margin:-10px -10px 8px 0}
+.modal-winter-banner{display:none}
 .modal-controls .modal-share{order:1}.modal-controls .modal-fav{order:2}.modal-controls .modal-close{order:3}
 @keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
 .modal-close{
@@ -2888,6 +2889,7 @@ html.season-autumn .autumn-sky{display:none}
         <input type="text" id="mShareUrl" readonly spellcheck="false">
       </div>
     </div>
+    <div class="modal-winter-banner" aria-hidden="true"></div>
     <div class="modal-badges">
       <span class="status-tag" id="mTag"></span>
       <span class="delist-badge" id="mDelist" hidden>薬価削除予定</span>
