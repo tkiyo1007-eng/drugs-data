@@ -61,6 +61,7 @@ JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 VITAMEDIN_B50_KEY = "3179110M1034"
+BIPERIDEN_TABLET_KEY = "1162001F1082"
 MYZER_CREAM_KEY = "2646725N1150"
 TANABE_P20575_KEYS = frozenset({
     "2119004F1020", "2119004C1032", "2144008F3024", "2135001F1128",
@@ -80,6 +81,8 @@ PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS 
 }
 PACKAGE_UPDATE_EVENTS = {
     **dict.fromkeys(PRODUCT_DISCONTINUATION_OVERVIEW_KEYS, "discontinued"),
+    BIPERIDEN_TABLET_KEY: "discontinued",
+    "1162001B1048": "stopped",         # ビペリデン散1％「ヨシトミ」
     "3179109M1074": "discontinued",   # ビタメジンB25の缶包装
     "1214701R1050": "resumed",         # キシロカインポンプスプレー8％
     "6290005F1130": "limited",         # テルビナフィン125mg「サンド」
@@ -1640,6 +1643,17 @@ def package_overview_notice(key, matches, bulletins):
     if key in TAGAMET_KEYS:
         # 限定出荷の解除と、後日の販売中止予定は同じ包装に併存する。
         matches = [match for match in matches if match["notice"]["event_type"] != "resumed"]
+    if key == BIPERIDEN_TABLET_KEY:
+        discontinued_packages = {
+            name for match in matches if match["notice"]["event_type"] == "discontinued"
+            for name in notice_package_names(match["target"])
+        }
+        if discontinued_packages:
+            # 別包装の再開案内と同月でも、中止対象の案内を表示する。
+            matches = [match for match in matches
+                       if match["notice"]["event_type"] != "resumed"
+                       or match["target"]["scope"] == "product"
+                       or discontinued_packages.intersection(notice_package_names(match["target"]))]
     if not matches or bulletins is None:
         return None
     latest_date = max(match["notice"]["announced_at"] for match in matches)
@@ -1711,6 +1725,9 @@ def package_overview_content(key, match, display_name, status_label, official_re
         elif notice["event_type"] == "resumed":
             hint = scope + "の出荷再開"
             label = f'{notice["maker"]}の出荷再開案内（PDF）'
+        elif notice["event_type"] == "stopped":
+            hint = scope + "の出荷停止"
+            label = f'{notice["maker"]}の案内原文（PDF）'
         elif key == "2190103F1038":
             hint = "包装別の販売終了時期（予定）"
             label = "メーカーの販売終了品目一覧"
