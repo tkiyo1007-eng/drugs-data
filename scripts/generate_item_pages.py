@@ -60,7 +60,10 @@ PACKAGE_LANDING_KEYS = frozenset({
 JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
+VITAMEDIN_B50_KEY = "3179110M1034"
 PACKAGE_UPDATE_EVENTS = {
+    "3179109M1074": "discontinued",   # ビタメジンB25の缶包装
+    VITAMEDIN_B50_KEY: "discontinued",
     "1214701R1050": "resumed",         # キシロカインポンプスプレー8％
     "6290005F1130": "limited",         # テルビナフィン125mg「サンド」
     "2190024F1040": "resumed",         # 沈降炭酸カルシウム「三和」
@@ -1632,7 +1635,8 @@ def package_overview_notice(key, matches, bulletins):
     package_scope = target["scope"] == "package" and not target.get("seller")
     seller_scope = (key in PACKAGE_OVERVIEW_SELLERS and target["scope"] == "seller_route_and_package"
                     and target.get("seller") == PACKAGE_OVERVIEW_SELLERS[key])
-    if match["source_changed"] or not (package_scope or seller_scope):
+    product_scope = key == VITAMEDIN_B50_KEY and target["scope"] == "product" and not target.get("seller")
+    if match["source_changed"] or not (package_scope or seller_scope or product_scope):
         return None
     pending = manufacturer_notice_needs_review(notice, bulletins)
     if pending and not (key in LIMITED_REASON_KEYS and dated_pdf_unchanged_before_daily_limit(notice, bulletins)):
