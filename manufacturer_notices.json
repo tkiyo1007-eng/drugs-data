@@ -2,6 +2,726 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "tanabe-levotomin-p20615-202607",
+      "maker": "田辺ファーマ",
+      "title": "レボトミンの製造販売中止予定と錠剤の限定出荷解除（P20615）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5716_P20615.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/product/lev/",
+      "source_document_code": "P20615",
+      "announced_at": "2026-07",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "b0a6025caac737866fa8e1008546dc4ccb9c852b5df0707de995a5a122cd7f41",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "製造販売中止予定のレボトミンについて、田辺ファーマは在庫を確保できる見込みとなった一部の錠剤包装を、2026年8月3日から通常出荷に移すと案内しました。",
+      "targets": [
+        {
+          "yj_code": "1172014F1043",
+          "product_name": "レボトミン錠５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "7月の案内では、3包装とも2026年8月3日から通常出荷へ移行し、在庫消尽は2027年12月末頃の見込みです。製造販売中止予定も案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01226-8",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ],
+                "status_text": "2026年8月3日から通常出荷（2026年7月の案内）"
+              }
+            },
+            {
+              "package": "PTP1,000錠（10錠×100）",
+              "unified_product_code": "128-01227-5",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ],
+                "status_text": "2026年8月3日から通常出荷（2026年7月の案内）"
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01228-2",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ],
+                "status_text": "2026年8月3日から通常出荷（2026年7月の案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        },
+        {
+          "yj_code": "1172014F2120",
+          "product_name": "レボトミン錠２５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "7月の案内では、PTPの2包装は在庫消尽済みです。バラ1,000錠は8月3日から通常出荷へ移行する対象でした。下の在庫消尽時期は同案内時点の見込みです。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01229-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            },
+            {
+              "package": "PTP1,000錠（10錠×100）",
+              "unified_product_code": "128-01230-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01231-2",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月末頃"
+                  }
+                ],
+                "status_text": "2026年8月3日から通常出荷（2026年7月の案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        },
+        {
+          "yj_code": "1172014F3070",
+          "product_name": "レボトミン錠５０ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "7月の案内では、PTP100錠は在庫消尽済みです。バラ1,000錠は8月3日から通常出荷へ移行する対象でした。下の在庫消尽時期は同案内時点の見込みです。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01233-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01235-0",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月末頃"
+                  }
+                ],
+                "status_text": "2026年8月3日から通常出荷（2026年7月の案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        },
+        {
+          "yj_code": "1172014B1033",
+          "product_name": "レボトミン散１０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "対象は100g（アルミ袋）です。田辺ファーマは2026年7月の案内で、メーカー在庫は消尽済みとしています。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-00263-4",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        },
+        {
+          "yj_code": "1172014B2048",
+          "product_name": "レボトミン散５０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "対象は500g（アルミ袋）です。田辺ファーマは2026年7月の案内で、メーカー在庫は消尽済みとしています。",
+          "packages": [
+            {
+              "package": "500g（アルミ袋）",
+              "unified_product_code": "128-00266-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        },
+        {
+          "yj_code": "1172014D1077",
+          "product_name": "レボトミン顆粒１０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "対象は100g（アルミ袋）です。田辺ファーマは2026年7月の案内で、メーカー在庫は消尽済みとしています。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-30125-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            }
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "経過措置期間は2027年4月から2028年3月末までの予定です。",
+        "在庫消尽の見込みは2026年7月の案内時点のものです。"
+      ]
+    },
+    {
+      "id": "tanabe-manufacture-sales-end-p20597-202605",
+      "maker": "田辺ファーマ",
+      "title": "弊社製品の製造販売中止予定（包装更新版・P20597）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20597",
+      "announced_at": "2026-05",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "d8a486bf41884255b76a579f4a96ee1c9a076881cde4dd57ca9a7a403d791cf0",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。",
+      "targets": [
+        {
+          "yj_code": "2171020F1020",
+          "product_name": "バイロテンシン錠５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。PTP100錠（10錠×10）の在庫消尽は、2026年5月の案内で2027年12月末頃の見込みです。経過措置期間は2027年4月から2028年3月末の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-00525-3",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2171020F2026",
+          "product_name": "バイロテンシン錠１０ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。PTP100錠（10錠×10）の在庫消尽は、2026年5月の案内で2027年12月末頃の見込みです。経過措置期間は2027年4月から2028年3月末の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-00530-7",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G1046",
+          "product_name": "パズクロス点滴静注液３００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。100mL×10袋の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。",
+          "packages": [
+            {
+              "package": "100mL×10袋",
+              "unified_product_code": "128-15147-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G2042",
+          "product_name": "パズクロス点滴静注液５００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。100mL×10袋の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。",
+          "packages": [
+            {
+              "package": "100mL×10袋",
+              "unified_product_code": "128-19697-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G3030",
+          "product_name": "パズクロス点滴静注液１０００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。200mL×10袋の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。",
+          "packages": [
+            {
+              "package": "200mL×10袋",
+              "unified_product_code": "128-31057-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1179020C1299",
+          "product_name": "ハロペリドール細粒１％「ヨシトミ」",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "田辺ファーマは製造販売中止を予定しています。100g（アルミ袋）の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-03404-8",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014F1043",
+          "product_name": "レボトミン錠５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01226-8",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "PTP1,000錠（10錠×100）",
+              "unified_product_code": "128-01227-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01228-2",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014F2120",
+          "product_name": "レボトミン錠２５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01229-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            },
+            {
+              "package": "PTP1,000錠（10錠×100）",
+              "unified_product_code": "128-01230-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年7月末頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01231-2",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014F3070",
+          "product_name": "レボトミン錠５０ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-01233-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            },
+            {
+              "package": "バラ1,000錠（ボトル）",
+              "unified_product_code": "128-01235-0",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014B1033",
+          "product_name": "レボトミン散１０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-00263-4",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014B2048",
+          "product_name": "レボトミン散５０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "500g（アルミ袋）",
+              "unified_product_code": "128-00266-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年7月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014D1077",
+          "product_name": "レボトミン顆粒１０％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "summary": "2026年5月時点の製造販売中止予定です。経過措置期間は2027年4月から2028年3月末の予定と案内されました。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-30125-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫消尽済み（メーカー案内）"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "2171020F1020",
+            "2171020F2026"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ベニジピン塩酸塩錠２ｍｇ「サワイ」",
+              "yj_code": "2171021F1113",
+              "maker": "メディサ新薬"
+            },
+            {
+              "name": "ベニジピン塩酸塩錠４ｍｇ「サワイ」",
+              "yj_code": "2171021F2152",
+              "maker": "メディサ新薬"
+            },
+            {
+              "name": "ベニジピン塩酸塩錠８ｍｇ「サワイ」",
+              "yj_code": "2171021F3043",
+              "maker": "メディサ新薬"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "6241401G1046"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "パシル点滴静注液３００ｍｇ",
+              "yj_code": "6241401G1020",
+              "maker": "富士フイルム富山化学"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "6241401G2042"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "パシル点滴静注液５００ｍｇ",
+              "yj_code": "6241401G2026",
+              "maker": "富士フイルム富山化学"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "1179020C1299"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "セレネース細粒１％",
+              "yj_code": "1179020C1191",
+              "maker": "住友ファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "1172014F1043"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ヒルナミン錠（５ｍｇ）",
+              "yj_code": "1172014F1027",
+              "maker": "共和薬品工業"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "1172014F2120"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ヒルナミン錠（２５ｍｇ）",
+              "yj_code": "1172014F2139",
+              "maker": "共和薬品工業"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "1172014F3070"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ヒルナミン錠（５０ｍｇ）",
+              "yj_code": "1172014F3038",
+              "maker": "共和薬品工業"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf",
+          "target_yj_codes": [
+            "1172014B1033",
+            "1172014B2048",
+            "1172014D1077"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ヒルナミン細粒１０％",
+              "yj_code": "1172014C1055",
+              "maker": "共和薬品工業"
+            }
+          ]
+        }
+      ],
+      "cautions": [
+        "在庫消尽見込みと経過措置期間は2026年5月の案内時点のものです。"
+      ]
+    },
+    {
       "id": "tanabe-sales-discontinuation-p20575-202603",
       "maker": "田辺ファーマ",
       "title": "販売中止のご案内（P20575）",

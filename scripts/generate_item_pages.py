@@ -67,7 +67,12 @@ TANABE_P20575_KEYS = frozenset({
     "2149023F1030", "2149023F2037", "2149023F3033", "2149023F4030",
     MYZER_CREAM_KEY, "1149031F1022", "4490022F3022", "6221001D1036",
 })
-PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | {VITAMEDIN_B50_KEY}
+TANABE_P20597_KEYS = frozenset({
+    "2171020F1020", "2171020F2026", "6241401G1046", "6241401G2042", "6241401G3030",
+    "1179020C1299", "1172014F1043", "1172014F2120", "1172014F3070",
+    "1172014B1033", "1172014B2048", "1172014D1077",
+})
+PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS | {VITAMEDIN_B50_KEY}
 PACKAGE_UPDATE_EVENTS = {
     **dict.fromkeys(PRODUCT_DISCONTINUATION_OVERVIEW_KEYS, "discontinued"),
     "3179109M1074": "discontinued",   # ビタメジンB25の缶包装
@@ -1712,6 +1717,20 @@ def package_overview_content(key, match, display_name, status_label, official_re
         else:
             hint = "販売中止と対象包装"
             label = f'{notice["maker"]}の販売中止案内（PDF）'
+            if key in TANABE_P20597_KEYS:
+                hint = "製造販売中止予定と対象包装"
+                label = f'{notice["maker"]}の案内原文（PDF）'
+                if len(packages) > 1:
+                    rows = []
+                    for package in target["packages"]:
+                        supply = package["supply"]
+                        timing = next((plan["timing"] for plan in supply["plans"]
+                                       if plan["event"] == "stock_depletion"), supply.get("note", ""))
+                        if timing:
+                            rows.append(f'<li><strong>{esc(package["package"])}</strong>　'
+                                        f'<span style="white-space:nowrap">{esc(timing)}</span></li>')
+                    if rows:
+                        body += '<ul>' + "".join(rows) + '</ul>'
             if key == MYZER_CREAM_KEY:
                 rows = [
                     f'<li><strong>{esc(p["package"])}</strong>　'
