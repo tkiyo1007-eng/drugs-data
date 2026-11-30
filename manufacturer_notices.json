@@ -2,6 +2,536 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "tanabe-sales-discontinuation-p20575-202603",
+      "maker": "田辺ファーマ",
+      "title": "販売中止のご案内（P20575）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20575",
+      "announced_at": "2026-03",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "fb71e59dd304b70d4ba94a7e2798d8718083a75fec7b348c05dc61b48aae37ed",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。",
+      "targets": [
+        {
+          "yj_code": "2119004F1020",
+          "product_name": "カルグート錠５",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-19569-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2119004C1032",
+          "product_name": "カルグート細粒５％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "100g瓶",
+              "unified_product_code": "128-31931-2",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。100g瓶の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2144008F3024",
+          "product_name": "タナトリル錠１０",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-16854-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2135001F1128",
+          "product_name": "バイカロン錠２５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-24278-8",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2149023F1030",
+          "product_name": "バソメット錠０．２５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-65028-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年10月頃の見込みです。"
+        },
+        {
+          "yj_code": "2149023F2037",
+          "product_name": "バソメット錠０．５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-65029-3",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2149023F3033",
+          "product_name": "バソメット錠１ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-65034-7",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2149023F4030",
+          "product_name": "バソメット錠２ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-65038-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年12月頃の見込みです。"
+        },
+        {
+          "yj_code": "2646725N1150",
+          "product_name": "マイザークリーム０．０５％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "5gチューブ×10本（50g）",
+              "unified_product_code": "128-08736-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "10gチューブ×10本（100g）",
+              "unified_product_code": "128-07911-7",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年8月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "30gチューブ×10本（300g）",
+              "unified_product_code": "128-08329-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年8月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "100gボトル",
+              "unified_product_code": "128-07206-4",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年7月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "500gボトル",
+              "unified_product_code": "128-08431-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年8月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは、5包装とも在庫がなくなり次第、販売を中止すると案内しました。下記の時期は2026年3月の案内時点の在庫消尽見込みです。"
+        },
+        {
+          "yj_code": "1149031F1022",
+          "product_name": "モーバー錠１００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-65042-2",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年10月頃の見込みです。"
+        },
+        {
+          "yj_code": "4490022F3022",
+          "product_name": "タリオンＯＤ錠５ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "128-16597-1",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年11月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。PTP100錠（10錠×10）の在庫消尽は、2026年3月の案内時点で2026年11月頃の見込みです。"
+        },
+        {
+          "yj_code": "6221001D1036",
+          "product_name": "アルミノニッパスカルシウム顆粒９９％",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1kg（乾燥剤入り）",
+              "unified_product_code": "128-06854-8",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "メーカー在庫は2026年3月の案内で「消尽済」と記載されています。"
+              }
+            }
+          ],
+          "summary": "田辺ファーマは在庫がなくなり次第、販売を中止すると案内しました。1kg（乾燥剤入り）のメーカー在庫は、2026年3月の案内に「消尽済」と記載されています。"
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2119004F1020",
+            "2119004C1032"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "カルグート錠１０",
+              "yj_code": "2119004F2027",
+              "maker": "田辺ファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2144008F3024"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "タナトリル錠２．５",
+              "yj_code": "2144008F1021",
+              "maker": "田辺ファーマ"
+            },
+            {
+              "name": "タナトリル錠５",
+              "yj_code": "2144008F2028",
+              "maker": "田辺ファーマ"
+            },
+            {
+              "name": "イミダプリル塩酸塩錠１０ｍｇ「サワイ」",
+              "yj_code": "2144008F3148",
+              "maker": "沢井製薬"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2135001F1128"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "フルイトラン錠１ｍｇ",
+              "yj_code": "2132003F3039",
+              "maker": "塩野義製薬"
+            },
+            {
+              "name": "フルイトラン錠２ｍｇ",
+              "yj_code": "2132003F1257",
+              "maker": "塩野義製薬"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2149023F1030",
+            "2149023F2037",
+            "2149023F3033",
+            "2149023F4030"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "エブランチルカプセル１５ｍｇ",
+              "yj_code": "2149020N1031",
+              "maker": "科研製薬"
+            },
+            {
+              "name": "エブランチルカプセル３０ｍｇ",
+              "yj_code": "2149020N2038",
+              "maker": "科研製薬"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2149023F1030",
+            "2149023F2037",
+            "2149023F3033",
+            "2149023F4030"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ハルナールＤ錠０．１ｍｇ",
+              "yj_code": "2590008F1026",
+              "maker": "アステラス製薬"
+            },
+            {
+              "name": "ハルナールＤ錠０．２ｍｇ",
+              "yj_code": "2590008F2022",
+              "maker": "アステラス製薬"
+            }
+          ],
+          "indication": "前立腺肥大症に伴う排尿障害"
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "2646725N1150"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "マイザー軟膏０．０５％",
+              "yj_code": "2646725M1201",
+              "maker": "田辺ファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "1149031F1022"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "メトトレキサート錠２ｍｇ「タナベ」",
+              "yj_code": "3999016F1030",
+              "maker": "田辺ファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "4490022F3022"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "タリオン錠５ｍｇ",
+              "yj_code": "4490022F1038",
+              "maker": "田辺ファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+          "target_yj_codes": [
+            "6221001D1036"
+          ],
+          "type": "田辺ファーマが案内に記載した代替品",
+          "products": [
+            {
+              "name": "ニッパスカルシウム顆粒１００％",
+              "yj_code": "6221002D1049",
+              "maker": "田辺ファーマ"
+            }
+          ]
+        }
+      ],
+      "cautions": [
+        "包装別の在庫消尽見込みは2026年3月の案内時点のものです。",
+        "メーカー案内での経過措置期間満了予定日は2027年3月31日です。"
+      ]
+    },
+    {
       "id": "alfresa-vitamedin-b25-can-discontinuation-202608",
       "maker": "アルフレッサ ファーマ",
       "title": "ビタメジン配合カプセルB25 一部包装の販売中止案内",

@@ -61,9 +61,16 @@ JUVELA_KEY = "2649805M1026"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 VITAMEDIN_B50_KEY = "3179110M1034"
+MYZER_CREAM_KEY = "2646725N1150"
+TANABE_P20575_KEYS = frozenset({
+    "2119004F1020", "2119004C1032", "2144008F3024", "2135001F1128",
+    "2149023F1030", "2149023F2037", "2149023F3033", "2149023F4030",
+    MYZER_CREAM_KEY, "1149031F1022", "4490022F3022", "6221001D1036",
+})
+PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | {VITAMEDIN_B50_KEY}
 PACKAGE_UPDATE_EVENTS = {
+    **dict.fromkeys(PRODUCT_DISCONTINUATION_OVERVIEW_KEYS, "discontinued"),
     "3179109M1074": "discontinued",   # ビタメジンB25の缶包装
-    VITAMEDIN_B50_KEY: "discontinued",
     "1214701R1050": "resumed",         # キシロカインポンプスプレー8％
     "6290005F1130": "limited",         # テルビナフィン125mg「サンド」
     "2190024F1040": "resumed",         # 沈降炭酸カルシウム「三和」
@@ -1635,7 +1642,8 @@ def package_overview_notice(key, matches, bulletins):
     package_scope = target["scope"] == "package" and not target.get("seller")
     seller_scope = (key in PACKAGE_OVERVIEW_SELLERS and target["scope"] == "seller_route_and_package"
                     and target.get("seller") == PACKAGE_OVERVIEW_SELLERS[key])
-    product_scope = key == VITAMEDIN_B50_KEY and target["scope"] == "product" and not target.get("seller")
+    product_scope = (key in PRODUCT_DISCONTINUATION_OVERVIEW_KEYS
+                     and target["scope"] == "product" and not target.get("seller"))
     if match["source_changed"] or not (package_scope or seller_scope or product_scope):
         return None
     pending = manufacturer_notice_needs_review(notice, bulletins)
@@ -1704,6 +1712,15 @@ def package_overview_content(key, match, display_name, status_label, official_re
         else:
             hint = "販売中止と対象包装"
             label = f'{notice["maker"]}の販売中止案内（PDF）'
+            if key == MYZER_CREAM_KEY:
+                rows = [
+                    f'<li><strong>{esc(p["package"])}</strong>　'
+                    f'<span style="white-space:nowrap">{esc(plan["timing"])}</span></li>'
+                    for p in target["packages"] for plan in p["supply"]["plans"]
+                    if plan["event"] == "stock_depletion"
+                ]
+                if rows:
+                    body += '<ul>' + "".join(rows) + '</ul>'
         heading = "メーカー案内　" + esc(hint)
         body += (f'<a class="source-link" data-dsn-event="official-source-open" '
                  f'href="{esc(notice["url"])}">{esc(label)}</a>')
