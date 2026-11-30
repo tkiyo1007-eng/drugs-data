@@ -72,7 +72,12 @@ TANABE_P20597_KEYS = frozenset({
     "1179020C1299", "1172014F1043", "1172014F2120", "1172014F3070",
     "1172014B1033", "1172014B2048", "1172014D1077",
 })
-PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS | {VITAMEDIN_B50_KEY}
+PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS | {
+    VITAMEDIN_B50_KEY,
+    "6428001F1039",  # スパトニン錠50mg
+    "3929003C1067",  # クレメジン細粒分包2g
+    "2332001X1084",  # 乾燥酵母エビオス
+}
 PACKAGE_UPDATE_EVENTS = {
     **dict.fromkeys(PRODUCT_DISCONTINUATION_OVERVIEW_KEYS, "discontinued"),
     "3179109M1074": "discontinued",   # ビタメジンB25の缶包装
@@ -1717,9 +1722,10 @@ def package_overview_content(key, match, display_name, status_label, official_re
         else:
             hint = "販売中止と対象包装"
             label = f'{notice["maker"]}の販売中止案内（PDF）'
-            if key in TANABE_P20597_KEYS:
+            if "製造販売中止予定" in notice["title"]:
                 hint = "製造販売中止予定と対象包装"
                 label = f'{notice["maker"]}の案内原文（PDF）'
+            if key in TANABE_P20597_KEYS:
                 if len(packages) > 1:
                     rows = []
                     for package in target["packages"]:

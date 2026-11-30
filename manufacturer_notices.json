@@ -2,6 +2,175 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "tanabe-spatonin-p20614-202607",
+      "maker": "田辺ファーマ",
+      "title": "スパトニン錠50mgの製造販売中止予定（P20614）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5715_P20614.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20614",
+      "announced_at": "2026-07",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "5e972b60f77fcc83e04d3f8b953d78e93fe8ac1b605936e200f34c81325bca3e",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "原文では諸般の事情により製造販売中止に向けた手続きを始めると案内しています。",
+      "targets": [
+        {
+          "yj_code": "6428001F1039",
+          "product_name": "スパトニン錠５０ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "田辺ファーマは製造販売中止の予定を案内しました。100錠（瓶・バラ）の在庫消尽は2026年12月頃の見込みです。",
+          "packages": [
+            {
+              "package": "100錠（瓶・バラ）",
+              "unified_product_code": "128-03249-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月頃"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内での経過措置期間は2026年11月から2027年3月末の予定です。",
+        "メーカーは、同じ適応の代替薬について了承を得られていないと記載しています。"
+      ]
+    },
+    {
+      "id": "tanabe-kremezin-granules-p20613-202607",
+      "maker": "田辺ファーマ",
+      "title": "クレメジン細粒分包2gの製造販売中止予定（P20613）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5714_P20613.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20613",
+      "announced_at": "2026-07",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "9841e0e40319d40cc4fdd435ce9cba2cc7f7b9270ece1850450ae155ccf7a3cc",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "原文では諸般の事情により製造販売中止に向けた手続きを始めると案内しています。",
+      "targets": [
+        {
+          "yj_code": "3929003C1067",
+          "product_name": "クレメジン細粒分包２ｇ",
+          "maker": "クレハ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "販売元の田辺ファーマは、クレハが製造販売するこの品目について、製造販売中止の予定を案内しました。84包の在庫消尽は2027年7月頃の見込みです。同じ案内では、クレメジン速崩錠500mgの販売を継続するとしています。",
+          "packages": [
+            {
+              "package": "84包",
+              "unified_product_code": "128-32208-4",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年7月頃"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5714_P20613.pdf",
+          "target_yj_codes": [
+            "3929003C1067"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "球形吸着炭細粒分包２ｇ「日医工」",
+              "yj_code": "3929003C1075",
+              "maker": "日医工"
+            }
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカー案内での経過措置期間は2027年4月から2028年3月末の予定です。"
+      ]
+    },
+    {
+      "id": "tanabe-ebios-p20602-202605",
+      "maker": "田辺ファーマ",
+      "title": "乾燥酵母エビオスの製造販売中止予定（P20602）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5703_P20602.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20602",
+      "announced_at": "2026-05",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "57871ec038308e8cb6ae01a6609dfc9eafb8e4d85d3b843114cde7b32beabc4f",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "原文では諸般の事情により製造販売中止に向けた手続きを始めると案内しています。",
+      "targets": [
+        {
+          "yj_code": "2332001X1084",
+          "product_name": "乾燥酵母エビオス",
+          "maker": "アサヒグループ食品",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "summary": "販売元の田辺ファーマは、アサヒグループ食品が製造販売するこの品目について、製造販売中止の予定を案内しました。500g缶の在庫消尽は2026年12月末頃の見込みです。",
+          "packages": [
+            {
+              "package": "500g缶",
+              "unified_product_code": "128-29740-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5703_P20602.pdf",
+          "target_yj_codes": [
+            "2332001X1084"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "ノイロビタン配合錠",
+              "yj_code": "3179106F1039",
+              "maker": "LTLファーマ"
+            }
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカー案内での経過措置期間は2026年12月から2027年3月末の予定です。"
+      ]
+    },
+    {
       "id": "tanabe-levotomin-p20615-202607",
       "maker": "田辺ファーマ",
       "title": "レボトミンの製造販売中止予定と錠剤の限定出荷解除（P20615）",
