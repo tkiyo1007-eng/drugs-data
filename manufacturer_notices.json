@@ -2,6 +2,241 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "tanabe-sales-discontinuation-p20629-202611",
+      "maker": "田辺ファーマ",
+      "title": "販売中止のご案内（P20629）",
+      "url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf",
+      "source_index_url": "https://medical.tanabe-pharma.com/di/info/discontinued/",
+      "source_document_code": "P20629",
+      "announced_at": "2026-11",
+      "verified_at": "2026-11-30",
+      "content_updated_at": "2026-11-30",
+      "sha256": "ca7e60f6c4b57eae0701c65b0c6e1a086393e33eb2b223563944d60ea006ae91",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。",
+      "targets": [
+        {
+          "yj_code": "2332001X1084",
+          "product_name": "乾燥酵母エビオス",
+          "maker": "アサヒグループ食品",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-ebios-p20602-202605",
+          "summary": "田辺ファーマは11月の案内で、500g缶の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。",
+          "packages": [
+            {
+              "package": "500g缶",
+              "unified_product_code": "128-29740-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G1046",
+          "product_name": "パズクロス点滴静注液３００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605",
+          "summary": "田辺ファーマは11月の案内で、100mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。",
+          "packages": [
+            {
+              "package": "100mL×10袋（プラスチック容器）",
+              "unified_product_code": "128-15147-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G2042",
+          "product_name": "パズクロス点滴静注液５００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605",
+          "summary": "田辺ファーマは11月の案内で、100mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。",
+          "packages": [
+            {
+              "package": "100mL×10袋（プラスチック容器）",
+              "unified_product_code": "128-19697-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6241401G3030",
+          "product_name": "パズクロス点滴静注液１０００ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605",
+          "summary": "田辺ファーマは11月の案内で、200mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。",
+          "packages": [
+            {
+              "package": "200mL×10袋（プラスチック容器）",
+              "unified_product_code": "128-31057-9",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1179020C1299",
+          "product_name": "ハロペリドール細粒１％「ヨシトミ」",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-manufacture-sales-end-p20597-202605",
+          "summary": "田辺ファーマは11月の案内で、100g（アルミ袋）の在庫消尽を2026年11月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。5月の案内では2026年12月末頃の見込みでした。",
+          "packages": [
+            {
+              "package": "100g（アルミ袋）",
+              "unified_product_code": "128-03404-8",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年11月末頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6428001F1039",
+          "product_name": "スパトニン錠５０ｍｇ",
+          "maker": "田辺ファーマ",
+          "scope": "product",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "tanabe-spatonin-p20614-202607",
+          "summary": "田辺ファーマは11月の案内で、100錠（瓶・バラ）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。",
+          "packages": [
+            {
+              "package": "100錠（瓶・バラ）",
+              "unified_product_code": "128-03249-5",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月末頃"
+                  }
+                ],
+                "note": "原文の薬価基準収載医薬品コードは6428001F1012、品目のYJコードは6428001F1039です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf",
+          "target_yj_codes": [
+            "2332001X1084"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "ノイロビタン配合錠",
+              "yj_code": "3179106F1039",
+              "maker": "LTLファーマ"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf",
+          "target_yj_codes": [
+            "6241401G1046"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "パシル点滴静注液３００ｍｇ",
+              "yj_code": "6241401G1020",
+              "maker": "富士フイルム富山化学"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf",
+          "target_yj_codes": [
+            "6241401G2042"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "パシル点滴静注液５００ｍｇ",
+              "yj_code": "6241401G2026",
+              "maker": "富士フイルム富山化学"
+            }
+          ]
+        },
+        {
+          "source_url": "https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf",
+          "target_yj_codes": [
+            "1179020C1299"
+          ],
+          "type": "田辺ファーマが原文に記載した代替品",
+          "products": [
+            {
+              "name": "セレネース細粒１％",
+              "yj_code": "1179020C1191",
+              "maker": "住友ファーマ"
+            }
+          ]
+        }
+      ],
+      "cautions": [
+        "経過措置期間の満了予定日は2027年3月31日です。"
+      ]
+    },
+    {
       "id": "tanabe-spatonin-p20614-202607",
       "maker": "田辺ファーマ",
       "title": "スパトニン錠50mgの製造販売中止予定（P20614）",
