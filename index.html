@@ -700,18 +700,19 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .watch-first-add-actions{width:100%}
   .watch-first-add button:first-child{flex:1}
 }
-/* お気に入りの変化通知（検索リストの上） */
+/* 監視リストの未確認の変更 */
 .fav-notice{padding:14px 16px;border-radius:16px;margin-bottom:14px;
   border:1px solid rgba(232,145,47,.3);background:rgba(255,250,240,.75)}
 .fav-notice-title{font-size:13px;font-weight:800;color:#B0500E;margin-bottom:10px}
 .fav-chg{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;width:100%;
+  overflow-wrap:anywhere;
   background:rgba(255,255,255,.75);border:1px solid rgba(90,107,148,.15);border-radius:12px;
   padding:9px 13px;margin-top:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);
   text-align:left;transition:.15s;
 }
 .fav-chg:hover{background:#fff}
-.fav-chg span{flex:none;font-size:11.5px;font-weight:800;color:#A03030}
+.fav-chg span{max-width:100%;font-size:11.5px;font-weight:800;color:#A03030}
 .fav-chg.ok span{color:#1B7A4C}
 /* 同成分・同剤形の関連品目（モーダル内） */
 .rel-title{font-size:13px;font-weight:800;color:var(--ink);margin:16px 0 8px}
@@ -5904,7 +5905,7 @@ document.getElementById("watchCopyBtn").addEventListener("click",async()=>{
 });
 document.getElementById("watchExportBtn").addEventListener("click",downloadWatchlistCsv);
 
-// 未確認の監視品目を検索リストの上にも表示
+// 監視リスト内に、まだ確認していない変更を表示
 const $favNotice = document.getElementById("favNotice");
 let renderedFavNoticeHTML = "";
 function renderFavNotice(){
