@@ -563,6 +563,10 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-packages strong{font-size:14px}
 .drug-packages small{margin:3px 0;color:var(--sub);font-size:11px;line-height:1.55}
 .drug-packages p{margin:4px 0 0;font-size:13px;line-height:1.65}
+.official-packages dl{display:grid;gap:2px;margin:5px 0;font-size:14px}
+.official-packages dl>div{display:flex;flex-wrap:wrap;gap:0 12px}
+.official-packages dt{font-weight:700}
+.official-packages dd{margin:0}
 .drug-card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
 .drug-detail-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--blue-deep);font-size:13px;font-weight:700;text-underline-offset:3px}
 .drug-detail-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
@@ -2619,6 +2623,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.01</div>
+      <div class="news-body"><span class="news-tag">包装別の出荷状況</span>デュファストン錠5mgの100錠・140錠の出荷状況を、検索結果と品目詳細で確認できます。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.01</div>
       <div class="news-body"><span class="news-tag">冬の検索画面</span>検索窓の下からモビコール、ユベラ軟膏、テラムロ、ジクトルを開けます。メーカー案内で対象包装を確認できた品目は、検索結果にも包装名を表示します。</div>
     </div>
     <div class="news-item">
@@ -2918,6 +2926,7 @@ html.season-autumn .autumn-sky{display:none}
     <p class="data-load-error" id="mStorageSaveError" role="alert" hidden></p>
     <h3 id="mTitle">品目詳細</h3>
     <p class="modal-maker" id="mMaker"></p>
+    <div id="mOfficialPackages"></div>
     <div id="mWinterOverview" class="snowlight-only"></div>
     <nav class="detail-shortcuts" id="mDetailShortcuts" aria-label="品目詳細内の移動" hidden>
       <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
@@ -3758,6 +3767,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         <span class="status-tag">${st.label}</span>
         <span class="drug-source">厚労省・品目全体${SOURCE_DATE ? `　${esc(SOURCE_DATE)}基準` : "　基準日未確認"}</span>
       </div>
+      ${officialPackageSupplyHtml(d)}
       ${supplyOutlookHtml(d)}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</div>
       ${d.d ? `<p class="drug-date drug-row-date">公表行更新 <span class="num">${esc(d.d)}${ago}</span></p>` : ""}
@@ -4023,6 +4033,20 @@ let detailCloseSearchSnapshot = null;
 const DETAIL_ORDER = ["規格","供給状況","理由","解除・解消見込み","出荷量状況","代替候補","一般名","製造メーカー","販売メーカー","薬効分類","薬価","経過措置期限","ステータス更新日","更新日","YJコード"];
 let SPECIFICATION_COMPARISON = null;
 let RELEASE_OUTLOOKS = null;
+let OFFICIAL_PACKAGE_SOURCE = null;
+function officialPackageSupplyHtml(item, detail = false){
+  if(item.yj !== "2478003F1031" || item.s !== "ok" || !LIVE || !SOURCE_DATE
+      || OFFICIAL_PACKAGE_SOURCE?.date !== SOURCE_DATE) return "";
+  const rawStatus = item.row?.[CSV_HEAD?.indexOf("供給状況")];
+  const note = OFFICIAL_PACKAGE_SOURCE.notes[item.yj];
+  // 厚労省原表の包装限定の例外と、電子添文22項の全2包装に一致する場合に限る。
+  if(rawStatus?.normalize("NFKC").trim() !== "1通常出荷" || typeof note !== "string"
+      || note.normalize("NFKC").replace(/\s/g, "") !== "100錠(PTP)包装のみ出荷停止") return "";
+  const sources = detail ? `<p><a href="${esc(OFFICIAL_PACKAGE_SOURCE.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚労省の原表</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/671450_2478003F1031_4_03#page=2" target="_blank" rel="noopener" data-dsn-event="official-source-open">電子添文「22. 包装」</a></p>` : "";
+  return `<div class="drug-packages official-packages"><strong>包装別の出荷状況</strong>
+    <dl><div><dt>PTP100錠</dt><dd>出荷停止</dd></div><div><dt>PTP140錠</dt><dd>通常出荷</dd></div></dl>
+    <small>厚労省原表　${esc(SOURCE_DATE)}基準</small>${sources}</div>`;
+}
 function releaseOutlooksReady(){
   return LIVE && !!SOURCE_DATE && RELEASE_OUTLOOKS?.date === SOURCE_DATE;
 }
@@ -4808,6 +4832,9 @@ function loadSupplementalData(){
             || typeof source.file !== "string" || !/^[^/\\]+\.xlsx$/i.test(source.file)
             || !url.pathname.startsWith("/content/") || pathName !== source.file
             || (fileDate && fileDate[1] !== source.excel_date.slice(2).replaceAll("-", ""))) throw new Error("source metadata mismatch");
+        const notes = source.package_supply_notes;
+        OFFICIAL_PACKAGE_SOURCE = notes && typeof notes === "object" && !Array.isArray(notes)
+          ? {date: source.excel_date, url: url.href, notes} : null;
         const periods = source.release_outlooks;
         if(periods && typeof periods === "object" && !Array.isArray(periods)){
           RELEASE_OUTLOOKS = {date: source.excel_date, periods};
@@ -6359,6 +6386,7 @@ function openDetail(d, opts={}){
   renderDetailExactTopics(d);
   syncModalFavorite(d);
   const pairs = detailPairs(d);
+  document.getElementById("mOfficialPackages").innerHTML = officialPackageSupplyHtml(d, true);
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
