@@ -1,7 +1,7 @@
 import datetime as dt
 import unittest
 
-from mhlw_supply_source import extract_release_outlooks, format_supply_row_date, supply_source_from_page
+from mhlw_supply_source import extract_package_supply_notes, extract_release_outlooks, format_supply_row_date, supply_source_from_page
 
 
 class MhlwSupplySourceTests(unittest.TestCase):
@@ -22,6 +22,23 @@ class MhlwSupplySourceTests(unittest.TestCase):
         for value, expected in cases:
             with self.subTest(value=value):
                 self.assertEqual(format_supply_row_date(value), expected)
+
+    def test_package_notes_retain_only_an_explicit_single_pack_stop_on_a_normal_row(self):
+        header = [""] * 20
+        header[15] = "⑯限定出荷の解除見込み／供給停止の解消見込み／販売中止品の在庫消尽時期"
+        row = [""] * 20
+        row[4], row[11] = "2478003F1031", "①通常出荷"
+        for note in ("100錠（PTP）包装のみ出荷停止", "１００錠（ＰＴＰ）包装のみ出荷停止。"):
+            row[15] = note
+            self.assertEqual({row[4]: note}, extract_package_supply_notes(header, [row]))
+        self.assertEqual({}, extract_package_supply_notes(header, [row, row]))
+        self.assertEqual({}, extract_package_supply_notes([""] * 20, [row]))
+        row[11] = "⑤供給停止"
+        self.assertEqual({}, extract_package_supply_notes(header, [row]))
+        row[11] = "①通常出荷"
+        for note in ("", None, "100錠（PTP）包装のみ出荷停止を解除", "全包装の出荷再開"):
+            row[15] = note
+            self.assertEqual({}, extract_package_supply_notes(header, [row]))
 
     def test_release_outlooks_follow_explicit_workbook_values_by_yj(self):
         header = [""] * 20

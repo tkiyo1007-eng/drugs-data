@@ -90,7 +90,7 @@ jobs:
           python3 - <<'EOF'
           import openpyxl, csv, json
           from scripts.check_supply_source_identity import require_unique_codes
-          from scripts.mhlw_supply_source import extract_release_outlooks, format_supply_row_date
+          from scripts.mhlw_supply_source import extract_package_supply_notes, extract_release_outlooks, format_supply_row_date
 
           def s(v): return str(v).strip() if v is not None else ""
 
@@ -150,6 +150,11 @@ jobs:
               "1190412A1021": ("ビエプチ点滴静注１００ｍｇ", "ルンドベックジャパン"),
               # https://www.abbvie.co.jp/press-release/2026-11-18-skyrizi-55mg-prefilled-syringe-launch.html
               "3999450G6020": ("スキリージ皮下注５５ｍｇシリンジ０．３７ｍＬ", "アッヴィ"),
+              # アレクシオンファーマのIF表紙（2製品の発売）、販売元とYJは新薬告示情報で照合。
+              # https://www.info.pmda.go.jp/go/interview/1/870056_6399437G2020_1_003_IF.pdf
+              # https://www.data-index.co.jp/news/244141/
+              "6399437G1023": ("クライジェファ皮下注３００ｍｇシリンジ", "アレクシオンファーマ"),
+              "6399437G2020": ("クライジェファ皮下注３００ｍｇオートインジェクター", "アレクシオンファーマ"),
           }
           for yj, x in xl.items():
               if yj in seen: continue
@@ -163,6 +168,7 @@ jobs:
           # 日付付き原表の記録と一緒に更新し、空欄・未定になったら以前の値を残さない。
           with open("mhlw_source.json", encoding="utf-8") as f:
               source = json.load(f)
+          source["package_supply_notes"] = extract_package_supply_notes(rows[hidx], data)
           source["release_outlooks"] = extract_release_outlooks(rows[hidx], data)
           with open("mhlw_source.json", "w", encoding="utf-8") as f:
               json.dump(source, f, ensure_ascii=False, indent=2)

@@ -1146,6 +1146,38 @@ class VerifiedManufacturerNoticeTests(unittest.TestCase):
         self.assertIn("現在の包装別の出荷状況は未確認", brief)
         self.assertLess(page.index(brief), page.index('id="manufacturerNoticesTitle"'))
 
+    def test_duphaston_packages_require_current_normal_status_and_exact_pack_note(self):
+        key = "2478003F1031"
+        row = dict(self.row(), 商品名="デュファストン錠５ｍｇ", YJコード=key, 供給状況="①通常出荷")
+        url = "https://www.mhlw.go.jp/content/10800000/261201iyakuhinkyoukyu.xlsx"
+        note = "100錠（PTP）包装のみ出荷停止"
+        source = {"url": url, "excel_date": "2026-12-01", "package_supply_notes": {key: note}}
+        version = {"version": 202612010930, "mhlw_excel_date": "2026-12-01"}
+
+        def render(meta, **changes):
+            return page_html(dict(row, **changes), key, "ok", "2026-12-01", [], {key},
+                             dataset_date="2026-12-01", version_metadata=version, mhlw_source=meta)
+
+        page = render(source)
+        section = re.search(r'<section class="stbox official-packages".*?</section>', page, re.S).group()
+        self.assertIn("PTP100錠（10錠×10）</dt><dd>出荷停止", section)
+        self.assertIn("PTP140錠（14錠×10）</dt><dd>通常出荷", section)
+        self.assertIn("電子添文「22. 包装」（PMDA）", section)
+        self.assertIn("2026-12-01", section)
+        self.assertIn(f'href="{url}"', section)
+        self.assertLess(page.index(section), page.index('id="itemFreshnessTitle"'))
+        self.assertIn("PTP100錠は出荷停止・140錠は通常出荷", re.search(r'<title>(.*?)</title>', page).group(1))
+        self.assertTrue(should_generate(row, key, set(), {}, {}, package_note=note))
+        self.assertFalse(should_generate(row, key, set(), {}, {}))
+        for omitted in (render(None), render(dict(source, package_supply_notes={})),
+                        render(dict(source, url="https://example.com/sheet.xlsx")),
+                        render(dict(source, excel_date="2026-11-30")), render(source, 供給状況="⑤供給停止")):
+            self.assertNotIn('id="officialPackagesTitle"', omitted)
+        changed = render(dict(source, package_supply_notes={key: "140錠（PTP）包装のみ出荷停止"}))
+        self.assertIn("140錠（PTP）包装のみ出荷停止", changed)
+        self.assertNotIn("PTP140錠（14錠×10）", changed)
+        self.assertNotIn("PTP140錠（14錠×10）", render(source, 商品名="別の品目"))
+
     def test_item_release_outlook_is_scoped_to_its_yj_and_matching_official_workbook(self):
         key = "2359110B1037"
         row = dict(self.row(), 商品名="モビコール配合内用剤ＬＤ", YJコード=key, 供給状況="②限定出荷（自社の事情）",

@@ -45,13 +45,41 @@ def release_outlook_is_expected(value):
     return bool(re.fullmatch(r"ア\.\s*あり", unicodedata.normalize("NFKC", str(value or "")).strip()))
 
 
-def extract_release_outlooks(header, rows):
-    """限定出荷の解除・供給停止の解消時期が明記された行をYJコードで保持する。"""
+def supply_note_column(header):
     columns = [index for index, name in enumerate(header)
                if "".join(unicodedata.normalize("NFKC", str(name or "")).split()) == RELEASE_OUTLOOK_COLUMN]
-    if len(columns) != 1:
+    return columns[0] if len(columns) == 1 else None
+
+
+def ptp_stop_note(value):
+    """単一のPTP包装に限った出荷停止を明記する場合だけ、原文を採用する。"""
+    if not isinstance(value, str):
+        return ""
+    compact = "".join(unicodedata.normalize("NFKC", value).split())
+    return value.strip() if re.fullmatch(r"[1-9][0-9]*錠\(PTP\)包装のみ出荷停止[。]?", compact) else ""
+
+
+def extract_package_supply_notes(header, rows):
+    column = supply_note_column(header)
+    if column is None:
         return {}
-    column = columns[0]
+    notes = {}
+    counts = Counter(str(row[4]).strip() for row in rows if len(row) > 4)
+    for row in rows:
+        if len(row) <= max(column, 11) or str(row[11]).strip() != "①通常出荷":
+            continue
+        key = str(row[4]).strip()
+        note = ptp_stop_note(row[column])
+        if note and counts[key] == 1 and re.fullmatch(r"[0-9A-Z]{12}", key):
+            notes[key] = note
+    return notes
+
+
+def extract_release_outlooks(header, rows):
+    """限定出荷の解除・供給停止の解消時期が明記された行をYJコードで保持する。"""
+    column = supply_note_column(header)
+    if column is None:
+        return {}
     identified_rows = [(str(row[4]).strip(), row) for row in rows if len(row) > 4]
     counts = Counter(key for key, _ in identified_rows)
     outlooks = {}
