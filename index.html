@@ -209,7 +209,7 @@ body{
 }
 
 /* 固定ナビに見出しが隠れないよう、すべてのページ内リンク先に共通の余白を確保する */
-section[id]{scroll-margin-top:90px}
+section[id],#watchDashboard{scroll-margin-top:90px}
 
 /* 外観は検索条件から独立し、このブラウザだけに保存する */
 .appearance-control{display:flex;justify-content:flex-end;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:14px 0 16px}
@@ -319,16 +319,6 @@ h1 .grad .nb{
   transition:.2s;
 }
 .btn-ghost:hover{background:rgba(255,255,255,.9);transform:translateY(-2px)}
-.watch-return{
-  min-height:44px;margin-top:12px;padding:9px 15px;border-radius:14px;
-  display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(176,48,48,.32);
-  color:#762525;background:#FFF0F0;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
-}
-.watch-return[hidden]{display:none}
-.watch-return strong{font-size:15px}
-.watch-return:hover{background:#FFE5E5}
-
-/* ヒーロー右: Supply Pulse カード */
 .hero-visual{position:relative}
 .pulse-card{
   padding:30px 30px 26px;border-radius:28px;position:relative;overflow:hidden;
@@ -710,18 +700,19 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .watch-first-add-actions{width:100%}
   .watch-first-add button:first-child{flex:1}
 }
-/* お気に入りの変化通知（検索リストの上） */
+/* 監視リストの未確認の変更 */
 .fav-notice{padding:14px 16px;border-radius:16px;margin-bottom:14px;
   border:1px solid rgba(232,145,47,.3);background:rgba(255,250,240,.75)}
 .fav-notice-title{font-size:13px;font-weight:800;color:#B0500E;margin-bottom:10px}
 .fav-chg{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;width:100%;
+  overflow-wrap:anywhere;
   background:rgba(255,255,255,.75);border:1px solid rgba(90,107,148,.15);border-radius:12px;
   padding:9px 13px;margin-top:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);
   text-align:left;transition:.15s;
 }
 .fav-chg:hover{background:#fff}
-.fav-chg span{flex:none;font-size:11.5px;font-weight:800;color:#A03030}
+.fav-chg span{max-width:100%;font-size:11.5px;font-weight:800;color:#A03030}
 .fav-chg.ok span{color:#1B7A4C}
 /* 同成分・同剤形の関連品目（モーダル内） */
 .rel-title{font-size:13px;font-weight:800;color:var(--ink);margin:16px 0 8px}
@@ -745,15 +736,6 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   color:var(--blue);background:rgba(79,128,244,.08);border:1px solid rgba(79,128,244,.35);transition:.15s;
 }
 .csv-btn:hover{background:rgba(79,128,244,.16)}
-.watch-tools{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  margin:2px 0 14px;padding:13px 15px;border-radius:15px;
-  color:var(--sub);background:rgba(79,128,244,.055);border:1px solid rgba(79,128,244,.18);
-}
-.watch-tools[hidden]{display:none}
-.watch-copy{font-size:11.5px;line-height:1.65;max-width:48em}
-.watch-copy strong{display:block;color:var(--ink);font-size:12.5px;margin-bottom:2px}
-.watch-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .watch-btn{
   flex:none;font:inherit;font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer;
   color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-deep));
@@ -762,7 +744,10 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .watch-btn:hover{transform:translateY(-1px)}
 .watch-btn:focus-visible{outline:2px solid var(--blue-mid);outline-offset:3px}
 .watch-btn:disabled{opacity:.5;cursor:wait;transform:none}
-.watch-result{width:100%;font-size:11.5px;color:var(--sub)}
+.watch-import .watch-btn{min-height:44px}
+.watch-import{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.watch-copy,.watch-result{margin-top:6px;font-size:12px;line-height:1.6;color:var(--sub)}
+.watch-result:empty{margin:0}
 .watch-result.ok{color:#1B7A4C}.watch-result.warn{color:#9F5E11}
 /* 自施設・自部署など任意の監視リスト。利用者の業種を限定せず、端末内だけで管理する */
 .watch-dashboard{
@@ -770,27 +755,16 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   background:linear-gradient(135deg,rgba(47,99,232,.11),rgba(95,212,244,.09));
   border:1px solid rgba(79,128,244,.25);box-shadow:var(--shadow-soft);
 }
-.watch-dashboard[hidden]{display:none}
+.watch-dashboard:not([open]){padding:0 16px;background:var(--card);box-shadow:none}
+.watch-dashboard>summary{min-height:44px;cursor:pointer;padding:10px 0;color:var(--ink);font-size:16px;font-weight:800}
+.watch-dashboard>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.watch-dashboard[open]>summary{margin-bottom:8px}
 .watch-dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
-.watch-dashboard-kicker{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--blue);margin-bottom:4px}
-.watch-dashboard h3{font-size:clamp(18px,2.6vw,24px);line-height:1.45;margin:0}
 .watch-dashboard-lede{font-size:12px;line-height:1.75;color:var(--sub);max-width:48em;margin-top:5px}
 .watch-dashboard-check{font-size:11.5px;color:var(--sub);white-space:nowrap;padding-top:4px}
-.watch-empty-start{
-  display:flex;align-items:center;justify-content:space-between;gap:18px;
-  margin-bottom:18px;padding:15px 16px;border-radius:16px;
-  background:rgba(255,255,255,.58);border:1px solid rgba(79,128,244,.2);
-}
+.watch-empty-start{margin-bottom:12px}
 .watch-empty-start[hidden],.watch-dashboard-grid[hidden],.watch-dashboard-actions[hidden]{display:none}
-.watch-empty-start summary{cursor:pointer;min-height:44px;padding:10px 4px;font-size:14px;font-weight:700;color:var(--blue-deep)}
-.watch-empty-start summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.watch-dashboard:has(.watch-empty-start:not([hidden])){padding:0 12px}
-.watch-dashboard:has(.watch-empty-start:not([hidden])) .watch-dashboard-head{display:none}
-.watch-dashboard .watch-empty-start:not([hidden]){display:block;padding:0;margin:0;border:0;background:transparent}
-.watch-empty-start[open] .watch-empty-start-actions{padding:0 0 12px}
 .watch-dashboard .watch-dashboard-status:empty{margin:0;min-height:0}
-.watch-empty-start-actions{display:flex;gap:8px;flex-wrap:wrap;flex:none}
-.watch-empty-start .watch-btn.secondary{color:var(--blue);background:rgba(255,255,255,.78);box-shadow:none}
 .watch-dashboard-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .watch-stat{padding:13px 14px;border-radius:15px;background:rgba(255,255,255,.7);border:1px solid rgba(90,107,148,.12)}
 .watch-stat span{display:block;font-size:10.5px;color:var(--sub);font-weight:700;margin-bottom:3px}
@@ -807,9 +781,6 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .watch-dashboard{padding:20px 17px}
   .watch-dashboard-head{display:block}
   .watch-dashboard-check{white-space:normal;margin-top:8px}
-  .watch-empty-start{align-items:stretch;flex-direction:column}
-  .watch-empty-start-actions{width:100%}
-  .watch-empty-start-actions .watch-btn{flex:1;min-height:44px}
   .watch-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .watch-dashboard-actions .watch-btn{flex:1;min-width:135px}
 }
@@ -1108,7 +1079,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 #trending{margin:20px 0 18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(79,128,244,.045)}
 #trending h3{margin:0;font-size:16px;color:var(--ink)}
 .trending-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:10px}
-.trending-list:not(.show-all) .trending-entry:nth-child(n+5){display:none}
+.trending-list:not(.show-all) .trending-entry:nth-child(n+7){display:none}
 .trending-toggle{min-height:44px;margin-top:8px;padding:8px 2px;border:0;background:transparent;color:var(--blue-deep);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .trending-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #trending nav,#trending > .topic-note{display:none}
@@ -1165,8 +1136,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .trending-hint{padding:0 10px 8px}
   .trending-names summary,.trending-reference{padding:10px;font-size:12px}
 }
-/* 最初の4製品は名前と詳細への入口に絞る。 */
-.trending-list:not(.show-all){grid-template-columns:repeat(4,minmax(0,1fr))}
+/* 先頭の6品目は、品目名と詳細へのリンクを表示する。 */
+.trending-list:not(.show-all){grid-template-columns:repeat(3,minmax(0,1fr))}
 .trending-list:not(.show-all) .trending-hint{display:none}
 @media(max-width:800px){.trending-list:not(.show-all){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.trending-list.show-all{grid-template-columns:1fr}}
@@ -1177,9 +1148,6 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
 .search-row .search-box{flex:1;min-width:0;margin:0}
 .search-row .search-results-jump{width:auto;flex:none;margin:0;padding:8px 12px}
-.search-recent-changes:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;width:fit-content;min-height:44px;margin:0 0 8px;color:var(--blue-deep);font-size:.875rem;font-weight:700;text-underline-offset:3px}
-.search-recent-changes span{color:var(--sub);font-size:.8125rem}
-.demo-shell:has(.search-recent-changes:not([hidden])) .pills{margin-bottom:6px}
 .result-options{margin-left:auto;max-width:100%}
 .result-options summary{display:none;cursor:pointer;color:var(--blue-deep);font-size:13px;font-weight:700;padding:10px 2px;min-height:44px}
 .has-search-term .result-options summary{display:list-item}
@@ -1435,8 +1403,6 @@ footer a:hover{color:var(--blue)}
   .mobile-quick-badge{border-color:#263766;background:#FF7A7A;color:#1B0E12}
   .btn-ghost{background:rgba(40,58,108,.6);border-color:rgba(143,180,255,.32);color:var(--ink)}
   .btn-ghost:hover{background:rgba(52,74,134,.75)}
-  .watch-return{color:#FFD4D4;background:#482737;border-color:rgba(255,122,122,.48)}
-  .watch-return:hover{background:#593044}
 
   /* 検索まわり */
   .search-box{background:rgba(18,29,60,.85);border-color:rgba(143,180,255,.25);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
@@ -1478,8 +1444,6 @@ footer a:hover{color:var(--blue)}
   .watch-first-add{background:rgba(79,208,140,.1);border-color:rgba(79,208,140,.36)}
   .watch-first-add-message strong{color:#78E1AA}
   .watch-first-add .secondary{color:#B8C4E0;border-color:rgba(126,152,214,.28)}
-  .watch-empty-start{background:rgba(38,55,102,.48);border-color:rgba(126,152,214,.22)}
-  .watch-empty-start .watch-btn.secondary{color:#BFD0F5;background:rgba(38,55,102,.72)}
   .watch-btn{color:#0B1226;background:linear-gradient(135deg,var(--blue-mid),var(--blue))}
   .watch-dashboard-actions .watch-btn.secondary{color:#BFD0F5;background:rgba(38,55,102,.72);border-color:rgba(126,152,214,.3)}
 
@@ -1698,6 +1662,7 @@ html.season-autumn .autumn-sky{display:none}
   <div class="nav-links">
     <a href="#daily-update">最新の変更</a>
     <a href="#topics">医薬品ニュース</a>
+    <a id="desktopWatchLink" href="#watchDashboard">監視</a>
     <a href="#news">サイトの更新情報</a>
     <a href="#features">特徴</a>
     <a href="#compare">公式情報との使い分け</a>
@@ -1776,9 +1741,6 @@ html.season-autumn .autumn-sky{display:none}
     <h1 tabindex="-1"><span class="snowlight-only">薬の供給状況を<br>調べる</span><span class="standard-heading"><span class="nb">医薬品の</span><br><span class="grad">出荷調整・<span class="supply-phrase">供給状況を</span><span class="nb">調べる</span></span></span></h1>
     <p class="lede">薬品名・成分名・メーカー名・YJコードから無料で検索。厚労省の供給区分と、メーカーの販売中止などの補足情報を分けて確認できます。</p>
     <p class="season-note"><svg width="14" height="14" viewBox="0 0 64 56" aria-hidden="true"><ellipse cx="32" cy="33" rx="30" ry="21" fill="#E07A1F"/><path d="M31 10c0-5 2-8 6-9l2 3c-3 1-4 3-4 6Z" fill="#3E7A3A"/></svg><svg width="15" height="15" viewBox="0 0 64 64" aria-hidden="true"><path d="M34 4 20 44h28Z" fill="#4E2AA8"/><path d="M34 4c4 6 9 9 16 10-6 2-11 1-16-4Z" fill="#4E2AA8"/><ellipse cx="32" cy="46" rx="28" ry="7" fill="#3A2180"/><rect x="21" y="36" width="24" height="5" rx="1" fill="#E8A13A"/></svg>10月限定のハロウィンデザインです</p>
-    <button class="watch-return" id="watchReturn" type="button" hidden>
-      <span>監視品目に未確認の変更</span><strong class="num" id="watchReturnCount">0件</strong><span>変更を見る</span>
-    </button>
     <div class="data-freshness-notice" id="offlineNotice" role="status" aria-live="polite" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.7 2.2 17.5A2 2 0 0 0 3.9 20h16.2a2 2 0 0 0 1.7-2.5L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg>
       <span>オフライン等のため、供給データまたは基準日に前回取得分を含みます。表示中データの基準日を確認できない場合があります。接続後に再読み込みしてください。</span>
@@ -1850,14 +1812,6 @@ html.season-autumn .autumn-sky{display:none}
       <button type="button" class="pill" data-f="watchChanged" id="pillWatchChanged" aria-pressed="false" style="display:none"></button>
       <button type="button" class="pill" data-f="watchDiscrepancy" id="pillWatchDiscrepancy" aria-pressed="false" style="display:none"></button>
     </div>
-    <div id="searchChanges">
-      <a class="search-recent-changes" id="searchRecentChanges" href="#daily-update">
-        最近の供給変更を見る<span id="searchRecentChangesSummary" hidden></span>
-      </a>
-      <a class="snowlight-only" id="searchChangeItem" hidden>
-        <strong></strong><small></small>
-      </a>
-    </div>
     <template id="searchContextHome"></template>
     <div id="searchContext">
     <a class="price-list-link" id="topPriceListLink" hidden>
@@ -1920,56 +1874,6 @@ html.season-autumn .autumn-sky{display:none}
       <p>この画面での取得日時は、公開ファイルを読み込んだ時刻です。情報提供元の更新日時や、最新情報であることを示すものではありません。</p>
     </details>
     </div>
-    <!-- 空検索では監視リストを先に案内する。検索語または絞り込みがある間は、
-         JSでこの2要素を結果の後ろへ移し、視覚順と読み上げ順を一致させる。 -->
-    <template id="watchPriorityHome"></template>
-    <section class="watch-dashboard" id="watchDashboard" aria-busy="true" aria-labelledby="watchDashboardTitle">
-      <div class="watch-dashboard-head">
-        <div>
-          <p class="watch-dashboard-kicker">MY WATCHLIST</p>
-          <h3 id="watchDashboardTitle">監視リストの変更をまとめて確認</h3>
-          <p class="watch-dashboard-lede" id="watchDashboardLede">採用品目や確認したい製品を、この端末だけで管理できます。★またはCSVで登録してください。</p>
-          <p class="watch-first-note" id="watchFirstNote" hidden>初回は直近30日間の変更を表示します。「確認済みにする」以降は、次に変わった品目だけが未確認になります。</p>
-        </div>
-        <p class="watch-dashboard-check" id="watchLastChecked">最終確認：未設定</p>
-      </div>
-      <details class="watch-empty-start" id="watchEmptyStart" hidden>
-        <summary>☆ 気になる薬を監視する</summary>
-        <div class="watch-empty-start-actions">
-          <button type="button" class="watch-btn" id="watchEmptySearch" data-dsn-event="search-cta-open">薬を検索して1品目追加</button>
-          <button type="button" class="watch-btn secondary" id="watchEmptyImport" disabled>CSVからまとめて追加</button>
-        </div>
-      </details>
-      <div class="watch-dashboard-grid" id="watchDashboardGrid" role="group" aria-label="監視リストの集計" hidden>
-        <div class="watch-stat"><span>監視中</span><strong class="num" id="watchCount">0</strong></div>
-        <div class="watch-stat"><span>未確認の変更</span><strong class="num" id="watchUnreadCount">0</strong></div>
-        <div class="watch-stat warn"><span>悪化</span><strong class="num" id="watchWorseCount">0</strong></div>
-        <div class="watch-stat ok"><span>改善</span><strong class="num" id="watchBetterCount">0</strong></div>
-        <div class="watch-stat discrepancy"><span>情報差異</span><strong class="num" id="watchDiscrepancyCount">0</strong></div>
-      </div>
-      <div class="watch-dashboard-actions" id="watchDashboardActions" hidden>
-        <button type="button" class="watch-btn" id="watchUnreadBtn" disabled>未確認の変更を見る</button>
-        <button type="button" class="watch-btn" id="watchDiscrepancyBtn" disabled>情報差異を見る</button>
-        <button type="button" class="watch-btn secondary" id="watchCheckedBtn" disabled>確認済みにする</button>
-        <button type="button" class="watch-btn secondary" id="watchShareBtn" disabled>変更を共有</button>
-        <button type="button" class="watch-btn secondary" id="watchCopyBtn" disabled>文章をコピー</button>
-        <button type="button" class="watch-btn secondary" id="watchExportBtn" disabled>監視リストを保存</button>
-        <button type="button" class="watch-btn secondary" id="watchRestoreBtn" disabled>CSVから追加・復元</button>
-        <button type="button" class="watch-btn secondary" id="watchInstallBtn" hidden>ホーム画面に追加</button>
-      </div>
-      <p class="watch-dashboard-status" id="watchDashboardStatus" role="status" aria-live="polite"></p>
-    </section>
-    <div class="watch-tools" hidden>
-      <div class="watch-copy">
-        <strong>採用品目・確認したい製品をまとめて監視</strong>
-        「商品名」または「YJコード」列を含むCSVから、監視リストへ一括登録できます。ファイル内容はこの端末内だけで照合し、外部へ送信しません。
-      </div>
-      <div class="watch-actions">
-        <button type="button" class="watch-btn" id="watchImportBtn" disabled>採用品目CSVを読み込む</button>
-        <input id="watchImportFile" type="file" accept=".csv,text/csv" hidden>
-      </div>
-      <p class="watch-result" id="watchImportResult" role="status" aria-live="polite"></p>
-    </div>
     <div class="result-bar">
       <p class="result-meta" id="meta" role="status" aria-live="polite"></p>
       <details class="result-options" id="resultOptions" open>
@@ -2000,12 +1904,47 @@ html.season-autumn .autumn-sky{display:none}
         <button type="button" class="secondary" id="watchFirstAddClose">閉じる</button>
       </div>
     </div>
-    <div class="fav-notice" id="favNotice" hidden></div>
     <p class="data-load-error" id="storageSaveError" role="alert" hidden></p>
     <div class="drug-list" id="list"></div>
     <button type="button" class="load-more" id="loadMore" hidden></button>
     <template id="searchContextBelowResults"></template>
-    <template id="watchPriorityResults"></template>
+    <details class="watch-dashboard" id="watchDashboard" aria-busy="true">
+      <summary id="watchDashboardTitle">監視リスト</summary>
+      <div class="watch-dashboard-head">
+        <div>
+          <p class="watch-dashboard-lede" id="watchDashboardLede">気になる品目は検索結果の★から登録できます。</p>
+          <p class="watch-first-note" id="watchFirstNote" hidden>初回は直近30日間の変更を表示します。「確認済みにする」を押すと、その後の変更を確認できます。</p>
+        </div>
+        <p class="watch-dashboard-check" id="watchLastChecked">最終確認：未設定</p>
+      </div>
+      <div class="watch-empty-start" id="watchEmptyStart" hidden>
+        <button type="button" class="watch-btn" id="watchEmptySearch" data-dsn-event="search-cta-open">薬を検索して追加</button>
+      </div>
+      <div class="watch-dashboard-grid" id="watchDashboardGrid" role="group" aria-label="監視リストの集計" hidden>
+        <div class="watch-stat"><span>監視中</span><strong class="num" id="watchCount">0</strong></div>
+        <div class="watch-stat"><span>未確認の変更</span><strong class="num" id="watchUnreadCount">0</strong></div>
+        <div class="watch-stat warn"><span>悪化</span><strong class="num" id="watchWorseCount">0</strong></div>
+        <div class="watch-stat ok"><span>改善</span><strong class="num" id="watchBetterCount">0</strong></div>
+        <div class="watch-stat discrepancy"><span>情報差異</span><strong class="num" id="watchDiscrepancyCount">0</strong></div>
+      </div>
+      <div class="watch-dashboard-actions" id="watchDashboardActions" hidden>
+        <button type="button" class="watch-btn" id="watchUnreadBtn" disabled>未確認の変更を見る</button>
+        <button type="button" class="watch-btn" id="watchDiscrepancyBtn" disabled>情報差異を見る</button>
+        <button type="button" class="watch-btn secondary" id="watchCheckedBtn" disabled>確認済みにする</button>
+        <button type="button" class="watch-btn secondary" id="watchShareBtn" disabled>変更を共有</button>
+        <button type="button" class="watch-btn secondary" id="watchCopyBtn" disabled>文章をコピー</button>
+        <button type="button" class="watch-btn secondary" id="watchExportBtn" disabled>監視リストを保存</button>
+        <button type="button" class="watch-btn secondary" id="watchInstallBtn" hidden>ホーム画面に追加</button>
+      </div>
+      <p class="watch-dashboard-status" id="watchDashboardStatus" role="status" aria-live="polite"></p>
+      <div class="fav-notice" id="favNotice" hidden></div>
+      <div class="watch-import">
+        <button type="button" class="watch-btn secondary" id="watchImportBtn" aria-describedby="watchImportHelp" disabled>CSVから追加・復元</button>
+        <input id="watchImportFile" type="file" accept=".csv,text/csv" hidden>
+        <p class="watch-copy" id="watchImportHelp">「商品名」か「YJコード」の列があるCSVを使えます。ファイルはこの端末内で照合します。</p>
+        <p class="watch-result" id="watchImportResult" role="status" aria-live="polite"></p>
+      </div>
+    </details>
     <p class="demo-note" id="demoNote">※ 厚生労働省公表の最新データを読み込んでいます。読み込み完了後、この画面で全品目を検索できます。</p>
   </div>
 </section>
@@ -2623,6 +2562,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.01</div>
+      <div class="news-body"><span class="news-tag">検索・監視</span>ケナコルトとヒルナミンを検索欄から開けるようにしました。最近の供給変更は「更新」、監視リストと採用品のCSV取込は「監視」から確認できます。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.01</div>
       <div class="news-body"><span class="news-tag">包装別の出荷状況</span>デュファストン錠5mgの100錠・140錠の出荷状況を、検索結果と品目詳細で確認できます。</div>
     </div>
     <div class="news-item">
@@ -3060,6 +3003,11 @@ function pageScrollBehavior(){
   const targets = links.map(link=>({link,target:document.getElementById(link.dataset.quickTarget)}))
     .filter(x=>x.target);
   if(!targets.length) return;
+  const watchPanel = document.getElementById("watchDashboard");
+  if(location.hash === "#watchDashboard") watchPanel.open = true;
+  document.getElementById("desktopWatchLink").addEventListener("click",event=>{
+    if(!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) watchPanel.open = true;
+  });
   let frame = 0, pendingTarget = null, pendingUntil = 0, jumpGeneration = 0;
   function setQuickLocation(current){
     for(const entry of targets){
@@ -3091,7 +3039,7 @@ function pageScrollBehavior(){
         current = search;
       }
     }
-    if(!current && watchRect && watchRect.top <= focusY && watchRect.bottom >= focusY) current = watch;
+    if(!current && watchPanel.open && watchRect && watchRect.top <= focusY && watchRect.bottom >= focusY) current = watch;
     let bestAbove = -Infinity, nearest = Infinity;
     if(!current){
       for(const entry of targets.filter(entry=>entry !== watch)){
@@ -3107,16 +3055,15 @@ function pageScrollBehavior(){
   }
   addEventListener("scroll",scheduleQuickNav,{passive:true});
   addEventListener("resize",scheduleQuickNav,{passive:true});
-  addEventListener("hashchange",()=>{
+  addEventListener("hashchange",event=>{
+    if(location.hash === "#watchDashboard") watchPanel.open = true;
+    else if(event.oldURL && new URL(event.oldURL).hash === "#watchDashboard") watchPanel.open = false;
     if(pendingTarget && pendingTarget.link.hash !== location.hash) pendingTarget = null;
     scheduleQuickNav();
   });
   document.querySelectorAll("[data-quick-target], [data-home-link]").forEach(link=>link.addEventListener("click",event=>{
     if(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if(link.dataset.quickTarget === "watchDashboard"){
-      const emptyStart = document.getElementById("watchEmptyStart");
-      if(!emptyStart.hidden) emptyStart.open = true;
-    }
+    watchPanel.open = link.dataset.quickTarget === "watchDashboard";
     const generation = ++jumpGeneration;
     const root = document.documentElement;
     if(link.hasAttribute("data-home-link")){
@@ -3390,8 +3337,6 @@ function setDataControlsEnabled(enabled){
   refreshReleaseOutlookPill(enabled);
   $pageSize.disabled = !enabled;
   if(!enabled) $watchImportBtn.disabled = true;
-  const emptyImport = document.getElementById("watchEmptyImport");
-  if(emptyImport) emptyImport.disabled = !enabled;
   if(enabled && pendingPrimarySearchFocus){
     requestAnimationFrame(()=>requestAnimationFrame(focusPrimarySearchInput));
   }
@@ -3422,14 +3367,12 @@ function syncSeasonalSearchHome(){
   winterHome = winter;
   const trending = document.getElementById("trending");
   const more = document.getElementById("trendingToggle");
-  const changes = document.getElementById("searchChanges");
   const priceList = document.getElementById("topPriceListLink");
   if(winter){
     document.getElementById("trendingHeading").after(more);
-    trending.after(changes, priceList);
+    trending.after(priceList);
   }else{
     document.getElementById("trendingList").after(more);
-    document.getElementById("searchContextHome").before(changes);
     document.getElementById("trendingSearchToggle").before(priceList);
   }
   $q.placeholder = winter ? "薬品名・成分名・メーカー名・YJコード" : searchInputHint;
@@ -3454,9 +3397,6 @@ document.getElementById("trendingSearchToggle").addEventListener("click", ()=>{
   syncTrendingSearchState();
 });
 const $watchDashboard = document.getElementById("watchDashboard");
-const $watchTools = document.querySelector(".watch-tools");
-const $watchPriorityHome = document.getElementById("watchPriorityHome");
-const $watchPriorityResults = document.getElementById("watchPriorityResults");
 
 // 空検索では監視リストを主要機能として先に案内し、検索語や絞り込みがある間は
 // 結果を直後に表示する。CSSのorderでは読み上げ順が変わらないため、DOM自体を移す。
@@ -3477,17 +3417,6 @@ function syncSearchPriority(){
     document.getElementById("resultOptions").open = !searching;
   }
   document.getElementById("demo").classList.toggle("has-search-term", searching);
-  const resultsFirst = searching || filter !== "all";
-  document.getElementById("searchRecentChanges").hidden = resultsFirst;
-  const anchor = resultsFirst ? $watchPriorityResults : $watchPriorityHome;
-  if(!anchor || !$watchDashboard || !$watchTools) return;
-  // すでに正しい位置ならDOMを触らない。再挿入すると、監視領域内のボタンを
-  // キーボードやVoiceOverで操作している利用者のフォーカスが失われる。
-  if(anchor.nextElementSibling === $watchDashboard
-      && $watchDashboard.nextElementSibling === $watchTools) return;
-  const parent = anchor.parentNode;
-  parent.insertBefore($watchDashboard, anchor.nextSibling);
-  parent.insertBefore($watchTools, $watchDashboard.nextSibling);
 }
 function focusSearchResultSummary(){
   $meta.setAttribute("tabindex", "-1");
@@ -5149,10 +5078,6 @@ function historyStatusMessage(){
   return message + source + (!historyHasSnapshot() && phase !== "ready" ? "未確認の変更件数は判定していません。" : "");
 }
 function renderDailyUpdate(items){
-  const shortcutSummary = document.getElementById("searchRecentChangesSummary");
-  shortcutSummary.hidden = true;
-  const preview = document.getElementById("searchChangeItem");
-  preview.hidden = true;
   DAILY_SHARE = null;
   $dailyUpdateView.disabled = true;
   $dailyUpdateShare.disabled = true;
@@ -5180,18 +5105,6 @@ function renderDailyUpdate(items){
   for(const x of changed) counts[mapStatus(latestChangeFor(x).to)]++;
   const [y,m,d] = LATEST_CHANGE_DATE.replaceAll("/","-").split("-");
   const dateLabel = `${y}年${Number(m)}月${Number(d)}日`;
-  if(historyCanConfirm() && changed.length){
-    shortcutSummary.textContent = `${Number(m)}月${Number(d)}日・${changed.length.toLocaleString()}品目`;
-    shortcutSummary.hidden = false;
-    const example = changed.reduce((first,item)=>first.n.localeCompare(item.n,"ja") <= 0 ? first : item);
-    const change = latestChangeFor(example);
-    const from = STATUS[mapPublishedStatus(change.from)].label;
-    const to = STATUS[mapPublishedStatus(change.to)].label;
-    preview.href = "#item=" + encodeURIComponent(itemKey(example));
-    preview.querySelector("strong").textContent = example.n;
-    preview.querySelector("small").textContent = from === to ? change.from + " → " + change.to : from + " → " + to;
-    preview.hidden = false;
-  }
   document.getElementById("dailyUpdateDate").textContent = `${cacheLabel}履歴の最新記録 ${dateLabel}`;
   document.getElementById("dailyUpdateTitle").textContent = changed.length
     ? `${changed.length.toLocaleString()}品目の供給状況の変更記録があります`
@@ -5216,7 +5129,7 @@ function canRestoreHistoryFocus(element){
 }
 function historyFocusFallback(previous){
   const id = previous?.closest("#daily-update") ? "dailyUpdateSummary"
-    : previous?.closest("#watchDashboard, #watchReturn, #favNotice") ? "watchDashboardLede" : "meta";
+    : previous?.closest("#watchDashboard, #favNotice") ? "watchDashboardLede" : "meta";
   const target = document.getElementById(id);
   target.setAttribute("tabindex","-1");
   return target;
@@ -5466,8 +5379,8 @@ function maybeShowWatchFirstAdd(beforeSize, added){
 $watchFirstAddOpen.addEventListener("click", ()=>{
   $watchFirstAdd.hidden = true;
   const title = document.getElementById("watchDashboardTitle");
+  $watchDashboard.open = true;
   $watchDashboard.scrollIntoView({behavior:pageScrollBehavior(), block:"start"});
-  title.setAttribute("tabindex", "-1");
   title.focus({preventScroll:true});
   dsnTrack("watchlist-dashboard-open");
 });
@@ -5573,7 +5486,7 @@ addEventListener("storage", event=>{
     try{ WATCH_STATE = readStoredWatchState(); }catch(e){ return; }
   }
   const previousActive = document.activeElement;
-  const watchFocus = previousActive?.closest("#watchDashboard, #watchReturn, #favNotice")
+  const watchFocus = previousActive?.closest("#watchDashboard, #favNotice")
     ? {element:previousActive,key:previousActive.closest(".fav-chg")?.dataset.key} : null;
   const resultFocus = captureSearchResultFocus(document.activeElement);
   if(favoritesChanged) FAVS = readStoredFavoriteKeys();
@@ -5625,20 +5538,14 @@ const $watchImportBtn = document.getElementById("watchImportBtn");
 const $watchImportFile = document.getElementById("watchImportFile");
 const $watchImportResult = document.getElementById("watchImportResult");
 const $watchDashboardStatus = document.getElementById("watchDashboardStatus");
-const $watchRestoreBtn = document.getElementById("watchRestoreBtn");
-const $watchEmptyImport = document.getElementById("watchEmptyImport");
 $watchImportBtn.addEventListener("click", ()=> $watchImportFile.click());
-if($watchRestoreBtn) $watchRestoreBtn.addEventListener("click", ()=> $watchImportFile.click());
-if($watchEmptyImport) $watchEmptyImport.addEventListener("click", ()=> $watchImportFile.click());
 
 async function importWatchFile(file){
   $watchImportResult.className = "watch-result";
-  $watchDashboardStatus.className = "watch-dashboard-status";
+  $watchDashboardStatus.textContent = "";
   if(file.size > 5 * 1024 * 1024){
     $watchImportResult.textContent = "5MBを超えるCSVは読み込めません。採用品目の列だけにして再度お試しください。";
     $watchImportResult.classList.add("warn");
-    $watchDashboardStatus.textContent = $watchImportResult.textContent;
-    $watchDashboardStatus.classList.add("warn");
     dsnTrack("watchlist-import-failed");
     return;
   }
@@ -5678,8 +5585,6 @@ async function importWatchFile(file){
     if(!foundKeys.size){
       $watchImportResult.textContent = `照合できる品目がありませんでした（未照合 ${unmatched.toLocaleString()}件、YJコードが必要な同名品目 ${ambiguous.toLocaleString()}件）。`;
       $watchImportResult.classList.add("warn");
-      $watchDashboardStatus.textContent = $watchImportResult.textContent;
-      $watchDashboardStatus.classList.add("warn");
       dsnTrack("watchlist-import-failed");
     }else{
       // 別タブの未処理の追加・解除を保持し、読み取れない保存値は上書きしない。
@@ -5689,8 +5594,6 @@ async function importWatchFile(file){
         showStorageSaveError("favorites", message);
         $watchImportResult.textContent = message;
         $watchImportResult.classList.add("warn");
-        $watchDashboardStatus.textContent = message;
-        $watchDashboardStatus.classList.add("warn");
         dsnTrack("watchlist-import-failed");
         return;
       }
@@ -5703,8 +5606,6 @@ async function importWatchFile(file){
         showStorageSaveError("favorites", FAVORITES_SAVE_ERROR);
         $watchImportResult.textContent = FAVORITES_SAVE_ERROR;
         $watchImportResult.classList.add("warn");
-        $watchDashboardStatus.textContent = FAVORITES_SAVE_ERROR;
-        $watchDashboardStatus.classList.add("warn");
         dsnTrack("watchlist-import-failed");
         return;
       }
@@ -5721,8 +5622,6 @@ async function importWatchFile(file){
         ((unmatched || ambiguous) ? `（未照合 ${unmatched.toLocaleString()}件、YJコードが必要な同名品目 ${ambiguous.toLocaleString()}件）` : "") +
         "。CSVの内容は外部へ送信していません。";
       $watchImportResult.classList.add((unmatched || ambiguous) ? "warn" : "ok");
-      $watchDashboardStatus.textContent = $watchImportResult.textContent;
-      $watchDashboardStatus.classList.add((unmatched || ambiguous) ? "warn" : "ok");
       dsnTrack("watchlist-import-success");
       focusSearchResultSummary();
       document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
@@ -5730,8 +5629,6 @@ async function importWatchFile(file){
   }catch(e){
     $watchImportResult.textContent = `読み込めませんでした：${e.message || "CSV形式をご確認ください"}`;
     $watchImportResult.classList.add("warn");
-    $watchDashboardStatus.textContent = $watchImportResult.textContent;
-    $watchDashboardStatus.classList.add("warn");
     dsnTrack("watchlist-import-failed");
   }
 }
@@ -5813,10 +5710,8 @@ function renderWatchDashboard(){
   const empty = FAVS.size === 0;
   const emptyStart = document.getElementById("watchEmptyStart");
   emptyStart.hidden = !empty;
-  if(!empty) emptyStart.open = false;
   document.getElementById("watchDashboardGrid").hidden = empty;
   document.getElementById("watchDashboardActions").hidden = empty;
-  $watchTools.hidden = empty;
   document.getElementById("watchCount").textContent = FAVS.size.toLocaleString();
   const historyCount = (id,count)=>{
     const element = document.getElementById(id);
@@ -5837,12 +5732,8 @@ function renderWatchDashboard(){
   document.getElementById("watchLastChecked").textContent = `最終確認：${formatCheckedAt(WATCH_STATE.lastCheckedAt)}`;
   document.getElementById("watchFirstNote").hidden = !!WATCH_STATE.lastCheckedChangeDate || !FAVS.size;
   const hasItems = LIVE && FAVS.size > 0, hasUnread = WATCH_UNREAD.length > 0;
-  const watchReturn = document.getElementById("watchReturn");
-  const watchReturnCount = document.getElementById("watchReturnCount");
   const mobileWatchLink = document.getElementById("mobileWatchLink");
   const mobileWatchBadge = document.getElementById("mobileWatchBadge");
-  watchReturn.hidden = !hasUnread || !historyConfirmed;
-  watchReturnCount.textContent = `${WATCH_UNREAD.length.toLocaleString()}件`;
   mobileWatchBadge.hidden = !hasUnread || !historyConfirmed;
   mobileWatchBadge.textContent = WATCH_UNREAD.length > 99 ? "99+" : String(WATCH_UNREAD.length);
   mobileWatchLink.setAttribute("aria-label", !historyConfirmed ? "監視、最新の変更件数は未確認" : hasUnread
@@ -5855,20 +5746,19 @@ function renderWatchDashboard(){
   document.getElementById("watchShareBtn").disabled = !hasUnread || !historyConfirmed;
   document.getElementById("watchCopyBtn").disabled = !hasUnread || !historyConfirmed;
   document.getElementById("watchExportBtn").disabled = !hasItems;
-  document.getElementById("watchRestoreBtn").disabled = !LIVE;
   document.getElementById("watchDashboardLede").textContent = !historyConfirmed && LIVE
     ? historyStatusMessage() + "保存済みの監視リストと確認済み状態は変更していません。"
     : !supplementalConfirmed && LIVE
     ? "厚労省の供給区分は表示中です。メーカー補足情報は確認中または取得不完全のため、情報差異の件数は判定していません。"
     : !FAVS.size
-    ? "採用品目や確認したい製品を、この端末だけで管理できます。★またはCSVで登録してください。"
+    ? "気になる品目は検索結果の★から登録できます。"
     : hasUnread || hasDiscrepancy
       ? [
           hasUnread ? `前回の確認後に${WATCH_UNREAD.length.toLocaleString()}品目が変わりました。` : "",
           hasDiscrepancy ? `${WATCH_DISCREPANCY_KEYS.size.toLocaleString()}品目で、厚労省区分とより新しいメーカー公式案内に差異があります。` : "",
           hasUnread ? "内容を確認してから「確認済みにする」を押してください。" : "",
         ].filter(Boolean).join("")
-      : "取得した履歴では、前回の確認後の供給区分の変更記録はありません。履歴全体の確認済み日は取得できません。監視リストはこの端末内だけに保存されています。";
+      : "取得した履歴では、前回の確認後に供給区分が変わった品目はありません。";
   const pill = document.getElementById("pillWatchChanged");
   if(hasUnread){ pill.textContent = `${historyConfirmed ? "未確認の変更" : "前回取得分の変更"} ${WATCH_UNREAD.length}`; pill.style.display = ""; }
   else{
@@ -5996,14 +5886,11 @@ function downloadWatchlistCsv(){
 function openWatchUnreadChanges(){
   if(!WATCH_UNREAD.length) return;
   setFilter("watchChanged");
-  // ダッシュボードを結果の後ろへ移す操作なので、失われたボタン位置ではなく
-  // 新しい結果件数へ明示的にフォーカスを移して読み上げを継続する。
   focusSearchResultSummary();
   document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
   dsnTrack("watchlist-dashboard-open");
 }
 document.getElementById("watchUnreadBtn").addEventListener("click",openWatchUnreadChanges);
-document.getElementById("watchReturn").addEventListener("click",openWatchUnreadChanges);
 document.getElementById("watchDiscrepancyBtn").addEventListener("click",()=>{
   setFilter("watchDiscrepancy");
   focusSearchResultSummary();
@@ -6018,7 +5905,7 @@ document.getElementById("watchCopyBtn").addEventListener("click",async()=>{
 });
 document.getElementById("watchExportBtn").addEventListener("click",downloadWatchlistCsv);
 
-// 未確認の監視品目を検索リストの上にも表示
+// 監視リスト内に、まだ確認していない変更を表示
 const $favNotice = document.getElementById("favNotice");
 let renderedFavNoticeHTML = "";
 function renderFavNotice(){
@@ -7017,11 +6904,8 @@ let TRENDING = [
   {slug:"caduet-3",label:"カデュエット配合錠３番",q:"カデュエット配合錠3番"},
   {slug:"caduet-4",label:"カデュエット配合錠４番",q:"カデュエット配合錠4番"},
   {slug:"meno-aid-combi-patch",label:"メノエイドコンビパッチ",q:"メノエイドコンビパッチ"},
-  {slug:"kenacort-a-injection",label:"ケナコルト－Ａ注",q:"ケナコルト"},
   {slug:"arotinolol-tablets",label:"アロチノロール塩酸塩錠",q:"アロチノロール塩酸塩錠"},
-  {slug:"juvela-ointment",label:"ユベラ軟膏",q:"ユベラ軟膏"},
   {slug:"lulicon-cream",label:"ルリコンクリーム１％",q:"ルリコンクリーム"},
-  {slug:"zictor-tape-75mg",label:"ジクトルテープ７５ｍｇ",q:"ジクトルテープ"},
   {slug:"concerta-tablets",label:"コンサータ錠",q:"コンサータ錠"},
   {slug:"nauzelin-od-tablets",label:"ナウゼリンＯＤ錠",q:"ナウゼリンOD錠"},
   {slug:"mounjaro-injection",label:"マンジャロ皮下注",q:"マンジャロ皮下注"},
@@ -7083,8 +6967,13 @@ function renderTrending(){
     ["teramuro", TERAMURO_PRODUCT_PAGE],
     ["juvela-ointment", "products/juvela-ointment.html"],
     ["zictor-tape-75mg", "products/zictor-tape-75mg.html"],
+    ["kenacort-a-injection", "products/kenacort-a-injection.html"],
+    ["hilnamin", "products/hilnamin.html"],
   ]);
-  const shortLabels = {movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ", "zictor-tape-75mg":"ジクトル"};
+  const shortLabels = {
+    movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ",
+    "zictor-tape-75mg":"ジクトル", "kenacort-a-injection":"ケナコルト", hilnamin:"ヒルナミン",
+  };
   const details = {
     'juvela-ointment':'2649805M1026',
     'zictor-tape-75mg':'1147700S1028',
@@ -7099,6 +6988,9 @@ function renderTrending(){
     "gentacin-ointment", "mounjaro-injection", "loxoprofen-sodium-tape", "celecox-tablets", "concerta-tablets", "lulicon-cream"]);
   // Webの入口だけを製品群へまとめる。共通データや規格別の既存URLは変更しない。
   const webEntries = [
+    {slug:"kenacort-a-injection",label:"ケナコルト－Ａ注",q:"ケナコルト"},
+    {slug:"zictor-tape-75mg",label:"ジクトルテープ７５ｍｇ",q:"ジクトルテープ"},
+    {slug:"juvela-ointment",label:"ユベラ軟膏",q:"ユベラ軟膏"},
     {slug:"movicol",label:"モビコール配合内用剤ＬＤ・ＨＤ",q:"モビコール"},
     {slug:"hilnamin",label:"ヒルナミン",q:"ヒルナミン"},
     {slug:"amaluet",label:"アマルエット配合錠１番〜４番",q:"アマルエット配合錠"},
@@ -7117,8 +7009,8 @@ function renderTrending(){
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
   const featuredFirst = ["movicol", "juvela-ointment", "teramuro", "zictor-tape-75mg",
-    "kenacort-a-injection", "daiphen", "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
-    "hilnamin", "antebate-lotion", "micardis", "amaluet"];
+    "kenacort-a-injection", "hilnamin", "daiphen", "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
+    "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
     const aIndex=featuredFirst.indexOf(a.slug), bIndex=featuredFirst.indexOf(b.slug);
     return (aIndex<0 ? featuredFirst.length : aIndex) - (bIndex<0 ? featuredFirst.length : bIndex);
