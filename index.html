@@ -4046,11 +4046,7 @@ function refreshReleaseOutlookPill(enabled = true, count){
   return ready;
 }
 function supplyOutlookHtml(item){
-  if(item.s !== "limited" && item.s !== "stopped") return "";
-  const raw = item.row && CSV_HEAD ? String(item.row[CSV_HEAD.indexOf("代替候補")] || "") : "";
-  const fields = displayDetailFields("代替候補", raw);
-  const code = fields.find(([label])=>label === "解除・解消見込み")?.[1].match(/^([アイウ])[.．]/)?.[1];
-  const outlook = releaseOutlookFor(item) || ({ア:"あり",イ:"なし",ウ:"未定"})[code];
+  const outlook = releaseOutlookFor(item);
   if(!outlook) return "";
   const label = item.s === "limited" ? "解除見込み" : "解消見込み";
   return `<p class="drug-outlook">品目全体の${label}　<strong>${esc(outlook)}</strong></p>`;

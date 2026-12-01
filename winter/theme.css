@@ -145,6 +145,17 @@ html.season-winter[data-winter-appearance="dark"] {
 .season-winter .search-box input { min-height: 44px; }
 .season-winter .search-box input::placeholder { color: var(--winter-sub); }
 .season-winter .search-box svg { color: var(--winter-link); }
+.season-winter #pinnedAlertsTitle { color: #872e35; }
+.season-winter .pinned-item > .topic-tag {
+  color: var(--winter-link);
+  background: var(--winter-paper);
+  border-color: var(--winter-edge);
+}
+.season-winter .pinned-item > .topic-tag.warn { color: #724207; background: #fff1cf; }
+.season-winter .pinned-item > .topic-tag.alert { color: #872e35; background: #ffe7e5; }
+.season-winter[data-color-scheme="dark"] #pinnedAlertsTitle { color: #ffd1cf; }
+.season-winter[data-color-scheme="dark"] .pinned-item > .topic-tag.warn { color: #ffe1a1; background: #48381e; }
+.season-winter[data-color-scheme="dark"] .pinned-item > .topic-tag.alert { color: #ffd1cf; background: #532a30; }
 .season-winter #trending:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
@@ -210,6 +221,8 @@ html.season-winter[data-winter-appearance="dark"] {
 .season-winter #searchChangeItem small { color: var(--winter-sub); }
 .season-winter #searchChangeItem:hover strong { text-decoration: underline; }
 .season-winter #searchChangeItem::after { position: absolute; right: 4px; top: 13px; }
+.season-winter #topPriceListLink .topic-tag, .season-winter #demo .csv-btn { color: var(--winter-link); }
+.season-winter #demo .pill[data-f="outlook"]:disabled { opacity: 1; color: var(--winter-sub); }
 .season-winter .has-search-term .result-bar {
   margin: 9px 0 11px;
   border-bottom: 1px solid var(--winter-edge);
@@ -272,6 +285,8 @@ html.season-winter[data-winter-appearance="dark"] {
 }
 .season-winter #mDataProvenance h4 { font-size: 1rem; }
 .season-winter .modal .package-supply { background: var(--winter-paper); border-color: var(--winter-edge); }
+.season-winter .modal #mDelist { background: #fff0cf; color: #754109; border-color: #b78a49; }
+.season-winter[data-color-scheme="dark"] .modal #mDelist { background: #48381e; color: #ffe1a1; border-color: #987641; }
 .season-winter #mWinterOverview:not(:empty) { display: grid; gap: 10px; margin-bottom: 12px; }
 .season-winter #mWinterOverview > * {
   border: 1px solid var(--winter-edge);
