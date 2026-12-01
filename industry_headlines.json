@@ -3,8 +3,8 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-01T13:39:03+09:00",
-  "last_success_at": "2026-12-01T13:39:03+09:00",
+  "checked_at": "2026-12-01T21:06:41+09:00",
+  "last_success_at": "2026-12-01T21:06:41+09:00",
   "items": [
     {
       "title": "日薬 岩月会長「薬局の集約化なじまず」‐財政審建議に反論",
@@ -15,18 +15,6 @@
     {
       "title": "【PMDA】製造現場の配置形骸化‐無菌試験不適合事例で",
       "url": "https://www.yakuji.co.jp/entry142290.html",
-      "date": "2026-12-01",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【神奈川県薬】診療所が薬局に購入依頼‐「モーラステープ売って」",
-      "url": "https://www.yakuji.co.jp/entry142288.html",
-      "date": "2026-12-01",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【日本新薬】筋ジス薬、米承認至らず‐主要項目未達とFDA判断",
-      "url": "https://www.yakuji.co.jp/entry142284.html",
       "date": "2026-12-01",
       "tag": "業界ニュース"
     }
