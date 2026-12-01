@@ -5469,12 +5469,12 @@ function keepPillInView(active){
   if(selected.left < bounds.left) group.scrollLeft += selected.left - bounds.left;
   else if(selected.right > bounds.right) group.scrollLeft += selected.right - bounds.right;
 }
-function setFilter(f, {historyOrder=true, visibleLimit=PAGE_SIZE} = {}){
+function setFilter(f, {historyOrder=true, visibleLimit=PAGE_SIZE, updateHash=true} = {}){
   filter = f;
   setActivePill(f);
   visibleCount = visibleLimit;
   if(historyOrder) applyPendingHistoryOrder();
-  render(true);
+  render(updateHash);
 }
 // 「★ 監視中」ピル: 登録が1件以上あるときだけ表示（件数付き）
 function updateFavPill(){
@@ -5484,7 +5484,7 @@ function updateFavPill(){
     $pf.style.display = "";
   }else{
     $pf.style.display = "none";
-    if(filter === "fav") setFilter("all", {historyOrder:false});
+    if(filter === "fav") setFilter("all", {historyOrder:false,updateHash:location.hash !== "#watchDashboard"});
   }
 }
 function captureSearchResultFocus(element){
@@ -5768,6 +5768,7 @@ function renderWatchDashboard(){
       ? ITEMS.filter(item=>isFav(item) && discrepancyFor(item)).map(item=>itemKey(item)) : []
   );
   const hasItems = LIVE && FAVS.size > 0, hasUnread = WATCH_UNREAD.length > 0;
+  document.getElementById("watchDataSource").hidden = !hasItems || document.getElementById("offlineNotice").hidden;
   const canAcknowledge = hasUnread && historyConfirmed;
   document.getElementById("watchRegisteredCount").textContent = FAVS.size ? FAVS.size.toLocaleString() + "品目" : "";
   const checked = document.getElementById("watchLastChecked");
@@ -5860,7 +5861,7 @@ function markWatchChangesChecked(){
   }
   clearStorageSaveError("checkpoint");
   renderWatchDashboard(); renderFavNotice();
-  if(filter === "watchChanged" && location.hash !== "#watchDashboard") setFilter(FAVS.size ? "fav" : "all"); else render();
+  if(filter === "watchChanged") setFilter(FAVS.size ? "fav" : "all",{updateHash:location.hash !== "#watchDashboard"}); else render();
   $watchDashboardStatus.textContent = "現在の変更を確認済みにしました";
   $watchDashboardStatus.className = "watch-dashboard-status ok";
   $watchDashboardStatus.setAttribute("tabindex", "-1");
@@ -7985,7 +7986,7 @@ function responseUsesCachedData(response){
 }
 function showCachedDataNotice(){
   document.getElementById("offlineNotice").hidden = false;
-  document.getElementById("watchDataSource").hidden = false;
+  document.getElementById("watchDataSource").hidden = document.getElementById("favNotice").hidden;
 }
 function datasetDateFromVersion(version, csvCached=false, versionCached=false){
   // 個別に保存されるCSVとversionのキャッシュが、同じ更新時点とは確認できない。
