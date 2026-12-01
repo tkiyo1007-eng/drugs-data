@@ -35,7 +35,7 @@ from urllib.parse import quote, urlsplit
 
 import item_share_cards
 import limited_item_page
-from mhlw_supply_source import release_outlook_is_expected, workbook_url
+from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from source_specification import load_comparison
 
 SITE_ROOT = "https://kyokyu-navi.jp/"
@@ -58,6 +58,7 @@ PACKAGE_LANDING_KEYS = frozenset({
     "1139003C1044", "1139003C2040", "2325401A1020", "2325401A2027", "2649805M1026",
 })
 JUVELA_KEY = "2649805M1026"
+DUPHASTON_KEY = "2478003F1031"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 VITAMEDIN_B50_KEY = "3179110M1034"
@@ -1170,6 +1171,37 @@ def item_workbook_url(excel_date, mhlw_source):
         return ""
 
 
+def official_package_note(row, key, excel_date, mhlw_source):
+    notes = mhlw_source.get("package_supply_notes") if isinstance(mhlw_source, dict) else None
+    if (not isinstance(notes, dict) or key not in notes or (row.get("供給状況") or "").strip() != "①通常出荷"
+            or not item_workbook_url(excel_date, mhlw_source)):
+        return ""
+    return ptp_stop_note(notes[key])
+
+
+def official_package_brief(row, key, note, excel_date, url):
+    # 電子添文に掲載された両包装に対応するときだけ、もう一方の通常出荷も表示する。
+    if (key == DUPHASTON_KEY and normalized_text(row.get("商品名")) == "デュファストン錠5mg"
+            and normalized_text(note).rstrip("。") == "100錠(ptp)包装のみ出荷停止"):
+        hint = "PTP100錠は出荷停止・140錠は通常出荷"
+        details = ('<dl class="package-status-list">'
+                   '<div><dt>PTP100錠（10錠×10）</dt><dd>出荷停止</dd></div>'
+                   '<div><dt>PTP140錠（14錠×10）</dt><dd>通常出荷</dd></div></dl>'
+                   '<p>厚労省の品目区分と「100錠（PTP）包装のみ出荷停止」の注記を、電子添文の2包装と照合しています。</p>')
+        pmda = ('　<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/671450_2478003F1031_4_03#page=2" '
+                'data-dsn-event="official-source-open">電子添文「22. 包装」（PMDA）</a>')
+    else:
+        hint = note
+        details = f'<p>{esc(note)}</p>'
+        pmda = ""
+    section = (f'<section class="stbox official-packages" aria-labelledby="officialPackagesTitle">'
+               f'<h2 id="officialPackagesTitle">包装別の出荷状況</h2>{details}'
+               f'<p><small>厚労省原表 <time>{esc(excel_date)}</time> 時点　'
+               f'<a href="{esc(url)}" data-dsn-event="official-source-open">厚労省原表（Excel）</a>'
+               f'{pmda}</small></p></section>')
+    return hint, section
+
+
 def official_item_outlook(row, key, release, excel_date, mhlw_source):
     if (strict_status(row.get("供給状況")) not in {"limited", "stopped"}
             or not release_outlook_is_expected(release)):
@@ -2150,13 +2182,14 @@ def discrepancy_matches(row: dict, item: dict = None) -> bool:
 
 def should_generate(row: dict, key: str, existing: set[str],
                     lifecycle_products: dict, discrepancy_products: dict,
-                    recent_recovery_keys: set = frozenset(), manufacturer_notices=()) -> bool:
+                    recent_recovery_keys: set = frozenset(), manufacturer_notices=(), package_note="") -> bool:
     return (map_status(row.get("供給状況") or "") != "ok"
             or is_delist(row)
             or supplemental_matches(row, lifecycle_products.get(key))
             or discrepancy_matches(row, discrepancy_products.get(key))
             or bool(matching_manufacturer_notices(row, manufacturer_notices))
             or key in recent_recovery_keys
+            or bool(package_note)
             or key in existing)
 
 
@@ -2369,6 +2402,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.extend(topic["date"] for topic in related_topics if topic.get("date"))
     if item_key(row) in PACKAGE_LANDING_KEYS:
         dates.append(PACKAGE_LANDING_UPDATED_AT)
+    if item_key(row) == DUPHASTON_KEY:
+        dates.append("2026-12-01")  # 原表の包装別注記と電子添文を照合して個別ページを公開
     if item_key(row) in PACKAGE_OVERVIEW_KEYS:
         dates.append("2026-11-21")  # 包装別の案内を品目ページの冒頭へ
     if item_key(row) in LIMITED_REASON_KEYS | BONZOL_KEYS | {ZICTOR_KEY, ZESTAC_KEY}:
@@ -2855,6 +2890,14 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                     "案内日・原文確認日と、厚労省原表の基準日を掲載。")
             package_jump = ('<p><a href="#manufacturerNoticesTitle">'
                             '包装別の出荷対応・予定とメーカー原文を見る</a></p>')
+    excel_date = mhlw_excel_date(version_metadata, dataset_date)
+    mhlw_package = official_package_note(row, key, excel_date, mhlw_source)
+    official_package_section = ""
+    if mhlw_package:
+        package_hint, official_package_section = official_package_brief(
+            row, key, mhlw_package, excel_date, item_workbook_url(excel_date, mhlw_source))
+        hint = package_hint
+        desc = f"{search_name}。{package_hint}。品目全体は厚労省の「通常出荷」。厚労省原表の基準日：{excel_date}。"
     title = page_title(name, st["label"], supplements, search_qualifier, hint, priority)
     if priority:
         desc = (f"{search_name}。{priority_description}。厚労省の公表区分は「{st['label']}」。"
@@ -3045,7 +3088,6 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
     quick_answers = quick_answers_html(row, status, display_name)
-    excel_date = mhlw_excel_date(version_metadata, dataset_date)
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins)
@@ -3253,6 +3295,13 @@ footer a{{color:var(--sub)}}
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if official_package_section:
+        styles += """<style>
+.official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
+.official-packages a{display:inline-block;padding:.35em 0}.package-status-list{margin:0}
+.package-status-list div{display:flex;flex-wrap:wrap;gap:.2em 1em;padding:.4em 0;border-bottom:1px solid var(--line)}
+.package-status-list dt,.package-status-list dd{margin:0}.package-status-list dd{font-weight:700}
+</style>"""
     if strength_selector:
         styles += """<style>
 .bonzol-meta,.bonzol-strengths{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
@@ -3294,7 +3343,7 @@ footer a{{color:var(--sub)}}
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{promoted_sections}    <div class="stbox status-{status}">
+{intro}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
       {supply_answer}{package_jump}
     </div>{package_overview if not limited_layout else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
@@ -4197,11 +4246,12 @@ def main():
     # 販売中止予定やより新しいメーカー限定出荷がある品目は静的ページを作る。
     existing, removed_stale = reconcile_existing_pages(out, set(by_key))
     targets = {}
+    excel_date = mhlw_excel_date(version_doc, dataset_date)
     for k, r in by_key.items():
         s = map_status(r.get("供給状況") or "")
         if should_generate(
                 r, k, existing, lifecycle_products, discrepancy_products,
-                recovery_keys, notice_index.get(k, [])):
+                recovery_keys, notice_index.get(k, []), official_package_note(r, k, excel_date, mhlw_source)):
             targets[k] = (r, s)
     if len(targets) > args.max_pages:
         print(f"::warning::対象{len(targets):,}件が上限{args.max_pages:,}を超えたため、"
@@ -4216,7 +4266,6 @@ def main():
         key: identity["display_name"] for key, identity in identities.items()
     }
     entries = []
-    excel_date = mhlw_excel_date(version_doc, dataset_date)
     for k, (r, s) in targets.items():
         lifecycle = lifecycle_products.get(k)
         discrepancy = discrepancy_products.get(k)
