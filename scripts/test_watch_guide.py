@@ -5,7 +5,7 @@ from pathlib import Path
 from generate_curated_pages import watch_guide_page
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ("CSVからまとめて追加", "CSVから追加・復元", "未確認の変更を見る", "確認済みにする",
+LABELS = ("CSVから追加・復元", "未確認の変更を見る", "確認済みにする",
           "変更を共有", "文章をコピー", "監視リストを保存", "ホーム画面に追加")
 
 

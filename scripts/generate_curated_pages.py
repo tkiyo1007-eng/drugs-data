@@ -38,7 +38,8 @@ DISCONTINUATION_GUIDE_SLUG = "how-to-check-discontinuation-and-delisting"
 DISCONTINUATION_GUIDE_PUBLISHED_AT = "2026-10-11"
 DISCONTINUATION_GUIDE_UPDATED_AT = "2026-10-19"  # 品目別・規格別の確認入口を追加した編集日
 WATCH_GUIDE_SLUG = "monitor-adopted-drugs"
-WATCH_GUIDE_UPDATED_AT = "2026-09-26"
+WATCH_GUIDE_PUBLISHED_AT = "2026-09-26"
+WATCH_GUIDE_UPDATED_AT = "2026-12-01"
 TEMPLATE_UPDATED_AT = "2026-08-28"
 PRODUCT_TEMPLATE_UPDATED_AT = "2026-09-06"
 PRODUCT_INDEX_UPDATED_AT = "2026-11-22"
@@ -609,7 +610,7 @@ def watch_guide_page() -> str:
                    "登録不要・無料で、ファイルは端末内だけで照合します。")
     article = {
         "@type": "Article", "headline": title, "description": description,
-        "datePublished": WATCH_GUIDE_UPDATED_AT, "dateModified": WATCH_GUIDE_UPDATED_AT,
+        "datePublished": WATCH_GUIDE_PUBLISHED_AT, "dateModified": WATCH_GUIDE_UPDATED_AT,
         "inLanguage": "ja", "mainEntityOfPage": canonical,
         "author": {"@type": "Organization", "name": "医薬品供給ナビ運営者"},
         "publisher": {"@type": "Organization", "name": "医薬品供給ナビ"},
@@ -632,7 +633,7 @@ def watch_guide_page() -> str:
 <tbody><tr><td>（12桁のコード）</td><td>〇〇錠10mg「△△」</td></tr><tr><td>（12桁のコード）</td><td>□□カプセル5mg</td></tr></tbody></table>
 <p class="note">1ファイル5MB・データ10,000行までです。ほかの列があってもかまいません。</p></section>
 <section class="intent"><h2>2. Web版の「監視」でCSVを読み込む</h2>
-<p><a href="../#watchDashboard" data-dsn-event="search-cta-open">Web版の監視画面</a>で「CSVからまとめて追加」（登録済みの場合は「CSVから追加・復元」）を押し、ファイルを選びます。照合できた件数、照合できなかった件数、YJコードが必要な同名品目の件数が表示されます。</p></section>
+<p><a href="../#watchDashboard" data-dsn-event="search-cta-open">Web版の監視リスト</a>を開き、「CSVから追加・復元」でファイルを選びます。照合できた件数、照合できなかった件数、YJコードが必要な同名品目の件数が表示されます。</p></section>
 <section class="intent"><h2>3. 次回からは変化だけを確認する</h2>
 <p>監視画面に「未確認の変更」「悪化」「改善」「情報差異」の件数が出ます。「未確認の変更を見る」で対象品目を確認し、確認が済んだら「確認済みにする」を押します。</p>
 <p class="safety">「悪化」「改善」は厚生労働省公表の供給区分の変化で、実在庫や入手可否を示すものではありません。代替の検討は、適応・用量・剤形などを確認し、医師・薬剤師が判断してください。</p></section>

@@ -186,8 +186,7 @@ html.season-winter[data-winter-appearance="dark"] {
 .season-winter #trendingList:not(.show-all) .trending-chip:hover { background: var(--winter-ground); }
 .season-winter #trendingList:not(.show-all) .snowlight-only { display: inline; }
 .season-winter #trendingList:not(.show-all) :is(.trending-full-label,.trending-names,.trending-reference) { display: none; }
-.season-winter #trendingList:not(.show-all) .trending-chip::after,
-.season-winter #searchChangeItem::after {
+.season-winter #trendingList:not(.show-all) .trending-chip::after {
   content: "";
   width: 6px;
   height: 6px;
@@ -196,31 +195,6 @@ html.season-winter[data-winter-appearance="dark"] {
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
 }
-.season-winter #demo:not(.search-active) #searchChanges {
-  margin: 4px 0 12px;
-  border-block: 1px solid var(--winter-edge);
-}
-.season-winter #searchRecentChanges:not([hidden]) {
-  width: 100%;
-  margin: 0;
-  justify-content: space-between;
-  color: var(--winter-ink);
-  text-decoration: none;
-}
-.season-winter #searchRecentChanges:hover { text-decoration: underline; }
-.season-winter #demo:not(.search-active) #searchChangeItem:not([hidden]) {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  padding: 0 18px 12px 0;
-  color: var(--winter-ink);
-  text-decoration: none;
-  font-size: .9rem;
-  overflow-wrap: anywhere;
-}
-.season-winter #searchChangeItem small { color: var(--winter-sub); }
-.season-winter #searchChangeItem:hover strong { text-decoration: underline; }
-.season-winter #searchChangeItem::after { position: absolute; right: 4px; top: 13px; }
 .season-winter #topPriceListLink .topic-tag, .season-winter #demo .csv-btn { color: var(--winter-link); }
 .season-winter #demo .pill[data-f="outlook"]:disabled { opacity: 1; color: var(--winter-sub); }
 .season-winter .has-search-term .result-bar {
