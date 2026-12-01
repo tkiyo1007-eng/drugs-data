@@ -1,5 +1,29 @@
 [
  {
+  "date": "2026/12/01",
+  "title": "1月簡易相談予定表を掲載しました【医薬品等】",
+  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0005.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/11/30",
+  "title": "添付文書改訂相談に基づく添付文書改訂（医薬品）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-based-on-the-consultation/0001.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/11/30",
+  "title": "人道的見地から実施される治験の情報（医薬品、機器・再生）を更新しました",
+  "url": "https://www.pmda.go.jp/review-services/trials/0016.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/11/30",
+  "title": "申請電子データシステム機能追加／改修の概要を更新しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/p-drugs/0030.html",
+  "tag": "承認審査"
+ },
+ {
   "date": "2026/11/27",
   "title": "クラスI回収 該当回収品目　照射赤血球液-LR「日赤」",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html",
@@ -34,29 +58,5 @@
   "title": "「不具合が疑われる症例報告に関する情報（医療機器）」に2026年7月分の情報を追加しました",
   "url": "https://www.pmda.go.jp/safety/info-services/devices/0090.html",
   "tag": "安全対策"
- },
- {
-  "date": "2026/11/25",
-  "title": "外国製造業者認定・登録番号を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/foreign-mfr/0003.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/11/24",
-  "title": "医薬品・医療機器等安全性情報 No.434（厚生労働省発行）を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/safety-info/0166.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/11/24",
-  "title": "[イベント]2026年度 医療機器規制と審査の最適化のための協働計画における承認審査等に関する講習会のご案内",
-  "url": "https://www.pmda.go.jp/review-services/symposia/0213.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/11/24",
-  "title": "1月の簡易相談実施予定を掲載しました（医療機器等）",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0015.html",
-  "tag": "承認審査"
  }
 ]
