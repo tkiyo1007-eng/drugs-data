@@ -700,20 +700,6 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .watch-first-add-actions{width:100%}
   .watch-first-add button:first-child{flex:1}
 }
-/* 監視リストの未確認の変更 */
-.fav-notice{padding:14px 16px;border-radius:16px;margin-bottom:14px;
-  border:1px solid rgba(232,145,47,.3);background:rgba(255,250,240,.75)}
-.fav-notice-title{font-size:13px;font-weight:800;color:#B0500E;margin-bottom:10px}
-.fav-chg{
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;width:100%;
-  overflow-wrap:anywhere;
-  background:rgba(255,255,255,.75);border:1px solid rgba(90,107,148,.15);border-radius:12px;
-  padding:9px 13px;margin-top:6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);
-  text-align:left;transition:.15s;
-}
-.fav-chg:hover{background:#fff}
-.fav-chg span{max-width:100%;font-size:11.5px;font-weight:800;color:#A03030}
-.fav-chg.ok span{color:#1B7A4C}
 /* 同成分・同剤形の関連品目（モーダル内） */
 .rel-title{font-size:13px;font-weight:800;color:var(--ink);margin:16px 0 8px}
 .rel-row{
@@ -744,45 +730,57 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .watch-btn:hover{transform:translateY(-1px)}
 .watch-btn:focus-visible{outline:2px solid var(--blue-mid);outline-offset:3px}
 .watch-btn:disabled{opacity:.5;cursor:wait;transform:none}
-.watch-import .watch-btn{min-height:44px}
-.watch-import{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.watch-copy,.watch-result{margin-top:6px;font-size:12px;line-height:1.6;color:var(--sub)}
-.watch-result:empty{margin:0}
-.watch-result.ok{color:#1B7A4C}.watch-result.warn{color:#9F5E11}
-/* 自施設・自部署など任意の監視リスト。利用者の業種を限定せず、端末内だけで管理する */
+.watch-section{padding-block:16px}
 .watch-dashboard{
-  margin:0 0 22px;padding:24px;border-radius:22px;
-  background:linear-gradient(135deg,rgba(47,99,232,.11),rgba(95,212,244,.09));
-  border:1px solid rgba(79,128,244,.25);box-shadow:var(--shadow-soft);
+  --line:color-mix(in srgb,var(--sub) 25%,transparent);
+  border:1px solid var(--line);background:var(--card-strong);color:var(--ink);
+  border-radius:18px;padding:0 clamp(16px,3vw,30px);box-shadow:var(--shadow-soft)
 }
-.watch-dashboard:not([open]){padding:0 16px;background:var(--card);box-shadow:none}
-.watch-dashboard>summary{min-height:44px;cursor:pointer;padding:10px 0;color:var(--ink);font-size:16px;font-weight:800}
-.watch-dashboard>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.watch-dashboard[open]>summary{margin-bottom:8px}
-.watch-dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
-.watch-dashboard-lede{font-size:12px;line-height:1.75;color:var(--sub);max-width:48em;margin-top:5px}
-.watch-dashboard-check{font-size:11.5px;color:var(--sub);white-space:nowrap;padding-top:4px}
-.watch-empty-start{margin-bottom:12px}
-.watch-empty-start[hidden],.watch-dashboard-grid[hidden],.watch-dashboard-actions[hidden]{display:none}
-.watch-dashboard .watch-dashboard-status:empty{margin:0;min-height:0}
-.watch-dashboard-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.watch-stat{padding:13px 14px;border-radius:15px;background:rgba(255,255,255,.7);border:1px solid rgba(90,107,148,.12)}
-.watch-stat span{display:block;font-size:10.5px;color:var(--sub);font-weight:700;margin-bottom:3px}
-.watch-stat strong{font-size:21px;color:var(--ink)}
-.watch-stat.warn strong{color:#A03030}.watch-stat.ok strong{color:#1B7A4C}
-.watch-stat.discrepancy strong{color:#8A6200}
-.watch-dashboard-actions{display:flex;gap:8px;flex-wrap:wrap}
-.watch-dashboard-actions .watch-btn.secondary{color:var(--blue);background:rgba(255,255,255,.78);box-shadow:none}
-.watch-dashboard-actions .watch-btn:disabled{opacity:.45;cursor:not-allowed}
-.watch-dashboard-status{min-height:1.6em;margin-top:11px;font-size:11.5px;color:var(--sub)}
-.watch-dashboard-status.ok{color:#1B7A4C}.watch-dashboard-status.warn{color:#9F5E11}
-.watch-first-note{font-size:11px;color:#9F5E11;margin-top:8px}
-@media(max-width:720px){
-  .watch-dashboard{padding:20px 17px}
-  .watch-dashboard-head{display:block}
-  .watch-dashboard-check{white-space:normal;margin-top:8px}
-  .watch-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .watch-dashboard-actions .watch-btn{flex:1;min-width:135px}
+.watch-dashboard [hidden]{display:none!important}
+.watch-dashboard>summary{padding:12px 0;cursor:pointer;font-size:18px;font-weight:800}
+.watch-dashboard[open]{padding-bottom:16px}
+.watch-dashboard[open]>summary{padding-bottom:2px}
+.watch-dashboard:not([open]) .watch-open-title,.watch-dashboard[open] .watch-closed-title{display:none}
+#watchRegisteredCount{margin-inline-start:.35em;font-size:.78em;color:var(--sub);font-weight:650}
+.watch-dashboard summary:focus-visible,.fav-chg:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.watch-dashboard-lede,.watch-copy,.watch-result,.watch-first-note,.watch-dashboard-status{
+  color:var(--sub);font-size:13px;line-height:1.65;overflow-wrap:anywhere
+}
+.watch-empty-start,.watch-dashboard-actions,.watch-import,.watch-pagination,.watch-first-note,.watch-dashboard-status:not(:empty){margin-top:12px}
+.watch-items{scroll-margin-top:90px;list-style:none;margin:12px 0 0;border-block-end:1px solid var(--line)}
+.watch-row{border-block-start:1px solid var(--line)}
+.fav-chg,.watch-unavailable{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 12px;align-items:center;
+  width:100%;min-height:48px;padding:11px 5px;text-align:start;color:inherit;
+  font:inherit;border:0;background:transparent;overflow-wrap:anywhere
+}
+.fav-chg{cursor:pointer}
+.fav-chg:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.watch-identity{display:grid;gap:2px;min-width:0}
+.watch-item-name{font-size:15px;font-weight:750;line-height:1.45}
+.watch-item-spec,.watch-detail,.watch-unavailable small{font-size:12px;color:var(--sub)}
+.watch-status{justify-self:start}
+.watch-detail{color:var(--blue);font-weight:700}
+.watch-change,.watch-discrepancy{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:700;line-height:1.55}
+.watch-change{color:var(--ink)}
+.watch-discrepancy{color:#795508}
+.watch-dashboard-actions,.watch-pagination{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.watch-dashboard .watch-btn{min-height:44px;white-space:normal}
+.watch-dashboard .watch-btn.secondary{color:var(--ink);background:transparent;border-color:var(--line);box-shadow:none}
+.watch-pagination{font-size:12px;color:var(--sub)}
+.watch-import{border-top:1px solid var(--line)}
+.watch-import summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;font-weight:700}
+.watch-import .watch-dashboard-actions{margin:0 0 6px}
+.watch-result.ok,.watch-dashboard-status.ok{color:#176C43}
+.watch-result.warn,.watch-dashboard-status.warn{color:#95540C}
+@media(max-width:760px){
+  #watchDashboard{scroll-margin-top:76px}
+  .watch-section{padding-top:64px}
+}
+@media(max-width:600px){
+  .fav-chg,.watch-unavailable{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+  .watch-identity{grid-column:1/-1}
+  .watch-status{grid-column:1}.watch-detail{grid-column:2}
 }
 .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--sub);font-size:14px}
 .empty-icon{width:64px;height:64px;margin:0 auto 16px;color:var(--blue-light);opacity:.9}
@@ -823,37 +821,45 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .demo-note{margin-top:20px;font-size:12px;color:var(--sub);text-align:center}
 @media(max-width:640px){
   #demo{padding-bottom:12px}
-  #daily-update{padding-top:24px}
+  #daily-update{padding-top:24px;scroll-margin-top:56px}
 }
 
-/* 毎日の供給変更を、検索前に把握・共有できる成長導線 */
+/* 直近の変更履歴 */
 .daily-update-card{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;
-  padding:28px 30px;border-radius:24px;
-  background:linear-gradient(135deg,rgba(47,99,232,.12),rgba(95,212,244,.12));
-  border:1px solid rgba(79,128,244,.26);box-shadow:var(--shadow-soft);
+  padding:clamp(16px,3vw,28px);border-radius:20px;background:var(--card-strong);
+  border:1px solid var(--stroke);overflow-wrap:anywhere;
 }
-.daily-update-date{font-size:12px;font-weight:900;color:var(--blue);letter-spacing:.06em;margin-bottom:7px}
-.daily-update-card h3{font-size:clamp(19px,2.7vw,27px);line-height:1.45;margin-bottom:8px}
-.daily-update-summary{font-size:13px;color:var(--sub);line-height:1.8}
-.daily-update-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.daily-update-stat{padding:7px 11px;border-radius:12px;background:rgba(255,255,255,.62);font-size:11.5px;font-weight:800;color:var(--ink)}
-.daily-update-stat strong{font-size:16px;color:var(--blue);margin-right:3px}
-.daily-update-actions{display:flex;flex-direction:column;gap:9px;min-width:168px}
+.daily-update-card h2{font-size:clamp(20px,2.7vw,28px);line-height:1.45;margin:0;word-break:keep-all}
+.daily-update-summary,.daily-update-date,.daily-share-status{font-size:.875rem;color:var(--sub);line-height:1.7}
+.daily-update-summary:not(:empty),.daily-share-status:not(:empty){margin-top:6px}
+.daily-update-summary.daily-confirmed:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.daily-update-stats{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:.875rem;font-weight:700;color:var(--ink)}
+.daily-update-stats:not(:empty){margin-top:8px}
+.daily-preview{list-style:none;padding:0;margin:0}
+.daily-preview:not(:empty){margin:12px 0 4px;border-top:1px solid color-mix(in srgb,var(--sub) 26%,transparent)}
+.daily-preview li{border-bottom:1px solid color-mix(in srgb,var(--sub) 26%,transparent)}
+.daily-preview-link{
+  display:grid;grid-template-columns:minmax(0,1fr) auto 1em;gap:12px;align-items:center;width:100%;min-height:48px;
+  padding:9px 2px;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer;color:var(--ink);
+}
+.daily-preview-name{color:var(--blue-deep);font-size:1rem;font-weight:700}
+.daily-preview-link:hover .daily-preview-name{text-decoration:underline;text-underline-offset:3px}
+.daily-preview-change{font-size:.875rem;color:var(--sub)}
+.daily-preview-arrow{color:var(--blue-deep);font-size:1.2rem;text-align:right}
+.daily-update-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
 .daily-update-btn{
-  display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 17px;border-radius:999px;
-  font:inherit;font-size:12.5px;font-weight:900;text-decoration:none;cursor:pointer;
-  color:#fff;background:linear-gradient(135deg,var(--blue-mid),var(--blue));border:1px solid rgba(47,99,232,.3);
+  display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 2px;border:none;background:transparent;
+  color:var(--blue-deep);font:inherit;font-size:.875rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;
 }
-.daily-update-btn.secondary{color:var(--blue);background:rgba(255,255,255,.72);border-color:rgba(79,128,244,.32)}
+.daily-update-btn[hidden]{display:none}
 .daily-update-btn:disabled,.daily-update-btn[aria-disabled="true"]{opacity:.5;cursor:wait}
-.daily-feed-note{margin:0;font-size:10.5px;color:var(--sub);text-align:center;line-height:1.5}
-.daily-share-status{min-height:1.5em;font-size:10.5px;color:var(--sub);text-align:center}
+.daily-more summary{width:fit-content;min-height:44px;padding:10px 2px;cursor:pointer;color:var(--sub);font-size:.875rem;font-weight:700}
+.daily-more[open] .daily-update-date{margin:6px 0}
+.daily-update-card :is(button,a,summary):focus-visible{outline:3px solid var(--blue-mid);outline-offset:2px}
 @media(max-width:640px){
-  .daily-update-card{grid-template-columns:1fr;padding:23px 20px;gap:18px}
-  .daily-update-actions{flex-direction:row;flex-wrap:wrap;min-width:0}
-  .daily-update-btn{flex:1;min-width:130px}
-  .daily-share-status{width:100%}
+  .daily-preview-link{grid-template-columns:minmax(0,1fr) 1em;gap:1px 8px}
+  .daily-preview-change{grid-column:1}
+  .daily-preview-arrow{grid-column:2;grid-row:1/3}
 }
 .load-more{
   display:block;margin:22px auto 0;cursor:pointer;font-family:inherit;
@@ -1426,24 +1432,16 @@ footer a:hover{color:var(--blue)}
   .discrepancy-panel{color:#FFE9A8;background:rgba(214,155,0,.14);border-color:#E5B539}
   .discrepancy-panel .discrepancy-note{color:#DCC98E}
   .discrepancy-panel a{color:#FFD978}
-  .watch-stat.discrepancy strong{color:#FFD978}
-  .fav-notice{background:rgba(38,55,102,.48);border-color:rgba(232,145,47,.42)}
-  .fav-notice-title{color:#FFD39A}
-  .fav-chg{background:rgba(32,47,89,.78);border-color:rgba(126,152,214,.3)}
-  .fav-chg:hover{background:#263766}
-  .fav-chg:focus-visible{outline:2px solid var(--blue-mid);outline-offset:3px}
-  .fav-chg span{color:#FFB0B0}
-  .fav-chg.ok span{color:var(--ok)}
-  .watch-stat{background:rgba(38,55,102,.48);border-color:rgba(126,152,214,.22)}
-  .watch-stat.warn strong{color:var(--stopped)}
-  .watch-stat.ok strong{color:var(--ok)}
+  .watch-discrepancy{color:#FFD978}
+  .watch-result.ok,.watch-dashboard-status.ok{color:#78E1AA}
+  .watch-result.warn,.watch-dashboard-status.warn{color:#FFD39A}
   .fav-btn{background:rgba(109,155,255,.12);border-color:rgba(143,180,255,.3)}
   .fav-btn.on{color:#FFD764;background:rgba(245,179,1,.14);border-color:rgba(245,179,1,.35)}
   .watch-first-add{background:rgba(79,208,140,.1);border-color:rgba(79,208,140,.36)}
   .watch-first-add-message strong{color:#78E1AA}
   .watch-first-add .secondary{color:#B8C4E0;border-color:rgba(126,152,214,.28)}
   .watch-btn{color:#0B1226;background:linear-gradient(135deg,var(--blue-mid),var(--blue))}
-  .watch-dashboard-actions .watch-btn.secondary{color:#BFD0F5;background:rgba(38,55,102,.72);border-color:rgba(126,152,214,.3)}
+
 
   /* モーダル */
   .modal{
@@ -1906,67 +1904,63 @@ html.season-autumn .autumn-sky{display:none}
     <div class="drug-list" id="list"></div>
     <button type="button" class="load-more" id="loadMore" hidden></button>
     <template id="searchContextBelowResults"></template>
-    <details class="watch-dashboard" id="watchDashboard" aria-busy="true">
-      <summary id="watchDashboardTitle">監視リスト</summary>
-      <div class="watch-dashboard-head">
-        <div>
-          <p class="watch-dashboard-lede" id="watchDashboardLede">気になる品目は検索結果の★から登録できます。</p>
-          <p class="watch-first-note" id="watchFirstNote" hidden>初回は直近30日間の変更を表示します。「確認済みにする」を押すと、その後の変更を確認できます。</p>
-        </div>
-        <p class="watch-dashboard-check" id="watchLastChecked">最終確認：未設定</p>
-      </div>
-      <div class="watch-empty-start" id="watchEmptyStart" hidden>
-        <button type="button" class="watch-btn" id="watchEmptySearch" data-dsn-event="search-cta-open">薬を検索して追加</button>
-      </div>
-      <div class="watch-dashboard-grid" id="watchDashboardGrid" role="group" aria-label="監視リストの集計" hidden>
-        <div class="watch-stat"><span>監視中</span><strong class="num" id="watchCount">0</strong></div>
-        <div class="watch-stat"><span>未確認の変更</span><strong class="num" id="watchUnreadCount">0</strong></div>
-        <div class="watch-stat warn"><span>悪化</span><strong class="num" id="watchWorseCount">0</strong></div>
-        <div class="watch-stat ok"><span>改善</span><strong class="num" id="watchBetterCount">0</strong></div>
-        <div class="watch-stat discrepancy"><span>情報差異</span><strong class="num" id="watchDiscrepancyCount">0</strong></div>
-      </div>
-      <div class="watch-dashboard-actions" id="watchDashboardActions" hidden>
-        <button type="button" class="watch-btn" id="watchUnreadBtn" disabled>未確認の変更を見る</button>
-        <button type="button" class="watch-btn" id="watchDiscrepancyBtn" disabled>情報差異を見る</button>
-        <button type="button" class="watch-btn secondary" id="watchCheckedBtn" disabled>確認済みにする</button>
-        <button type="button" class="watch-btn secondary" id="watchShareBtn" disabled>変更を共有</button>
-        <button type="button" class="watch-btn secondary" id="watchCopyBtn" disabled>文章をコピー</button>
-        <button type="button" class="watch-btn secondary" id="watchExportBtn" disabled>監視リストを保存</button>
-        <button type="button" class="watch-btn secondary" id="watchInstallBtn" hidden>ホーム画面に追加</button>
-      </div>
-      <p class="watch-dashboard-status" id="watchDashboardStatus" role="status" aria-live="polite"></p>
-      <div class="fav-notice" id="favNotice" hidden></div>
-      <div class="watch-import">
-        <button type="button" class="watch-btn secondary" id="watchImportBtn" aria-describedby="watchImportHelp" disabled>CSVから追加・復元</button>
-        <input id="watchImportFile" type="file" accept=".csv,text/csv" hidden>
-        <p class="watch-copy" id="watchImportHelp">「商品名」か「YJコード」の列があるCSVを使えます。ファイルはこの端末内で照合します。</p>
-        <p class="watch-result" id="watchImportResult" role="status" aria-live="polite"></p>
-      </div>
-    </details>
     <p class="demo-note" id="demoNote">※ 厚生労働省公表の最新データを読み込んでいます。読み込み完了後、この画面で全品目を検索できます。</p>
   </div>
 </section>
 
-<section id="daily-update" class="reveal">
-  <p class="sec-eyebrow">DAILY UPDATE</p>
-  <h2>最近の供給状況の変更</h2>
-  <p class="sec-lede">前回データから実際に供給状況が変わった品目だけをまとめています。内容を確認し、そのまま薬局内で共有できます。</p>
+<section class="watch-section" aria-labelledby="watchDashboardTitle">
+  <details class="watch-dashboard" id="watchDashboard" aria-busy="true">
+    <summary id="watchDashboardTitle"><span class="watch-closed-title">監視リスト</span><span class="watch-open-title">登録した薬 <span id="watchRegisteredCount"></span></span></summary>
+    <p class="watch-dashboard-lede" id="watchDashboardLede" tabindex="-1">登録品目を読み込んでいます。</p>
+    <p class="watch-copy" id="watchDataSource" hidden>供給データまたは基準日に、前回取得した情報を含みます。</p>
+    <div class="watch-empty-start" id="watchEmptyStart" hidden>
+      <button type="button" class="watch-btn" id="watchEmptySearch" data-dsn-event="search-cta-open">薬を検索して追加</button>
+    </div>
+    <ul class="watch-items" id="favNotice" aria-label="登録品目" hidden></ul>
+    <div class="watch-pagination" id="watchPagination" hidden>
+      <button type="button" class="watch-btn secondary" id="watchPrevious" aria-controls="favNotice" hidden>前の20件</button>
+      <span id="watchPageRange"></span>
+      <button type="button" class="watch-btn secondary" id="watchNext" aria-controls="favNotice" hidden>次の20件</button>
+    </div>
+    <div class="watch-dashboard-actions" id="watchDashboardActions" hidden>
+      <button type="button" class="watch-btn" id="watchCheckedBtn" disabled>確認済みにする</button>
+      <button type="button" class="watch-btn secondary" id="watchShareBtn" disabled>変更を共有</button>
+      <button type="button" class="watch-btn secondary" id="watchCopyBtn" disabled>文章をコピー</button>
+    </div>
+    <p class="watch-first-note" id="watchLastChecked" hidden></p>
+    <p class="watch-dashboard-status" id="watchDashboardStatus" role="status" aria-live="polite"></p>
+    <details class="watch-import" id="watchManage" hidden>
+      <summary>リストを管理</summary>
+      <div class="watch-dashboard-actions">
+        <button type="button" class="watch-btn secondary" id="watchImportBtn" aria-describedby="watchImportHelp" disabled>CSVから追加・復元</button>
+        <button type="button" class="watch-btn secondary" id="watchExportBtn" hidden disabled>監視リストをCSV保存</button>
+        <button type="button" class="watch-btn secondary" id="watchInstallBtn" hidden>ホーム画面に追加</button>
+      </div>
+      <input id="watchImportFile" type="file" accept=".csv,text/csv" hidden>
+      <p class="watch-copy" id="watchImportHelp">「商品名」か「YJコード」の列があるCSVを使えます。ファイルはこの端末内で照合します。</p>
+      <p class="watch-result" id="watchImportResult" role="status" aria-live="polite"></p>
+    </details>
+  </details>
+</section>
+
+<section id="daily-update" class="reveal" aria-labelledby="dailyUpdateTitle">
   <div class="daily-update-card" id="dailyUpdateCard" aria-busy="true">
-    <div>
-      <p class="daily-update-date" id="dailyUpdateDate">最新情報を読み込み中</p>
-      <h3 id="dailyUpdateTitle">供給状況の変更を確認しています</h3>
-      <p class="daily-update-summary" id="dailyUpdateSummary" role="status" aria-live="polite" tabindex="-1">厚生労働省の公開データと前回データの差分を照合しています。</p>
-      <div class="daily-update-stats" id="dailyUpdateStats"></div>
-    </div>
-    <div class="daily-update-actions">
-      <button type="button" class="daily-update-btn" id="dailyUpdateView" disabled>変更品目を見る</button>
-      <button type="button" class="daily-update-btn secondary" id="dailyUpdateShare" disabled>この一覧を共有</button>
-      <button type="button" class="daily-update-btn secondary" id="historyRetry" aria-disabled="true">変更履歴を再取得</button>
-      <button type="button" class="daily-update-btn secondary" id="dailyUpdateFeed" title="更新通知アプリに貼り付けるURLをコピー">更新通知用URLをコピー</button>
-      <a class="daily-update-btn secondary" href="items/recent-restrictions.html">最近の限定出荷・供給停止</a>
-      <p class="daily-feed-note">RSS対応アプリに貼り付けて使います</p>
+    <h2 id="dailyUpdateTitle">最近の供給状況の変更</h2>
+    <p class="daily-update-summary" id="dailyUpdateSummary" role="status" tabindex="-1">変更履歴を読み込んでいます。</p>
+    <div class="daily-update-stats" id="dailyUpdateStats"></div>
+    <ul class="daily-preview" id="dailyUpdatePreview" aria-label="変更品目"></ul>
+    <button type="button" class="daily-update-btn" id="dailyUpdateView" disabled hidden>全品目を見る</button>
+    <button type="button" class="daily-update-btn" id="historyRetry" aria-disabled="true" hidden>変更履歴を再取得</button>
+    <details class="daily-more" id="dailyUpdateMore">
+      <summary>その他</summary>
+      <p class="daily-update-date" id="dailyUpdateDate">厚生労働省の公表データを前回の取得分と比較しています。</p>
+      <div class="daily-update-actions">
+        <button type="button" class="daily-update-btn" id="dailyUpdateShare" disabled>この一覧を共有</button>
+        <button type="button" class="daily-update-btn" id="dailyUpdateFeed">RSSのURLをコピー</button>
+        <a class="daily-update-btn" href="updates/index.html">過去の変更履歴</a>
+      </div>
       <p class="daily-share-status" id="dailyShareStatus" role="status" aria-live="polite"></p>
-    </div>
+    </details>
   </div>
   <details class="guide-disclosure glass">
     <summary>一覧・ガイドを見る</summary>
@@ -2546,6 +2540,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.01</div>
+      <div class="news-body"><span class="news-tag">更新・監視</span>「更新」を開くと、供給区分が変わった薬を3品目まで確認できます。「監視」では、登録した薬の名前と供給区分が並び、未確認の変更がある薬から読めます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.01</div>
       <div class="news-body"><span class="news-tag">医薬品ニュース</span>十神湯の回収情報から解説記事を開けるようにしました。これまでの解説は、業界ニュースの下にある「解説記事一覧」から読めます。</div>
@@ -3314,6 +3312,7 @@ function focusPrimarySearchInput(){
   catch(e){ $q.focus(); }
 }
 document.getElementById("watchEmptySearch").addEventListener("click", ()=>{
+  if(location.hash === "#watchDashboard") location.hash = "demo";
   setFilter("all");
   document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(), block:"start"});
   focusPrimarySearchInput();
@@ -5067,50 +5066,111 @@ function historyStatusMessage(){
     : "";
   return message + source + (!historyHasSnapshot() && phase !== "ready" ? "未確認の変更件数は判定していません。" : "");
 }
+function dailyTransition(change){
+  const from = STATUS[mapPublishedStatus(change.from)].label;
+  const to = STATUS[mapPublishedStatus(change.to)].label;
+  if(from !== to) return `${from} → ${to}`;
+  // 限定出荷内で理由が変わった場合は、同じ区分名を二度並べず、公表された内訳を示す。
+  const detail = value=>value.replace(/^[①-⑤1-5]\s*/, "");
+  return `${detail(change.from)} → ${detail(change.to)}`;
+}
+function showDailyPreview(rows){
+  const list = document.getElementById("dailyUpdatePreview");
+  const existing = new Map([...list.children].map(li=>[li.firstElementChild.dataset.key, li]));
+  for(const [index,{item,transition}] of rows.entries()){
+    const key = itemKey(item);
+    const row = existing.get(key) || document.createElement("li");
+    if(!row.firstElementChild){
+      row.innerHTML = '<button type="button" class="daily-preview-link" aria-haspopup="dialog"><span class="daily-preview-name"></span><span class="daily-preview-change"></span><span class="daily-preview-arrow" aria-hidden="true">›</span></button>';
+      row.firstElementChild.dataset.key = key;
+    }
+    row.querySelector(".daily-preview-name").textContent = item.n;
+    row.querySelector(".daily-preview-change").textContent = transition;
+    if(list.children[index] !== row) list.insertBefore(row,list.children[index] || null);
+    existing.delete(key);
+  }
+  for(const row of existing.values()) row.remove();
+}
 function renderDailyUpdate(items){
-  DAILY_SHARE = null;
-  $dailyUpdateView.disabled = true;
-  $dailyUpdateShare.disabled = true;
-  // 無効期間もDOMフォーカスを維持する。再試行の多重実行はクリック側で抑止する。
-  document.getElementById("historyRetry").setAttribute("aria-disabled",String(!LIVE || HISTORY_STATE.phase === "loading"));
-  $dailyUpdateCard.setAttribute("aria-busy",String(HISTORY_STATE.phase === "loading"));
-  document.getElementById("dailyUpdateStats").replaceChildren();
+  const title = document.getElementById("dailyUpdateTitle");
+  const summary = document.getElementById("dailyUpdateSummary");
+  const stats = document.getElementById("dailyUpdateStats");
+  const dateNote = document.getElementById("dailyUpdateDate");
+  const retry = document.getElementById("historyRetry");
+  const loading = LIVE && HISTORY_STATE.phase === "loading";
+  const confirmed = historyCanConfirm();
   const stateMessage = historyStatusMessage();
-  if(!historyHasSnapshot()){
-    document.getElementById("dailyUpdateDate").textContent = HISTORY_STATE.phase === "loading" ? "変更履歴を読み込み中" : "変更履歴は未確認";
-    document.getElementById("dailyUpdateTitle").textContent = HISTORY_STATE.phase === "loading" ? "供給状況の変更を確認しています" : "変更履歴を確認できません";
-    document.getElementById("dailyUpdateSummary").textContent = stateMessage;
+  $dailyUpdateCard.setAttribute("aria-busy",String(loading));
+  retry.setAttribute("aria-disabled",String(!LIVE || loading));
+  // 再試行中は操作したボタンを残し、回復したら状態文にフォーカスを引き継ぐ。
+  if(!loading) retry.hidden = !LIVE || confirmed;
+  $dailyUpdateView.hidden = $dailyUpdateView.disabled = true;
+  $dailyUpdateShare.disabled = true;
+  DAILY_SHARE = null;
+  stats.replaceChildren();
+  summary.classList.remove("daily-confirmed");
+  summary.textContent = stateMessage;
+  dateNote.textContent = "厚生労働省の公表データを前回の取得分と比較しています。";
+  if(!LIVE || !historyHasSnapshot() || !LATEST_CHANGE_DATE){
+    showDailyPreview([]);
+    if(!LIVE){
+      title.textContent = "供給変更を取得できませんでした";
+      summary.textContent = "時間をおいてページを再読み込みしてください。";
+    }else if(!historyHasSnapshot()){
+      title.textContent = loading ? "最近の供給状況の変更" : "変更履歴を確認できません";
+    }else{
+      title.textContent = "取得した履歴に変更記録はありません";
+      summary.textContent += "履歴全体の最終確認日は記録されていません。";
+    }
     return;
   }
-  const cacheLabel = HISTORY_STATE.source !== "network" || HISTORY_STATE.phase !== "ready" ? "前回取得分・" : "";
-  const freshnessNote = "履歴の最新記録日は、全体データ基準日や履歴全体の確認済み日とは異なります。";
-  if(!LATEST_CHANGE_DATE){
-    document.getElementById("dailyUpdateDate").textContent = `${cacheLabel}変更記録0件`;
-    document.getElementById("dailyUpdateTitle").textContent = "取得した変更履歴には、供給区分の変更記録はありません";
-    document.getElementById("dailyUpdateSummary").textContent = stateMessage + "現在も変更がないことを保証するものではありません。履歴全体の確認済み日は取得できません。";
-    return;
+  // 履歴は品目IDで数える。現在のCSVと照合できない品目があっても、検知件数を減らさない。
+  const changes = [...CHANGES_BY_YJ.values()].filter(change=>change.date === LATEST_CHANGE_DATE);
+  const current = new Map();
+  for(const item of items){
+    const change = latestChangeFor(item);
+    if(change?.date === LATEST_CHANGE_DATE) current.set(change.yj,item);
   }
-  const changed = items.filter(x=>{ const change=latestChangeFor(x); return change && change.date===LATEST_CHANGE_DATE; });
-  const counts = {ok:0,limited:0,stopped:0,ended:0};
-  for(const x of changed) counts[mapStatus(latestChangeFor(x).to)]++;
-  const [y,m,d] = LATEST_CHANGE_DATE.replaceAll("/","-").split("-");
-  const dateLabel = `${y}年${Number(m)}月${Number(d)}日`;
-  document.getElementById("dailyUpdateDate").textContent = `${cacheLabel}履歴の最新記録 ${dateLabel}`;
-  document.getElementById("dailyUpdateTitle").textContent = changed.length
-    ? `${changed.length.toLocaleString()}品目の供給状況の変更記録があります`
-    : "最新記録日に、現在の供給区分と一致する変更記録はありません";
-  document.getElementById("dailyUpdateSummary").textContent = stateMessage + "厚生労働省公表データの前回差分です。" + freshnessNote;
-  const labels = [["ok","通常出荷へ"],["limited","限定出荷へ"],["stopped","供給停止へ"],["ended","販売中止へ"]];
-  document.getElementById("dailyUpdateStats").innerHTML = labels.filter(([k])=>counts[k]).map(([k,label])=>
-    `<span class="daily-update-stat"><strong class="num">${counts[k].toLocaleString()}</strong>${label}</span>`).join("");
-  DAILY_SHARE = {
-    title: `${dateLabel}の医薬品供給状況の変更｜医薬品供給ナビ`,
-    text: `${dateLabel}の履歴に${changed.length.toLocaleString()}品目の供給状況の変更記録があります。厚生労働省公表データの前回差分です。`,
-    url: new URL(`updates/${LATEST_CHANGE_DATE.replaceAll("/","-")}.html?src=share`, location.href).href,
-  };
-  $dailyUpdateView.disabled = !changed.length;
-  $dailyUpdateShare.disabled = !changed.length || !historyCanConfirm();
-  if($dailyUpdateShare.disabled) DAILY_SHARE = null;
+  const counts = new Map();
+  const preview = [];
+  for(const change of changes){
+    const transition = dailyTransition(change);
+    counts.set(transition, (counts.get(transition) || 0) + 1);
+    const item = current.get(change.yj);
+    if(item && preview.length < 3) preview.push({item,transition});
+  }
+  showDailyPreview(preview);
+  const [y,m,d] = LATEST_CHANGE_DATE.split("/").map(Number);
+  const shortDate = `${m}月${d}日`;
+  const fullDate = `${y}年${shortDate}`;
+  const thisYear = new Date(jstDayNumber(Date.now()) * 86400000).getUTCFullYear();
+  const count = changes.length.toLocaleString();
+  title.textContent = `${y === thisYear ? shortDate : fullDate}に検知した変更　${count}品目`;
+  dateNote.textContent = `${fullDate}に、前回取得した厚生労働省の公表データとの差分を検知しました。`;
+  for(const [label,n] of [...counts].sort((a,b)=>b[1]-a[1])){
+    const group = document.createElement("span");
+    group.textContent = `${label}　${n.toLocaleString()}品目`;
+    stats.append(group);
+  }
+  const allMatched = current.size === changes.length;
+  if(!allMatched){
+    summary.textContent += `現在の供給区分と照合できたのは${current.size.toLocaleString()}品目です。全品目は検知日の履歴で確認できます。`;
+  }else if(confirmed){
+    summary.textContent = title.textContent;
+    summary.classList.add("daily-confirmed");
+  }
+  $dailyUpdateView.textContent = `全${count}品目を見る`;
+  $dailyUpdateView.hidden = $dailyUpdateView.disabled = changes.length <= preview.length;
+  // 検索の変更フィルタは現在のCSVとの一致が前提。件数が異なる場合は当日の履歴を開く。
+  $dailyUpdateView.dataset.archive = allMatched ? "" : `updates/${LATEST_CHANGE_DATE.replaceAll("/","-")}.html`;
+  if(confirmed){
+    $dailyUpdateShare.disabled = false;
+    DAILY_SHARE = {
+      title: `${fullDate}の医薬品供給状況の変更｜医薬品供給ナビ`,
+      text: `${fullDate}に${count}品目の供給状況の変更を検知しました。厚生労働省公表データの前回差分です。`,
+      url: new URL(`updates/${LATEST_CHANGE_DATE.replaceAll("/","-")}.html?src=share`, location.href).href,
+    };
+  }
 }
 function canRestoreHistoryFocus(element){
   if(!element?.isConnected || element.disabled || element.closest("[hidden], [inert]") || !element.getClientRects().length) return false;
@@ -5118,7 +5178,7 @@ function canRestoreHistoryFocus(element){
   return visibility !== "hidden" && visibility !== "collapse";
 }
 function historyFocusFallback(previous){
-  const id = previous?.closest("#daily-update") ? "dailyUpdateSummary"
+  const id = previous?.closest("#daily-update, .daily-preview-link") ? "dailyUpdateSummary"
     : previous?.closest("#watchDashboard, #favNotice") ? "watchDashboardLede" : "meta";
   const target = document.getElementById(id);
   target.setAttribute("tabindex","-1");
@@ -5155,8 +5215,8 @@ function refreshHistoryViews(){
   if(currentDetailKey && document.getElementById("mBack").classList.contains("open")){
     updateDetailHistoryNote(findByKey(currentDetailKey));
   }
-  // Notice内部にフォーカス中の時は、次の明示操作の描画まで置換しない。
-  if(!$favNotice.contains(active)) renderFavNotice();
+  const watchRowFocused = $favNotice.contains(active);
+  renderFavNotice();
   const pill = document.getElementById("pillChanged");
   const count = historyHasSnapshot() ? ITEMS.filter(item=>latestChangeFor(item)?.date === LATEST_CHANGE_DATE).length : 0;
   pill.textContent = historyHasSnapshot() ? `直近の変更記録 ${count}` : "変更履歴 未確認";
@@ -5170,7 +5230,7 @@ function refreshHistoryViews(){
       card.querySelector(".drug-tags")?.insertAdjacentHTML("beforeend",historyBadgeHtml(item));
     }
   }
-  let focusTarget = active;
+  let focusTarget = watchRowFocused && !active.isConnected ? document.activeElement : active;
   if(activeResult && !active.isConnected){
     focusTarget = searchResultFocusTarget(activeResult);
     if(!focusTarget){
@@ -5184,7 +5244,7 @@ function refreshHistoryViews(){
   const focusFallback = active && active !== document.body && !canRestoreHistoryFocus(focusTarget);
   if(focusFallback) focusTarget = historyFocusFallback(active);
   if(focusTarget?.isConnected && document.activeElement !== focusTarget) focusTarget.focus({preventScroll:true});
-  const stable = focusFallback ? null : anchor?.isConnected ? anchor : activeResult && focusTarget !== $meta ? focusTarget : null;
+  const stable = focusFallback ? null : anchor?.isConnected ? anchor : (activeResult || watchRowFocused) && focusTarget !== $meta ? focusTarget : null;
   const offset = stable?.isConnected && top != null ? stable.getBoundingClientRect().top - top : 0;
   const activeModal = active?.closest("#mBack .modal");
   if(activeModal){
@@ -5217,10 +5277,22 @@ document.getElementById("historyRetry").addEventListener("click",()=>{
   if(!LIVE || HISTORY_STATE.phase === "loading") return;
   void loadStatusHistory();
 });
+document.getElementById("dailyUpdatePreview").addEventListener("click",event=>{
+  const button = event.target.closest("button[data-key]");
+  if(!button) return;
+  const item = findByKey(button.dataset.key);
+  if(item){
+    button.focus({preventScroll:true});
+    openDetail(item);
+  }
+});
 $dailyUpdateView.addEventListener("click", ()=>{
-  if(!LATEST_CHANGE_DATE) return;
-  $q.value = ""; setFilter("changed");
-  document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
+  if(!LATEST_CHANGE_DATE || $dailyUpdateView.disabled) return;
+  if($dailyUpdateView.dataset.archive){ location.assign($dailyUpdateView.dataset.archive); return; }
+  $q.value = "";
+  setFilter("changed",{visibleLimit:Math.max(PAGE_SIZE,60)});
+  $meta.scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
+  focusSearchResultSummary();
 });
 $dailyUpdateShare.addEventListener("click", async ()=>{
   if(!DAILY_SHARE) return;
@@ -5370,6 +5442,7 @@ $watchFirstAddOpen.addEventListener("click", ()=>{
   $watchFirstAdd.hidden = true;
   const title = document.getElementById("watchDashboardTitle");
   $watchDashboard.open = true;
+  if(location.hash !== "#watchDashboard") location.hash = "watchDashboard";
   $watchDashboard.scrollIntoView({behavior:pageScrollBehavior(), block:"start"});
   title.focus({preventScroll:true});
   dsnTrack("watchlist-dashboard-open");
@@ -5396,10 +5469,10 @@ function keepPillInView(active){
   if(selected.left < bounds.left) group.scrollLeft += selected.left - bounds.left;
   else if(selected.right > bounds.right) group.scrollLeft += selected.right - bounds.right;
 }
-function setFilter(f, {historyOrder=true} = {}){
+function setFilter(f, {historyOrder=true, visibleLimit=PAGE_SIZE} = {}){
   filter = f;
   setActivePill(f);
-  visibleCount = PAGE_SIZE;
+  visibleCount = visibleLimit;
   if(historyOrder) applyPendingHistoryOrder();
   render(true);
 }
@@ -5607,14 +5680,14 @@ async function importWatchFile(file){
         if(!saveWatchState()) WATCH_STATE.activated = wasActivated;
       }catch(e){} // 取込は成功。確認状態を読めなければ、その保存値を上書きしない。
       maybeTrackWatchActivation(beforeSize);
-      updateFavPill(); renderWatchDashboard(); renderFavNotice(); syncInstallButtons(); setFilter("fav");
+      updateFavPill(); renderWatchDashboard(); renderFavNotice(); syncInstallButtons(); render(false);
       $watchImportResult.textContent = `${matched.toLocaleString()}行を照合し、${newlyAdded.toLocaleString()}品目を新たに監視リストへ追加しました` +
         ((unmatched || ambiguous) ? `（未照合 ${unmatched.toLocaleString()}件、YJコードが必要な同名品目 ${ambiguous.toLocaleString()}件）` : "") +
         "。CSVの内容は外部へ送信していません。";
       $watchImportResult.classList.add((unmatched || ambiguous) ? "warn" : "ok");
       dsnTrack("watchlist-import-success");
-      focusSearchResultSummary();
-      document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
+      $watchImportResult.setAttribute("tabindex","-1");
+      $watchImportResult.focus({preventScroll:true});
     }
   }catch(e){
     $watchImportResult.textContent = `読み込めませんでした：${e.message || "CSV形式をご確認ください"}`;
@@ -5689,39 +5762,25 @@ function renderWatchDashboard(){
   const historyAvailable = historyHasSnapshot();
   WATCH_UNREAD = getWatchChangesSinceLastCheck();
   WATCH_UNREAD_KEYS = new Set(WATCH_UNREAD.map(change=>change.key));
-  // 監視なし・補足未確認のときは差異を判定しないため、全品目の走査も省く。
-  // 不完全な補足は従来どおり「—」のまま、確認後の照合条件は変えない。
+  // メーカーとの照合は、補足資料を確認できた登録品目に限る。
   WATCH_DISCREPANCY_KEYS = new Set(
     LIVE && FAVS.size && supplementalConfirmed
       ? ITEMS.filter(item=>isFav(item) && discrepancyFor(item)).map(item=>itemKey(item)) : []
   );
-  const worse = WATCH_UNREAD.filter(change=>classifyWatchChange(change)==="worse").length;
-  const better = WATCH_UNREAD.filter(change=>classifyWatchChange(change)==="better").length;
-  const empty = FAVS.size === 0;
-  const emptyStart = document.getElementById("watchEmptyStart");
-  emptyStart.hidden = !empty;
-  document.getElementById("watchDashboardGrid").hidden = empty;
-  document.getElementById("watchDashboardActions").hidden = empty;
-  document.getElementById("watchCount").textContent = FAVS.size.toLocaleString();
-  const historyCount = (id,count)=>{
-    const element = document.getElementById(id);
-    if(!historyAvailable){ element.textContent = "—"; return; }
-    if(historyConfirmed){ element.textContent = count.toLocaleString(); return; }
-    // 「前回取得分」は件数の大きな文字と分離し、既存の小見出しサイズで表示する。
-    // 固定ラベルと数値だけをDOMに追加し、textContent/読み上げでは表示元も保持する。
-    const source = document.createElement("span");
-    source.className = "watch-count-source";
-    source.textContent = "前回取得分 ";
-    element.replaceChildren(source,document.createTextNode(count.toLocaleString()));
-  };
-  historyCount("watchUnreadCount",WATCH_UNREAD.length);
-  historyCount("watchWorseCount",worse);
-  historyCount("watchBetterCount",better);
-  document.getElementById("watchDiscrepancyCount").textContent = supplementalConfirmed
-    ? WATCH_DISCREPANCY_KEYS.size.toLocaleString() : "—";
-  document.getElementById("watchLastChecked").textContent = `最終確認：${formatCheckedAt(WATCH_STATE.lastCheckedAt)}`;
-  document.getElementById("watchFirstNote").hidden = !!WATCH_STATE.lastCheckedChangeDate || !FAVS.size;
   const hasItems = LIVE && FAVS.size > 0, hasUnread = WATCH_UNREAD.length > 0;
+  const canAcknowledge = hasUnread && historyConfirmed;
+  document.getElementById("watchRegisteredCount").textContent = FAVS.size ? FAVS.size.toLocaleString() + "品目" : "";
+  const checked = document.getElementById("watchLastChecked");
+  checked.hidden = !hasItems || !WATCH_STATE.lastCheckedAt;
+  checked.textContent = checked.hidden ? "" : `最終確認 ${formatCheckedAt(WATCH_STATE.lastCheckedAt)}`;
+  document.getElementById("watchEmptyStart").hidden = !LIVE || FAVS.size > 0;
+  document.getElementById("watchManage").hidden = !LIVE;
+  document.getElementById("watchDashboardActions").hidden = !canAcknowledge;
+  for(const id of ["watchCheckedBtn","watchShareBtn","watchCopyBtn"]){
+    document.getElementById(id).disabled = !canAcknowledge;
+  }
+  const exportBtn = document.getElementById("watchExportBtn");
+  exportBtn.disabled = exportBtn.hidden = !hasItems;
   const mobileWatchLink = document.getElementById("mobileWatchLink");
   const mobileWatchBadge = document.getElementById("mobileWatchBadge");
   mobileWatchBadge.hidden = !hasUnread || !historyConfirmed;
@@ -5730,25 +5789,26 @@ function renderWatchDashboard(){
     ? `監視、未確認の変更${WATCH_UNREAD.length.toLocaleString()}件`
     : "監視");
   const hasDiscrepancy = supplementalConfirmed && WATCH_DISCREPANCY_KEYS.size > 0;
-  document.getElementById("watchUnreadBtn").disabled = !hasUnread;
-  document.getElementById("watchDiscrepancyBtn").disabled = !hasDiscrepancy;
-  document.getElementById("watchCheckedBtn").disabled = !hasUnread || !historyConfirmed;
-  document.getElementById("watchShareBtn").disabled = !hasUnread || !historyConfirmed;
-  document.getElementById("watchCopyBtn").disabled = !hasUnread || !historyConfirmed;
-  document.getElementById("watchExportBtn").disabled = !hasItems;
-  document.getElementById("watchDashboardLede").textContent = !historyConfirmed && LIVE
-    ? historyStatusMessage() + "保存済みの監視リストと確認済み状態は変更していません。"
-    : !supplementalConfirmed && LIVE
-    ? "厚労省の供給区分は表示中です。メーカー補足情報は確認中または取得不完全のため、情報差異の件数は判定していません。"
-    : !FAVS.size
-    ? "気になる品目は検索結果の★から登録できます。"
-    : hasUnread || hasDiscrepancy
-      ? [
-          hasUnread ? `前回の確認後に${WATCH_UNREAD.length.toLocaleString()}品目が変わりました。` : "",
-          hasDiscrepancy ? `${WATCH_DISCREPANCY_KEYS.size.toLocaleString()}品目で、厚労省区分とより新しいメーカー公式案内に差異があります。` : "",
-          hasUnread ? "内容を確認してから「確認済みにする」を押してください。" : "",
-        ].filter(Boolean).join("")
-      : "取得した履歴では、前回の確認後に供給区分が変わった品目はありません。";
+  let summary;
+  if(!LIVE){
+    summary = DATA_STATE === "error" ? "供給データを取得できませんでした。登録品目の供給区分は未確認です。" : "登録品目を読み込んでいます。";
+  }else if(!FAVS.size){
+    summary = "気になる品目は検索結果の★から登録できます。";
+  }else{
+    const period = WATCH_STATE.lastCheckedChangeDate ? "前回の確認後" : "直近30日間";
+    if(!historyAvailable){
+      const history = HISTORY_STATE.phase === "loading" ? "変更履歴を確認中です。"
+        : HISTORY_STATE.phase === "invalid" ? "変更履歴を確認できませんでした。" : "変更履歴を取得できませんでした。";
+      summary = history;
+    }else if(!historyConfirmed){
+      summary = "変更履歴は前回取得分です。最新の履歴は未確認です。";
+    }else{
+      summary = hasUnread
+        ? `${period}に${WATCH_UNREAD.length.toLocaleString()}品目の供給区分が変わりました。`
+        : `取得した履歴では、${period}に供給区分の変更はありません。`;
+    }
+  }
+  document.getElementById("watchDashboardLede").textContent = summary;
   const pill = document.getElementById("pillWatchChanged");
   if(hasUnread){ pill.textContent = `${historyConfirmed ? "未確認の変更" : "前回取得分の変更"} ${WATCH_UNREAD.length}`; pill.style.display = ""; }
   else{
@@ -5764,7 +5824,7 @@ function renderWatchDashboard(){
     discrepancyPill.textContent = supplementalConfirmed ? "情報差異 0" : "情報差異 未確認";
     // 再読み込みや期限経過でも選択は維持。未確認はrender側で0件と区別する。
   }
-  dashboard.setAttribute("aria-busy", String(!LIVE || !supplementalConfirmed || HISTORY_STATE.phase === "loading"));
+  dashboard.setAttribute("aria-busy", String(DATA_STATE === "loading"));
 }
 
 function markWatchChangesChecked(){
@@ -5800,7 +5860,7 @@ function markWatchChangesChecked(){
   }
   clearStorageSaveError("checkpoint");
   renderWatchDashboard(); renderFavNotice();
-  if(filter === "watchChanged") setFilter(FAVS.size ? "fav" : "all"); else render();
+  if(filter === "watchChanged" && location.hash !== "#watchDashboard") setFilter(FAVS.size ? "fav" : "all"); else render();
   $watchDashboardStatus.textContent = "現在の変更を確認済みにしました";
   $watchDashboardStatus.className = "watch-dashboard-status ok";
   $watchDashboardStatus.setAttribute("tabindex", "-1");
@@ -5854,14 +5914,22 @@ async function shareWatchChanges(){
 }
 function csvCell(value){
   const text = String(value ?? "");
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g,'""')}"` : text;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g,'""')}"` : text;
 }
 function downloadWatchlistCsv(){
-  const items = ITEMS.filter(isFav);
-  if(!items.length) return;
+  if(!LIVE || !FAVS.size) return;
+  const missingKeys = new Set(FAVS);
   const lines = [["YJコード","商品名","メーカー","供給状況","更新日"].map(csvCell).join(",")];
-  for(const item of items){
+  for(const item of ITEMS.filter(isFav)){
     lines.push([item.yj,item.n,item.m,STATUS[item.s].label,item.d].map(csvCell).join(","));
+    missingKeys.delete(itemKey(item));
+  }
+  // データから外れた品目は保存キーだけを書き出し、現在の供給区分を補わない。
+  for(const key of missingKeys){
+    const byName = key.startsWith("name:");
+    const value = byName ? key.slice(5) : key;
+    const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
+    lines.push([byName ? "" : safe,byName ? safe : "","","",""].map(csvCell).join(","));
   }
   const blob = new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
   const anchor = document.createElement("a");
@@ -5869,24 +5937,12 @@ function downloadWatchlistCsv(){
   anchor.download = `医薬品供給ナビ_監視リスト_${new Date().toISOString().slice(0,10)}.csv`;
   anchor.click();
   setTimeout(()=>URL.revokeObjectURL(anchor.href),10000);
-  $watchDashboardStatus.textContent = "監視リストをCSVに保存しました。このファイルから復元できます";
+  $watchDashboardStatus.textContent = missingKeys.size
+    ? `監視リストをCSVに保存しました。現在の供給データにない${missingKeys.size}品目は、登録名またはコードのみ収録しています。`
+    : "監視リストをCSVに保存しました。このファイルから復元できます";
   $watchDashboardStatus.className = "watch-dashboard-status ok";
   dsnTrack("watchlist-backup-export");
 }
-function openWatchUnreadChanges(){
-  if(!WATCH_UNREAD.length) return;
-  setFilter("watchChanged");
-  focusSearchResultSummary();
-  document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
-  dsnTrack("watchlist-dashboard-open");
-}
-document.getElementById("watchUnreadBtn").addEventListener("click",openWatchUnreadChanges);
-document.getElementById("watchDiscrepancyBtn").addEventListener("click",()=>{
-  setFilter("watchDiscrepancy");
-  focusSearchResultSummary();
-  document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
-  dsnTrack("watchlist-dashboard-open");
-});
 document.getElementById("watchCheckedBtn").addEventListener("click",markWatchChangesChecked);
 document.getElementById("watchShareBtn").addEventListener("click",shareWatchChanges);
 document.getElementById("watchCopyBtn").addEventListener("click",async()=>{
@@ -5895,32 +5951,92 @@ document.getElementById("watchCopyBtn").addEventListener("click",async()=>{
 });
 document.getElementById("watchExportBtn").addEventListener("click",downloadWatchlistCsv);
 
-// 監視リスト内に、まだ確認していない変更を表示
+// 件数が多い場合も、表示中のページに必要な登録行だけを組み立てる。
 const $favNotice = document.getElementById("favNotice");
+const WATCH_PAGE_SIZE = 20;
+let watchPage = 0;
+let watchIndexSource = null;
+let watchItemsByKey = new Map();
+function registeredItemIndex(){
+  if(watchIndexSource !== ITEMS){
+    watchIndexSource = ITEMS;
+    watchItemsByKey = new Map();
+    for(const item of ITEMS){
+      const key = itemKey(item);
+      if(!watchItemsByKey.has(key)) watchItemsByKey.set(key,item);
+    }
+  }
+  return watchItemsByKey;
+}
 let renderedFavNoticeHTML = "";
 function renderFavNotice(){
-  if(!LIVE || !FAVS.size){ $favNotice.hidden = true; return; }
-  if(!WATCH_UNREAD.length){ $favNotice.hidden = true; return; }
-  const html =
-    `<div class="fav-notice-title">⭐ ${historyCanConfirm() ? "未確認の監視品目" : "前回取得分の監視品目（最新の履歴は未確認）"}（${WATCH_UNREAD.length}件）</div>` +
-    WATCH_UNREAD.map(change=>{
-      const toOk = mapStatus(change.to) === "ok";
-      return `<button type="button" class="fav-chg${toOk?" ok":""}" data-key="${esc(change.key)}">
-        ${esc(change.name)}<span>${esc(STATUS[mapStatus(change.from)].label)}→${esc(STATUS[mapStatus(change.to)].label)} ${esc(change.date.slice(5))}</span>
-      </button>`;
-    }).join("");
-  // 補足の後着で同じ通知を描き直しても、選択中の品目ボタンを作り直さない。
-  // innerHTMLの読み戻しでは引用符の表記が変わるため、前回入力した文字列と比較する。
+  const pagination = document.getElementById("watchPagination");
+  if(!LIVE || !FAVS.size){
+    $favNotice.hidden = true;
+    pagination.hidden = true;
+    watchPage = 0;
+    return;
+  }
+  const changes = new Map(WATCH_UNREAD.map(change=>[change.key,change]));
+  const keys = [...changes.keys(), ...[...FAVS].filter(key=>!changes.has(key))];
+  const activeKey = document.activeElement?.closest(".fav-chg")?.dataset.key;
+  const activeIndex = activeKey ? keys.indexOf(activeKey) : -1;
+  watchPage = activeIndex >= 0 ? Math.floor(activeIndex / WATCH_PAGE_SIZE)
+    : Math.min(watchPage,Math.ceil(keys.length / WATCH_PAGE_SIZE)-1);
+  const start = watchPage * WATCH_PAGE_SIZE;
+  const pageKeys = keys.slice(start,start + WATCH_PAGE_SIZE);
+  const items = registeredItemIndex();
+  const confirmed = historyCanConfirm();
+  const html = pageKeys.map(key=>{
+    const d = items.get(key), change = changes.get(key);
+    const transition = change
+      ? `<span class="watch-change">${confirmed ? "未確認の変更" : "前回取得分の変更"}　${esc(STATUS[mapStatus(change.from)].label)} → ${esc(STATUS[mapStatus(change.to)].label)}（${esc(change.date.slice(5))}）</span>` : "";
+    if(!d){
+      const name = change?.name || (key.startsWith("name:") ? key.slice(5) : key);
+      return `<li class="watch-row"><div class="watch-unavailable"><span class="watch-item-name">${esc(name)}</span><small>現在の供給データに該当品目がありません。</small>${transition}</div></li>`;
+    }
+    const st = STATUS[d.s];
+    const spec = d.spec ? `規格 ${d.spec}` : "規格未収載";
+    const discrepancy = WATCH_DISCREPANCY_KEYS.has(key) && discrepancyFor(d)
+      ? '<span class="watch-discrepancy">厚労省とメーカーの案内に違い</span>' : "";
+    return `<li class="watch-row"><button type="button" class="fav-chg" data-key="${esc(key)}">
+      <span class="watch-identity"><span class="watch-item-name">${esc(d.n)}</span><span class="watch-item-spec">${esc(spec)}</span></span>
+      <span class="status-tag watch-status" style="--sc:${st.color}">${esc(st.label)}</span>
+      <span class="watch-detail">詳細<span aria-hidden="true"> ›</span></span>${transition}${discrepancy}
+    </button></li>`;
+  }).join("");
+  // 同じ文字列は再描画しない。変更で並び替わる場合も、同じ登録行に焦点を戻す。
   if(renderedFavNoticeHTML !== html){
-    $favNotice.innerHTML = html;
-    renderedFavNoticeHTML = html;
+    $favNotice.innerHTML = renderedFavNoticeHTML = html;
+    if(activeKey){
+      const button = [...$favNotice.querySelectorAll(".fav-chg")].find(row=>row.dataset.key === activeKey);
+      (button || document.getElementById("watchDashboardLede")).focus({preventScroll:true});
+    }
   }
   $favNotice.hidden = false;
+  pagination.hidden = keys.length <= WATCH_PAGE_SIZE;
+  document.getElementById("watchPrevious").hidden = start === 0;
+  document.getElementById("watchNext").hidden = start + pageKeys.length >= keys.length;
+  document.getElementById("watchPageRange").textContent = `${start + 1}〜${start + pageKeys.length} / ${keys.length.toLocaleString()}品目`;
 }
 $favNotice.addEventListener("click", e=>{
   const btn = e.target.closest(".fav-chg");
-  if(btn){ const found = findByKey(btn.dataset.key); if(found) openDetail(found); }
+  const found = btn && registeredItemIndex().get(btn.dataset.key);
+  if(found){
+    // タップでボタンをフォーカスしないブラウザでも、詳細を閉じたら同じ行へ戻す。
+    btn.focus({preventScroll:true});
+    openDetail(found);
+  }
 });
+function changeWatchPage(by){
+  watchPage += by;
+  renderFavNotice();
+  const target = $favNotice.querySelector(".fav-chg") || document.getElementById("watchDashboardLede");
+  target.focus({preventScroll:true});
+  $favNotice.scrollIntoView({behavior:"instant",block:"start"});
+}
+document.getElementById("watchPrevious").addEventListener("click",()=>changeWatchPage(-1));
+document.getElementById("watchNext").addEventListener("click",()=>changeWatchPage(1));
 
 // URLハッシュ経由で品目詳細を直接開けるようにする。
 // 新しい共有URLは一意な #item=YJコード、旧 #drug=商品名も後方互換で受け付ける。
@@ -6577,10 +6693,30 @@ function closeDetail(opts={}){
   document.body.style.overflow = "";
   currentDetailName = null;
   currentDetailKey = null;
-  const returnFocus = lastFocus !== document.body && canRestoreHistoryFocus(lastFocus)
-    ? lastFocus : searchResultFocusTarget(lastFocusResult);
-  if(canRestoreHistoryFocus(returnFocus)) returnFocus.focus({preventScroll:true});
-  else if(canRestoreHistoryFocus($q)) $q.focus({preventScroll:true});
+  let returnFocus = lastFocus !== document.body && canRestoreHistoryFocus(lastFocus) ? lastFocus : null;
+  if(!returnFocus && lastFocus?.matches(".fav-chg")){
+    returnFocus = [...$favNotice.querySelectorAll(".fav-chg")].find(row=>row.dataset.key === lastFocus.dataset.key)
+      || document.getElementById("watchDashboardLede");
+  }
+  if(!returnFocus) returnFocus = searchResultFocusTarget(lastFocusResult);
+  if(canRestoreHistoryFocus(returnFocus)){
+    returnFocus.focus({preventScroll:true});
+    if(lastFocus?.matches(".fav-chg") && location.hash === "#watchDashboard"){
+      const top = returnFocus.getBoundingClientRect().top;
+      // popstate 後の標準アンカー移動はフォーカスとスクロールを再設定する。
+      // その処理が終わった時点で、詳細を開いた登録行の位置を復元する。
+      setTimeout(()=>{
+        if(currentDetailKey || location.hash !== "#watchDashboard" || !canRestoreHistoryFocus(returnFocus)) return;
+        if(![document.body,$watchDashboard,returnFocus].includes(document.activeElement)) return;
+        returnFocus.focus({preventScroll:true});
+        if(returnFocus === lastFocus || returnFocus.matches(".fav-chg")){
+          window.scrollBy({top:returnFocus.getBoundingClientRect().top - top,behavior:"instant"});
+        }else{
+          returnFocus.scrollIntoView({block:"nearest",behavior:"instant"});
+        }
+      },0);
+    }
+  }else if(canRestoreHistoryFocus($q)) $q.focus({preventScroll:true});
   else focusSearchResultSummary();
 }
 window.addEventListener("popstate", ()=>{
@@ -7849,6 +7985,7 @@ function responseUsesCachedData(response){
 }
 function showCachedDataNotice(){
   document.getElementById("offlineNotice").hidden = false;
+  document.getElementById("watchDataSource").hidden = false;
 }
 function datasetDateFromVersion(version, csvCached=false, versionCached=false){
   // 個別に保存されるCSVとversionのキャッシュが、同じ更新時点とは確認できない。
@@ -7959,11 +8096,9 @@ function failDataLoad(message){
     "供給状況データを取得できませんでした。時間をおいて再読み込みしてください。";
   document.getElementById("demoNote").textContent =
     "※ データを検証できない間は、サンプルを含む品目情報を表示しません。";
-  $dailyUpdateCard.setAttribute("aria-busy","false");
-  document.getElementById("dailyUpdateDate").textContent = "データ取得エラー";
-  document.getElementById("dailyUpdateTitle").textContent = "供給変更を取得できませんでした";
-  document.getElementById("dailyUpdateSummary").textContent = "時間をおいてページを再読み込みしてください。";
-  $watchDashboard.setAttribute("aria-busy", "false");
+  renderDailyUpdate(ITEMS);
+  renderWatchDashboard();
+  renderFavNotice();
   render(false);
 }
 
