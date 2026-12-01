@@ -3,9 +3,21 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-01T09:35:33+09:00",
-  "last_success_at": "2026-12-01T09:35:33+09:00",
+  "checked_at": "2026-12-01T13:15:04+09:00",
+  "last_success_at": "2026-12-01T13:15:04+09:00",
   "items": [
+    {
+      "title": "日薬 岩月会長「薬局の集約化なじまず」‐財政審建議に反論",
+      "url": "https://www.yakuji.co.jp/entry142292.html",
+      "date": "2026-12-01",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【PMDA】製造現場の配置形骸化‐無菌試験不適合事例で",
+      "url": "https://www.yakuji.co.jp/entry142290.html",
+      "date": "2026-12-01",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【神奈川県薬】診療所が薬局に購入依頼‐「モーラステープ売って」",
       "url": "https://www.yakuji.co.jp/entry142288.html",
@@ -16,18 +28,6 @@
       "title": "【日本新薬】筋ジス薬、米承認至らず‐主要項目未達とFDA判断",
       "url": "https://www.yakuji.co.jp/entry142284.html",
       "date": "2026-12-01",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【機器・体診部会】糖尿病患者と予備群中心‐血糖測定検査薬OTC化",
-      "url": "https://www.yakuji.co.jp/entry142289.html",
-      "date": "2026-11-30",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【AMED事業】小児薬開発を一層後押し‐国内試験省力化へ条件整理",
-      "url": "https://www.yakuji.co.jp/entry142287.html",
-      "date": "2026-11-30",
       "tag": "業界ニュース"
     }
   ]
