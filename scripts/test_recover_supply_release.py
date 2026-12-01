@@ -30,6 +30,16 @@ class ReleaseRecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             recovery.recovery_target(source(25), source(20), source(24))
 
+    @patch.object(recovery, "gh_api")
+    def test_pages_retry_enables_supply_import_verification(self, api):
+        version = source(24)
+        recovery.dispatch(recovery.PAGES, version)
+        api.assert_called_once_with(
+            f"actions/workflows/{recovery.PAGES}/dispatches", "-X", "POST",
+            "-f", "ref=main", "-f", f"inputs[recovery_source]={version}",
+            "-F", "inputs[supply_import]=true",
+        )
+
     @patch.object(recovery, "dispatch")
     @patch.object(recovery, "list_runs")
     def test_existing_update_delays_pages_recovery(self, list_runs, dispatch):
