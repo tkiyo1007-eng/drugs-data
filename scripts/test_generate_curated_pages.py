@@ -30,6 +30,7 @@ from generate_curated_pages import (
     DISCONTINUATION_GUIDE_UPDATED_AT,
     GUIDE_SLUG,
     GUIDE_UPDATED_AT,
+    WATCH_GUIDE_UPDATED_AT,
     STRENGTH_HUBS,
     CADUET_STRENGTH_SLUGS,
     discontinuation_guide_page,
@@ -284,7 +285,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
                          entry.findtext("s:lastmod", namespaces=namespace)
                          for entry in sitemap.findall("s:url", namespace)}
                 self.assertEqual(GUIDE_UPDATED_AT, dates[f"https://kyokyu-navi.jp/guides/{GUIDE_SLUG}.html"])
-                self.assertEqual("2026-09-26", dates["https://kyokyu-navi.jp/guides/monitor-adopted-drugs.html"])
+                self.assertEqual(WATCH_GUIDE_UPDATED_AT, dates["https://kyokyu-navi.jp/guides/monitor-adopted-drugs.html"])
                 discontinuation = (site / "guides" / f"{DISCONTINUATION_GUIDE_SLUG}.html").read_text(encoding="utf-8")
                 discontinuation_pages.append(discontinuation)
                 self.assertEqual(DISCONTINUATION_GUIDE_UPDATED_AT,

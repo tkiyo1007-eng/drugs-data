@@ -70,21 +70,17 @@ class PublishedWebContentTests(unittest.TestCase):
                         and "data-focus-search" in attrs]
         self.assertTrue(search_links)
 
-    def test_returning_watchers_see_unread_changes_before_scrolling(self):
+    def test_returning_watchers_can_open_verified_unread_changes_from_watch(self):
         for element_id in (
-            "watchReturn", "watchReturnCount", "mobileWatchLink", "mobileWatchBadge",
+            "watchDashboard", "watchUnreadBtn", "mobileWatchLink", "mobileWatchBadge",
         ):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', self.html)
         self.assertIn('id="mobileWatchBadge" aria-hidden="true" hidden', self.html)
-        self.assertIn(".watch-return{\n  min-height:44px", self.html)
+        self.assertNotIn('id="watchReturn"', self.html)
+        self.assertLess(self.html.index('id="list"'), self.html.index('id="watchDashboard"'))
         # 履歴未確認・キャッシュ時の件数を、最新の未確認件数として強調しない。
         self.assertIn("const historyConfirmed = historyCanConfirm();", self.html)
-        self.assertIn("watchReturn.hidden = !hasUnread || !historyConfirmed;", self.html)
-        self.assertIn(
-            'watchReturnCount.textContent = `${WATCH_UNREAD.length.toLocaleString()}件`;',
-            self.html,
-        )
         self.assertIn("mobileWatchBadge.hidden = !hasUnread || !historyConfirmed;", self.html)
         self.assertIn(
             'mobileWatchBadge.textContent = WATCH_UNREAD.length > 99 ? "99+" : '
@@ -116,11 +112,6 @@ class PublishedWebContentTests(unittest.TestCase):
         self.assertEqual(open_handler.count('dsnTrack("watchlist-dashboard-open")'), 1)
         self.assertIn(
             'document.getElementById("watchUnreadBtn").addEventListener('
-            '"click",openWatchUnreadChanges);',
-            open_handler,
-        )
-        self.assertIn(
-            'document.getElementById("watchReturn").addEventListener('
             '"click",openWatchUnreadChanges);',
             open_handler,
         )
