@@ -5,8 +5,8 @@ from pathlib import Path
 from generate_curated_pages import watch_guide_page
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ("CSVから追加・復元", "未確認の変更を見る", "確認済みにする",
-          "変更を共有", "文章をコピー", "監視リストを保存", "ホーム画面に追加")
+LABELS = ("CSVから追加・復元", "確認済みにする",
+          "変更を共有", "文章をコピー", "監視リストをCSV保存", "ホーム画面に追加")
 
 
 class WatchGuideTests(unittest.TestCase):
@@ -19,6 +19,11 @@ class WatchGuideTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertIn(f"「{label}」", self.page)
                 self.assertIn(f">{label}</button>", self.web)
+
+    def test_guide_directs_readers_to_the_management_menu(self):
+        self.assertIn("「リストを管理」の「CSVから追加・復元」", self.page)
+        self.assertIn("「リストを管理」の「監視リストをCSV保存」", self.page)
+        self.assertIn(">リストを管理</summary>", self.web)
 
     def test_import_limits_and_columns_match_web_implementation(self):
         self.assertIn("5MB", self.page)

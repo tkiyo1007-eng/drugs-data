@@ -70,15 +70,18 @@ class PublishedWebContentTests(unittest.TestCase):
                         and "data-focus-search" in attrs]
         self.assertTrue(search_links)
 
-    def test_returning_watchers_can_open_verified_unread_changes_from_watch(self):
+    def test_watch_list_shows_registered_items_and_verified_changes(self):
         for element_id in (
-            "watchDashboard", "watchUnreadBtn", "mobileWatchLink", "mobileWatchBadge",
+            "watchDashboard", "favNotice", "watchManage", "mobileWatchLink", "mobileWatchBadge",
         ):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', self.html)
         self.assertIn('id="mobileWatchBadge" aria-hidden="true" hidden', self.html)
         self.assertNotIn('id="watchReturn"', self.html)
-        self.assertLess(self.html.index('id="list"'), self.html.index('id="watchDashboard"'))
+        search_end = self.html.index('</section>', self.html.index('id="list"'))
+        self.assertLess(search_end, self.html.index('id="watchDashboard"'))
+        self.assertIn('aria-label="登録品目"', self.html)
+        self.assertIn('>リストを管理</summary>', self.html)
         # 履歴未確認・キャッシュ時の件数を、最新の未確認件数として強調しない。
         self.assertIn("const historyConfirmed = historyCanConfirm();", self.html)
         self.assertIn("mobileWatchBadge.hidden = !hasUnread || !historyConfirmed;", self.html)
@@ -101,19 +104,6 @@ class PublishedWebContentTests(unittest.TestCase):
         self.assertIn(
             "if(!historyCanConfirm() || !WATCH_UNREAD.length || !LATEST_CHANGE_DATE) return;",
             mark_checked,
-        )
-        open_handler = self.html.split(
-            "function openWatchUnreadChanges(){", 1
-        )[1].split(
-            'document.getElementById("watchDiscrepancyBtn")', 1
-        )[0]
-        self.assertIn('setFilter("watchChanged");', open_handler)
-        self.assertIn("focusSearchResultSummary();", open_handler)
-        self.assertEqual(open_handler.count('dsnTrack("watchlist-dashboard-open")'), 1)
-        self.assertIn(
-            'document.getElementById("watchUnreadBtn").addEventListener('
-            '"click",openWatchUnreadChanges);',
-            open_handler,
         )
 
     def test_successful_non_default_search_can_be_shared_explicitly(self):
@@ -146,11 +136,9 @@ class PublishedWebContentTests(unittest.TestCase):
         daily_update = self.html.split(
             '<section id="daily-update"', 1
         )[1].split("</section>", 1)[0]
-        self.assertIn(
-            '<a class="daily-update-btn secondary" '
-            'href="items/recent-restrictions.html">最近の限定出荷・供給停止</a>',
-            daily_update,
-        )
+        guide = daily_update.split('<summary>一覧・ガイドを見る</summary>', 1)[1]
+        self.assertIn('href="items/recent-restrictions.html">最近の限定出荷・供給停止</a>', guide)
+        self.assertEqual(daily_update.count('href="items/recent-restrictions.html"'), 1)
 
     def test_dosage_search_uses_the_same_numeric_boundary_as_ios(self):
         self.assertIn("const DOSAGE_SEARCH_UNITS = [", self.html)
