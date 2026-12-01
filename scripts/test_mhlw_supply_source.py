@@ -1,12 +1,27 @@
 import datetime as dt
 import unittest
 
-from mhlw_supply_source import extract_release_outlooks, supply_source_from_page
+from mhlw_supply_source import extract_release_outlooks, format_supply_row_date, supply_source_from_page
 
 
 class MhlwSupplySourceTests(unittest.TestCase):
     TODAY = dt.date(2026, 10, 14)
     URL = "https://www.mhlw.go.jp/content/10800000/001758803.xlsx"
+
+    def test_supply_row_dates_match_the_existing_csv_format(self):
+        cases = (
+            ("2026年11月30日", "2026/11/30"),
+            ("２０２６年４月１日", "2026/04/01"),
+            (dt.datetime(2026, 11, 30), "2026/11/30"),
+            ((dt.date(2026, 11, 30) - dt.date(1899, 12, 30)).days, "2026/11/30"),
+            ("2026/11/30", "2026/11/30"),
+            (None, ""),
+            ("", ""),
+            ("2026年2月30日", "2026年2月30日"),
+        )
+        for value, expected in cases:
+            with self.subTest(value=value):
+                self.assertEqual(format_supply_row_date(value), expected)
 
     def test_release_outlooks_follow_explicit_workbook_values_by_yj(self):
         header = [""] * 20
