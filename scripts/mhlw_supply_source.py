@@ -21,6 +21,26 @@ OUTLOOK_TIMING = re.compile(
 )
 
 
+def format_supply_row_date(value):
+    """Normalize Excel date cells to the public CSV format."""
+    if value is None or value == "":
+        return ""
+    if isinstance(value, dt.date):
+        return value.strftime("%Y/%m/%d")
+    if isinstance(value, str):
+        normalized = unicodedata.normalize("NFKC", value).strip()
+        if re.fullmatch(r"[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日", normalized):
+            try:
+                return dt.datetime.strptime(normalized, "%Y年%m月%d日").strftime("%Y/%m/%d")
+            except ValueError:
+                return value  # Let the CSV quality check report the invalid date.
+    try:
+        serial = int(float(value))
+        return (dt.date(1899, 12, 30) + dt.timedelta(days=serial)).strftime("%Y/%m/%d")
+    except (TypeError, ValueError, OverflowError):
+        return str(value)
+
+
 def release_outlook_is_expected(value):
     return bool(re.fullmatch(r"ア\.\s*あり", unicodedata.normalize("NFKC", str(value or "")).strip()))
 

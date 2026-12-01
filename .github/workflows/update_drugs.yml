@@ -88,16 +88,10 @@ jobs:
       - name: 供給状況だけ更新（既存CSVの薬価・メーカーは保持）
         run: |
           python3 - <<'EOF'
-          import openpyxl, datetime, csv, json
+          import openpyxl, csv, json
           from scripts.check_supply_source_identity import require_unique_codes
-          from scripts.mhlw_supply_source import extract_release_outlooks
+          from scripts.mhlw_supply_source import extract_release_outlooks, format_supply_row_date
 
-          def to_date(v):
-              if v is None or v == "": return ""
-              if hasattr(v, "strftime"): return v.strftime("%Y/%m/%d")
-              try:
-                  n = int(float(v)); return (datetime.date(1899,12,30)+datetime.timedelta(days=n)).strftime("%Y/%m/%d")
-              except: return str(v)
           def s(v): return str(v).strip() if v is not None else ""
 
           wb = openpyxl.load_workbook("supply_latest.xlsx", read_only=True, data_only=True)
@@ -124,8 +118,8 @@ jobs:
               xl[yj] = dict(
                   jokyo=s(r[11]), riyu=s(r[13]),
                   daitai=f"解除/解消見込み: {kaijo} / 出荷量状況: {ryo}",
-                  date=to_date(r[19]), new=("New" if s(r[20]) == "New" else ""),
-                  stdate=to_date(r[12]),
+                  date=format_supply_row_date(r[19]), new=("New" if s(r[20]) == "New" else ""),
+                  stdate=format_supply_row_date(r[12]),
                   name=s(r[5]), ippan=s(r[2]), kikaku=s(r[3]), yakkou=s(r[1]), seizou=s(r[6]),
               )
 
