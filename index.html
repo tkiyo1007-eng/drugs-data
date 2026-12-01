@@ -581,7 +581,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .official-news-more summary{padding:10px 0;min-height:44px;font-weight:700;color:var(--blue);cursor:pointer}
 /* 医療ニュース（PMDA新着） */
 .mednews{margin-top:26px}
-#topics>.editorial-news-heading{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin:32px 0 14px}
+.news-archive-link{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;font-size:.875rem;font-weight:700;color:var(--blue-deep)}
 .mednews h3{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:10px}
 .mednews-list{padding:6px 18px;border-radius:16px}
 .mednews-item{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(90,107,148,.12)}
@@ -1046,14 +1046,12 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 /* ===== 話題のニュース ===== */
 .topic-list{display:grid;gap:16px}
 .topic-card{padding:24px 28px}
-.topic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .topic-tag{
   font-size:10.5px;font-weight:800;padding:4px 11px;border-radius:999px;
   color:var(--blue);background:rgba(79,128,244,.1);border:1px solid rgba(79,128,244,.3);
 }
 .topic-tag.warn{color:#A8620E;background:rgba(232,145,47,.12);border-color:rgba(232,145,47,.38)}
 .topic-tag.alert{color:#A03030;background:rgba(225,77,77,.1);border-color:rgba(225,77,77,.35)}
-.topic-date{font-size:11.5px;color:var(--sub);font-weight:700}
 .topic-title{font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.6;margin-bottom:8px}
 .topic-lede{font-size:13.5px;color:var(--sub);line-height:1.85}
 .topic-points{
@@ -1063,12 +1061,12 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .topic-points li{font-size:13px;line-height:1.8;color:var(--ink)}
 .topic-points li+li{margin-top:5px}
 .topic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:15px}
-.topic-search,.topic-read{
+.topic-read{
   display:inline-flex;align-items:center;text-decoration:none;
   border:1px solid rgba(79,128,244,.28);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:800;
   padding:9px 17px;border-radius:999px;color:var(--blue-deep);background:rgba(79,128,244,.1);transition:.2s;
 }
-.topic-search:hover,.topic-read:hover{background:rgba(79,128,244,.18);transform:translateY(-1px)}
+.topic-read:hover{background:rgba(79,128,244,.18);transform:translateY(-1px)}
 .topic-src{font-size:11.5px;color:var(--sub);text-decoration:none;border-bottom:1px solid rgba(90,107,148,.3)}
 .topic-src:hover{color:var(--blue);border-bottom-color:var(--blue)}
 .topic-note{font-size:10.5px;color:var(--sub);margin-top:14px;line-height:1.7}
@@ -2032,19 +2030,7 @@ html.season-autumn .autumn-sky{display:none}
       <div class="mednews-list glass" id="medNewsArchiveList"></div>
     </details>
   </div>
-  <h2 class="editorial-news-heading" id="editorialNewsTitle">編集記事</h2>
-  <p class="news-status" id="topicStatus" role="status" aria-live="polite" aria-atomic="true">公開済みの編集記事を読み込んでいます。</p>
-  <details class="news-status-details" id="topicStatusDetails" hidden>
-    <summary>記事日付と取得日時の詳細</summary>
-    <p></p>
-  </details>
-  <div class="news-status-actions">
-    <button type="button" class="news-retry" id="topicSupplyChanges">直近の供給変更を確認</button>
-    <button type="button" class="news-retry" id="topicRetry">編集記事を再取得</button>
-    <a href="#medNews">新着見出しを見る</a>
-  </div>
-  <div class="topic-list" id="topicList"></div>
-  <p class="topic-note"><a href="topics/index.html">過去記事を含むニュース一覧を見る</a></p>
+  <a class="news-archive-link" href="topics/index.html">解説記事一覧</a>
 </section>
 
   <!-- 品目詳細へ複製する資料。ニュース欄には掲載しない。 -->
@@ -2562,6 +2548,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.01</div>
+      <div class="news-body"><span class="news-tag">医薬品ニュース</span>十神湯の回収情報から解説記事を開けるようにしました。これまでの解説は、業界ニュースの下にある「解説記事一覧」から読めます。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.01</div>
       <div class="news-body"><span class="news-tag">検索・監視</span>ケナコルトとヒルナミンを検索欄から開けるようにしました。最近の供給変更は「更新」、監視リストと採用品のCSV取込は「監視」から確認できます。</div>
     </div>
     <div class="news-item">
@@ -2938,7 +2928,7 @@ html.season-autumn .autumn-sky{display:none}
     <a href="updates/index.html">供給変更の履歴</a>
     <a href="guides/how-to-check-drug-supply.html">出荷調整情報の確認ガイド</a>
     <a href="items/index.html">品目別の供給状況</a>
-    <a href="topics/index.html">話題のニュース一覧</a>
+    <a href="topics/index.html">解説記事一覧</a>
     <a href="products/index.html">注目製品一覧</a>
     <a href="about.html">運営情報・編集方針</a>
     <a href="privacy.html">プライバシーポリシー</a>
@@ -7150,163 +7140,10 @@ document.getElementById("trendingList").addEventListener("click", e=>{
   }));
 });
 
-/* ===== 話題のニュース（TOPICS） =====
-   現場で話題になっている製品ニュースの手動キュレーション。自動収集はしない
-   （拾いたいニュースの取捨選択が自動では効かないため、掲載は都度こちらで判断する）。
-
-   ▼ 追加するときは、このテンプレートを下の配列の「先頭」にコピーして埋める
-      （表示は配列の上から順に最大4件。5件目以降は自動的に載らなくなる）
-   {
-     slug: "20260801-example",       // URL用の英数字。公開後は変更しない
-     date: "2026.08.01",              // 表示用の日付
-     tag: "販売移管",                  // バッジ文言（販売移管／発売延期／自主回収／薬価 など自由）
-     tone: "warn",                    // 省略=青／"warn"=橙（供給に影響する予定変更）／"alert"=赤（回収・中止）
-     title: "見出し",
-     lede: "2〜3行の概要。現場が何をすればよいかが分かる書き方にする",
-     points: ["要点1", "要点2"],       // 日付・特約店・問い合わせ先など。省略可
-     q: "検索語",                      // 「関連品目の供給状況を見る」ボタンの検索語。
-                                      // 厚労省CSVに載っている品目だけ指定する（未発売品などは省略＝ボタン非表示）
-     source: { name: "◯◯社 プレスリリース（PDF）", url: "https://..." },  // 原則は公式発表。報道段階では信頼できる報道元を張り、未確認であることを明記
-   },
-*/
-let TOPICS = [
-  {
-    slug: "cefazolin-chm-2g-shipment-stop-20260817",
-    date: "2026.08.17",
-    tag: "出荷停止",
-    tone: "alert",
-    title: "セファゾリンNa注射用2g「CHM」が出荷停止、通常供給再開まで約3か月の見込み",
-    lede: "ケミックスは、セファゾリンNa注射用2g「CHM」について、諸般の事情による供給支障のため2026年8月から出荷を停止すると案内しました。通常供給の再開には3か月程度を見込んでいます。",
-    points: [
-      "対象：セファゾリンNa注射用2g「CHM」10V（統一商品コード 605001396）",
-      "出荷状況は「C.出荷停止」、製造販売業者の対応状況は「⑤供給停止（自社都合）」",
-      "通常供給の再開は約3か月後の見込み。詳細日程は判明次第案内予定",
-      "メーカーは供給停止期間中の代替候補として、同社の1g製剤を案内",
-    ],
-    q: "セファゾリンNa注射用2g CHM",
-    source: { name: "ケミックス「セファゾリンNa注射用2g『CHM』出荷停止のご案内」（PDF）", url: "https://www.chemixjp.co.jp/chemixwp/wp-content/uploads/2026/08/fc9d53232da3288819d641c74a001c38.pdf" },
-  },
-  {
-    slug: "sawai-six-products-limited-shipment-20260817",
-    date: "2026.08.17",
-    tag: "限定出荷",
-    tone: "warn",
-    title: "沢井製薬、4成分6品目を限定出荷、在庫消尽後に供給一時停止へ",
-    lede: "沢井製薬は、製造工場の製造キャパシティ逼迫により、エトドラク、シロスタゾール、マニジピン、ジラゼプの計6品目を限定出荷とし、在庫消尽後に供給を一時停止すると案内しました。",
-    points: [
-      "現在は全品目が「A.出荷量通常／②限定出荷（自社の事情）」で、既採用施設への供給を優先",
-      "在庫消尽見込みは包装ごとに2026年11月～2027年3月。その後は供給停止となる予定",
-      "対象はエトドラク錠200mg「SW」、シロスタゾール錠50mg・100mg「サワイ」、マニジピン塩酸塩錠10mg・20mg「サワイ」、ジラゼプ塩酸塩錠50mg「サワイ」",
-      "各資料に代替品または代替候補品が記載されている。供給再開時期は未定",
-      "在庫消尽時期は販売予測と在庫数量から算出した見込みのため、最新のメーカー資料を確認",
-    ],
-    source: { name: "沢井製薬 供給・中止・発売情報（2026年8月17日付4資料）", url: "https://med.sawai.co.jp/con_list.php?cate=5" },
-  },
-  {
-    slug: "alelock-5mg-class2-recall-20260817",
-    date: "2026.08.17",
-    tag: "自主回収",
-    tone: "alert",
-    title: "アレロック錠5、一部ロットを自主回収（クラスII）、安定供給への影響なし",
-    lede: "協和キリンは、アレロック錠5の一部ロット「470ADA」「470PDA」について、8月17日から自主回収を開始しました。健康影響は極めて低く、製品全体の安定供給には影響しないとしています。",
-    points: [
-      "対象：ロット470ADA（PTP500錠）と470PDA（PTP100錠）。いずれも使用期限は2027年1月",
-      "470ADAで長期安定性モニタリング24か月時点の溶出試験が承認規格に不適合",
-      "470PDAは規格不適合未確認だが、打錠工程まで同一の製造工程であるため予防的に回収",
-      "有効性・安全性への影響は極めて低く、重篤な健康被害のおそれはないと評価。関連する健康被害の報告なし",
-      "一部ロットのみが対象で、アレロック錠5の安定供給への影響はない見込み",
-    ],
-    q: "アレロック錠5",
-    source: { name: "協和キリン「アレロック錠5 一部ロットの自主回収（クラスII）に関するお知らせ」（PDF）", url: "https://medical.kyowakirin.co.jp/site/infopdf/notice/1644.pdf" },
-  },
-  {
-    slug: "sawai-discontinued-products-20260805",
-    date: "2026.08.05",
-    tag: "販売中止",
-    tone: "alert",
-    title: "沢井製薬、アテノロール錠50mgなど48品目の販売中止を案内",
-    lede: "沢井製薬は、アテノロール錠50mg「サワイ」やアマルエット配合錠1～4番「サワイ」、メマンチン塩酸塩製剤など48品目の販売中止を案内しました。在庫消尽時期は品目ごとに異なります。",
-    points: [
-      "対象は48品目。包装単位が複数設定されている品目もある",
-      "在庫消尽時期は供給停止中、2026年10～12月、2027年4月、2028年3月など品目ごとに異なる",
-      "代替品・代替候補品と切替時期の確認が必要",
-    ],
-    source: { name: "沢井製薬 供給・中止・発売情報", url: "https://med.sawai.co.jp/con_list.php?cate=5" },
-  },
-  {
-    slug: "astra-zeneca-bms-merger-report-20260803",
-    date: "2026.08.03",
-    tag: "業界再編",
-    title: "アストラゼネカとブリストル・マイヤーズ スクイブが統合を協議と報道、合意は未確認",
-    lede: "英紙フィナンシャル・タイムズは、英アストラゼネカと米ブリストル・マイヤーズ スクイブが両社の統合について協議したと報じました。協議はここ数カ月間に行われたとされますが、具体的な取引の枠組みは伝えられておらず、破談となる可能性もあります。",
-    points: [
-      "現時点では報道段階で、両社から統合に関する正式発表はない",
-      "アストラゼネカはコメントを控え、ブリストル・マイヤーズ スクイブも記事配信時点でコメントしていない",
-      "統合が成立すれば、アストラゼネカが米国市場での事業基盤を強化する可能性がある",
-      "製品の供給、製造販売承認、販売体制への具体的な影響は発表されていない",
-    ],
-    source: { name: "Bloomberg（Yahoo!ニュース）", url: "https://news.yahoo.co.jp/articles/c6f5d95432ac4090b6ae9090105f2244ca056360" },
-  },
-  {
-    slug: "mounjaro-price-cut-20260803",
-    date: "2026.08.03",
-    tag: "薬価引下げ",
-    tone: "warn",
-    title: "マンジャロ®、持続可能性特例価格調整で薬価を25%引き下げ",
-    lede: "日本イーライリリーは、2型糖尿病治療薬マンジャロ®に持続可能性特例価格調整が適用され、2026年8月1日付で薬価が25%引き下げられたことについて声明を発表しました。同社は、供給継続や患者アクセスへの影響を懸念し、供給計画を精査するとしています。",
-    points: [
-      "対象：2型糖尿病治療薬マンジャロ®（一般名：チルゼパチド）",
-      "薬価引き下げ：2026年8月1日付で25%",
-      "2026年5月13日の中央社会保険医療協議会で発表された持続可能性特例価格調整を適用",
-      "同社は、安定供給への影響を慎重に評価し、供給計画を精査すると表明",
-      "日本政府に対し、政策の予見可能性・透明性の向上や、海外転売を抑える措置を要望",
-    ],
-    q: "マンジャロ皮下注",
-    source: { name: "日本イーライリリー プレスリリース（PDF）", url: "https://mediaroom.lilly.com/PDFFiles/2026/26-36_com.jp.pdf" },
-  },
-  {
-    slug: "locoid-transfer-20260723",
-    date: "2026.07.23",
-    tag: "販売移管",
-    title: "ロコイド軟膏0.1%・ロコイドクリーム0.1%、鳥居薬品からチェプラファームへ製造販売承認を承継",
-    lede: "鳥居薬品とチェプラファームがライセンス契約を解消し、1975年発売のロコイドの製造販売承認をチェプラファームへ承継することで合意しました。取引特約店が入れ替わるため、卸の変更手続きが必要になる施設があります。",
-    points: [
-      "製造販売承認承継日：2026年12月1日（鳥居薬品が販売した製品は使用期限まで使用可）",
-      "販売移管日：2027年1月5日（チェプラファームから取引特約店への出荷開始日）",
-      "医療機関からチェプラファーム取引特約店への発注可能日：2027年1月13日",
-      "取引特約店はアステム・アルフレッサ・メディセオ・バイタルネットなど計15社。取引のない卸を使っている場合は変更手続きが必要",
-      "包装・各種コードの変更は2026年10月頃に別途案内予定",
-      "問い合わせ先は2026年11月30日まで鳥居薬品、12月1日以降はチェプラファーム",
-    ],
-    q: "ロコイド",
-    source: { name: "鳥居薬品・チェプラファーム プレスリリース（PDF）", url: "https://www.torii.co.jp/release/2026/20260723_1.pdf" },
-  },
-  {
-    slug: "efluelda-launch-delay-20260721",
-    date: "2026.07.21",
-    tag: "発売延期",
-    tone: "warn",
-    title: "高用量インフルエンザHAワクチン「エフルエルダ筋注」が発売延期、2026/27シーズンの定期接種への導入も見送り",
-    lede: "サノフィは2026年秋頃の発売に向けて準備を進めていましたが、国内製造委託先での一部製造プロセスの確立・検証に想定を上回る期間を要し、計画通りの供給が困難になったと発表しました。75歳以上を対象とした定期接種化の方針が了承されていましたが、今シーズンの導入は見送られます。",
-    points: [
-      "2026年10月1日より75歳以上の成人を対象に定期接種化される方針が第64回厚生科学審議会で了承されていた",
-      "供給状況を踏まえ、2026/27シーズンの定期接種への導入は見送り（厚労省「令和8年度のインフルエンザに係る定期の予防接種について」2026年7月21日発出）",
-      "臨床試験で評価された有効性・安全性に影響を与えるものではない",
-      "日本以外で供給されるエフルエルダに影響はない",
-    ],
-    source: { name: "サノフィ プレスリリース（PDF）", url: "https://www.sanofi.co.jp/assets/dot-jp/pressreleases/2026/260721-02.pdf" },
-  },
-];
-const $topicList = document.getElementById("topicList");
-document.getElementById("topicSupplyChanges").addEventListener("click",()=>{
-  // 検索条件を含むURL・検索結果・保存データを変更せず、確認先へ案内する。
-  document.getElementById("daily-update").scrollIntoView({behavior:"instant",block:"start"});
-  document.getElementById("dailyUpdateSummary").focus({preventScroll:true});
-});
 /* ===== ニュース表示の取得状態・日付判定（共有JSONと検索状態は変更しない） ===== */
 const NEWS_WINDOW_DAYS = 30; // JSTの当日を含む30日。30日前は過去記事へ。
 const NEWS_STATE = {
-  topics:{phase:"idle",source:"embedded",snapshot:{items:TOPICS,updatedAt:null},receivedAt:null,generation:0,controller:null},
+  topics:{phase:"idle",source:null,snapshot:null,receivedAt:null,generation:0,controller:null},
   pmda:{phase:"idle",source:null,snapshot:null,receivedAt:null,generation:0,controller:null},
   headlines:{phase:"idle",source:null,snapshot:null,receivedAt:null,generation:0,controller:null},
 };
@@ -7380,6 +7217,8 @@ function validateNewsContent(raw,kind){
 }
 function renderOfficialNewsItem(item){
   const detail = item.detail ? `<a href="${esc(item.detail)}">変更品目を見る</a>` : "";
+  const recallArticle = item.kind === "recall" && item.url === "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13047"
+    ? '<a href="topics/pmda-2-13047-toshinto-recall-20261124.html">対象包装・ロットを見る</a>' : "";
   const reprint = item.kind === "maker" && item.reprint_url !== item.url && safeNewsUrl(item.reprint_url)
     ? `<a href="${esc(item.reprint_url)}" target="_blank" rel="noopener noreferrer">転載された文書</a>` : "";
   const summary = item.summary ? `<p class="official-news-summary">${esc(item.summary)}</p>` : "";
@@ -7390,7 +7229,7 @@ function renderOfficialNewsItem(item){
       <span>${esc(item.date_label)} <time datetime="${item.date}">${item.date.replaceAll("-","/")}</time></span>
     </div>
     <h3 class="official-news-title">${esc(item.title)}</h3>${summary}
-    <div class="official-news-links">${detail}
+    <div class="official-news-links">${detail}${recallArticle}
       <a href="${esc(item.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${sourceLabel}</a>${reprint}
     </div>
   </li>`;
@@ -7449,7 +7288,7 @@ function newsDateWindow(items,now=Date.now()){
   return {recent,older,future};
 }
 function newsStatusMessage(state,kind,now=Date.now()){
-  const label = kind === "topics" ? "編集記事" : kind === "headlines" ? "薬事日報の見出し" : "PMDA掲載情報";
+  const label = kind === "headlines" ? "薬事日報の見出し" : "PMDA掲載情報";
   let message = state.phase === "idle" ? `検索データの読み込み後に、公開済みの${label}を取得します。`
     : state.phase === "loading" ? `公開済みの${label}を取得しています。`
     : state.phase === "deferred" ? "新しく取得した記事の表示は、この欄の操作後に更新します。現在は前の表示内容です。"
@@ -7457,8 +7296,7 @@ function newsStatusMessage(state,kind,now=Date.now()){
     : state.phase === "invalid" ? `${label}の形式を確認できませんでした。記事の有無は確認できていません。`
     : state.source === "cache" ? "前回取得分（キャッシュ）を表示しています。最新の公開ファイルは確認できていません。"
     : "公開済みファイルを取得しました。";
-  if(state.source === "embedded") message += " サイト同梱の編集記事を表示しています。最新の編集内容ではない可能性があります。";
-  else if(state.snapshot && state.phase !== "ready") message += state.source === "cache"
+  if(state.snapshot && state.phase !== "ready") message += state.source === "cache"
     ? " 前回取得分（キャッシュ）の記事を保持しています。" : " 前回取得した記事を保持しています。";
   if(state.snapshot){
     if(kind === "headlines"){
@@ -7474,8 +7312,7 @@ function newsStatusMessage(state,kind,now=Date.now()){
         : " 保持しているデータには直近30日の掲載対象の記事はありません。";
     }
     const latest = [...window.recent,...window.older].map(item=>newsDateKey(item.date)).sort().pop();
-    if(latest) message += ` データ内の最新${kind === "topics" ? "記事日付" : "掲載日"}：${latest}。`;
-    if(state.snapshot.updatedAt) message += ` 編集データ更新日：${state.snapshot.updatedAt}（原典の更新日ではありません）。`;
+    if(latest) message += ` データ内の最新掲載日：${latest}。`;
     if(window.older.length) message += ` 30日以上前の${window.older.length}件は過去記事として分けています。`;
     if(window.future.length) message += ` 端末の日付より後の${window.future.length}件は表示していません。端末の日付をご確認ください。`;
   }
@@ -7492,7 +7329,7 @@ function compactNewsStatus(state,kind,now=Date.now()){
   if(!recent.length || future.length) return "";
   const latest = recent.map(item=>newsDateKey(item.date)).sort().pop();
   const [,month,day] = latest.split("-");
-  return `${kind === "topics" ? "最新記事" : "最新の掲載日"} ${Number(month)}月${Number(day)}日`;
+  return `最新の掲載日 ${Number(month)}月${Number(day)}日`;
 }
 function showNewsStatus(status,details,state,kind){
   const now = Date.now();
@@ -7603,7 +7440,7 @@ function renderPinnedAlerts(box, items){
     return `<div class="pinned-item">
       <span class="topic-tag${tone}">${esc(topic.tag)}</span>
       <a class="pinned-title" href="topics/${esc(topic.slug)}.html">${esc(topic.title)}</a>
-      ${query ? `<a class="pinned-search" href="#q=${esc(encodeURIComponent(query))}">供給状況を検索</a>` : ""}
+      ${query ? `<a class="pinned-search" data-dsn-event="topic-to-search" href="#q=${esc(encodeURIComponent(query))}">供給状況を検索</a>` : ""}
     </div>`;
   }).join("");
   box.hidden = false;
@@ -7631,23 +7468,6 @@ function renderTopPriceList(){
   $topPriceListLink.querySelector(".price-list-title").textContent = latest.title;
 }
 $topPriceListLink.addEventListener("blur", renderTopPriceList);
-function renderTopics(list){
-  $topicList.innerHTML = list.slice(0, 4).map(t=>`
-    <article class="topic-card glass">
-      <div class="topic-head">
-        <span class="topic-tag${t.tone==="warn" ? " warn" : t.tone==="alert" ? " alert" : ""}">${esc(t.tag)}</span>
-        <span class="topic-date num">記事日付：${esc(t.date)}</span>
-      </div>
-      <h3 class="topic-title">${esc(t.title)}</h3>
-      <p class="topic-lede">${esc(t.lede)}</p>
-      ${(t.points && t.points.length) ? `<ul class="topic-points">${t.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-      <div class="topic-actions">
-        ${t.slug ? `<a class="topic-read" href="topics/${encodeURIComponent(t.slug)}.html">記事を読む</a>` : ""}
-        ${t.q ? `<button type="button" class="topic-search" data-q="${esc(t.q)}">関連品目の供給状況を見る</button>` : ""}
-        ${(t.source && t.source.url) ? `<a class="topic-src" href="${esc(t.source.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">出典：${esc(t.source.name)}</a>` : ""}
-      </div>
-    </article>`).join("");
-}
 function renderPmdaNews(list){
   return list.map(n=>`<div class="mednews-item">
     <span class="mednews-date num">掲載日：${esc(n.date)}</span>
@@ -7664,18 +7484,20 @@ function renderHeadlines(list){
 }
 function refreshNewsViews(kind){
   const state = NEWS_STATE[kind];
-  // 検証済みの編集記事から、検索欄の上の「注目の供給情報」を作る（ニュース欄の操作中でも更新してよい）
-  if(kind === "topics") renderPinnedAlerts(document.getElementById("pinnedAlerts"), state.snapshot?.items || []);
-  if(kind === "topics") renderTopPriceList();
-  const status = document.getElementById(kind === "topics" ? "topicStatus" : "medNewsStatus");
-  const statusDetails = document.getElementById(kind === "topics" ? "topicStatusDetails" : "medNewsStatusDetails");
-  const retry = document.getElementById(kind === "topics" ? "topicRetry" : "medNewsRetry");
-  const list = document.getElementById(kind === "topics" ? "topicList" : "medNewsList");
-  const archive = kind !== "topics" ? document.getElementById("medNewsArchive") : null;
+  if(kind === "topics"){
+    renderPinnedAlerts(document.getElementById("pinnedAlerts"), state.snapshot?.items || []);
+    renderTopPriceList();
+    return;
+  }
+  const status = document.getElementById("medNewsStatus");
+  const statusDetails = document.getElementById("medNewsStatusDetails");
+  const retry = document.getElementById("medNewsRetry");
+  const list = document.getElementById("medNewsList");
+  const archive = document.getElementById("medNewsArchive");
   retry.setAttribute("aria-disabled",String(state.phase === "loading"));
   list.setAttribute("aria-busy",String(state.phase === "loading"));
   // 読んでいるリンク・ボタンを遅着データや日付変更で置き換えない。移動後に反映。
-  if(list.contains(document.activeElement) || archive?.contains(document.activeElement)){
+  if(list.contains(document.activeElement) || archive.contains(document.activeElement)){
     state.viewPending = true;
     const focused = document.activeElement, top = focused.getBoundingClientRect().top;
     showNewsStatus(status,statusDetails,{...state,...state.displayed,
@@ -7689,23 +7511,18 @@ function refreshNewsViews(kind){
   const selection = newsDateWindow(state.snapshot?.items || []);
   showNewsStatus(status,statusDetails,state,kind);
   state.displayed = {snapshot:state.snapshot,source:state.source,receivedAt:state.receivedAt};
-  if(kind === "topics") renderTopics(selection.recent);
-  else{
-    const render = kind === "headlines" ? renderHeadlines : renderPmdaNews;
-    list.innerHTML = render(selection.recent.slice(0,8));
-    archive.hidden = !selection.older.length;
-    document.getElementById("medNewsArchiveList").innerHTML = render(selection.older);
-  }
+  const render = kind === "headlines" ? renderHeadlines : renderPmdaNews;
+  list.innerHTML = render(selection.recent.slice(0,8));
+  archive.hidden = !selection.older.length;
+  document.getElementById("medNewsArchiveList").innerHTML = render(selection.older);
 }
-for(const [kind,retryId,listId] of [["topics","topicRetry","topicList"],["headlines","medNewsRetry","medNews"]]){
-  document.getElementById(retryId).addEventListener("click",()=>{
-    if(NEWS_STATE[kind].phase !== "loading") void loadNewsContent(kind);
-  });
-  document.getElementById(listId).addEventListener("focusout",()=>{
-    setTimeout(()=>{if(NEWS_STATE[kind].viewPending) refreshNewsViews(kind);},0);
-  });
-  refreshNewsViews(kind);
-}
+document.getElementById("medNewsRetry").addEventListener("click",()=>{
+  if(NEWS_STATE.headlines.phase !== "loading") void loadNewsContent("headlines");
+});
+document.getElementById("medNews").addEventListener("focusout",()=>{
+  setTimeout(()=>{if(NEWS_STATE.headlines.viewPending) refreshNewsViews("headlines");},0);
+});
+refreshNewsViews("headlines");
 // JSTの日付変更時は記事の表示期間とデータの経過日を見直す。取得済みの日付や保存内容は変更しない。
 let newsViewDay = jstDayNumber(Date.now());
 function refreshNewsDateWindow(){
@@ -7718,16 +7535,6 @@ function refreshNewsDateWindow(){
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) refreshNewsDateWindow();});
 window.addEventListener("pageshow",refreshNewsDateWindow);
 setInterval(()=>{if(!document.hidden) refreshNewsDateWindow();},60000);
-$topicList.addEventListener("click", e=>{
-  const btn = e.target.closest(".topic-search");
-  if(!btn) return;
-  dsnTrack("topic-to-search");
-  $q.value = btn.dataset.q;
-  setFilter("all");
-  trackCurrentSearch();
-  document.getElementById("demo").scrollIntoView({behavior:pageScrollBehavior(), block:"start"});
-});
-
 /* ===== メーカー別ランキング（タップでそのメーカーの品目に絞り込み） ===== */
 document.getElementById("makerList").addEventListener("click", e=>{
   const row = e.target.closest(".maker-row");
