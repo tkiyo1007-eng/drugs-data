@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "month": "2026-11",
+  "snapshot_date": "2026-12-01",
+  "changes": {
+    "items": 105,
+    "days_with_changes": 13,
+    "to_limited": 44,
+    "to_stopped": 20,
+    "to_ok": 35,
+    "other": 6
+  },
+  "previous_month": {
+    "month": "2026-10",
+    "items": 297,
+    "to_limited": 92,
+    "to_stopped": 71,
+    "to_ok": 96,
+    "other": 38
+  },
+  "top_new_restriction_categories": [
+    {
+      "name": "血圧降下剤",
+      "code": "214",
+      "count": 14
+    },
+    {
+      "name": "高脂血症用剤",
+      "code": "218",
+      "count": 8
+    },
+    {
+      "name": "精神神経用剤",
+      "code": "117",
+      "count": 7
+    },
+    {
+      "name": "その他の中枢神経系用薬",
+      "code": "119",
+      "count": 3
+    },
+    {
+      "name": "その他の循環器官用薬",
+      "code": "219",
+      "count": 3
+    },
+    {
+      "name": "その他の泌尿生殖器官及び肛門用薬",
+      "code": "259",
+      "count": 3
+    },
+    {
+      "name": "他に分類されない代謝性医薬品",
+      "code": "399",
+      "count": 3
+    },
+    {
+      "name": "その他の外皮用薬",
+      "code": "269",
+      "count": 2
+    },
+    {
+      "name": "強心剤",
+      "code": "211",
+      "count": 2
+    },
+    {
+      "name": "気管支拡張剤",
+      "code": "225",
+      "count": 2
+    }
+  ],
+  "snapshot_status": {
+    "total": 16431,
+    "ok": 14443,
+    "limited": 983,
+    "stopped": 1005
+  },
+  "crisis_index": {
+    "date": "2026-12-01",
+    "score": 91,
+    "level": "厳重警戒"
+  },
+  "resolution": {
+    "updated_at": "2026-12-01",
+    "limited": {
+      "count": 9,
+      "medianDays": 29,
+      "avgDays": 37.6
+    },
+    "stopped": {
+      "count": 5,
+      "medianDays": 25,
+      "avgDays": 29.4
+    }
+  }
+}
