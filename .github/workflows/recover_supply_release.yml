@@ -2,8 +2,12 @@ name: 供給状況の公開遅れを自動復旧
 
 on:
   schedule:
-    # 日本時間 7:37、9:37〜23:37の2時間ごと、翌2:37。
-    - cron: '37 0,2,4,6,8,10,12,14,17,22 * * *'
+    # 日本時間 7:37〜23:37の毎時と翌2:37。
+    - cron: '37 0-14,17,22,23 * * *'
+  workflow_run:
+    workflows: ['毎日データ更新', 'Deploy GitHub Pages']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +20,11 @@ concurrency:
 
 jobs:
   recover:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

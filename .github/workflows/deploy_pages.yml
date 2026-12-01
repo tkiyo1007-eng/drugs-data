@@ -30,8 +30,9 @@ jobs:
          github.event.workflow_run.conclusion == 'success' &&
          (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) ||
         (github.event.workflow_run.name == '毎日データ更新' &&
-         github.event.workflow_run.display_title == '毎日データ更新' &&
-         (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
+         (github.event.workflow_run.conclusion == 'success' ||
+          (github.event.workflow_run.display_title == '毎日データ更新' &&
+           github.event.workflow_run.conclusion == 'failure')) &&
          (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')) ||
         (github.event.workflow_run.name == 'PMDA回収情報を更新' &&
          github.event.workflow_run.conclusion == 'success' &&
@@ -63,7 +64,7 @@ jobs:
               return;
             }
             core.setOutput('sha', current);
-  # 自動復旧の取込は直接起動し、通常の日次更新は完了イベントで公開する。
+  # 取込直後の直接起動に加え、完了イベントでもメーカー補足を含むmainを検証する。
   validate:
     needs: target
     if: >-

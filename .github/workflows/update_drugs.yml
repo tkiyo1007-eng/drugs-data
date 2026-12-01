@@ -283,6 +283,17 @@ jobs:
             sleep "$((push_attempt * 2))"
           done
 
+      - name: 検証済み供給データのPages公開を直接起動
+        if: >-
+          success() && github.ref == 'refs/heads/main' && steps.push_core.outputs.pushed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_SOURCE: ${{ inputs.recovery_source }}
+        run: >-
+          gh workflow run deploy_pages.yml --ref main
+          -f supply_import=true -f "recovery_source=$RECOVERY_SOURCE"
+
       - name: メーカー補足情報を一時領域で取得・検証
         id: maker_refresh
         run: |
@@ -361,14 +372,3 @@ jobs:
             if [ "$push_attempt" -eq 5 ]; then exit 1; fi
             sleep "$((push_attempt * 2))"
           done
-
-      - name: 検証済み供給データのPages公開を直接起動
-        if: >-
-          !cancelled() && github.ref == 'refs/heads/main' &&
-          inputs.recovery_source != '' && steps.push_core.outputs.pushed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RECOVERY_SOURCE: ${{ inputs.recovery_source }}
-        run: >-
-          gh workflow run deploy_pages.yml --ref main
-          -f supply_import=true -f "recovery_source=$RECOVERY_SOURCE"

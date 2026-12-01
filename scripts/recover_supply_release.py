@@ -76,8 +76,10 @@ def run_title(source):
 
 
 def dispatch(workflow, source):
-    gh_api(f"actions/workflows/{workflow}/dispatches", "-X", "POST",
-           "-f", "ref=main", "-f", f"inputs[recovery_source]={source}")
+    inputs = ["-f", f"inputs[recovery_source]={source}"]
+    if workflow == PAGES:
+        inputs.extend(("-F", "inputs[supply_import]=true"))
+    gh_api(f"actions/workflows/{workflow}/dispatches", "-X", "POST", "-f", "ref=main", *inputs)
 
 
 def report(message):

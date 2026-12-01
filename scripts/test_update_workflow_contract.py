@@ -28,7 +28,9 @@ class UpdateWorkflowContractTests(unittest.TestCase):
         self.assertLess(reconcile, core_publish)
         self.assertLess(item_pages, core_publish)
         self.assertLess(daily_pages, core_publish)
-        self.assertLess(core_publish, optional_refresh)
+        direct_publish = self.workflow.index("検証済み供給データのPages公開を直接起動")
+        self.assertLess(core_publish, direct_publish)
+        self.assertLess(direct_publish, optional_refresh)
 
     def test_optional_refresh_explicitly_uses_last_known_good_fallback(self):
         self.assertIn("scripts/update_maker_enrichment.py", self.workflow)
@@ -60,13 +62,22 @@ class UpdateWorkflowContractTests(unittest.TestCase):
         core = self.workflow.split("id: push_core", 1)[1].split("id: maker_refresh", 1)[0]
         self.assertIn("if git push; then", core)
         self.assertIn('echo "pushed=true" >> "$GITHUB_OUTPUT"', core)
-        publish = self.workflow.split("name: 検証済み供給データのPages公開を直接起動", 1)[1]
-        self.assertIn("!cancelled()", publish)
-        self.assertIn("inputs.recovery_source != ''", publish)
+        publish = self.workflow.split("name: 検証済み供給データのPages公開を直接起動", 1)[1].split("id: maker_refresh", 1)[0]
+        self.assertIn("success()", publish)
+        self.assertIn("github.ref == 'refs/heads/main'", publish)
+        self.assertNotIn("inputs.recovery_source != ''", publish)
         self.assertIn("steps.push_core.outputs.pushed == 'true'", publish)
         self.assertIn("gh workflow run deploy_pages.yml --ref main", publish)
         self.assertIn("supply_import=true", publish)
         self.assertIn("actions: write", self.workflow)
+
+    def test_recovery_rechecks_after_main_ingestion_and_pages_runs(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/recover_supply_release.yml"
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("workflows: ['毎日データ更新', 'Deploy GitHub Pages']", text)
+        self.assertIn("types: [completed]", text)
+        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", text)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", text)
 
     def test_core_commit_contains_csv_version_and_core_generated_pages(self):
         start = self.workflow.index("検証済み厚労省コアデータと対応ページを先に公開")
