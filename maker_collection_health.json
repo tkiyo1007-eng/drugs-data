@@ -46,7 +46,7 @@
   {
    "source": "parse_kemifa",
    "ok": true,
-   "count": 93,
+   "count": 94,
    "error": "",
    "last_success": "2026-12-01"
   },
@@ -79,7 +79,7 @@
    "last_success": "2026-12-01"
   }
  ],
- "total": 2549,
+ "total": 2550,
  "last_attempt": {
   "checked": "2026-12-01",
   "status": "success",
@@ -129,7 +129,7 @@
    {
     "source": "parse_kemifa",
     "ok": true,
-    "count": 93,
+    "count": 94,
     "error": "",
     "last_success": "2026-12-01"
    },
@@ -162,7 +162,7 @@
     "last_success": "2026-12-01"
    }
   ],
-  "total": 2549,
+  "total": 2550,
   "errors": []
  }
 }

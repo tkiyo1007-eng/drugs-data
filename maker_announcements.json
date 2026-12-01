@@ -6161,14 +6161,6 @@
   "event_type": "supply",
   "checked": "2026-08-26"
  },
- "テルビナフィン錠１２５ｍｇ「タカタ」": {
-  "maker": "高田製薬",
-  "title": "2026/08/25 供給に関するお知らせとお詫び_テルビナフィン錠125mg「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b000000c1rq-att/Terbinafine.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-08-25",
-  "checked": "2026-12-01"
- },
  "ドネペジル塩酸塩錠３ｍｇ「日医工」": {
   "maker": "日医工",
   "title": "ドネペジル塩酸塩錠3mg「日医工」 供給状況に関するお知らせ",
@@ -8918,6 +8910,14 @@
   "url": "https://med.daiichisankyo-ep.co.jp/information/files/1370/20220204084209_8372_file_txt.pdf",
   "event_type": "resumed",
   "announced_at": "2022-02-04",
+  "checked": "2026-12-01"
+ },
+ "テルビナフィン錠１２５ｍｇ「タカタ」": {
+  "maker": "高田製薬",
+  "title": "2026/08/25 供給に関するお知らせとお詫び_テルビナフィン錠125mg「タカタ」",
+  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b000000c1rq-att/Terbinafine.pdf",
+  "event_type": "supply",
+  "announced_at": "2026-08-25",
   "checked": "2026-12-01"
  },
  "テルビナフィン錠１２５ｍｇ「ＮＩＧ」": {
