@@ -554,8 +554,18 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:999px;
   color:#5B4100;background:#FFF0B8;border:1px solid #D69B00;white-space:nowrap;
 }
-.package-supply-badge{font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;color:var(--blue-deep);background:rgba(79,128,244,.08);border:1px solid var(--stroke);overflow-wrap:anywhere}
-.package-supply-context{display:block;margin-top:6px;font-size:11px;line-height:1.5;color:var(--sub)}
+.drug-source,.drug-row-date{font-size:11px;color:var(--sub);line-height:1.55}
+.drug-row-date{margin-top:6px}
+.drug-tags:empty{display:none}
+.drug-tags:not(:empty){margin-top:8px}
+.drug-packages{margin-top:12px;padding-top:10px;border-top:1px solid var(--stroke);overflow-wrap:anywhere}
+.drug-packages strong,.drug-packages small{display:block}
+.drug-packages strong{font-size:14px}
+.drug-packages small{margin:3px 0;color:var(--sub);font-size:11px;line-height:1.55}
+.drug-packages p{margin:4px 0 0;font-size:13px;line-height:1.65}
+.drug-card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
+.drug-detail-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--blue-deep);font-size:13px;font-weight:700;text-underline-offset:3px}
+.drug-detail-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
 .change-badge{
   font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;
 }
@@ -1120,6 +1130,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .trending-page-links a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .trending-chip:focus-visible,.trending-names summary:focus-visible,.trending-formal-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 /* 検索と選定品目を最初に。紹介・集計はその後にまとめる。 */
+.snowlight-only{display:none}
 .search-intro{grid-template-columns:1fr;padding:94px 24px 0;gap:0}
 .search-intro .lede{max-width:64em;margin-bottom:0}
 .search-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -1758,7 +1769,7 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <span class="eyebrow"><span class="pulse"></span>厚生労働省データ・毎日自動更新</span>
     <span class="autumn-label">🍁 11月・紅葉バージョン</span>
-    <h1 tabindex="-1"><span class="nb">医薬品の</span><br><span class="grad">出荷調整・<span class="supply-phrase">供給状況を</span><span class="nb">調べる</span></span></h1>
+    <h1 tabindex="-1"><span class="snowlight-only">薬の供給状況を<br>調べる</span><span class="standard-heading"><span class="nb">医薬品の</span><br><span class="grad">出荷調整・<span class="supply-phrase">供給状況を</span><span class="nb">調べる</span></span></span></h1>
     <p class="lede">薬品名・成分名・メーカー名・YJコードから無料で検索。厚労省の供給区分と、メーカーの販売中止などの補足情報を分けて確認できます。</p>
     <p class="season-note"><svg width="14" height="14" viewBox="0 0 64 56" aria-hidden="true"><ellipse cx="32" cy="33" rx="30" ry="21" fill="#E07A1F"/><path d="M31 10c0-5 2-8 6-9l2 3c-3 1-4 3-4 6Z" fill="#3E7A3A"/></svg><svg width="15" height="15" viewBox="0 0 64 64" aria-hidden="true"><path d="M34 4 20 44h28Z" fill="#4E2AA8"/><path d="M34 4c4 6 9 9 16 10-6 2-11 1-16-4Z" fill="#4E2AA8"/><ellipse cx="32" cy="46" rx="28" ry="7" fill="#3A2180"/><rect x="21" y="36" width="24" height="5" rx="1" fill="#E8A13A"/></svg>10月限定のハロウィンデザインです</p>
     <button class="watch-return" id="watchReturn" type="button" hidden>
@@ -1835,9 +1846,14 @@ html.season-autumn .autumn-sky{display:none}
       <button type="button" class="pill" data-f="watchChanged" id="pillWatchChanged" aria-pressed="false" style="display:none"></button>
       <button type="button" class="pill" data-f="watchDiscrepancy" id="pillWatchDiscrepancy" aria-pressed="false" style="display:none"></button>
     </div>
-    <a class="search-recent-changes" id="searchRecentChanges" href="#daily-update">
-      最近の供給変更を見る<span id="searchRecentChangesSummary" hidden></span>
-    </a>
+    <div id="searchChanges">
+      <a class="search-recent-changes" id="searchRecentChanges" href="#daily-update">
+        最近の供給変更を見る<span id="searchRecentChangesSummary" hidden></span>
+      </a>
+      <a class="snowlight-only" id="searchChangeItem" hidden>
+        <strong></strong><small></small>
+      </a>
+    </div>
     <template id="searchContextHome"></template>
     <div id="searchContext">
     <a class="price-list-link" id="topPriceListLink" hidden>
@@ -2602,6 +2618,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.01</div>
+      <div class="news-body"><span class="news-tag">冬の検索画面</span>検索窓の下からモビコール、ユベラ軟膏、テラムロ、ジクトルを開けます。メーカー案内で対象包装を確認できた品目は、検索結果にも包装名を表示します。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.11.24</div>
       <div class="news-body"><span class="news-tag">テラムロの比較</span>検索結果から、テラムロ配合錠の該当する規格・販売元の比較欄へ直接移動できます。比較欄から各品目の包装別案内も確認できます。</div>
     </div>
@@ -2898,6 +2918,7 @@ html.season-autumn .autumn-sky{display:none}
     <p class="data-load-error" id="mStorageSaveError" role="alert" hidden></p>
     <h3 id="mTitle">品目詳細</h3>
     <p class="modal-maker" id="mMaker"></p>
+    <div id="mWinterOverview" class="snowlight-only"></div>
     <nav class="detail-shortcuts" id="mDetailShortcuts" aria-label="品目詳細内の移動" hidden>
       <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
       <button type="button" id="mRelatedJump" aria-controls="mRelated" hidden>同成分の候補へ ↓</button>
@@ -3053,6 +3074,14 @@ function pageScrollBehavior(){
     const watch = targets.find(entry=>entry.target.id === "watchDashboard");
     const watchRect = watch && watch.target.getBoundingClientRect();
     let current = home;
+    // A compact header can put both Home and Search at scrollY=0.
+    // On a Back navigation the visible search anchor still identifies its tab.
+    if(home && location.hash === "#demo"){
+      const search = targets.find(entry=>entry.target.id === "demo");
+      if(search && search.target.getBoundingClientRect().top <= parseFloat(getComputedStyle(search.target).scrollMarginTop) + 1){
+        current = search;
+      }
+    }
     if(!current && watchRect && watchRect.top <= focusY && watchRect.bottom >= focusY) current = watch;
     let bestAbove = -Infinity, nearest = Infinity;
     if(!current){
@@ -3069,6 +3098,10 @@ function pageScrollBehavior(){
   }
   addEventListener("scroll",scheduleQuickNav,{passive:true});
   addEventListener("resize",scheduleQuickNav,{passive:true});
+  addEventListener("hashchange",()=>{
+    if(pendingTarget && pendingTarget.link.hash !== location.hash) pendingTarget = null;
+    scheduleQuickNav();
+  });
   document.querySelectorAll("[data-quick-target], [data-home-link]").forEach(link=>link.addEventListener("click",event=>{
     if(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if(link.dataset.quickTarget === "watchDashboard"){
@@ -3371,6 +3404,29 @@ let searchJumpComposing = false;
 let searchJumpPending = false;
 let trendingSearchExpanded = false;
 let trendingSearchWasActive = false;
+// Keep visual, keyboard and reading order together when the seasonal layout changes.
+const searchInputHint = $q.placeholder;
+let winterHome = null;
+function syncSeasonalSearchHome(){
+  const winter = document.documentElement.classList.contains("season-winter");
+  if(winterHome === winter) return;
+  winterHome = winter;
+  const trending = document.getElementById("trending");
+  const more = document.getElementById("trendingToggle");
+  const changes = document.getElementById("searchChanges");
+  const priceList = document.getElementById("topPriceListLink");
+  if(winter){
+    document.getElementById("trendingHeading").after(more);
+    trending.after(changes, priceList);
+  }else{
+    document.getElementById("trendingList").after(more);
+    document.getElementById("searchContextHome").before(changes);
+    document.getElementById("trendingSearchToggle").before(priceList);
+  }
+  $q.placeholder = winter ? "薬品名・成分名・メーカー名・YJコード" : searchInputHint;
+}
+syncSeasonalSearchHome();
+new MutationObserver(syncSeasonalSearchHome).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
 function syncTrendingSearchState(){
   const active = Boolean($q.value.trim()) || filter !== "all";
   const section = document.getElementById("trending");
@@ -3625,7 +3681,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   $searchShareBtn.hidden = (!LIVE || !hits.length
     || (!$q.value.trim() && filter === "all"));
   const src = LIVE ? `全 ${ITEMS.length.toLocaleString()} 品目中` : `サンプル ${ITEMS.length} 品目中`;
-  $meta.innerHTML = !hits.length && noticeAvailability ? noticeAvailability : `<strong class="num">${hits.length.toLocaleString()}</strong> 件ヒット<span class="result-total">（${src}）</span>`
+  $meta.innerHTML = !hits.length && noticeAvailability ? noticeAvailability : `<strong class="result-label">検索結果</strong> <strong class="num">${hits.length.toLocaleString()}</strong> 件ヒット<span class="result-total">（${src}）</span>`
     + (relaxed ? `<span class="search-relaxed-note">「${esc($q.value.trim())}」に一致する品目がないため、${relaxed.categoryLabels.length
       ? `薬効分類「${esc(relaxed.categoryLabels.join("／"))}」として`
       : "用量・剤形の区切りや塩の略記（Na・Mgなど）の表記ゆれを考慮して"}検索した結果です。</span>` : "")
@@ -3673,13 +3729,13 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       : "";
     // 差異バッジが付く品目は同じ案内を指すため重ねない
     const makerSupplyBadge = discrepancyBadge ? "" : makerSupplyBadgeHtml(d);
-    const packageSupplyBadge = manufacturerPackageBadgeHtml(d);
+    const packageInfo = manufacturerPackageSummaryHtml(d);
     const changeBadge = historyBadgeHtml(d);
     const volumeBadge = shipmentVolumeBadgeHtml(d);
     const specText = d.price
       ? (d.spec ? `${d.spec}＝${d.price}円` : `薬価${d.price}円`)
       : dispSpec(d.spec);
-    const spec = specText ? `<span class="drug-spec">${esc(specText)}</span>` : "";
+    const spec = specText ? `<span class="drug-spec">${d.spec ? "規格 " : ""}${esc(specText)}</span>` : "";
     // カード自体は role="button" にしない。中にお気に入り★ボタンを持つため、
     // カードをボタン化すると操作要素の入れ子になり支援技術での操作が壊れる。
     // 品目名を本物の <button> にしてキーボード操作をそこに集約し、
@@ -3699,14 +3755,21 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       </div>
       <div class="drug-maker">${esc(d.m)}${spec}</div>
       <div class="drug-foot">
-        <span class="drug-tags"><span class="status-tag">${st.label}</span>${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${packageSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</span>
-        <span class="drug-date num">公表行更新 ${d.d}${ago}</span>
+        <span class="status-tag">${st.label}</span>
+        <span class="drug-source">厚労省・品目全体${SOURCE_DATE ? `　${esc(SOURCE_DATE)}基準` : "　基準日未確認"}</span>
       </div>
       ${supplyOutlookHtml(d)}
-      ${packageSupplyBadge ? '<span class="package-supply-context">メーカー文書の記載です。現在の在庫は要確認</span>' : ''}
-      ${comparisonLink}
+      <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</div>
+      ${d.d ? `<p class="drug-date drug-row-date">公表行更新 <span class="num">${esc(d.d)}${ago}</span></p>` : ""}
+      ${packageInfo}
+      <div class="drug-card-actions">
+        <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細を開く <span aria-hidden="true">›</span></a>
+        ${comparisonLink}
+      </div>
     </article>`;
   }).join("");
+  if(ITEM_PAGES.size) refreshSearchItemLinks();
+  else if(showComparisons || filter !== "all") loadItemPages();
   const remaining = hits.length - shown.length;
   if(remaining > 0){
     $loadMore.hidden = false;
@@ -3983,10 +4046,14 @@ function refreshReleaseOutlookPill(enabled = true, count){
   return ready;
 }
 function supplyOutlookHtml(item){
-  const period = releaseOutlookFor(item);
-  if(!period) return "";
+  if(item.s !== "limited" && item.s !== "stopped") return "";
+  const raw = item.row && CSV_HEAD ? String(item.row[CSV_HEAD.indexOf("代替候補")] || "") : "";
+  const fields = displayDetailFields("代替候補", raw);
+  const code = fields.find(([label])=>label === "解除・解消見込み")?.[1].match(/^([アイウ])[.．]/)?.[1];
+  const outlook = releaseOutlookFor(item) || ({ア:"あり",イ:"なし",ウ:"未定"})[code];
+  if(!outlook) return "";
   const label = item.s === "limited" ? "解除見込み" : "解消見込み";
-  return `<p class="drug-outlook"><strong>厚労省の${label}</strong>　${esc(period)}</p>`;
+  return `<p class="drug-outlook">品目全体の${label}　<strong>${esc(outlook)}</strong></p>`;
 }
 function specificationDifference(d){
   const comparison = SPECIFICATION_COMPARISON;
@@ -4544,13 +4611,46 @@ function discontinuationBadgesHtml(d){
   }
   return [...labels].map(label=>`<span class="discontinued-badge">${esc(label)}</span>`).join("");
 }
-function manufacturerPackageBadgeHtml(item){
-  const matches = manufacturerNoticesFor(item).filter(({target})=>target.packages.some(p=>validManufacturerPackageSupply(p.supply)));
+function recentDetailSource(date){
+  const day = publicationDayNumber(date);
+  if(day == null) return false;
+  const age = jstDayNumber(Date.now()) - day;
+  return age >= 0 && age < STALE_DATA_DAYS;
+}
+function manufacturerPackageSummaryHtml(item, includeShipment = false){
+  // 同じ品目・規格・メーカーに一致した供給案内のうち、文書に列挙された包装だけを示す。
+  // 回収対象ロットや経過措置を出荷対応の対象と読ませない。
+  const matches = manufacturerNoticesFor(item, true).filter(({notice,target})=>
+    ["limited","stopped","resumed","resumption_planned","supply","discontinued"].includes(notice.event_type)
+    && target.packages.some(p=>p.package.trim()));
   if(!matches.length) return "";
-  // 同じ文書・同じ品目内の明示された状態だけを比較。別文書や予定時期の違いは現在の状態差にしない。
-  const different = matches.some(({target})=>new Set(target.packages.filter(p=>validManufacturerPackageSupply(p.supply)
-    && p.supply.status !== "unconfirmed").map(p=>p.supply.status)).size > 1);
-  return `<span class="package-supply-badge" title="メーカー文書の包装別情報があります。文書の日付と対象包装を詳細で確認してください">${different ? "包装別の案内に違いあり" : "包装別の案内あり"}</span>`;
+  matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
+  const {notice,target} = matches[0];
+  const heading = '<div class="drug-packages"><strong>メーカーの包装別案内</strong>';
+  const date = announcementDateLabel(notice.announced_at);
+  const verifiedDay = normalizedPublicationDate(notice.verified_at) || "";
+  const sourceLink = includeShipment
+    ? `<a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー原文</a>` : "";
+  const outdatedDetail = includeShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
+  if(outdatedDetail || !date || !verifiedDay || date > verifiedDay.slice(0,date.length) || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
+      || MANUFACTURER_BULLETINS_STATE !== "loaded" || MANUFACTURER_BULLETINS?.status === "failed"
+      || manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice)){
+    return heading + `<p>対象包装は原文を確認してください。</p>${sourceLink}</div>`;
+  }
+  const [year,month,day] = date.split("-");
+  const dateText = `${year}年${Number(month)}月${day ? Number(day)+"日" : ""}`;
+  const packages = [...new Set(target.packages.map(p=>p.package.trim()).filter(Boolean))];
+  const route = target.scope?.startsWith("seller_route") ? ` ／ 販売経路：${esc(target.seller || "原文参照")}` : "";
+  const others = matches.length > 1 ? `<small>ほか${matches.length-1}件の包装別案内は品目詳細に掲載</small>` : "";
+  const byline = `<small>${esc(notice.maker)}　${dateText}案内時点${route}</small>`;
+  if(includeShipment && target.packages.some(p=>validManufacturerPackageSupply(p.supply) && p.supply.status_text)){
+    const rows = target.packages.map(p=>{
+      const supply = validManufacturerPackageSupply(p.supply) ? p.supply : null;
+      return `<div data-package-status="${supply?.status || "unconfirmed"}"><dt>${esc(p.package)}</dt><dd>${esc(supply?.status_text || "出荷対応は未確認")}</dd></div>`;
+    }).join("");
+    return heading + byline + `<dl class="package-brief-lines">${rows}</dl><small>現在の包装別の出荷状況は未確認です。</small>${sourceLink}</div>`;
+  }
+  return heading + byline + `<p>対象包装　${packages.map(esc).join("・")}</p>${others}${sourceLink}</div>`;
 }
 function manufacturerPackageSupplyHTML(notice, target){
   if(manufacturerNoticeChanged(notice) || !target.packages.some(p=>validManufacturerPackageSupply(p.supply))) return "";
@@ -4637,13 +4737,20 @@ let ANNOUNCEMENTS = {...MANUAL_ANNOUNCEMENTS};
 // 生成済みの品目別ページのキー（YJコード）一覧。詳細モーダルのリンク可否の判定に使う。
 // 読み込み前・取得失敗時は空集合＝リンクを出さない（存在しないページへ誘導しない側に倒す）。
 //
-// 詳細を開いたときに初めて取得する。約2,100件のキーで30KB弱あり、ページを開いた
-// だけの人には不要。読み込みの遅い回線では本体のCSV(約1MB)と帯域を奪い合うため、
-// 必要になるまで取りに行かない
+// 品名検索・絞り込みの結果を表示したとき、または詳細を開いたときに取得する。
 const PUBLIC_SITE_ROOT = "https://kyokyu-navi.jp/";
 const FORMAL_ITEM_YJ = /^[0-9][0-9A-Z]{11}$/;
 let ITEM_PAGES = new Set();
 let itemPagesLoading = null;
+function refreshSearchItemLinks(){
+  for(const link of $list.querySelectorAll(".drug-detail-link[aria-haspopup]")){
+    const yj = link.dataset.yj;
+    if(FORMAL_ITEM_YJ.test(yj) && ITEM_PAGES.has(yj)){
+      link.href = `items/${yj}.html`;
+      link.removeAttribute("aria-haspopup");
+    }
+  }
+}
 function loadItemPages(){
   if(itemPagesLoading) return itemPagesLoading;
   itemPagesLoading = fetchFirst(["items/keys.json", "https://kyokyu-navi.jp/items/keys.json"])
@@ -4651,6 +4758,7 @@ function loadItemPages(){
     .then(keys => {
       if(!Array.isArray(keys) || !keys.length) return;
       ITEM_PAGES = new Set(keys);
+      refreshSearchItemLinks();
       // 取得を待たずにモーダルを開いているので、届いた時点でリンクを出し直す
       if(currentDetailKey && document.getElementById("mBack").classList.contains("open")){
         const d = findByKey(currentDetailKey);
@@ -5020,6 +5128,8 @@ function historyStatusMessage(){
 function renderDailyUpdate(items){
   const shortcutSummary = document.getElementById("searchRecentChangesSummary");
   shortcutSummary.hidden = true;
+  const preview = document.getElementById("searchChangeItem");
+  preview.hidden = true;
   DAILY_SHARE = null;
   $dailyUpdateView.disabled = true;
   $dailyUpdateShare.disabled = true;
@@ -5050,6 +5160,14 @@ function renderDailyUpdate(items){
   if(historyCanConfirm() && changed.length){
     shortcutSummary.textContent = `${Number(m)}月${Number(d)}日・${changed.length.toLocaleString()}品目`;
     shortcutSummary.hidden = false;
+    const example = changed.reduce((first,item)=>first.n.localeCompare(item.n,"ja") <= 0 ? first : item);
+    const change = latestChangeFor(example);
+    const from = STATUS[mapPublishedStatus(change.from)].label;
+    const to = STATUS[mapPublishedStatus(change.to)].label;
+    preview.href = "#item=" + encodeURIComponent(itemKey(example));
+    preview.querySelector("strong").textContent = example.n;
+    preview.querySelector("small").textContent = from === to ? change.from + " → " + change.to : from + " → " + to;
+    preview.hidden = false;
   }
   document.getElementById("dailyUpdateDate").textContent = `${cacheLabel}履歴の最新記録 ${dateLabel}`;
   document.getElementById("dailyUpdateTitle").textContent = changed.length
@@ -5373,7 +5491,7 @@ function updateFavPill(){
 function captureSearchResultFocus(element){
   if(!element || !$list.contains(element)) return null;
   const card = element.closest(".drug-card"), favorite = card?.querySelector(".fav-btn");
-  const control = [".fav-btn", ".drug-open", ".drug-compare-link"].find(selector=>element.matches(selector));
+  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link"].find(selector=>element.matches(selector));
   return favorite && control ? {key:favorite.dataset.key, control} : null;
 }
 function searchResultFocusTarget(saved){
@@ -6234,7 +6352,9 @@ function openDetail(d, opts={}){
   document.getElementById("mDiscontinuation").innerHTML = discontinuationBadgesHtml(d);
   document.getElementById("mDelist").hidden = !d.delist;
   document.getElementById("mTitle").textContent = d.n;
-  document.getElementById("mMaker").textContent = d.m;
+  const winterOverview = LIVE && document.documentElement.classList.contains("season-winter");
+  const spec = winterOverview && String(d.spec || "").trim();
+  document.getElementById("mMaker").textContent = spec ? [d.m, "規格単位 " + spec].filter(Boolean).join("　／　") : d.m;
   renderLuliconAlternatives(d);
   const referenceNoticeId = renderSupplyReference(d);
   currentDetailName = d.n;
@@ -6242,7 +6362,27 @@ function openDetail(d, opts={}){
   updateDetailDataProvenance(d);
   renderDetailExactTopics(d);
   syncModalFavorite(d);
-  document.getElementById("mGrid").innerHTML = detailPairs(d)
+  const pairs = detailPairs(d);
+  const overview = document.getElementById("mWinterOverview");
+  if(winterOverview){
+    const reason = pairs.find(([label])=>label === "理由")?.[1];
+    const period = releaseOutlookFor(d);
+    const outlookLabel = d.s === "stopped" ? "解消見込み" : "解除見込み";
+    const confirmed = navigator.onLine !== false && recentDetailSource(SOURCE_DATE) && recentDetailSource(DATASET_DATE);
+    const facts = confirmed
+      ? `<strong class="winter-status" data-status="${esc(d.s)}">${esc(st.label)}</strong><dl class="winter-facts">`
+        + (reason ? `<div><dt>公表理由</dt><dd>${esc(reason)}</dd></div>` : "")
+        + (period ? `<div><dt>${outlookLabel}（品目全体）</dt><dd>${esc(period)}</dd></div>` : "")
+        + '</dl>'
+      : '<p>最新の供給区分は厚労省の公表ページでご確認ください。</p>';
+    overview.innerHTML = `<section class="winter-official"><h4>厚労省の供給状況</h4>`
+      + `<small>品目全体　厚労省基準日 ${esc(SOURCE_DATE || "確認できません")}</small>`
+      + facts + `<a href="${OFFICIAL_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚労省の公表ページ</a></section>`
+      + manufacturerPackageSummaryHtml(d, true);
+  }else{
+    overview.replaceChildren();
+  }
+  document.getElementById("mGrid").innerHTML = pairs
     .map(([h,v])=>`<dt>${esc(h)}</dt><dd${h === "全体データ基準日" ? ' id="mGridDatasetDate"' : h === "厚労省の原Excel基準日" ? ' id="mGridSourceDate"' : ""}>${esc(v)}</dd>`).join("");
   const discrepancy = discrepancyFor(d, true);
   const $mDiscrepancy = document.getElementById("mDiscrepancy");
@@ -6569,6 +6709,13 @@ document.getElementById("mPackageJump").addEventListener("click", event=>{
 });
 document.getElementById("mReferenceJump").addEventListener("click", ()=>jumpInsideDetail("#mSupplyReference h4"));
 document.getElementById("mRelatedJump").addEventListener("click", ()=>jumpInsideDetail("#mRelated .rel-title"));
+for(const event of ["offline","online"]){
+  window.addEventListener(event, ()=>{
+    if(!document.documentElement.classList.contains("season-winter") || !$mBack.classList.contains("open")) return;
+    const item = findByKey(currentDetailKey);
+    if(item) refreshOpenDetail(item);
+  });
+}
 $mClose.addEventListener("click", ()=>closeDetail());
 $mBack.addEventListener("click", e=>{ if(e.target===$mBack) closeDetail(); });
 document.addEventListener("keydown", e=>{
@@ -6610,7 +6757,12 @@ function sparkAt(el){
   setTimeout(()=>burst.remove(), 700);
 }
 $list.addEventListener("click", e=>{
-  if(e.target.closest(".drug-compare-link")){
+  const detailLink = e.target.closest(".drug-detail-link");
+  if(detailLink?.hasAttribute("aria-haspopup")){
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+  }else if(detailLink || e.target.closest(".drug-compare-link")){
+    if(detailLink) dsnTrack("detail-open");
     // 比較へ移動して戻ったとき、直前に入力した検索条件を復元できるようにする。
     if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
     return;
@@ -6908,6 +7060,7 @@ function renderTrending(){
     ["juvela-ointment", "products/juvela-ointment.html"],
     ["zictor-tape-75mg", "products/zictor-tape-75mg.html"],
   ]);
+  const shortLabels = {movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ", "zictor-tape-75mg":"ジクトル"};
   const details = {
     'juvela-ointment':'2649805M1026',
     'zictor-tape-75mg':'1147700S1028',
@@ -7010,7 +7163,10 @@ function renderTrending(){
       ? `<a class="trending-reference" data-trending-reference="${esc(key)}" href="#item=${esc(key)}" aria-label="${esc(label)}の原因と代替案">原因と代替案</a>` : "";
     const hint = inquirySummary(hintRows) || trendingNoticeHint(hintRows);
     const href = landingPages.get(t.slug) || (key ? '#item='+key : '#'+new URLSearchParams({q:t.q}).toString());
-    return `<div class="trending-entry" data-trending-slug="${esc(t.slug)}"><a class="trending-chip" href="${esc(href)}">${esc(label)}</a><p class="trending-hint">${esc(hint)}</p>${names}${reference}</div>`;
+    const chipLabel = shortLabels[t.slug]
+      ? `<span class="snowlight-only">${esc(shortLabels[t.slug])}</span><span class="trending-full-label">${esc(label)}</span>`
+      : esc(label);
+    return `<div class="trending-entry" data-trending-slug="${esc(t.slug)}"><a class="trending-chip" href="${esc(href)}" aria-label="${esc(label)}">${chipLabel}</a><p class="trending-hint">${esc(hint)}</p>${names}${reference}</div>`;
   }).join("");
   const resolve = focus=>{
     if(!focus) return null;

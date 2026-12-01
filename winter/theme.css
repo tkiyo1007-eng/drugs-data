@@ -1,24 +1,19 @@
 /* Winter sunlight in a glass atrium. All lettering stays in HTML. */
 html.season-winter {
-  --winter-ground: #eef6fc;
+  --winter-ground: #f5fafe;
   --winter-paper: #fff;
   --winter-frost: #ffffff;
-  --winter-edge: #cbdfef;
+  --winter-edge: #cbdce6;
   --winter-ink: #193c60;
   --winter-sub: #426176;
   --winter-link: #215886;
-  --winter-search-edge: #80c4e4;
+  --winter-search-edge: #8faebb;
   --winter-shadow: 0 12px 35px -22px #234b6966;
   --winter-view: url("crystal-corridor-wide.webp");
-  --winter-prism: linear-gradient(110deg,#9edbe5,#89c9e8 22%,#bdb1e6 48%,#f7dba4 73%,#baddf1 91%);
-  --winter-canvas: radial-gradient(ellipse at 0 22%,#d2eafa,transparent 43%),
-                   radial-gradient(ellipse at 100% 10%,#eee7f9,transparent 37%),
-                   linear-gradient(155deg,#eff9ff,var(--winter-ground) 75%);
 }
-html.season-winter[data-color-scheme="dark"] {
+html.season-winter[data-color-scheme="dark"],
+html.season-winter[data-winter-appearance="dark"] {
   --winter-ground: #0e1e2c;
-  --winter-canvas: radial-gradient(ellipse at 0 10%,#17364c,transparent 40%),
-                   linear-gradient(155deg,var(--winter-frost),var(--winter-ground) 70%);
   --winter-paper: #192e3e;
   --winter-frost: #142737;
   --winter-edge: #395469;
@@ -33,198 +28,346 @@ html.season-winter[data-color-scheme="dark"] {
   --sub: var(--winter-sub);
   background: var(--winter-ground);
 }
-.season-winter .aurora {
-  background: var(--winter-canvas);
-}
+.season-winter .aurora { background: var(--winter-ground); }
 .season-winter .aurora::before, .season-winter .aurora::after,
 .season-winter .aurora .blob, .season-winter .grain { display: none; }
 
-.season-winter .site-nav, .season-winter .demo-shell, .season-winter .modal {
+.season-winter .modal {
   background: var(--winter-paper);
   border: 1px solid var(--winter-edge);
   box-shadow: var(--winter-shadow);
 }
+/* The search page uses the snowman panorama as a single shallow band. */
 .season-winter .site-nav {
-  box-shadow: 0 5px 23px -13px #2f749c55;
+  top: 0;
+  background: var(--winter-paper);
+  width: 100%;
+  min-height: 56px;
+  padding: 6px max(20px,calc((100% - 1072px)/2));
+  border: none;
+  border-bottom: 1px solid var(--winter-edge);
+  border-radius: 0;
+  box-shadow: none;
 }
-.season-winter .brand-mark {
-  background: linear-gradient(135deg,#addbeb,#559dc8 39%,#3678a9 40%,#355b9d 78%,#6b76a7);
-  box-shadow: inset 0 1px 1px #ffffff99, 0 3px 8px #1e547a30;
-}
-.season-winter .nav-cta, .season-winter .pill[data-f="all"].active {
+.season-winter .site-nav .brand-mark, .season-winter .nav-cta,
+.season-winter .pill[data-f="all"].active {
   color: #fff;
-  background: linear-gradient(115deg,#256590,#3a5892);
-  box-shadow: 0 3px 10px -5px #1e547a80;
+  background: #285876;
+  box-shadow: none;
 }
-
-/* A reserved panorama keeps loading, date changes and font swaps independent
-   of the image's intrinsic size. The text sits on the quiet side of the scene. */
 .season-winter .search-intro {
   --winter-view: url("snowman-capsule-wide.webp");
+  --scene-ground: #eff9ff;
+  --scene-wash: #eff9ffe0;
+  --scene-height: clamp(168px,17vw,224px);
+  --scene-shade: transparent;
   position: relative;
   isolation: isolate;
   max-width: none;
-  padding: 106px max(24px,calc((100% - 1072px)/2)) 28px;
-  background: var(--winter-canvas);
+  min-height: var(--scene-height);
+  margin-top: 56px;
+  padding: 0 max(24px,calc((100% - 1072px)/2));
 }
 .season-winter .search-intro::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: var(--scene-height);
   z-index: -1;
   pointer-events: none;
-  background-image: linear-gradient(90deg,#f3faff 8%,#f6faffeb 30%,#f1f7ff75 45%,transparent 66%),
-                    linear-gradient(0deg,var(--winter-ground),transparent 13%),
-                    var(--winter-view);
-  background-position: center,center,right center;
-  background-size: cover,cover,auto 100%;
-  background-repeat: no-repeat;
+  background:
+    linear-gradient(90deg,var(--scene-ground) calc(100% - 535px),transparent calc(100% - 195px)),
+    linear-gradient(var(--scene-shade),var(--scene-shade)),
+    var(--winter-view) right center / auto 122% no-repeat var(--scene-ground);
 }
-.season-winter .search-intro .eyebrow {
-  background: var(--winter-paper);
-  color: var(--winter-link);
-  border-color: var(--winter-edge);
-  font-size: .75rem;
-  margin-bottom: 13px;
+.season-winter[data-color-scheme="dark"] .search-intro {
+  --scene-ground: #142737;
+  --scene-wash: #142737ed;
+  --scene-shade: #16334d73;
 }
-.season-winter .eyebrow .pulse { animation: none; box-shadow: none; }
+.season-winter .search-intro .standard-heading,
+.season-winter .search-intro .eyebrow,
+.season-winter .search-intro .lede { display: none; }
 .season-winter .search-intro h1 {
+  display: flex;
+  min-height: var(--scene-height);
+  align-items: center;
+  margin: 0;
   color: var(--winter-ink);
-  font-size: clamp(1.65rem,3.25vw,3rem);
-  letter-spacing: 0;
-  line-height: 1.28;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
+  font-size: clamp(1.7rem,3.1vw,2.65rem);
+  line-height: 1.38;
+  letter-spacing: .01em;
 }
-.season-winter .search-intro h1 .grad, .season-winter .search-intro h1 .grad .nb {
-  background: none;
-  color: inherit;
+.season-winter .search-intro h1 .snowlight-only { display: block; }
+.season-winter body:has(#demo.search-active) .search-intro {
+  --search-crystal: url("crystal-corridor-wide.webp");
+  min-height: clamp(38px,9vh,56px);
+  padding-block: 0;
+  background: linear-gradient(var(--scene-shade),var(--scene-shade)),
+              var(--search-crystal) center 48% / cover no-repeat var(--winter-ground);
 }
-.season-winter .search-intro .lede {
-  max-width: min(31em,53vw);
-  color: var(--winter-sub);
-  font-size: .94rem;
-  line-height: 1.75;
+@media(max-width:760px){
+  .season-winter body:has(#demo.search-active) .search-intro {
+    --search-crystal: url("crystal-corridor-mobile.webp");
+    min-height: clamp(32px,6svh,50px);
+  }
 }
-.season-winter[data-color-scheme="dark"] .search-intro::before {
-  background-image: linear-gradient(90deg,var(--winter-frost) 11%,transparent 75%),
-                    linear-gradient(0deg,var(--winter-ground),transparent 20%),
-                    linear-gradient(#12304c80,#10263473),var(--winter-view);
-  background-size: cover,cover,cover,auto 100%;
-  background-position: center,center,center,right center;
-}
-.season-winter #demo { padding-top: 12px; opacity: 1; transform: none; transition: none; }
-.season-winter .demo-shell { position: relative; border-radius: 22px; }
-/* A sliver of refracted light follows the outer rim. Keep its facet clear
-   of the input and remove it in the compact results layout. */
-.season-winter #demo:not(.has-search-term) .demo-shell {
-  background: linear-gradient(var(--winter-paper),var(--winter-paper)) padding-box,
-              var(--winter-prism) border-box;
-  border: 1px solid transparent;
-  box-shadow: 7px -5px 22px -12px #f8d8a35e,-8px -5px 20px -11px #c0dcf582,var(--winter-shadow);
-}
-.season-winter #demo:not(.has-search-term) .demo-shell::after {
-  content: "";
+.season-winter body:has(#demo.search-active) .search-intro::before { display: none; }
+.season-winter body:has(#demo.search-active) .search-intro h1 {
   position: absolute;
-  top: -11px;
-  right: clamp(25px,5%,64px);
-  width: 22px;
-  height: 25px;
-  pointer-events: none;
-  background: conic-gradient(from 20deg at 42% 44%,#fff4d8 0 16%,#eaba6e 16% 33%,#fbe4ab 33% 56%,#f7cd81 56% 72%,#fff8dc 72%);
-  clip-path: polygon(50% 0,88% 31%,100% 56%,48% 100%,0 52%,14% 25%);
-  transform: rotate(12deg);
+  min-height: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.season-winter #demo { padding-top: 14px; opacity: 1; transform: none; transition: none; }
+.season-winter #demo .demo-shell {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .season-winter .search-box {
-  background: linear-gradient(120deg,var(--winter-paper),var(--winter-ground));
-  border-color: var(--winter-search-edge);
-  box-shadow: none;
+  min-height: 48px;
+  padding-block: 0;
+  border: 1px solid var(--winter-search-edge);
+  border-radius: 14px;
+  background: var(--winter-paper);
+  box-shadow: 0 3px 10px #2e686e0a;
 }
 .season-winter .search-box:focus-within {
   outline: 2px solid var(--winter-link);
   outline-offset: 2px;
 }
+.season-winter .search-box input { min-height: 44px; }
 .season-winter .search-box input::placeholder { color: var(--winter-sub); }
-.season-winter .drug-card {
-  animation: none;
-  background: var(--winter-paper);
-  border-color: var(--winter-edge);
-  box-shadow: 0 3px 12px -7px #234b692b;
+.season-winter .search-box svg { color: var(--winter-link); }
+.season-winter #trending:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 14px;
+  padding: 0;
+  border: none;
+  background: transparent;
 }
+.season-winter #trendingList, .season-winter #trending nav,
+.season-winter #trending > .topic-note { grid-column: 1 / -1; }
+.season-winter #trendingToggle { margin: 0; color: var(--winter-link); }
+.season-winter #trendingList:not(.show-all) { gap: 6px; }
+.season-winter #trendingList:not(.show-all) .trending-entry {
+  background: var(--winter-paper);
+  border: 1px solid var(--winter-edge);
+  border-radius: 9px;
+}
+.season-winter #trendingList:not(.show-all) .trending-chip {
+  min-height: 44px;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  color: var(--winter-ink);
+  background: transparent;
+}
+.season-winter #trendingList:not(.show-all) .trending-chip:hover { background: var(--winter-ground); }
+.season-winter #trendingList:not(.show-all) .snowlight-only { display: inline; }
+.season-winter #trendingList:not(.show-all) :is(.trending-full-label,.trending-names,.trending-reference) { display: none; }
+.season-winter #trendingList:not(.show-all) .trending-chip::after,
+.season-winter #searchChangeItem::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: solid var(--winter-link);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.season-winter #demo:not(.search-active) #searchChanges {
+  margin: 4px 0 12px;
+  border-block: 1px solid var(--winter-edge);
+}
+.season-winter #searchRecentChanges:not([hidden]) {
+  width: 100%;
+  margin: 0;
+  justify-content: space-between;
+  color: var(--winter-ink);
+  text-decoration: none;
+}
+.season-winter #searchRecentChanges:hover { text-decoration: underline; }
+.season-winter #demo:not(.search-active) #searchChangeItem:not([hidden]) {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 18px 12px 0;
+  color: var(--winter-ink);
+  text-decoration: none;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+.season-winter #searchChangeItem small { color: var(--winter-sub); }
+.season-winter #searchChangeItem:hover strong { text-decoration: underline; }
+.season-winter #searchChangeItem::after { position: absolute; right: 4px; top: 13px; }
+.season-winter .has-search-term .result-bar {
+  margin: 9px 0 11px;
+  border-bottom: 1px solid var(--winter-edge);
+}
+.season-winter .result-label { margin-right: 10px; font-size: 1rem; color: var(--winter-ink); }
+.season-winter #demo .drug-card {
+  min-width: 0;
+  padding: 15px 17px 6px;
+  border: 1px solid var(--winter-edge);
+  border-radius: 13px;
+  background: var(--winter-paper);
+  box-shadow: none;
+  animation: none;
+}
+.season-winter .drug-card::before, .season-winter .drug-card::after { content: none; }
+.season-winter .drug-card:hover { transform: none; }
+.season-winter .drug-head .drug-name { font-size: clamp(1.12rem,2vw,1.35rem); line-height: 1.4; }
+.season-winter .drug-head .fav-btn {
+  margin: -4px -4px 0 0;
+  background: transparent;
+  color: var(--winter-link);
+  border-color: var(--winter-edge);
+}
+.season-winter .drug-head .fav-btn.on { background: var(--winter-ground); }
+.season-winter .drug-spec { margin: 0; }
+.season-winter .drug-spec::before { content: " ／ "; }
+.season-winter .drug-foot { justify-content: flex-start; gap: 5px 9px; }
+.season-winter .drug-card .status-tag { padding: 3px 8px; border-radius: 5px; }
+.season-winter .drug-outlook { margin: 7px 0 0; font-size: .83rem; line-height: 1.65; }
+.season-winter .drug-packages { border-color: var(--winter-edge); }
+.season-winter .drug-detail-link, .season-winter .drug-compare-link { color: var(--winter-link); }
 .season-winter .pill:not(.active) { background: var(--winter-frost); border-color: var(--winter-edge); }
 .season-winter .drug-date, .season-winter .drug-spec, .season-winter .drug-ago {
   color: var(--winter-sub);
 }
 .season-winter .drug-name, .season-winter #mTitle { overflow-wrap: anywhere; }
 
-.season-winter .modal { border-top: 3px solid #86b9cb; }
-.season-winter .modal-controls { background: var(--winter-paper); }
+.season-winter .modal {
+  background: var(--winter-ground);
+  border: 1px solid var(--winter-edge);
+}
+.season-winter .modal-controls { background: var(--winter-ground); }
 .season-winter .modal-winter-banner {
   display: block;
-  height: clamp(94px, 24vw, 128px);
-  height: clamp(78px, min(24vw, 16svh), 128px);
-  margin-bottom: 14px;
-  border-radius: 14px;
-  background: #cbdfea url("morning-crystal.webp") center 44% / cover no-repeat;
+  height: clamp(62px,18vw,80px);
+  margin: 0 0 14px;
+  border-radius: 9px;
+  background: #cbdfea var(--winter-view) right center / cover no-repeat;
 }
 .season-winter[data-color-scheme="dark"] .modal-winter-banner {
-  background-image: linear-gradient(#10263e45,#10263e45), url("morning-crystal.webp");
+  background-image: linear-gradient(#10263e55,#10263e55),var(--winter-view);
 }
+.season-winter .modal #mTitle { color: var(--winter-ink); font-size: clamp(1.5rem,5vw,1.9rem); line-height: 1.35; }
+.season-winter .modal :is(#mDataProvenance,#mManufacturerNotes,#mSupplyReference):not([hidden]) {
+  background: var(--winter-paper);
+  color: var(--winter-ink);
+  border: 1px solid var(--winter-edge);
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+.season-winter #mDataProvenance h4 { font-size: 1rem; }
+.season-winter .modal .package-supply { background: var(--winter-paper); border-color: var(--winter-edge); }
+.season-winter #mWinterOverview:not(:empty) { display: grid; gap: 10px; margin-bottom: 12px; }
+.season-winter #mWinterOverview > * {
+  border: 1px solid var(--winter-edge);
+  border-radius: 13px;
+  background: var(--winter-paper);
+  color: var(--winter-ink);
+  margin: 0;
+  padding: 13px 14px;
+  overflow-wrap: anywhere;
+}
+.season-winter #mWinterOverview :is(h4,.drug-packages > strong) { font-size: 1rem; line-height: 1.5; }
+.season-winter #mWinterOverview small { display: block; color: var(--winter-sub); font-size: .78rem; line-height: 1.65; }
+.season-winter #mWinterOverview .winter-status {
+  display: inline-block;
+  padding: 3px 8px;
+  margin-top: 6px;
+  border-radius: 5px;
+  font-size: .84rem;
+}
+.season-winter #mWinterOverview a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--winter-link);
+  font-size: .82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.season-winter .modal:has(#mWinterOverview:not(:empty)) #mTag,
+.season-winter .modal:has(#mWinterOverview:not(:empty)) .modal-badges:not(:has(.delist-badge:not([hidden]),.discontinued-badge)) {
+  display: none;
+}
+
 
 @media (max-width: 760px) {
   html.season-winter { --winter-view: url("crystal-corridor-mobile.webp"); }
+  .season-winter .quick-nav-dock {
+    grid-template-columns: minmax(0,1fr) minmax(0,5fr);
+    gap: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--quick-nav-viewport-inset,0px);
+    padding: 3px max(0px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left));
+    background: var(--winter-paper);
+    border-top: 1px solid var(--winter-edge);
+  }
+  .season-winter .quick-nav-dock .home-return {
+    justify-self: stretch;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: var(--winter-sub);
+    background: transparent;
+    font-size: 10.5px;
+    box-shadow: none;
+  }
+  .season-winter .quick-nav-dock .mobile-quick-nav {
+    gap: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .season-winter .mobile-quick-link { color: var(--winter-sub); }
+  .season-winter .quick-nav-dock [aria-current="location"] {
+    color: var(--winter-link);
+    background: var(--winter-ground);
+    border-radius: 8px;
+  }
   .season-winter .search-intro {
     --winter-view: url("snowman-capsule-mobile.webp");
-    padding: 97px 20px 12px;
-  }
-  .season-winter:not([data-color-scheme="dark"]) .search-intro { background: transparent; }
-  .season-winter:not([data-color-scheme="dark"]) .aurora {
-    background: radial-gradient(ellipse 40% 145px at 98% 295px,#f8d8a35e,transparent),
-                radial-gradient(ellipse 45% 215px at 3% 370px,#c0dcf582,transparent),var(--winter-canvas);
+    --scene-height: clamp(146px,42vw,196px);
+    padding: 0 20px;
   }
   .season-winter .search-intro::before {
-    inset: 63px 0 auto;
-    height: clamp(160px,46vw,215px);
-    background-image: linear-gradient(90deg,#f2faff,#f2faffdd 29%,#f2faff60 45%,transparent 58%),
-                      linear-gradient(0deg,var(--winter-ground),transparent 13%),
-                      var(--winter-view);
-    background-size: cover,cover,auto 100%;
-    background-position: center,center,right top;
-    mask-image: linear-gradient(to bottom,transparent,#000 5%,#000 87%,transparent);
+    inset: 0;
+    background:
+      linear-gradient(90deg,var(--scene-ground),var(--scene-wash) 25%,transparent 59%),
+      linear-gradient(var(--scene-shade),var(--scene-shade)),
+      var(--winter-view) center / cover no-repeat var(--scene-ground);
   }
-  .season-winter[data-color-scheme="dark"] .search-intro::before {
-    background-image: linear-gradient(90deg,var(--winter-frost),#142737ee 27%,#14273770 46%,transparent 60%),
-                      linear-gradient(0deg,var(--winter-ground),transparent 15%),
-                      linear-gradient(#173b553b,#173b5522),var(--winter-view);
-    background-size: cover,cover,cover,auto 100%;
-    background-position: center,center,center,right top;
-  }
-  .season-winter .search-intro .eyebrow { margin-bottom: 9px; }
-  .season-winter .search-intro h1 {
-    max-width: 57%;
-    font-size: clamp(1.32rem,5.6vw,2rem);
-    margin-bottom: 8px;
-    text-wrap: balance;
-  }
-  .season-winter .search-intro .supply-phrase { display: inline-block; }
-  .season-winter .search-intro .lede {
-    max-width: none;
-    font-size: .81rem;
-  }
-  .season-winter #demo { padding-top: 4px; }
+  .season-winter .search-intro h1 { font-size: clamp(1.45rem,6.8vw,2rem); }
+  .season-winter #demo { padding-inline: 18px; padding-top: 12px; }
+  .season-winter .search-row { margin-bottom: 6px; }
+  .season-winter #demo .search-box { padding: 0 12px; }
   .season-winter .drug-card { padding-inline: 15px 22px; }
   .season-winter .drug-head { align-items: center; }
   .season-winter .drug-head .drug-name { margin-bottom: 2px; }
   .season-winter .drug-head .fav-btn { width: auto; font-size: .75rem; padding-inline: 8px; }
   .season-winter .drug-head .fav-btn::before { content: none; }
   .season-winter .search-box input { font-size: max(1rem,16px); }
-  .season-winter body:has(#demo.has-search-term) .search-intro { padding-top: 76px; }
-  .season-winter body:has(#demo.has-search-term) .search-intro::before { display: none; }
-  .season-winter body:has(#demo.has-search-term) .search-intro h1 {
-    max-width: none;
-    font-size: 1rem;
-    margin: 0;
-  }
+
 }
 
 /* Product/strength pages use two existing templates. The decorative strip
@@ -240,10 +383,6 @@ html.season-winter[data-color-scheme="dark"] {
 .season-winter .wrap .site-with-top { background: #f2f7fa; }
 .season-winter .wrap:has(.bar) .intro { border-inline-start: 3px solid #91c0d1; padding-inline-start: 14px; }
 .season-winter .wrap .hero { border-color: #cadae4; }
-
-@media (max-width: 389px) {
-  .season-winter .search-intro .eyebrow { position: relative; top: -19px; }
-}
 
 @media (max-width: 375px) {
   .season-winter .drug-head .fav-btn { width: 44px; min-height: 44px; font-size: 0; padding: 0; }
@@ -273,31 +412,128 @@ html.season-winter[data-winter-appearance="dark"] {
 .season-winter[data-winter-appearance="dark"] .wrap > main::before {
   background-image: linear-gradient(#16314c66,#10293f55),var(--winter-view);
 }
+/* Both static item templates and the product pages already load this sheet. */
+.season-winter[data-supply-detail] body { background: var(--winter-ground); color: var(--winter-ink); }
 .season-winter[data-supply-detail] .wrap > main::before {
-  --crystal-shade: transparent;
-  --crystal-height: clamp(124px,40vw,180px);
-  height: var(--crystal-height);
-  background: linear-gradient(var(--crystal-shade),var(--crystal-shade)),
-              url("morning-crystal.webp") center 44% / cover no-repeat;
+  height: clamp(62px,18.5vw,90px);
+  margin: 0 0 12px;
+  border-radius: 0 0 10px 10px;
+  background: #cbdfea var(--winter-view) right center / cover no-repeat;
 }
 .season-winter[data-supply-detail][data-winter-appearance="dark"] .wrap > main::before {
-  --crystal-shade: #10263e45;
+  background-image: linear-gradient(#10263e55,#10263e55),var(--winter-view);
 }
-@media (min-width: 480px), (max-height: 600px) {
-  .season-winter[data-supply-detail] .wrap > main::before {
-    /* Blend the left edge of the 2:1 artwork at either banner height. */
-    --crystal-edge: calc(100% - 2.24 * var(--crystal-height));
-    background: linear-gradient(var(--crystal-shade),var(--crystal-shade)),
-                linear-gradient(90deg,transparent calc(var(--crystal-edge) - 84px),#cbe6f7 var(--crystal-edge),transparent calc(var(--crystal-edge) + 84px)),
-                url("morning-crystal.webp") right 44% / auto 112% no-repeat,
-                url("morning-crystal.webp") left 77% / 220% auto no-repeat;
-  }
+.season-winter[data-supply-detail] .wrap .card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
 }
-@media (max-height: 600px) and (max-width: 479px),
-       (max-height: 600px) and (pointer: coarse) {
-  .season-winter[data-supply-detail] .wrap > main::before {
-    --crystal-height: 96px;
-  }
+.season-winter[data-supply-detail] .bar { min-height: 52px; }
+.season-winter[data-supply-detail] .bar .brand span { background: #204e74; }
+.season-winter[data-supply-detail] .wrap .trail { margin: 0 0 6px; font-size: .78rem; }
+.season-winter[data-supply-detail] .wrap .intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  margin: 0 0 13px;
+  padding: 0;
+  border: 0;
+}
+.season-winter[data-supply-detail] .wrap h1 {
+  font-size: clamp(1.8rem,5vw,2.2rem);
+  letter-spacing: .01em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.season-winter[data-supply-detail] .intro h1 { order: -1; width: 100%; }
+.season-winter[data-supply-detail] .intro :is(.maker,.spec) {
+  margin: 0;
+  font-size: .83rem;
+  color: var(--winter-sub);
+}
+.season-winter[data-supply-detail] .intro .spec span {
+  display: inline-block;
+  margin-inline-start: .55em;
+  font: .73rem ui-monospace,monospace;
+}
+.season-winter[data-supply-detail] .intro > :not(h1,.maker,.spec) { flex-basis: 100%; }
+.season-winter[data-supply-detail] .wrap .card > :is(.summary,.package-brief,.stbox[class*="status-"]) {
+  border: 1px solid var(--winter-edge);
+  border-radius: 13px;
+  background: var(--winter-paper);
+  color: var(--winter-ink);
+  padding: clamp(13px,2vw,20px);
+  margin: 0 0 11px;
+}
+.season-winter[data-supply-detail] .card :is(.summary,.package-brief) h2 {
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--winter-ink);
+  margin: 0 0 3px;
+}
+.season-winter[data-supply-detail] .summary .statusline {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.season-winter[data-supply-detail] .summary .statusline > span:has(time) { order: -1; }
+.season-winter[data-supply-detail] .card :is(.statusline > span:has(time),.package-brief-lines ~ small) {
+  font-size: .8rem;
+  color: var(--winter-sub);
+}
+.season-winter[data-supply-detail] .statusline .status {
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.season-winter :is(.summary .facts,.package-brief-lines,.winter-facts) {
+  display: block;
+  padding: 0;
+  margin: 6px 0;
+  border: 0;
+}
+.season-winter :is(.summary .facts,.package-brief-lines,.winter-facts) > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--winter-edge);
+}
+.season-winter :is(.summary .facts,.package-brief-lines,.winter-facts) dd {
+  margin: 0 0 0 auto;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+.season-winter .package-brief-lines dt { font-size: .92rem; color: var(--winter-ink); }
+.season-winter .package-brief-lines [data-package-status] dd {
+  font-size: .8rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.season-winter :is([data-package-status="stopped"] dd,.winter-status[data-status="stopped"]) { background: #fae5e7; color: #812838; }
+.season-winter :is([data-package-status="limited"] dd,.winter-status[data-status="limited"]) { background: #fff0cf; color: #754109; }
+.season-winter :is([data-package-status="normal"] dd,.winter-status[data-status="ok"]) { background: #e5f2e9; color: #235d42; }
+.season-winter:is([data-winter-appearance="dark"],[data-color-scheme="dark"]) :is([data-package-status="stopped"] dd,.winter-status[data-status="stopped"]) { background: #532a30; color: #ffd1cf; }
+.season-winter:is([data-winter-appearance="dark"],[data-color-scheme="dark"]) :is([data-package-status="limited"] dd,.winter-status[data-status="limited"]) { background: #48381e; color: #ffe1a1; }
+.season-winter:is([data-winter-appearance="dark"],[data-color-scheme="dark"]) :is([data-package-status="normal"] dd,.winter-status[data-status="ok"]) { background: #1b4938; color: #c2f5d9; }
+.season-winter .winter-status[data-status="ended"] { color: #664d3d; background: #f2ebe4; }
+.season-winter[data-color-scheme="dark"] .winter-status[data-status="ended"] { color: #f5dfcd; background: #4c3934; }
+.season-winter #mWinterOverview dt { color: var(--winter-sub); font-size: .82rem; }
+.season-winter #mWinterOverview dd { font-weight: 700; }
+.season-winter[data-supply-detail] .summary > p { font-size: .85rem; line-height: 1.55; }
+.season-winter[data-supply-detail] .wrap .package-brief .source-link {
+  color: var(--winter-link);
+  font-size: .86rem;
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .season-winter[data-supply-detail] .wrap > main::before { border-radius: 0; }
+  .season-winter[data-supply-detail] .wrap:has(.bar) > main::before { margin-inline: -16px; }
 }
 .season-winter[data-winter-appearance="dark"] .wrap :is(.hero,.card,.intent,.product,.sib li,.list a,.strength-card,.strength-item,.top-link,.page-share button,.item-search input) {
   color: var(--ink); background: var(--paper); border-color: var(--line);
