@@ -11112,5 +11112,20 @@
    "until": ""
   }
  ],
- "https://medical.nihon-generic.co.jp/uploadfiles/medicine/BILAS_HOUSOU_2611.pdf": []
+ "https://medical.nihon-generic.co.jp/uploadfiles/medicine/BILAS_HOUSOU_2611.pdf": [],
+ "https://med.sawai.co.jp/file/pr27_1068_3.pdf": [],
+ "https://med.sawai.co.jp/file/pr27_1016_3.pdf": [
+  {
+   "pkg": "PTP100錠",
+   "until": ""
+  },
+  {
+   "pkg": "PTP500錠",
+   "until": ""
+  },
+  {
+   "pkg": "バラ500錠",
+   "until": ""
+  }
+ ]
 }

@@ -6263,11 +6263,11 @@
  },
  "オメプラゾール錠２０「ＳＷ」": {
   "maker": "沢井製薬",
-  "title": "2026/08/27 供給関連 PDF NEW オメプラゾール錠20「SW」の供給に関するお詫びとお願い PDF NEW",
-  "url": "https://med.sawai.co.jp/file/pr27_1016_2.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-08-27",
-  "checked": "2026-09-05"
+  "title": "2026/12/01 供給関連 PDF NEW オメプラゾール錠20「SW」出荷再開のご案内 PDF NEW",
+  "url": "https://med.sawai.co.jp/file/pr27_1016_3.pdf",
+  "event_type": "resumed",
+  "announced_at": "2026-12-01",
+  "checked": "2026-12-01"
  },
  "エトドラク錠２００ｍｇ「ＳＷ」": {
   "maker": "沢井製薬",
@@ -6716,19 +6716,19 @@
  },
  "ファモチジン静注液２０ｍｇ「サワイ」": {
   "maker": "沢井製薬",
-  "title": "2026/10/16 供給関連 PDF NEW ファモチジン静注液10mg/20mg「サワイ」の供給に関するお詫びとお願い PDF NEW",
-  "url": "https://med.sawai.co.jp/file/pr27_4716_1.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-10-16",
-  "checked": "2026-10-22"
+  "title": "2026/12/01 供給関連 PDF NEW ファモチジン静注液10mg/20mg「サワイ」限定出荷による出荷再開のご案内 PDF NEW",
+  "url": "https://med.sawai.co.jp/file/pr27_4716_2.pdf",
+  "event_type": "resumed",
+  "announced_at": "2026-12-01",
+  "checked": "2026-12-01"
  },
  "ファモチジン静注液１０ｍｇ「サワイ」": {
   "maker": "沢井製薬",
-  "title": "2026/10/16 供給関連 PDF NEW ファモチジン静注液10mg/20mg「サワイ」の供給に関するお詫びとお願い PDF NEW",
-  "url": "https://med.sawai.co.jp/file/pr27_4716_1.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-10-16",
-  "checked": "2026-10-22"
+  "title": "2026/12/01 供給関連 PDF NEW ファモチジン静注液10mg/20mg「サワイ」限定出荷による出荷再開のご案内 PDF NEW",
+  "url": "https://med.sawai.co.jp/file/pr27_4716_2.pdf",
+  "event_type": "resumed",
+  "announced_at": "2026-12-01",
+  "checked": "2026-12-01"
  },
  "アモキシシリンカプセル１２５ｍｇ「日医工」": {
   "maker": "日医工",
@@ -7444,6 +7444,14 @@
   "url": "https://med.sawai.co.jp/file/pr27_4623_1.pdf",
   "event_type": "supply",
   "announced_at": "2026-11-24",
+  "checked": "2026-12-01"
+ },
+ "クエン酸第一鉄Ｎａ錠５０ｍｇ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/11/30 供給に関するお知らせ クエン酸第一鉄Na錠50mg「JG」限定出荷解除のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/a.php?id=1889",
+  "event_type": "resumed",
+  "announced_at": "2026-11-30",
   "checked": "2026-12-01"
  },
  "ｄ－クロルフェニラミンマレイン酸塩錠２ｍｇ「ＮＩＧ」": {
@@ -8367,14 +8375,6 @@
   "url": "https://med.daiichisankyo-ep.co.jp/information/files/1534/クエチアピン錠200㎎「DSEP」限定出荷解除のお知らせ.pdf",
   "event_type": "resumed",
   "announced_at": "2022-10-07",
-  "checked": "2026-12-01"
- },
- "クエン酸第一鉄Ｎａ錠５０ｍｇ「ＪＧ」": {
-  "maker": "日本ジェネリック",
-  "title": "2026/11/30 供給に関するお知らせ クエン酸第一鉄Na錠50mg「JG」限定出荷解除のご案内を掲載いたしました",
-  "url": "https://medical.nihon-generic.co.jp/a.php?id=1889",
-  "event_type": "resumed",
-  "announced_at": "2026-11-30",
   "checked": "2026-12-01"
  },
  "クラリスロマイシン錠２００ｍｇ「ＣＨ」": {
@@ -10470,14 +10470,6 @@
   "event_type": "supply",
   "checked": "2026-12-01"
  },
- "ロラタジンＤＳ１％「サワイ」": {
-  "maker": "沢井製薬",
-  "title": "2026/10/20 供給関連 PDF ロラタジンDS1％「サワイ」の供給に関するお詫びとお願い PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_1482_2.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-10-20",
-  "checked": "2026-12-01"
- },
  "一硝酸イソソルビド錠１０ｍｇ「ＮＩＧ」": {
   "maker": "日医工",
   "title": "一硝酸イソソルビド錠10mg「NIG」 供給状況に関するお知らせ",
@@ -11126,10 +11118,10 @@
  },
  "ダルテパリンＮａ静注５０００単位／５ｍＬ「サワイ」": {
   "maker": "沢井製薬",
-  "title": "2026/11/13 供給関連 PDF ダルテパリンNa静注5000単位/5mL「サワイ」の供給に関するお詫びとお願い PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_1068_2.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-11-13",
+  "title": "2026/12/01 供給関連 PDF NEW ダルテパリンNa静注5000単位/5mL「サワイ」出荷再開のご案内 PDF NEW",
+  "url": "https://med.sawai.co.jp/file/pr27_1068_3.pdf",
+  "event_type": "resumed",
+  "announced_at": "2026-12-01",
   "checked": "2026-12-01"
  },
  "イソゾール注射用０．５ｇ": {
