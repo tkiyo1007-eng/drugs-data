@@ -838,6 +838,41 @@ class CuratedPageGenerationTests(unittest.TestCase):
         fallback, _ = product_page(product, rows, keys, {})
         self.assertNotIn('#packages-', fallback)
 
+    def test_hilnamin_separates_forms_in_the_same_workbook(self):
+        powder, tablet = "1172014B2056", "1172014F1027"
+        product = {"slug": "hilnamin", "label": "ヒルナミン", "query": "ヒルナミン"}
+        rows = [
+            {"YJコード": key, "商品名": name, "製造メーカー": "共和薬品工業", "供給状況": state}
+            for key, name, state in ((powder, "ヒルナミン散５０％", "①通常出荷"),
+                                     (tablet, "ヒルナミン錠（５ｍｇ）", "④限定出荷（その他）"))
+        ]
+        common = {"maker": "共和薬品工業", "announced_at": "2026-12-01",
+                  "url": "https://example.test/supply.xlsx", "sha256": "a" * 64}
+        notices = {}
+        for row, event, summary, name, supply in [
+            (rows[0], "discontinued", "散の在庫消尽を確認", "500g",
+             {"status": "normal", "status_text": "販売中止（10月在庫消尽）", "plans": []}),
+            (rows[1], "stopped", "錠の対象包装", "PTP100錠",
+             {"status": "stopped", "status_text": "出荷停止", "plans": [
+                 {"event": "shipment_resumption", "timing": "2027年1月頃"}]}),
+        ]:
+            key = row["YJコード"]
+            notices[key] = [dict(common, id=event, event_type=event, summary=summary, title=summary,
+                                 targets=[{"yj_code": key, "product_name": row["商品名"],
+                                           "scope": "package", "packages": [{"package": name, "supply": supply}]}])]
+        snapshot, keys = product_package_snapshot(rows, notices, {"items": []}, set(notices), link_comparison=True)
+        page, _ = product_page(product, rows, set(notices), {}, package_snapshot=snapshot, package_keys=keys)
+        self.assertEqual(snapshot.count(common["url"]), 2)
+        tablet_group, powder_group = snapshot.split("<h3>")[1:]
+        self.assertIn("PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃", tablet_group)
+        self.assertNotIn("500g", tablet_group)
+        self.assertIn("500g：販売中止（10月在庫消尽）", powder_group)
+        self.assertNotIn("PTP100錠", powder_group)
+        self.assertLess(page.index('id="packageSnapshotTitle"'), page.index('id="productItems"'))
+        self.assertIn(f'href="#packages-{powder}">散50%</a>', page)
+        self.assertIn(f'href="#packages-{tablet}">錠5mg</a>', page)
+        self.assertIn("厚労省公表の品目別区分", page)
+
     def test_kenacort_article_links_to_product_comparison_for_both_exact_targets(self):
         topic = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))
         topic = next(item for item in topic["topics"] if item["slug"] == "kenacort-supply-plan-20261020")

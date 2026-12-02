@@ -60,6 +60,7 @@ PACKAGE_LANDING_KEYS = frozenset({
 JUVELA_KEY = "2649805M1026"
 DUPHASTON_KEY = "2478003F1031"
 HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
+HILNAMIN_POWDER_KEY = "1172014B2056"
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 VITAMEDIN_B50_KEY = "3179110M1034"
 BIPERIDEN_TABLET_KEY = "1162001F1082"
@@ -75,7 +76,7 @@ TANABE_P20597_KEYS = frozenset({
     "1172014B1033", "1172014B2048", "1172014D1077",
 })
 PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS | {
-    VITAMEDIN_B50_KEY,
+    VITAMEDIN_B50_KEY, HILNAMIN_POWDER_KEY,
     "6428001F1039",  # スパトニン錠50mg
     "3929003C1067",  # クレメジン細粒分包2g
     "2332001X1084",  # 乾燥酵母エビオス
@@ -120,7 +121,7 @@ PRODUCT_SUPPLY_LINKS = {
     JUVELA_KEY: ("juvela-ointment", "ユベラ軟膏の包装別案内"),
     ZICTOR_KEY: ("zictor-tape-75mg", "ジクトルテープの1枚・7枚包装を比較"),
     **dict.fromkeys(KENACORT_KEYS, ("kenacort-a-injection", "ケナコルトの40mg・50mgを比較")),
-    **dict.fromkeys(HILNAMIN_TABLETS | {"1172014B2056", HILNAMIN_GRANULES_KEY},
+    **dict.fromkeys(HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY},
                     ("hilnamin", "ヒルナミンの散・細粒・錠剤を比較")),
 }
 OKAYAMA_OUTPATIENT_LIST = "https://pharm.hospital.okayama-u.ac.jp/iryou/pdf/saiyouyaku_ingai_ya.pdf"
@@ -1713,6 +1714,9 @@ def package_overview_notice(key, matches, bulletins):
         return dict(match, daily_limit=pending) if notice.get("event_type") == "limited" and notice.get("reason") else None
     if not all(valid_package_supply(p.get("supply")) for p in packages):
         return None
+    if key == HILNAMIN_POWDER_KEY:
+        return match if (notice["event_type"] == "discontinued"
+                         and all(p["supply"].get("status_text") for p in packages)) else None
     if key in PACKAGE_UPDATE_EVENTS:
         if key in PACKAGE_OVERVIEW_SELLERS and not seller_scope:
             return None
@@ -1723,8 +1727,9 @@ def package_overview_notice(key, matches, bulletins):
     if key in {ZESTAC_KEY} | TAGAMET_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
                          and notice.get("reason")) else None
-    if key in HILNAMIN_TABLETS and not any(p["supply"].get("status_text") for p in packages):
-        return None
+    if key in HILNAMIN_TABLETS:
+        return match if (notice.get("event_type") in {"supply", "limited", "stopped", "resumed"}
+                         and any(p["supply"].get("status_text") for p in packages)) else None
     return match if notice.get("event_type") in {"limited", "stopped", "resumed"} else None
 
 
@@ -1747,7 +1752,13 @@ def package_overview_content(key, match, display_name, status_label, official_re
     body = f'<p><strong>{esc(" ／ ".join(packages))}</strong></p>{source}'
     hint = scope + "のメーカー案内"
     description = f'{day}の{notice["maker"]}の案内には、{scope}の出荷対応が記載されています。'
-    if key in PACKAGE_UPDATE_EVENTS:
+    if key == HILNAMIN_POWDER_KEY:
+        hint = scope + "の販売中止案内"
+        heading = "メーカー案内　" + esc(hint)
+        lines = [f'{p["package"]}：{p["supply"]["status_text"]}' for p in target["packages"]]
+        description = f'{day}の{notice["maker"]}の案内。{"、".join(lines)}。'
+        body = ("".join(f"<p><strong>{esc(line)}</strong></p>" for line in lines) + source)
+    elif key in PACKAGE_UPDATE_EVENTS:
         description = target["summary"]
         body = f'<p>{esc(description)}</p>'
         if target.get("seller"):
@@ -1889,9 +1900,19 @@ def package_overview_content(key, match, display_name, status_label, official_re
             f'{package["package"]}：{labels[package["supply"]["status"]]}'
             for package in target["packages"] if package["supply"]["status"] in labels
         ]
+        stopped = [p["package"] for p in target["packages"] if p["supply"]["status"] == "stopped"]
+        if stopped:
+            hint = "・".join(stopped) + "の出荷停止"
         description = f'{day}の{notice["maker"]}の案内（{"、".join(pack_status)}）。'
+        lines = []
+        for package in target["packages"]:
+            supply = package["supply"]
+            line = f'{esc(package["package"])}：{esc(supply.get("status_text") or "未確認")}'
+            for plan in supply["plans"]:
+                line += f'<br>{PACKAGE_PLAN_LABELS[plan["event"]]}　{esc(plan["timing"])}'
+            lines.append(f'<li>{line}</li>')
         body = (f'<p>{esc(day)}の{esc(notice["maker"])}の案内時点の区分です。</p>'
-                f'<ul>{"".join(f"<li>{esc(value)}</li>" for value in pack_status)}</ul>{source}')
+                f'<ul>{"".join(lines)}</ul>{source}')
     elif key in TAGAMET_KEYS:
         heading = ("タガメット錠200mgの販売中止予定" if key == TAGAMET_KEY
                    else "タガメット注射液200mgの販売中止予定")
@@ -2000,6 +2021,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     matches = matching_manufacturer_notices(row, notices, bulletins)
     if not matches:
         return ""
+    if item_key(row) in HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY}:
+        matches.sort(key=lambda match: match["notice"]["announced_at"], reverse=True)
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
                     and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
@@ -2855,6 +2878,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             + (f"。メーカー公式補足は「{'／'.join(supplements)}」" if supplements else "")
             + "。原Excelの基準日・品目行の更新日はページ内で分けて確認できます。")
     package_jump = ""
+    package_headline = ""
     package_overview = ""
     if key == ZICTOR_KEY:
         hint, comparison_desc, package_overview = zictor_package_overview(
@@ -2869,6 +2893,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             official_reason = reason_description if key == JUVELA_KEY and status == "limited" else ""
             hint, desc, package_overview = package_overview_content(
                 key, overview, search_name, st["label"], official_reason=official_reason)
+            if key in HILNAMIN_TABLETS and any(
+                p["supply"]["status"] == "stopped" for p in overview["target"]["packages"]
+            ):
+                package_headline = f'メーカー案内（{notice_date_label(overview["notice"]["announced_at"])}）　{hint}'
             if key == ZESTAC_KEY and priority:
                 priority = hint
             if key in TAGAMET_KEYS:
@@ -2898,7 +2926,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             row, key, mhlw_package, excel_date, item_workbook_url(excel_date, mhlw_source))
         hint = package_hint
         desc = f"{search_name}。{package_hint}。品目全体は厚労省の「通常出荷」。厚労省原表の基準日：{excel_date}。"
-    title = page_title(name, st["label"], supplements, search_qualifier, hint, priority)
+    title = page_title(name, st["label"], supplements, search_qualifier, hint, priority or (hint if package_headline else ""))
     if priority:
         desc = (f"{search_name}。{priority_description}。厚労省の公表区分は「{st['label']}」。"
                 "対象包装・出典と供給状況を確認できます。")
@@ -3174,6 +3202,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         headline_labels = discontinuation_labels or [
             label for label in supplements if label.startswith("メーカー：製造")
         ]
+        if package_headline:
+            headline_labels = [package_headline, *headline_labels]
         if key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
         intro = ('<nav class="trail" aria-label="パンくず"><a href="index.html">品目別の供給状況</a> / 品目詳細</nav>'
@@ -3343,9 +3373,9 @@ footer a{{color:var(--sub)}}
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
+{intro}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
       {supply_answer}{package_jump}
-    </div>{package_overview if not limited_layout else ""}
+    </div>{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>

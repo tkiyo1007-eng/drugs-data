@@ -116,6 +116,30 @@ class PackageSupplyContractTests(unittest.TestCase):
         self.assertTrue(all(g['products'] == [] for g in notice['alternatives']))
         self.assertIn('原文2ページ', ' '.join(c for g in notice['alternatives'] for c in g['cautions']))
 
+    def test_december_hilnamin_workbook_separates_tablet_packs_and_plans(self):
+        notices = json.loads((Path(__file__).resolve().parents[1] / 'manufacturer_notices.json').read_text())['notices']
+        notice = next(n for n in notices if n['id'] == 'amel-hilnamin-tablets-current-packs-20261201')
+        self.assertEqual(notice['announced_at'], '2026-12-01')
+        self.assertEqual(notice['sha256'], '81be3bfdc4cb5161735d78ca83d124e9d00b42ced0eedae3e5cfcffb38e89484')
+        actual = {}
+        for target in notice['targets']:
+            for pack in target['packages']:
+                supply = pack['supply']
+                plans = {p['event']: p['timing'] for p in supply['plans']}
+                actual[(target['yj_code'], pack['package'])] = (supply['status'], plans)
+        january = ('stopped', {'shipment_resumption': '2027年1月頃'})
+        limited = ('limited', {})
+        self.assertEqual(actual, {
+            ('1172014F1027', 'PTP100錠'): january,
+            ('1172014F1027', 'PTP1000錠'): limited,
+            ('1172014F1027', '瓶・バラ1000錠'): ('limited', {
+                'stock_depletion': '2026年12月', 'shipment_resumption': '2027年2月頃'}),
+            ('1172014F2139', 'PTP100錠'): january,
+            ('1172014F2139', '瓶・バラ1000錠'): limited,
+            ('1172014F3038', 'PTP100錠'): january,
+            ('1172014F3038', '瓶・バラ1000錠'): limited,
+        })
+
     def test_yubera_package_notice_preserves_historical_scope(self):
         document = json.loads((Path(__file__).resolve().parents[1] / 'manufacturer_notices.json').read_text())
         notice = next(n for n in document['notices'] if n['id'] == 'eisai-yubera-package-202602')

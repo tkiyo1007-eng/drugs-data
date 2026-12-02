@@ -1247,7 +1247,8 @@ class VerifiedManufacturerNoticeTests(unittest.TestCase):
         target = dict(notice["targets"][0], yj_code=key, product_name=row["商品名"],
                       scope="package", seller="", packages=[
                           {"package": "PTP100錠", "supply": {
-                              "status": "stopped", "status_text": "出荷停止", "plans": []}},
+                              "status": "stopped", "status_text": "出荷停止", "plans": [
+                                  {"event": "shipment_resumption", "timing": "2027年1月頃"}]}},
                           {"package": "瓶1000錠", "supply": {
                               "status": "limited", "status_text": "限定出荷", "plans": []}},
                       ])
@@ -1264,10 +1265,35 @@ class VerifiedManufacturerNoticeTests(unittest.TestCase):
         self.assertIn("PTP100錠：出荷停止", desc)
         self.assertIn("瓶1000錠：限定出荷", desc)
         self.assertIn("厚労省公表区分は「限定出荷」", desc)
+        title = re.search(r"<title>(.*?)</title>", page).group(1)
+        self.assertLess(title.index("PTP100錠の出荷停止"), title.index("限定出荷"))
+        intro = page.split('<section class="summary"', 1)[0].split('<div class="intro">', 1)[1]
+        self.assertIn("メーカー案内（2026年11月16日）　PTP100錠の出荷停止", intro)
+        self.assertIn("PTP100錠：出荷停止<br>出荷再開予定　2027年1月頃", section)
+        self.assertNotIn("瓶1000錠の出荷停止", title + intro)
         self.assertNotIn("2027年3月", section + desc)
         self.assertNotIn('id="packageBriefTitle"', render({
             "items": [{"url": notice["url"], "sha256": "f" * 64}],
         }))
+
+    def test_hilnamin_powder_promotes_actual_depletion_above_normal_mhlw_status(self):
+        key = "1172014B2056"
+        row = dict(self.row(), 商品名="ヒルナミン散５０％", YJコード=key, 供給状況="①通常出荷")
+        notice = dict(self.notice(), id="december", event_type="discontinued", announced_at="2026-12-01")
+        notice["targets"] = [dict(notice["targets"][0], yj_code=key, product_name=row["商品名"],
+                                  scope="package", seller="", packages=[{"package": "瓶500g", "supply": {
+                                      "status": "normal", "status_text": "販売中止（2026年10月に在庫消尽）",
+                                      "plans": []}}])]
+        notice["targets"][0].pop("summary", None)
+        previous = dict(notice, id="september", announced_at="2026-09", url="https://example.test/sept.pdf")
+        page = page_html(row, key, "ok", "2026-12-02", [], {key},
+                         manufacturer_notices=[previous, notice], manufacturer_bulletins={"items": []})
+        self.assertEqual(page.count('id="packageBriefTitle"'), 1)
+        top = page.split('<h1>', 1)[1].split('<div class="stbox status-ok">', 1)[0]
+        self.assertIn("瓶500g：販売中止（2026年10月に在庫消尽）", top)
+        self.assertIn("2026年12月1日", top)
+        self.assertIn(f'href="{notice["url"]}"', top)
+        self.assertLess(page.index('data-notice-id="december"'), page.index('data-notice-id="september"'))
 
     def test_kenacort_metadata_labels_the_increase_as_a_dated_supply_plan(self):
         key = "2454402A3033"
