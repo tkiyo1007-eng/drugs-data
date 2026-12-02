@@ -2,6 +2,377 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "amel-hilnamin-tablets-current-packs-20261201",
+      "maker": "共和薬品工業",
+      "title": "ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止",
+      "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
+      "announced_at": "2026-12-01",
+      "verified_at": "2026-12-02",
+      "content_updated_at": "2026-12-02",
+      "sha256": "81be3bfdc4cb5161735d78ca83d124e9d00b42ced0eedae3e5cfcffb38e89484",
+      "collection_mode": "manual",
+      "event_type": "stopped",
+      "reason": "共和薬品の12月1日版では、錠5mg・25mg・50mgのPTP100錠は在庫が尽き、出荷停止となっています。いずれも出荷再開は2027年1月頃の予定です。PTP1000錠と瓶1000錠は限定出荷です。",
+      "targets": [
+        {
+          "yj_code": "1172014F1027",
+          "product_name": "ヒルナミン錠（５ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058682036",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ],
+                "note": "在庫消尽。"
+              }
+            },
+            {
+              "package": "PTP1000錠",
+              "unified_product_code": "058682111",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058682616",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年2月頃"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014F2139",
+          "product_name": "ヒルナミン錠（２５ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058683033",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ],
+                "note": "在庫消尽。"
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058683613",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1172014F3038",
+          "product_name": "ヒルナミン錠（５０ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058684030",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ],
+                "note": "在庫消尽。"
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058684610",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "products": [],
+          "cautions": [
+            "メーカー一覧の「代替薬」欄は錠剤の規格ごとに異なります。品名と注意事項は11月25日付文書の2ページ目で確認できます。"
+          ]
+        }
+      ],
+      "cautions": [
+        "出典は「供給情報一覧(全品目)」と「全品目包装別リスト」です。包装ごとの再開予定は、品目全体の限定出荷の解除時期とは異なります。"
+      ]
+    },
+    {
+      "id": "amel-hilnamin-granules-current-pack-20261201",
+      "maker": "共和薬品工業",
+      "title": "ヒルナミン細粒10％　アルミ袋500gは限定出荷",
+      "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
+      "announced_at": "2026-12-01",
+      "verified_at": "2026-12-02",
+      "content_updated_at": "2026-12-02",
+      "sha256": "81be3bfdc4cb5161735d78ca83d124e9d00b42ced0eedae3e5cfcffb38e89484",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "ヒルナミン細粒10％のアルミ袋500gは限定出荷です。共和薬品の12月1日版では、限定出荷の解除見込みは2027年3月です。",
+      "targets": [
+        {
+          "yj_code": "1172014C1055",
+          "product_name": "ヒルナミン細粒１０％",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "アルミ袋500g",
+              "unified_product_code": "058686553",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "amel-hilnamin-powder-current-pack-20261201",
+      "maker": "共和薬品工業",
+      "title": "ヒルナミン散50％　瓶500gは販売中止・在庫消尽",
+      "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
+      "announced_at": "2026-12-01",
+      "verified_at": "2026-12-02",
+      "content_updated_at": "2026-12-02",
+      "sha256": "81be3bfdc4cb5161735d78ca83d124e9d00b42ced0eedae3e5cfcffb38e89484",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "ヒルナミン散50％の瓶500gは販売中止です。共和薬品の12月1日版に、2026年10月に在庫が尽きたと記載されています。",
+      "targets": [
+        {
+          "yj_code": "1172014B2056",
+          "product_name": "ヒルナミン散５０％",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "瓶500g",
+              "unified_product_code": "058685556",
+              "supply": {
+                "status": "normal",
+                "status_text": "販売中止（2026年10月に在庫消尽）",
+                "plans": [],
+                "note": "メーカー一覧の出荷対応欄は「①通常出荷」、出荷量欄は「D．薬価削除予定」。同じ一覧に販売中止と在庫消尽月の記載があります。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "products": [],
+          "cautions": [
+            "メーカー一覧には「ヒルナミン細粒10％」の記載があります。散50％とは濃度が異なります。"
+          ]
+        }
+      ],
+      "cautions": []
+    },
+    {
+      "id": "amel-hilnamin-tablets-supply-20261125",
+      "maker": "共和薬品工業",
+      "title": "ヒルナミン錠3規格　製造再開と包装別の出荷予定（11月25日付）",
+      "url": "https://www.amel-di.com/medical/di/download/news?nid=70052",
+      "announced_at": "2026-11-25",
+      "verified_at": "2026-12-02",
+      "content_updated_at": "2026-12-02",
+      "sha256": "1b351ac686a40c89dfdff7099094d8b5844d24c34e0a5936809996e172d937a3",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "熊本地震で操業を一時停止していた製造委託先が製造を再開し、共和薬品が包装ごとの在庫消尽・出荷再開の予定を公表しました。",
+      "targets": [
+        {
+          "yj_code": "1172014F1027",
+          "product_name": "ヒルナミン錠（５ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058682036",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年11月末"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "PTP1000錠",
+              "unified_product_code": "058682111",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058682616",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年2月頃"
+                  }
+                ]
+              }
+            }
+          ],
+          "source_pages": [
+            1
+          ]
+        },
+        {
+          "yj_code": "1172014F2139",
+          "product_name": "ヒルナミン錠（２５ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058683033",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ],
+                "note": "在庫消尽。"
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058683613",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            }
+          ],
+          "source_pages": [
+            1
+          ]
+        },
+        {
+          "yj_code": "1172014F3038",
+          "product_name": "ヒルナミン錠（５０ｍｇ）",
+          "maker": "共和薬品工業",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "058684030",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年11月末"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月頃"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "瓶・バラ1000錠",
+              "unified_product_code": "058684610",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷",
+                "plans": []
+              }
+            }
+          ],
+          "source_pages": [
+            1
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "products": [],
+          "cautions": [
+            "メーカーが示した参考製剤と注意事項は原文2ページをご確認ください。"
+          ]
+        }
+      ],
+      "cautions": [
+        "この表は11月25日の案内時点のものです。12月1日版の供給状況一覧に、その後の包装別の出荷状況が掲載されています。"
+      ]
+    },
+    {
       "id": "tanabe-biperiden-tablets-ptp1000-end-p20579",
       "maker": "田辺ファーマ",
       "title": "ビペリデン塩酸塩錠1mg「ヨシトミ」 PTP1,000錠の販売中止",

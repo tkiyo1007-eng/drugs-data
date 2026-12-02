@@ -553,6 +553,11 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-packages strong{font-size:14px}
 .drug-packages small{margin:3px 0;color:var(--sub);font-size:11px;line-height:1.55}
 .drug-packages p{margin:4px 0 0;font-size:13px;line-height:1.65}
+.hilnamin-packages .package-brief-lines{display:grid;gap:4px;margin:6px 0;font-size:14px;line-height:1.55}
+.hilnamin-packages .package-brief-lines>div{display:flex;flex-wrap:wrap;gap:0 12px}
+.hilnamin-packages .package-brief-lines dt{font-weight:700}
+.hilnamin-packages .package-brief-lines dd{margin:0}
+.hilnamin-packages a{display:inline-flex;align-items:center;min-height:44px}
 .official-packages dl{display:grid;gap:2px;margin:5px 0;font-size:14px}
 .official-packages dl>div{display:flex;flex-wrap:wrap;gap:0 12px}
 .official-packages dt{font-weight:700}
@@ -1174,6 +1179,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .has-search-term .result-bar{margin-bottom:0}
   .has-search-term .demo-shell{padding:12px}
   .has-search-term .drug-card{padding:10px 22px 12px 14px}
+  .season-winter #demo.has-search-term .drug-card{padding-block-start:8px}
   .has-search-term .fav-btn{width:44px;padding:0;font-size:0}
   .has-search-term .fav-btn::before{content:"☆";font-size:20px}
   .has-search-term .fav-btn.on::before{content:"★"}
@@ -2180,16 +2186,11 @@ html.season-autumn .autumn-sky{display:none}
         </div>
         <a class="topic-src" href="https://medical2.eisai.jp/fileviewer/6971e7148cafe/" target="_blank" rel="noopener">エーザイ：2026年2月のメーカー原文（医療関係者向け）</a>
       </article>
-      <article id="hilnaminSupplyReference" hidden data-reference-title="ヒルナミン：メーカー案内と規格別の代替候補">
+      <article id="hilnaminSupplyReference" hidden data-reference-title="ヒルナミンの供給の経緯と参考製剤">
         <div class="supply-reference-copy featured-research-copy">
-          <p class="topic-lede">当サイトの資料整理（AIを使用）・原典照合日：2026年10月18日。厚労省の品目単位の公表と、メーカーの包装別予定を分けて整理しています。現在の供給区分・公表行更新日は、上の品目情報で確認してください。</p>
-          <p data-reference-yj="1172014F1027 1172014F2139 1172014F3038"><strong>錠5mg・25mg・50mg：</strong>共和薬品の2026年9月「第二報」は、7月28日の熊本地震により製造委託先の三和化学研究所熊本工場が一時停止したと説明しています。製造再開は2026年10月下旬頃、再開から入庫まで約4か月を要する見込みとして、包装ごとに在庫消尽後の一時供給停止を案内しています。製造再開・実際の出荷停止を今回確認したものではありません。</p>
-          <p data-reference-yj="1172014F1027"><strong>錠5mgの在庫消尽予定：</strong>PTP100錠＝2026年11月、PTP1000錠＝2027年1月、バラ1000錠＝2026年12月。</p>
-          <p data-reference-yj="1172014F2139"><strong>錠25mgの在庫消尽予定：</strong>PTP100錠＝2026年10月、バラ1000錠＝2026年11月。</p>
-          <p data-reference-yj="1172014F3038"><strong>錠50mgの在庫消尽予定：</strong>PTP100錠＝2026年11月、バラ1000錠＝2027年2月。</p>
-          <p data-reference-yj="1172014F1027 1172014F2139 1172014F3038"><strong>錠剤の出荷再開予定：</strong>2026年9月の第二報では、在庫消尽までは案内時点と同水準で出荷し、2027年3月頃に再開する予定としています。実際の停止日と再開日は未確認です。<a href="https://www.amel-di.com/medical/di/download/news?nid=69975" target="_blank" rel="noopener">共和薬品：第二報の原文（2026年9月・医療関係者向けPDF）</a></p>
-          <p data-reference-yj="1172014C1055"><strong>細粒10%：</strong>厚労省の2026年10月16日版には解除・解消見込みとして「2027年3月頃」と記載されていました。案内時点の見込みです。メーカーの個別通知は確認できていません。</p>
-          <p data-reference-yj="1172014B2056"><strong>散50%：</strong>この剤形のメーカー個別通知と包装別の案内は未確認です。公表されている出荷対応と薬価削除予定は、上の品目情報で確認してください。</p>
+          <p class="topic-lede"><a href="products/hilnamin.html">ヒルナミンの規格・包装別の出荷状況を見る</a></p>
+          <p data-reference-yj="1172014F1027 1172014F2139 1172014F3038"><strong>錠5mg・25mg・50mgの経緯：</strong>共和薬品は2026年9月の第二報で、7月28日の熊本地震により製造委託先の三和化学研究所熊本工場が一時停止し、錠剤は包装ごとに在庫がなくなり次第、一時供給停止となる見込みを示しました。<a href="https://www.amel-di.com/medical/di/download/news?nid=69975" target="_blank" rel="noopener">当時のメーカー案内</a></p>
+          <p data-reference-yj="1172014C1055"><strong>細粒10％の経緯：</strong>共和薬品は2026年10月、錠剤の供給制限に伴い細粒の需要が急増したため、細粒も限定出荷とする旨を案内しました。<a href="https://www.amel-di.com/medical/di/download/news?nid=69983" target="_blank" rel="noopener">細粒のメーカー案内</a></p>
           <details class="zictor-reference-options">
             <summary>代替候補（共和薬品の2026年9月資料）</summary>
             <p class="reference-safety-note"><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.amel-di.com/medical/di/download/news?nid=69975" target="_blank" rel="noopener">代替候補の原典（第二報の2ページ）を確認</a></p>
@@ -2200,9 +2201,8 @@ html.season-autumn .autumn-sky{display:none}
             <p>候補の現在の在庫・新規受注可否は未確認です。処方医・薬剤師が最新の電子添文、剤形・含量・適応・禁忌・併用薬・患者の状態を確認してください。異なる剤形・濃度への切替や用量調整は処方医へ相談し、自己判断で中止・切替・併用しないでください。</p>
           </details>
           <p data-reference-yj="1172014C1055 1172014B2056"><strong>細粒10%・散50%の確認範囲：</strong>メーカーの代替候補は、対象の剤形・規格ごとに原典で確認してください。<a href="https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1172014B2056_3" target="_blank" rel="noopener">PMDA：ヒルナミン5製剤の電子添文等</a></p>
-          <p><strong>メーカー原文の確認状態：</strong>錠剤の2026年9月第二報PDFは確認済みです。10月8日更新と表示されたメーカー供給一覧の本文、および細粒・散それぞれの個別通知は今回確認できていません。9月通知が最新の包装状況を示すとは限らないため、続報・在庫・受注可否はメーカー・卸へ確認してください。</p>
         </div>
-        <p class="topic-src featured-research-sources">出典・参考資料：<a href="https://www.amel-di.com/medical/di/download/news?nid=69975" target="_blank" rel="noopener">共和薬品：錠剤の第二報（2026年9月）</a> ／ 厚労省：2026年10月16日原Excel（元URLは現在閲覧不可）・<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html" target="_blank" rel="noopener">最新の供給状況一覧</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1172014B2056_3" target="_blank" rel="noopener">PMDA：ヒルナミン</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/460028_1172014F2163_1_07" target="_blank" rel="noopener">PMDA：ツルハラ25mg</a> ／ <a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf" target="_blank" rel="noopener">田辺ファーマ：中止予定案内</a></p>
+        <p class="topic-src featured-research-sources">出典：<a href="https://www.amel-di.com/medical/di/download/news?nid=69975" target="_blank" rel="noopener">共和薬品の第二報（2026年9月）</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1172014B2056_3" target="_blank" rel="noopener">PMDAの電子添文等</a></p>
       </article>
       <article id="lisproResearchReference" hidden data-reference-title="インスリン リスプロBS注ソロスター：供給の理由と代替候補" data-reference-notice="sanofi-lispro-solostar-supply-and-alternative-20260116">
         <div class="supply-reference-copy featured-research-copy">
@@ -2540,6 +2540,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.02</div>
+      <div class="news-body"><span class="news-tag">包装別の出荷状況</span>ヒルナミンは、検索結果でも包装ごとの出荷状況を確認できます。<a href="products/hilnamin.html">全5規格を見比べる</a></div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.01</div>
       <div class="news-body"><span class="news-tag">更新・監視</span>「更新」を開くと、供給区分が変わった薬を3品目まで確認できます。「監視」では、登録した薬の名前と供給区分が並び、未確認の変更がある薬から読めます。</div>
@@ -4555,6 +4559,9 @@ function recentDetailSource(date){
   const age = jstDayNumber(Date.now()) - day;
   return age >= 0 && age < STALE_DATA_DAYS;
 }
+function isHilnaminItem(item){
+  return item?.n?.startsWith("ヒルナミン") && supplyReferenceId(item) === "hilnaminSupplyReference";
+}
 function manufacturerPackageSummaryHtml(item, includeShipment = false){
   // 同じ品目・規格・メーカーに一致した供給案内のうち、文書に列挙された包装だけを示す。
   // 回収対象ロットや経過措置を出荷対応の対象と読ませない。
@@ -4564,12 +4571,14 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   if(!matches.length) return "";
   matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
   const {notice,target} = matches[0];
-  const heading = '<div class="drug-packages"><strong>メーカーの包装別案内</strong>';
+  const hilnamin = isHilnaminItem(item);
+  const heading = `<div class="drug-packages${hilnamin ? " hilnamin-packages" : ""}"><strong>メーカーの包装別案内</strong>`;
   const date = announcementDateLabel(notice.announced_at);
   const verifiedDay = normalizedPublicationDate(notice.verified_at) || "";
-  const sourceLink = includeShipment
+  const showShipment = includeShipment || hilnamin;
+  const sourceLink = showShipment
     ? `<a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー原文</a>` : "";
-  const outdatedDetail = includeShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
+  const outdatedDetail = showShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
   if(outdatedDetail || !date || !verifiedDay || date > verifiedDay.slice(0,date.length) || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
       || MANUFACTURER_BULLETINS_STATE !== "loaded" || MANUFACTURER_BULLETINS?.status === "failed"
       || manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice)){
@@ -4581,12 +4590,16 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const route = target.scope?.startsWith("seller_route") ? ` ／ 販売経路：${esc(target.seller || "原文参照")}` : "";
   const others = matches.length > 1 ? `<small>ほか${matches.length-1}件の包装別案内は品目詳細に掲載</small>` : "";
   const byline = `<small>${esc(notice.maker)}　${dateText}案内時点${route}</small>`;
-  if(includeShipment && target.packages.some(p=>validManufacturerPackageSupply(p.supply) && p.supply.status_text)){
+  if(showShipment && target.packages.some(p=>validManufacturerPackageSupply(p.supply) && p.supply.status_text)){
     const rows = target.packages.map(p=>{
       const supply = validManufacturerPackageSupply(p.supply) ? p.supply : null;
-      return `<div data-package-status="${supply?.status || "unconfirmed"}"><dt>${esc(p.package)}</dt><dd>${esc(supply?.status_text || "出荷対応は未確認")}</dd></div>`;
+      const plans = hilnamin && includeShipment && supply
+        ? supply.plans.map(plan=>`<small>${esc(MANUFACTURER_PACKAGE_PLAN_LABELS[plan.event])}：${esc(plan.timing)}</small>`).join("") : "";
+      const displayStatus = hilnamin && notice.event_type === "discontinued" ? "discontinued" : supply?.status || "unconfirmed";
+      return `<div data-package-status="${displayStatus}"><dt>${esc(p.package)}</dt><dd>${esc(supply?.status_text || "出荷対応は未確認")}${plans}</dd></div>`;
     }).join("");
-    return heading + byline + `<dl class="package-brief-lines">${rows}</dl><small>現在の包装別の出荷状況は未確認です。</small>${sourceLink}</div>`;
+    const footnote = hilnamin ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
+    return heading + byline + `<dl class="package-brief-lines">${rows}</dl>${footnote}${sourceLink}</div>`;
   }
   return heading + byline + `<p>対象包装　${packages.map(esc).join("・")}</p>${others}${sourceLink}</div>`;
 }
@@ -6380,7 +6393,8 @@ function openDetail(d, opts={}){
   renderDetailExactTopics(d);
   syncModalFavorite(d);
   const pairs = detailPairs(d);
-  document.getElementById("mOfficialPackages").innerHTML = officialPackageSupplyHtml(d, true);
+  document.getElementById("mOfficialPackages").innerHTML = officialPackageSupplyHtml(d, true)
+    + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
@@ -6799,7 +6813,7 @@ $list.addEventListener("click", e=>{
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-  }else if(detailLink || e.target.closest(".drug-compare-link")){
+  }else if(detailLink || e.target.closest(".drug-compare-link") || e.target.closest(".drug-packages a")){
     if(detailLink) dsnTrack("detail-open");
     // 比較へ移動して戻ったとき、直前に入力した検索条件を復元できるようにする。
     if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
@@ -7070,7 +7084,7 @@ function inquirySummary(rows){
     const summary = document.getElementById(sourceId)?.dataset.inquirySummary;
     if(summary) return summary;
     if(sourceId === "hilnaminSupplyReference"){
-      return "共和薬品9月第2報。錠剤は地震による工場の一時停止が理由。代替候補と在庫消尽予定は錠剤の規格ごとに掲載。";
+      return "錠剤はPTPとバラに分けて出荷状況を掲載しています。散・細粒も規格別に確認できます。";
     }
   }
   if(MANUFACTURER_NOTICES_STATE !== "loaded" || MANUFACTURER_NOTICES_CACHED) return "";
