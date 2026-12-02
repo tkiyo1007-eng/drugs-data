@@ -2,14 +2,14 @@
   "schema_version": 1,
   "generated_at": "2026-12-01",
   "source": {
-    "mhlw_version": 202612012106,
-    "mhlw_note": "2026年12月01日厚労省データ反映",
+    "mhlw_version": 202612022125,
+    "mhlw_note": "2026年12月02日厚労省データ反映",
     "manufacturer_checked_through": "2026-12-01"
   },
   "counts": {
-    "high": 3,
+    "high": 2,
     "review": 6,
-    "total": 9
+    "total": 8
   },
   "products": {
     "2325003F4163": {
@@ -167,34 +167,6 @@
         "maker": "ニプロ",
         "title": "2026年7月24日 酸化マグネシウム｢NP｣原末　他社品販売中止に伴う新規ご注文辞退および限定出荷（出荷数割当運用）のお願い",
         "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001FlBrhIAF",
-        "scope": "product"
-      },
-      "confidence": "high",
-      "reason": "メーカー・製品規格・公表日の一致を確認",
-      "badge": "情報差異あり",
-      "evidence": {
-        "maker_match": true,
-        "exact_product_in_title": true,
-        "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
-      }
-    },
-    "3222013F1149": {
-      "product_name": "クエン酸第一鉄Ｎａ錠５０ｍｇ「ＪＧ」",
-      "maker": "日本ジェネリック",
-      "official": {
-        "status": "limited",
-        "label": "限定出荷（他社品の影響）",
-        "updated_at": "2026-05-27"
-      },
-      "manufacturer": {
-        "status": "ok",
-        "label": "限定出荷解除・通常出荷",
-        "announced_at": "2026-11-30",
-        "maker": "日本ジェネリック",
-        "title": "2026/11/30 供給に関するお知らせ クエン酸第一鉄Na錠50mg「JG」限定出荷解除のご案内を掲載いたしました",
-        "url": "https://medical.nihon-generic.co.jp/a.php?id=1889",
         "scope": "product"
       },
       "confidence": "high",

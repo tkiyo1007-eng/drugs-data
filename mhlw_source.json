@@ -1,8 +1,8 @@
 {
-  "file": "261201iyakuhinkyoukyu.xlsx",
-  "url": "https://www.mhlw.go.jp/content/10800000/261201iyakuhinkyoukyu.xlsx",
-  "excel_date": "2026-12-01",
-  "sha256": "4de98fdc90cb96576b8b7cf656da3df6daba8ea97ca3598ef11df2739c35874f",
+  "file": "261202iyakuhinkyoukyu.xlsx",
+  "url": "https://www.mhlw.go.jp/content/10800000/261202iyakuhinkyoukyu.xlsx",
+  "excel_date": "2026-12-02",
+  "sha256": "9ad6afcf88fe284c273ab861d431c37ba5a9c06d4f9ce6085fbf11a8ad766112",
   "package_supply_notes": {
     "2478003F1031": "100錠（PTP）包装のみ出荷停止"
   },
@@ -33,6 +33,7 @@
     "1119701G1106": "2026年12月通常出荷再開に向け対応中",
     "2649805M1026": "2027年3月",
     "1319757Q1043": "2027年1月末予定",
+    "6349800X3024": "2027年1月中旬",
     "2790804Q1041": "2027年5月頃解除見込み",
     "1319807M1025": "2027年中頃",
     "1139700Q1029": "解除見込み2026/6/末",
