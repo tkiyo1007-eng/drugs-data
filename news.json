@@ -1,5 +1,23 @@
 [
  {
+  "date": "2026/12/02",
+  "title": "クラスI回収 該当回収品目　照射赤血球液-LR「日赤」、新鮮凍結血漿-LR「日赤」240、他1件",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html",
+  "tag": "回収"
+ },
+ {
+  "date": "2026/12/02",
+  "title": "「「「医薬品におけるニトロソアミン類の混入リスクに関する自主点検について」に関する質疑応答集（Q&amp;A）について」の一部改正について」等の事務連絡（2件）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/0371.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/02",
+  "title": "「製薬企業からの適正使用等に関するお知らせ」に「柴苓湯による間質性肺炎の早期発見・重症化予防について」を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/properly-use-alert/0004.html",
+  "tag": "安全対策"
+ },
+ {
   "date": "2026/12/01",
   "title": "1月簡易相談予定表を掲載しました【医薬品等】",
   "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0005.html",
@@ -25,12 +43,6 @@
  },
  {
   "date": "2026/11/27",
-  "title": "クラスI回収 該当回収品目　照射赤血球液-LR「日赤」",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html",
-  "tag": "回収"
- },
- {
-  "date": "2026/11/27",
   "title": "GMPラウンドテーブル会議（地方開催：福島）の開催報告を掲載しました",
   "url": "https://www.pmda.go.jp/review-services/gmp-qms-gctp/gmp/0023.html",
   "tag": "承認審査"
@@ -45,18 +57,6 @@
   "date": "2026/11/25",
   "title": "「不具合が疑われる症例報告に関する情報（コンビネーション製品）」に2026年7月分の情報を追加しました",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/adr-info/malfunctions-combination-drugs/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/11/25",
-  "title": "「不具合が疑われる症例報告に関する情報（再生医療等製品）」に2026年7月分の情報を追加しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/ctp/0006.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/11/25",
-  "title": "「不具合が疑われる症例報告に関する情報（医療機器）」に2026年7月分の情報を追加しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/devices/0090.html",
   "tag": "安全対策"
  }
 ]
