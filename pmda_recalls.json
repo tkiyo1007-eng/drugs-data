@@ -2,8 +2,32 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-02",
+      "last_success_date": "2026-12-03",
       "items": [
+        {
+          "id": "1-2514",
+          "date": "2026-12-02",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2514",
+          "ended": false
+        },
+        {
+          "id": "1-2513",
+          "date": "2026-12-02",
+          "title": "新鮮凍結血漿‐ＬＲ「日赤」２４０",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2513",
+          "ended": false
+        },
+        {
+          "id": "1-2512",
+          "date": "2026-12-02",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2512",
+          "ended": false
+        },
         {
           "id": "1-2511",
           "date": "2026-11-27",
@@ -56,7 +80,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-02",
+      "last_success_date": "2026-12-03",
       "items": [
         {
           "id": "2-13061",
@@ -134,7 +158,7 @@
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-02",
+      "last_success_date": "2026-12-03",
       "items": []
     }
   }
