@@ -751,7 +751,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("厚労省公表　②限定出荷（自社の事情）", page)
         self.assertIn("2026-11-20基準", page)
         self.assertIn('<title>ジクトルテープ75mgの出荷調整・供給状況｜包装別の出荷案内', page)
-        self.assertIn('久光製薬の資料で示された1枚包装・7枚包装の出荷予定', page)
+        self.assertIn('久光製薬の1枚包装・7枚包装の出荷状況', page)
         self.assertNotIn('<h2>該当品目</h2>', page)
         self.assertIn(f'href="../items/{row["YJコード"]}.html"', page)
         with_delisting, _ = product_page(

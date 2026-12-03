@@ -2473,12 +2473,12 @@ html.season-autumn .autumn-sky{display:none}
         <a class="topic-src" href="https://www.jspc.gr.jp/pdf/20260908_01.pdf" target="_blank" rel="noopener">メーカー原文（2026年9月4日付・学会公式サイト掲載PDF）</a>
       </article>
       <article class="topic-card glass" id="zictorSupplyReference" data-reference-date="2026年10月30日公表">
-        <h4 class="topic-title">ジクトルテープ75mg：1枚包装の出荷停止予定</h4>
+        <h4 class="topic-title">ジクトルテープ75mg　1枚包装は出荷停止中、7枚包装は限定出荷</h4>
         <div class="supply-reference-copy">
-          <p class="topic-lede">メーカー案内の要点（当サイト編集）。久光製薬の第四報は2026年10月30日公表。原文は2026年10月付で、11月15日に再確認しました。</p>
+          <p class="topic-lede">久光製薬の第四報（10月30日公表・12月4日原文確認）の要点です（当サイト編集）。どちらも1箱70枚ですが、1袋に入っている枚数で出荷状況が異なります。</p>
           <ul class="topic-points">
-            <li><strong>1枚包装：</strong>70枚（1枚／1袋×70袋）は、2026年11月下旬より当面の間、出荷停止予定です。予定であり、すでに停止したことを意味しません。</li>
-            <li><strong>7枚包装：</strong>70枚（7枚／1袋×10袋）は限定出荷を継続すると案内されています。現在の受注・在庫は取引先にご確認ください。</li>
+            <li><strong>1枚包装：</strong>70枚（1枚／1袋×70袋）は、2026年11月下旬から出荷停止中です。再開時期の記載はありません。</li>
+            <li><strong>7枚包装：</strong>70枚（7枚／1袋×10袋）は限定出荷が続いています。卸の在庫や受注状況は取引先にご確認ください。</li>
             <li><strong>理由：</strong>限定出荷の早期解除と安定供給に必要な生産数量を確保するため、生産効率を向上させると説明しています。</li>
             <li><strong>限定出荷期間：</strong>2026年4月30日～未定。過去の予定だった6月15日まで、7月31日までは現在の解除予定日ではありません。出荷量の増加は通常出荷への復帰を意味しません。</li>
           </ul>
@@ -4575,7 +4575,8 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const heading = `<div class="drug-packages${hilnamin ? " hilnamin-packages" : ""}"><strong>メーカーの包装別案内</strong>`;
   const date = announcementDateLabel(notice.announced_at);
   const verifiedDay = normalizedPublicationDate(notice.verified_at) || "";
-  const showShipment = includeShipment || hilnamin;
+  const zictorFourth = notice.id === "hisamitsu-zictor-fourth-202610";
+  const showShipment = includeShipment || hilnamin || zictorFourth;
   const sourceLink = showShipment
     ? `<a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー原文</a>` : "";
   const outdatedDetail = showShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
@@ -4589,7 +4590,8 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const packages = [...new Set(target.packages.map(p=>p.package.trim()).filter(Boolean))];
   const route = target.scope?.startsWith("seller_route") ? ` ／ 販売経路：${esc(target.seller || "原文参照")}` : "";
   const others = matches.length > 1 ? `<small>ほか${matches.length-1}件の包装別案内は品目詳細に掲載</small>` : "";
-  const byline = `<small>${esc(notice.maker)}　${dateText}案内時点${route}</small>`;
+  const asOf = zictorFourth ? `原文確認 ${esc(verifiedDay)}` : `${dateText}案内時点`;
+  const byline = `<small>${esc(notice.maker)}　${asOf}${route}</small>`;
   if(showShipment && target.packages.some(p=>validManufacturerPackageSupply(p.supply) && p.supply.status_text)){
     const rows = target.packages.map(p=>{
       const supply = validManufacturerPackageSupply(p.supply) ? p.supply : null;
@@ -4598,7 +4600,7 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
       const displayStatus = hilnamin && notice.event_type === "discontinued" ? "discontinued" : supply?.status || "unconfirmed";
       return `<div data-package-status="${displayStatus}"><dt>${esc(p.package)}</dt><dd>${esc(supply?.status_text || "出荷対応は未確認")}${plans}</dd></div>`;
     }).join("");
-    const footnote = hilnamin ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
+    const footnote = hilnamin || zictorFourth ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
     return heading + byline + `<dl class="package-brief-lines">${rows}</dl>${footnote}${sourceLink}</div>`;
   }
   return heading + byline + `<p>対象包装　${packages.map(esc).join("・")}</p>${others}${sourceLink}</div>`;
@@ -7089,8 +7091,13 @@ function inquirySummary(rows){
   }
   if(MANUFACTURER_NOTICES_STATE !== "loaded" || MANUFACTURER_NOTICES_CACHED) return "";
   const matches = rows.map(item=>manufacturerNoticesFor(item).filter(({notice})=>!manufacturerNoticeNeedsReview(notice)));
-  if(matches.every(notices=>notices.some(({notice})=>notice.id === "hisamitsu-zictor-fourth-202610"))){
-    return "久光製薬2026年10月第4報。生産効率向上のため、11月下旬から1枚包装は出荷停止予定。7枚包装は限定出荷を継続。";
+  if(matches.length === 1 && matches[0].length === 1 && matches[0][0].notice.id === "hisamitsu-zictor-fourth-202610"){
+    const packs = matches[0][0].target.packages;
+    const single = packs.find(p=>p.unified_product_code === "188-48801-0");
+    const seven = packs.find(p=>p.unified_product_code === "188-48802-7");
+    if(single?.supply?.status_text && seven?.supply?.status_text){
+      return `1枚包装は${single.supply.status_text}、7枚包装は${seven.supply.status_text}。`;
+    }
   }
   return "";
 }

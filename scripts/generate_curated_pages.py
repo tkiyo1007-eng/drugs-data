@@ -888,7 +888,7 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
     if package_html:
         title = f"{label}の出荷調整・供給状況｜{hint}｜医薬品供給ナビ"
         description = (f'{label}の厚労省公表区分は「{rows[0].get("供給状況") or "未確認"}」。'
-                       '久光製薬の資料で示された1枚包装・7枚包装の出荷予定と原文を確認できます。'
+                       '久光製薬の1枚包装・7枚包装の出荷状況と原文を確認できます。'
                        if slug == "zictor-tape-75mg" else package_description)
     if slug in SUPPLY_COMPARISONS or slug == "zictor-tape-75mg":
         lastmod = max(lastmod, source_date, PRIORITY_PRODUCT_EDIT_DATE)
