@@ -14,7 +14,7 @@ class NewManufacturerNotices(unittest.TestCase):
         with (ROOT / 'drugs_app_ready.csv').open(encoding='utf-8-sig', newline='') as f:
             cls.rows = list(csv.DictReader(f))
 
-    def test_zictor_packaging_and_future_stop(self):
+    def test_zictor_stop_is_scoped_to_single_patch_sachets(self):
         n = self.notices['hisamitsu-zictor-fourth-202610']
         self.assertEqual([], validate({'schema_version': 1, 'notices': [n]}, self.rows))
         target, = n['targets']
@@ -24,7 +24,7 @@ class NewManufacturerNotices(unittest.TestCase):
         self.assertEqual(('(01)14987188488017', '(01)14987188488024'), (first['gs1_sales'], second['gs1_sales']))
         self.assertIn('2026年11月下旬', first['supply']['note'])
         self.assertIn('限定出荷継続', second['supply']['status_text'])
-        self.assertNotEqual('stopped', first['supply']['status'])
+        self.assertEqual(('stopped', 'limited'), (first['supply']['status'], second['supply']['status']))
 
     def test_micardis_scoped_to_three_manufacturer_packages(self):
         n = self.notices['boehringer-micardis-limited-202611']

@@ -87,15 +87,15 @@ class PackageSupplyPageTests(unittest.TestCase):
         status = "案内時点の出荷対応：</strong>未確認"
         self.assertLess(output.index(note), output.index(status))
 
-    def test_zictor_future_stop_note_is_not_labeled_unknown(self):
+    def test_zictor_distinguishes_stopped_and_limited_packages(self):
         path = Path(__file__).resolve().parent.parent / "manufacturer_notices.json"
         notices = json.loads(path.read_text(encoding="utf-8"))["notices"]
         notice = next(n for n in notices if n["id"] == "hisamitsu-zictor-fourth-202610")
         target, = notice["targets"]
         output = package_supply_html(target)
-        self.assertIn("2026年11月下旬より当面の間、1枚包装の出荷を停止予定", output)
+        self.assertIn("1枚包装は2026年11月下旬から出荷停止中", output)
         self.assertIn("7枚包装は限定出荷継続", output)
-        self.assertIn("第四報時点：限定出荷", output)
+        self.assertNotIn("出荷停止予定", output)
         self.assertNotIn("この包装の予定情報は未確認です。", output)
 
     def test_fields_are_escaped(self):

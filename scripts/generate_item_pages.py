@@ -2010,7 +2010,7 @@ def zictor_package_overview(row, notices, bulletins, *, trusted, latest_listing)
                f'{esc(source_label)}</a>'
                f'{period_html}'
                f'<dl class="package-brief-lines">{"".join(rows)}</dl>'
-               f'<small>原文確認日 {esc(iso_publication_date(notice["verified_at"]))}。現在の包装別の出荷状況・在庫は未確認です。</small></section>')
+               f'<small>原文確認日 {esc(iso_publication_date(notice["verified_at"]))}。卸の在庫や受注状況は取引先にご確認ください。</small></section>')
     dated_notice = f'{day}の久光製薬の案内。{period} ' if period else f'{day}の久光製薬の案内では、'
     description = f'{row["商品名"]}の厚労省公表区分は「{row["供給状況"]}」。{dated_notice}' + " ".join(notes)
     return "1枚包装・7枚包装の出荷案内", description, section
