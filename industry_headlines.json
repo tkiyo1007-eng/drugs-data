@@ -3,9 +3,33 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-02T21:25:10+09:00",
-  "last_success_at": "2026-12-02T21:25:10+09:00",
+  "checked_at": "2026-12-04T01:30:41+09:00",
+  "last_success_at": "2026-12-04T01:30:41+09:00",
   "items": [
+    {
+      "title": "【藤田医科大 小林教授】BPSDケアの負担軽減‐レキサルティに可能性",
+      "url": "https://www.yakuji.co.jp/entry142460.html",
+      "date": "2026-12-03",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【ノバルティス】「オンコロジー領域事業部」発足‐治療体制整備に専属チーム",
+      "url": "https://www.yakuji.co.jp/entry142458.html",
+      "date": "2026-12-03",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【漢方交流会学術総会】零売規制、漢方薬局苦境に‐薬局製剤、指針改正で後押し",
+      "url": "https://www.yakuji.co.jp/entry142455.html",
+      "date": "2026-12-03",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【医療保険部会】受診控えや服薬中断懸念‐高齢者の窓口負担見直し",
+      "url": "https://www.yakuji.co.jp/entry142453.html",
+      "date": "2026-12-03",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【保険材料部会】機能区分の情報提供要望‐保険医療材料逆ざやで",
       "url": "https://www.yakuji.co.jp/entry142454.html",
@@ -13,27 +37,9 @@
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省検討会】小児急性脳症など改定了承‐重篤副作用対応マニュアル",
-      "url": "https://www.yakuji.co.jp/entry142452.html",
-      "date": "2026-12-02",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【ヘルスケア産業PF】中間年薬価改定の廃止を‐臨時的な薬価引上げ要求",
-      "url": "https://www.yakuji.co.jp/entry142450.html",
-      "date": "2026-12-02",
-      "tag": "業界ニュース"
-    },
-    {
       "title": "【厚労省】薬剤師の賃上げ率は3.25％‐「政府目標下回らない水準」",
       "url": "https://www.yakuji.co.jp/entry142447.html",
       "date": "2026-12-02",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "日薬 岩月会長「薬局の集約化なじまず」‐財政審建議に反論",
-      "url": "https://www.yakuji.co.jp/entry142292.html",
-      "date": "2026-12-01",
       "tag": "業界ニュース"
     }
   ]
