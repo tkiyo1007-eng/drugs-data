@@ -56,6 +56,13 @@
       stylesheet.rel = "stylesheet";
       stylesheet.setAttribute("blocking", "render");
       stylesheet.href = new URL("winter/theme.css", base).href;
+      stylesheet.addEventListener("load", () => {
+        const home = location.pathname === base.pathname || location.pathname === base.pathname + "index.html";
+        if (!home && !root.hasAttribute("data-supply-detail")) return;
+        const script = document.createElement("script");
+        script.src = new URL("winter/snow.js", base).href;
+        document.head.append(script);
+      }, { once: true });
       stylesheet.addEventListener("error", () => {
         stylesheet.remove();
         stylesheet = null;
