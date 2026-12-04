@@ -826,46 +826,9 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .demo-note{margin-top:20px;font-size:12px;color:var(--sub);text-align:center}
 @media(max-width:640px){
   #demo{padding-bottom:12px}
-  #daily-update{padding-top:24px;scroll-margin-top:56px}
 }
 
-/* 直近の変更履歴 */
-.daily-update-card{
-  padding:clamp(16px,3vw,28px);border-radius:20px;background:var(--card-strong);
-  border:1px solid var(--stroke);overflow-wrap:anywhere;
-}
-.daily-update-card h2{font-size:clamp(20px,2.7vw,28px);line-height:1.45;margin:0;word-break:keep-all}
-.daily-update-summary,.daily-update-date,.daily-share-status{font-size:.875rem;color:var(--sub);line-height:1.7}
-.daily-update-summary:not(:empty),.daily-share-status:not(:empty){margin-top:6px}
-.daily-update-summary.daily-confirmed:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-.daily-update-stats{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:.875rem;font-weight:700;color:var(--ink)}
-.daily-update-stats:not(:empty){margin-top:8px}
-.daily-preview{list-style:none;padding:0;margin:0}
-.daily-preview:not(:empty){margin:12px 0 4px;border-top:1px solid color-mix(in srgb,var(--sub) 26%,transparent)}
-.daily-preview li{border-bottom:1px solid color-mix(in srgb,var(--sub) 26%,transparent)}
-.daily-preview-link{
-  display:grid;grid-template-columns:minmax(0,1fr) auto 1em;gap:12px;align-items:center;width:100%;min-height:48px;
-  padding:9px 2px;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer;color:var(--ink);
-}
-.daily-preview-name{color:var(--blue-deep);font-size:1rem;font-weight:700}
-.daily-preview-link:hover .daily-preview-name{text-decoration:underline;text-underline-offset:3px}
-.daily-preview-change{font-size:.875rem;color:var(--sub)}
-.daily-preview-arrow{color:var(--blue-deep);font-size:1.2rem;text-align:right}
-.daily-update-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
-.daily-update-btn{
-  display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 2px;border:none;background:transparent;
-  color:var(--blue-deep);font:inherit;font-size:.875rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;
-}
-.daily-update-btn[hidden]{display:none}
-.daily-update-btn:disabled,.daily-update-btn[aria-disabled="true"]{opacity:.5;cursor:wait}
-.daily-more summary{width:fit-content;min-height:44px;padding:10px 2px;cursor:pointer;color:var(--sub);font-size:.875rem;font-weight:700}
-.daily-more[open] .daily-update-date{margin:6px 0}
-.daily-update-card :is(button,a,summary):focus-visible{outline:3px solid var(--blue-mid);outline-offset:2px}
-@media(max-width:640px){
-  .daily-preview-link{grid-template-columns:minmax(0,1fr) 1em;gap:1px 8px}
-  .daily-preview-change{grid-column:1}
-  .daily-preview-arrow{grid-column:2;grid-row:1/3}
-}
+#daily-update{scroll-margin-top:90px}
 .load-more{
   display:block;margin:22px auto 0;cursor:pointer;font-family:inherit;
   font-size:13.5px;font-weight:700;color:var(--blue);
@@ -1876,7 +1839,7 @@ html.season-autumn .autumn-sky{display:none}
       <p>この画面での取得日時は、公開ファイルを読み込んだ時刻です。情報提供元の更新日時や、最新情報であることを示すものではありません。</p>
     </details>
     </div>
-    <div class="result-bar">
+    <div class="result-bar" id="daily-update">
       <p class="result-meta" id="meta" role="status" aria-live="polite"></p>
       <details class="result-options" id="resultOptions" open>
         <summary>表示・共有</summary>
@@ -1907,6 +1870,8 @@ html.season-autumn .autumn-sky{display:none}
       </div>
     </div>
     <p class="data-load-error" id="storageSaveError" role="alert" hidden></p>
+    <p class="demo-note" id="historyNotice" role="status" tabindex="-1" hidden></p>
+    <button type="button" class="csv-btn" id="historyRetry" aria-describedby="historyNotice" hidden>変更履歴を再取得</button>
     <div class="drug-list" id="list"></div>
     <button type="button" class="load-more" id="loadMore" hidden></button>
     <template id="searchContextBelowResults"></template>
@@ -1949,27 +1914,9 @@ html.season-autumn .autumn-sky{display:none}
   </details>
 </section>
 
-<section id="daily-update" class="reveal" aria-labelledby="dailyUpdateTitle">
-  <div class="daily-update-card" id="dailyUpdateCard" aria-busy="true">
-    <h2 id="dailyUpdateTitle">最近の供給状況の変更</h2>
-    <p class="daily-update-summary" id="dailyUpdateSummary" role="status" tabindex="-1">変更履歴を読み込んでいます。</p>
-    <div class="daily-update-stats" id="dailyUpdateStats"></div>
-    <ul class="daily-preview" id="dailyUpdatePreview" aria-label="変更品目"></ul>
-    <button type="button" class="daily-update-btn" id="dailyUpdateView" disabled hidden>全品目を見る</button>
-    <button type="button" class="daily-update-btn" id="historyRetry" aria-disabled="true" hidden>変更履歴を再取得</button>
-    <details class="daily-more" id="dailyUpdateMore">
-      <summary>その他</summary>
-      <p class="daily-update-date" id="dailyUpdateDate">厚生労働省の公表データを前回の取得分と比較しています。</p>
-      <div class="daily-update-actions">
-        <button type="button" class="daily-update-btn" id="dailyUpdateShare" disabled>この一覧を共有</button>
-        <button type="button" class="daily-update-btn" id="dailyUpdateFeed">RSSのURLをコピー</button>
-        <a class="daily-update-btn" href="updates/index.html">過去の変更履歴</a>
-      </div>
-      <p class="daily-share-status" id="dailyShareStatus" role="status" aria-live="polite"></p>
-    </details>
-  </div>
+<section class="reveal" aria-labelledby="supplyGuideTitle">
   <details class="guide-disclosure glass">
-    <summary>一覧・ガイドを見る</summary>
+    <summary id="supplyGuideTitle">一覧・ガイドを見る</summary>
     <nav class="supply-directory" aria-label="供給情報の一覧と確認ガイド">
       <div>
         <h3>出荷状況から探す</h3>
@@ -1977,6 +1924,7 @@ html.season-autumn .autumn-sky{display:none}
           <li><a href="items/index.html">品目別一覧</a></li>
           <li><a href="items/limited.html">限定出荷（出荷調整）</a></li>
           <li><a href="items/stopped.html">供給停止</a></li>
+          <li><a href="updates/index.html">過去の供給変更履歴</a></li>
           <li><a href="items/recent-restrictions.html">最近の限定出荷・供給停止</a></li>
           <li><a href="items/resumed.html">通常出荷への変更</a></li>
           <li><a href="items/supplemental.html">販売中止・薬価削除予定・メーカー補足</a></li>
@@ -3756,7 +3704,7 @@ function applyHashState(){
   const p = new URLSearchParams(search);
   const q = p.get("q"), f = p.get("f");
   if(q) $q.value = q;
-  const resolved = resolveFilter(f);
+  const resolved = resolveFilter(location.hash === "#daily-update" ? "changed" : f);
   if(resolved !== "all"){
     filter = resolved;
     setActivePill(resolved);
@@ -5064,13 +5012,6 @@ function historyBadgeHtml(item){
   return `<span class="change-badge ${mapPublishedStatus(change.to)==='ok' ? 'to-ok' : 'to-warn'}">${cached}${text} ${esc(change.date.slice(5))}</span>`;
 }
 
-/* ===== 直近の供給変更カード ===== */
-const $dailyUpdateCard = document.getElementById("dailyUpdateCard");
-const $dailyUpdateView = document.getElementById("dailyUpdateView");
-const $dailyUpdateShare = document.getElementById("dailyUpdateShare");
-const $dailyUpdateFeed = document.getElementById("dailyUpdateFeed");
-const $dailyShareStatus = document.getElementById("dailyShareStatus");
-let DAILY_SHARE = null;
 function historyStatusMessage(){
   const phase = HISTORY_STATE.phase;
   const retained = historyHasSnapshot() && (phase !== "ready" || HISTORY_STATE.source !== "network");
@@ -5081,120 +5022,23 @@ function historyStatusMessage(){
     : "";
   return message + source + (!historyHasSnapshot() && phase !== "ready" ? "未確認の変更件数は判定していません。" : "");
 }
-function dailyTransition(change){
-  const from = STATUS[mapPublishedStatus(change.from)].label;
-  const to = STATUS[mapPublishedStatus(change.to)].label;
-  if(from !== to) return `${from} → ${to}`;
-  // 限定出荷内で理由が変わった場合は、同じ区分名を二度並べず、公表された内訳を示す。
-  const detail = value=>value.replace(/^[①-⑤1-5]\s*/, "");
-  return `${detail(change.from)} → ${detail(change.to)}`;
-}
-function showDailyPreview(rows){
-  const list = document.getElementById("dailyUpdatePreview");
-  const existing = new Map([...list.children].map(li=>[li.firstElementChild.dataset.key, li]));
-  for(const [index,{item,transition}] of rows.entries()){
-    const key = itemKey(item);
-    const row = existing.get(key) || document.createElement("li");
-    if(!row.firstElementChild){
-      row.innerHTML = '<button type="button" class="daily-preview-link" aria-haspopup="dialog"><span class="daily-preview-name"></span><span class="daily-preview-change"></span><span class="daily-preview-arrow" aria-hidden="true">›</span></button>';
-      row.firstElementChild.dataset.key = key;
-    }
-    row.querySelector(".daily-preview-name").textContent = item.n;
-    row.querySelector(".daily-preview-change").textContent = transition;
-    if(list.children[index] !== row) list.insertBefore(row,list.children[index] || null);
-    existing.delete(key);
-  }
-  for(const row of existing.values()) row.remove();
-}
-function renderDailyUpdate(items){
-  const title = document.getElementById("dailyUpdateTitle");
-  const summary = document.getElementById("dailyUpdateSummary");
-  const stats = document.getElementById("dailyUpdateStats");
-  const dateNote = document.getElementById("dailyUpdateDate");
+function renderHistoryNotice(){
+  const notice = document.getElementById("historyNotice");
   const retry = document.getElementById("historyRetry");
-  const loading = LIVE && HISTORY_STATE.phase === "loading";
-  const confirmed = historyCanConfirm();
-  const stateMessage = historyStatusMessage();
-  $dailyUpdateCard.setAttribute("aria-busy",String(loading));
-  retry.setAttribute("aria-disabled",String(!LIVE || loading));
-  // 再試行中は操作したボタンを残し、回復したら状態文にフォーカスを引き継ぐ。
-  if(!loading) retry.hidden = !LIVE || confirmed;
-  $dailyUpdateView.hidden = $dailyUpdateView.disabled = true;
-  $dailyUpdateShare.disabled = true;
-  DAILY_SHARE = null;
-  stats.replaceChildren();
-  summary.classList.remove("daily-confirmed");
-  summary.textContent = stateMessage;
-  dateNote.textContent = "厚生労働省の公表データを前回の取得分と比較しています。";
-  if(!LIVE || !historyHasSnapshot() || !LATEST_CHANGE_DATE){
-    showDailyPreview([]);
-    if(!LIVE){
-      title.textContent = "供給変更を取得できませんでした";
-      summary.textContent = "時間をおいてページを再読み込みしてください。";
-    }else if(!historyHasSnapshot()){
-      title.textContent = loading ? "最近の供給状況の変更" : "変更履歴を確認できません";
-    }else{
-      title.textContent = "取得した履歴に変更記録はありません";
-      summary.textContent += "履歴全体の最終確認日は記録されていません。";
-    }
-    return;
-  }
-  // 履歴は品目IDで数える。現在のCSVと照合できない品目があっても、検知件数を減らさない。
-  const changes = [...CHANGES_BY_YJ.values()].filter(change=>change.date === LATEST_CHANGE_DATE);
-  const current = new Map();
-  for(const item of items){
-    const change = latestChangeFor(item);
-    if(change?.date === LATEST_CHANGE_DATE) current.set(change.yj,item);
-  }
-  const counts = new Map();
-  const preview = [];
-  for(const change of changes){
-    const transition = dailyTransition(change);
-    counts.set(transition, (counts.get(transition) || 0) + 1);
-    const item = current.get(change.yj);
-    if(item && preview.length < 3) preview.push({item,transition});
-  }
-  showDailyPreview(preview);
-  const [y,m,d] = LATEST_CHANGE_DATE.split("/").map(Number);
-  const shortDate = `${m}月${d}日`;
-  const fullDate = `${y}年${shortDate}`;
-  const thisYear = new Date(jstDayNumber(Date.now()) * 86400000).getUTCFullYear();
-  const count = changes.length.toLocaleString();
-  title.textContent = `${y === thisYear ? shortDate : fullDate}に検知した変更　${count}品目`;
-  dateNote.textContent = `${fullDate}に、前回取得した厚生労働省の公表データとの差分を検知しました。`;
-  for(const [label,n] of [...counts].sort((a,b)=>b[1]-a[1])){
-    const group = document.createElement("span");
-    group.textContent = `${label}　${n.toLocaleString()}品目`;
-    stats.append(group);
-  }
-  const allMatched = current.size === changes.length;
-  if(!allMatched){
-    summary.textContent += `現在の供給区分と照合できたのは${current.size.toLocaleString()}品目です。全品目は検知日の履歴で確認できます。`;
-  }else if(confirmed){
-    summary.textContent = title.textContent;
-    summary.classList.add("daily-confirmed");
-  }
-  $dailyUpdateView.textContent = `全${count}品目を見る`;
-  $dailyUpdateView.hidden = $dailyUpdateView.disabled = changes.length <= preview.length;
-  // 検索の変更フィルタは現在のCSVとの一致が前提。件数が異なる場合は当日の履歴を開く。
-  $dailyUpdateView.dataset.archive = allMatched ? "" : `updates/${LATEST_CHANGE_DATE.replaceAll("/","-")}.html`;
-  if(confirmed){
-    $dailyUpdateShare.disabled = false;
-    DAILY_SHARE = {
-      title: `${fullDate}の医薬品供給状況の変更｜医薬品供給ナビ`,
-      text: `${fullDate}に${count}品目の供給状況の変更を検知しました。厚生労働省公表データの前回差分です。`,
-      url: new URL(`updates/${LATEST_CHANGE_DATE.replaceAll("/","-")}.html?src=share`, location.href).href,
-    };
-  }
+  const loading = HISTORY_STATE.phase === "loading";
+  notice.textContent = historyStatusMessage();
+  notice.hidden = !LIVE || !notice.textContent;
+  retry.hidden = !LIVE || historyCanConfirm() || (loading && document.activeElement !== retry);
+  retry.setAttribute("aria-disabled", String(loading));
 }
+
 function canRestoreHistoryFocus(element){
   if(!element?.isConnected || element.disabled || element.closest("[hidden], [inert]") || !element.getClientRects().length) return false;
   const visibility = getComputedStyle(element).visibility;
   return visibility !== "hidden" && visibility !== "collapse";
 }
 function historyFocusFallback(previous){
-  const id = previous?.closest("#daily-update, .daily-preview-link") ? "dailyUpdateSummary"
-    : previous?.closest("#watchDashboard, #favNotice") ? "watchDashboardLede" : "meta";
+  const id = previous?.closest("#watchDashboard, #favNotice") ? "watchDashboardLede" : "meta";
   const target = document.getElementById(id);
   target.setAttribute("tabindex","-1");
   return target;
@@ -5225,7 +5069,7 @@ function refreshHistoryViews(){
   const y = window.scrollY, x = window.scrollX;
   const anchor = historyReadingAnchor(active, y);
   const top = anchor?.getBoundingClientRect().top;
-  renderDailyUpdate(ITEMS);
+  renderHistoryNotice();
   renderWatchDashboard();
   if(currentDetailKey && document.getElementById("mBack").classList.contains("open")){
     updateDetailHistoryNote(findByKey(currentDetailKey));
@@ -5292,50 +5136,11 @@ document.getElementById("historyRetry").addEventListener("click",()=>{
   if(!LIVE || HISTORY_STATE.phase === "loading") return;
   void loadStatusHistory();
 });
-document.getElementById("dailyUpdatePreview").addEventListener("click",event=>{
-  const button = event.target.closest("button[data-key]");
-  if(!button) return;
-  const item = findByKey(button.dataset.key);
-  if(item){
-    button.focus({preventScroll:true});
-    openDetail(item);
-  }
-});
-$dailyUpdateView.addEventListener("click", ()=>{
-  if(!LATEST_CHANGE_DATE || $dailyUpdateView.disabled) return;
-  if($dailyUpdateView.dataset.archive){ location.assign($dailyUpdateView.dataset.archive); return; }
+document.querySelectorAll('a[href="#daily-update"]').forEach(link=>link.addEventListener("click",event=>{
+  if(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   $q.value = "";
-  setFilter("changed",{visibleLimit:Math.max(PAGE_SIZE,60)});
-  $meta.scrollIntoView({behavior:pageScrollBehavior(),block:"start"});
-  focusSearchResultSummary();
-});
-$dailyUpdateShare.addEventListener("click", async ()=>{
-  if(!DAILY_SHARE) return;
-  $dailyShareStatus.textContent = "";
-  try{
-    if(navigator.share) await navigator.share(DAILY_SHARE);
-    else{
-      await navigator.clipboard.writeText(`${DAILY_SHARE.text}\n${DAILY_SHARE.url}`);
-      $dailyShareStatus.textContent = "共有文とURLをコピーしました";
-    }
-    dsnTrack("daily-share-success");
-  }catch(e){
-    if(e && e.name === "AbortError") return;
-    $dailyShareStatus.textContent = "共有できませんでした。もう一度お試しください";
-  }
-});
-$dailyUpdateFeed.addEventListener("click", async ()=>{
-  const feedUrl = new URL("updates/feed.xml", location.href).href;
-  $dailyShareStatus.textContent = "";
-  try{
-    await navigator.clipboard.writeText(feedUrl);
-    $dailyShareStatus.textContent = "更新通知用URLをコピーしました。RSS対応アプリに貼り付けてください";
-    dsnTrack("feed-url-copy");
-  }catch(e){
-    // 権限や非対応ブラウザでも、URLを表示して手動コピーできるようにする。
-    $dailyShareStatus.textContent = `更新通知用URL: ${feedUrl}`;
-  }
-});
+  setFilter("changed", {updateHash:false});
+}));
 
 /* ===== 貼付剤の温感/剤形サブタイプ判定（関連品目の混入防止用） =====
    温感タイプはYJコードでは非温感と区別できない（例: ロキソニンテープ50mg=2649735S2024 と
@@ -8118,7 +7923,7 @@ function failDataLoad(message){
     "供給状況データを取得できませんでした。時間をおいて再読み込みしてください。";
   document.getElementById("demoNote").textContent =
     "※ データを検証できない間は、サンプルを含む品目情報を表示しません。";
-  renderDailyUpdate(ITEMS);
+  renderHistoryNotice();
   renderWatchDashboard();
   renderFavNotice();
   render(false);
@@ -8203,7 +8008,7 @@ function failDataLoad(message){
   visibleCount = PAGE_SIZE;
   loadSupplementalData();
 
-  renderDailyUpdate(items);
+  renderHistoryNotice();
 
   // 「薬価削除予定」ピル: 薬価削除予定の区分・経過措置期限が収録された品目を確認する
   const delistCount = items.filter(x=>x.delist).length;

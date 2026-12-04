@@ -132,13 +132,14 @@ class PublishedWebContentTests(unittest.TestCase):
         )
         self.assertNotRegex(handler, r"dsnTrack\([^)]*,")
 
-    def test_daily_update_links_to_recent_restrictions_hub(self):
-        daily_update = self.html.split(
-            '<section id="daily-update"', 1
-        )[1].split("</section>", 1)[0]
-        guide = daily_update.split('<summary>一覧・ガイドを見る</summary>', 1)[1]
+    def test_supply_changes_use_search_results_and_keep_history_links(self):
+        self.assertNotIn('id="dailyUpdateCard"', self.html)
+        self.assertIn('<div class="result-bar" id="daily-update">', self.html)
+        self.assertIn('setFilter("changed", {updateHash:false});', self.html)
+        guide = self.html.split('<summary id="supplyGuideTitle">一覧・ガイドを見る</summary>', 1)[1]
+        guide = guide.split("</details>", 1)[0]
         self.assertIn('href="items/recent-restrictions.html">最近の限定出荷・供給停止</a>', guide)
-        self.assertEqual(daily_update.count('href="items/recent-restrictions.html"'), 1)
+        self.assertIn('href="updates/index.html">過去の供給変更履歴</a>', guide)
 
     def test_dosage_search_uses_the_same_numeric_boundary_as_ios(self):
         self.assertIn("const DOSAGE_SEARCH_UNITS = [", self.html)

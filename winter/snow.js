@@ -61,7 +61,7 @@
     const targets = [];
     const hero = document.querySelector("#top.search-intro");
     if (hero) targets.push(addSnowmanScene(hero));
-    for (const id of ["meta", "dailyUpdateTitle", "officialNewsTitle", "watchDashboardTitle"]) {
+    for (const id of ["meta", "officialNewsTitle", "watchDashboardTitle"]) {
       const heading = document.getElementById(id);
       if (heading) {
         heading.dataset.snowPart = "heading";
