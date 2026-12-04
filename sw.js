@@ -291,7 +291,7 @@ self.addEventListener("fetch", event => {
   }
 
   // 季節素材は、表示したときだけ保存する。秋の利用者には冬景色を先読みしない。
-  if(url.pathname === new URL("./winter/theme.css", self.location.href).pathname){
+  if(["./winter/theme.css", "./winter/snow.js", "./winter/snow.css"].some(file => url.pathname === new URL(file, self.location.href).pathname)){
     event.respondWith(networkFirst(req, ASSET_CACHE, {fallbackOnHttpError:true, event}));
     return;
   }
