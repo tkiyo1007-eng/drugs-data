@@ -3,9 +3,45 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-04T01:30:41+09:00",
-  "last_success_at": "2026-12-04T01:30:41+09:00",
+  "checked_at": "2026-12-04T10:23:29+09:00",
+  "last_success_at": "2026-12-04T10:23:29+09:00",
   "items": [
+    {
+      "title": "【入院分科会】薬剤師賃金増率の分析を‐3.25％増も全職種最低",
+      "url": "https://www.yakuji.co.jp/entry142563.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【薬局機能検討会】OTC備蓄要件選択制に‐健康増進支援薬局を議論",
+      "url": "https://www.yakuji.co.jp/entry142561.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省】受渡店舗の医薬品表示不可‐一般薬遠隔販売で対応案",
+      "url": "https://www.yakuji.co.jp/entry142559.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省】後発品108品目を薬価収載‐DPP-4阻害剤が初登場",
+      "url": "https://www.yakuji.co.jp/entry142557.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省臨時調査】病院の赤字、なお半数超‐薬局損益率は改定後悪化",
+      "url": "https://www.yakuji.co.jp/entry142556.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省 薬価調査速報値】乖離率4.4％と過去最小更新‐後発品など全分類で縮小",
+      "url": "https://www.yakuji.co.jp/entry142539.html",
+      "date": "2026-12-04",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【藤田医科大 小林教授】BPSDケアの負担軽減‐レキサルティに可能性",
       "url": "https://www.yakuji.co.jp/entry142460.html",
@@ -16,30 +52,6 @@
       "title": "【ノバルティス】「オンコロジー領域事業部」発足‐治療体制整備に専属チーム",
       "url": "https://www.yakuji.co.jp/entry142458.html",
       "date": "2026-12-03",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【漢方交流会学術総会】零売規制、漢方薬局苦境に‐薬局製剤、指針改正で後押し",
-      "url": "https://www.yakuji.co.jp/entry142455.html",
-      "date": "2026-12-03",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【医療保険部会】受診控えや服薬中断懸念‐高齢者の窓口負担見直し",
-      "url": "https://www.yakuji.co.jp/entry142453.html",
-      "date": "2026-12-03",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【保険材料部会】機能区分の情報提供要望‐保険医療材料逆ざやで",
-      "url": "https://www.yakuji.co.jp/entry142454.html",
-      "date": "2026-12-02",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【厚労省】薬剤師の賃上げ率は3.25％‐「政府目標下回らない水準」",
-      "url": "https://www.yakuji.co.jp/entry142447.html",
-      "date": "2026-12-02",
       "tag": "業界ニュース"
     }
   ]
