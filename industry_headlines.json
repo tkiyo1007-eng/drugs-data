@@ -3,8 +3,8 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-04T10:23:29+09:00",
-  "last_success_at": "2026-12-04T10:23:29+09:00",
+  "checked_at": "2026-12-04T23:34:52+09:00",
+  "last_success_at": "2026-12-04T23:34:52+09:00",
   "items": [
     {
       "title": "【入院分科会】薬剤師賃金増率の分析を‐3.25％増も全職種最低",
@@ -40,18 +40,6 @@
       "title": "【厚労省 薬価調査速報値】乖離率4.4％と過去最小更新‐後発品など全分類で縮小",
       "url": "https://www.yakuji.co.jp/entry142539.html",
       "date": "2026-12-04",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【藤田医科大 小林教授】BPSDケアの負担軽減‐レキサルティに可能性",
-      "url": "https://www.yakuji.co.jp/entry142460.html",
-      "date": "2026-12-03",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【ノバルティス】「オンコロジー領域事業部」発足‐治療体制整備に専属チーム",
-      "url": "https://www.yakuji.co.jp/entry142458.html",
-      "date": "2026-12-03",
       "tag": "業界ニュース"
     }
   ]
