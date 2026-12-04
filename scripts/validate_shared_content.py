@@ -91,6 +91,26 @@ def valid_topic_price_list(products: object) -> bool:
     return True
 
 
+def valid_topic_new_listings(rows: object) -> bool:
+    if not isinstance(rows, list) or not rows:
+        return False
+    codes = set()
+    for row in rows:
+        if not isinstance(row, dict) or not all(
+            isinstance(row.get(field), str) and row[field].strip()
+            for field in ("code", "ingredient", "name", "category", "unit", "maker", "price", "classification")
+        ):
+            return False
+        if (not re.fullmatch(r"\d{7}[A-Z]\d{4}", row["code"]) or row["code"] in codes
+                or not re.fullmatch(r"(?:[1-9]\d{0,2}(?:,\d{3})*|0)\.\d{2}", row["price"])
+                or row["price"] == "0.00"
+                or row["category"] not in {"内用薬", "注射薬", "外用薬", "歯科用薬剤"}
+                or row["classification"] not in {"generic", "generic-star", "originator", "unspecified"}):
+            return False
+        codes.add(row["code"])
+    return True
+
+
 def validate(base: Path) -> list[str]:
     errors: list[str] = []
     with (base / "drugs_app_ready.csv").open(encoding="utf-8-sig", newline="") as handle:
@@ -205,6 +225,8 @@ def validate(base: Path) -> list[str]:
                     errors.append(f"{prefix}.source.url: HTTPS URLを指定してください")
                 if "price_list" in item and not valid_topic_price_list(item["price_list"]):
                     errors.append(f"{prefix}.price_list: 製品・規格単位・薬価の一覧が不正です")
+                if "new_listings" in item and not valid_topic_new_listings(item["new_listings"]):
+                    errors.append(f"{prefix}.new_listings: 収載品目のコード・区分・薬価が不正です")
                 notes = item.get("notes", [])
                 if not isinstance(notes, list) or any(not isinstance(note, str) or not note.strip() for note in notes):
                     errors.append(f"{prefix}.notes: 空でない文字列の配列にしてください")

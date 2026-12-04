@@ -998,15 +998,20 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 }
 .news-more:hover{background:rgba(79,128,244,.18);transform:translateY(-1px)}
 
-.price-list-link{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:44px;
-  margin:12px 0;padding:10px 14px;border:1px solid var(--stroke);border-radius:14px;
-  background:rgba(79,128,244,.08);color:var(--blue-deep);font-size:14px;font-weight:800;
-  overflow-wrap:anywhere;text-decoration:none}
+.price-list-link{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;
+  margin:10px 0 14px;padding:12px 15px;border:1px solid #6287eb;border-radius:15px;
+  background:linear-gradient(115deg,#173780,#244fb8 73%,#315dc2);color:#fff;
+  text-decoration:none;box-shadow:0 5px 18px rgba(31,67,150,.20);
+}
 .price-list-link[hidden],.search-active .price-list-link{display:none}
-.price-list-link:hover .price-list-title{text-decoration:underline}
-.price-list-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px}
-.price-list-title{flex:1 1 220px;min-width:0}
-.price-list-arrow{margin-left:auto}
+.price-list-link:hover .price-list-title{text-decoration:underline;text-underline-offset:3px}
+.price-list-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:3px}
+.price-list-copy{display:grid;gap:3px;overflow-wrap:anywhere}
+.price-list-label{font-size:.75rem;font-weight:800;color:#dce8ff}
+.price-list-title{font-size:clamp(.98rem,2.1vw,1.2rem);line-height:1.35;text-wrap:balance}
+.price-list-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);font-size:1.1rem}
 
 /* ===== 注目の供給情報（industry_topics.json の pinned_until 付き記事） ===== */
 .pinned-alerts{margin:14px 0 4px;padding:12px 18px;border-radius:14px;
@@ -1749,6 +1754,11 @@ html.season-autumn .autumn-sky{display:none}
 
     <button type="button" class="search-results-jump" id="searchResultsJump" aria-controls="meta list" hidden disabled>結果へ</button>
     </div>
+    <a class="price-list-link" id="topPriceListLink" href="topics/new-generic-price-list-20261204.html">
+      <span class="price-list-copy"><span class="price-list-label">薬価収載 特集</span>
+        <strong class="price-list-title">12月4日薬価収載｜新規ジェネリック93品目</strong></span>
+      <span class="price-list-arrow" aria-hidden="true">→</span>
+    </a>
     <div class="data-update-notice" id="dataUpdateNotice" role="status" aria-live="polite" hidden>
       <span>公開データに変更が見つかりました。</span>
       <button type="button" id="dataUpdateReload">検索条件を保って再読み込み</button>
@@ -1779,11 +1789,6 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <template id="searchContextHome"></template>
     <div id="searchContext">
-    <a class="price-list-link" id="topPriceListLink" hidden>
-      <span class="topic-tag">薬価収載</span>
-      <span class="price-list-title"></span>
-      <span class="price-list-arrow" aria-hidden="true">→</span>
-    </a>
     <button type="button" id="trendingSearchToggle" class="trending-toggle" aria-expanded="false" aria-controls="trending" hidden>問い合わせの多い製品を開く</button>
     <section id="trending" aria-labelledby="trendingHeading">
   <h3 id="trendingHeading">問い合わせが多い品目</h3>
@@ -3306,15 +3311,11 @@ function syncSeasonalSearchHome(){
   const winter = document.documentElement.classList.contains("season-winter");
   if(winterHome === winter) return;
   winterHome = winter;
-  const trending = document.getElementById("trending");
   const more = document.getElementById("trendingToggle");
-  const priceList = document.getElementById("topPriceListLink");
   if(winter){
     document.getElementById("trendingHeading").after(more);
-    trending.after(priceList);
   }else{
     document.getElementById("trendingList").after(more);
-    document.getElementById("trendingSearchToggle").before(priceList);
   }
   $q.placeholder = winter ? "薬品名・成分名・メーカー名・YJコード" : searchInputHint;
 }
@@ -7425,7 +7426,6 @@ function renderTopPriceList(){
       }
     }
   }
-  $topPriceListLink.hidden = !latest;
   if(!latest) return;
   $topPriceListLink.href = `topics/${encodeURIComponent(latest.slug)}.html`;
   $topPriceListLink.querySelector(".price-list-title").textContent = latest.title;
