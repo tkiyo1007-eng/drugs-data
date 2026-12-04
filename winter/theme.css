@@ -262,7 +262,7 @@ html.season-winter[data-winter-appearance="dark"] {
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
 }
-.season-winter #topPriceListLink .topic-tag, .season-winter #demo .csv-btn { color: var(--winter-link); }
+.season-winter #demo .csv-btn { color: var(--winter-link); }
 .season-winter #demo .pill[data-f="outlook"]:disabled { opacity: 1; color: var(--winter-sub); }
 .season-winter .has-search-term .result-bar {
   margin: 9px 0 11px;

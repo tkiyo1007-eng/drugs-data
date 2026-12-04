@@ -1,7 +1,1120 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-12-05",
   "topics": [
+    {
+      "slug": "new-generic-price-list-20261204",
+      "date": "2026.12.04",
+      "updated_at": "2026-12-05",
+      "tag": "薬価収載",
+      "tone": "info",
+      "title": "12月4日薬価収載｜新規ジェネリック93品目",
+      "lede": "2026年12月4日に薬価収載された108品目のうち、厚生労働省のリストで後発医薬品と確認できる93品目を成分別にまとめました。販売名・規格・メーカー・収載時の薬価を確認できます。",
+      "points": [
+        "今回の後発医薬品には、シタグリプチン16品目、グアンファシン10品目、ポマリドミド8品目などが含まれます。",
+        "新規収載の全108品目は、内用薬88品目・注射薬15品目・外用薬5品目です。"
+      ],
+      "notes": [
+        "★は、先発医薬品と薬価が同額または高く、診療報酬の加算等の算定対象外となる後発医薬品を示します。",
+        "薬価は規格単位あたりの収載時の金額です。発売日や出荷・在庫状況は最新のメーカー案内でご確認ください。"
+      ],
+      "source": {
+        "name": "厚生労働省｜薬価基準収載品目リスト（2026年12月4日適用）",
+        "url": "https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html"
+      },
+      "sources": [
+        {
+          "name": "厚生労働省｜告示第404号の新規収載明細（全108品目）",
+          "url": "https://shinryohoshu.mhlw.go.jp/shinryohoshu/paMenu/doPaDetailYp&20261203%20&20261204%20&1%20&404%20&"
+        },
+        {
+          "name": "厚生労働省｜使用薬剤の薬価の一部改正等について（12月3日付通知）",
+          "url": "https://www.mhlw.go.jp/content/12404000/001776260.pdf"
+        }
+      ],
+      "new_listings": [
+        {
+          "code": "1139014C1050",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネル細粒1%「サワイ」",
+          "category": "内用薬",
+          "unit": "1%1g",
+          "maker": "沢井製薬",
+          "price": "444.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1139014F1049",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネル錠2mg「サワイ」",
+          "category": "内用薬",
+          "unit": "2mg1錠",
+          "maker": "沢井製薬",
+          "price": "84.40",
+          "classification": "generic"
+        },
+        {
+          "code": "1139014F1057",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネル錠2mg「トーワ」",
+          "category": "内用薬",
+          "unit": "2mg1錠",
+          "maker": "東和薬品",
+          "price": "84.40",
+          "classification": "generic"
+        },
+        {
+          "code": "1139014F2045",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネル錠4mg「サワイ」",
+          "category": "内用薬",
+          "unit": "4mg1錠",
+          "maker": "沢井製薬",
+          "price": "141.80",
+          "classification": "generic"
+        },
+        {
+          "code": "1139014F2053",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネル錠4mg「トーワ」",
+          "category": "内用薬",
+          "unit": "4mg1錠",
+          "maker": "東和薬品",
+          "price": "141.80",
+          "classification": "generic"
+        },
+        {
+          "code": "1139014R1029",
+          "ingredient": "ペランパネル",
+          "name": "ペランパネルDS1%「トーワ」",
+          "category": "内用薬",
+          "unit": "1%1g",
+          "maker": "東和薬品",
+          "price": "444.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1169016F1039",
+          "ingredient": "イストラデフィリン",
+          "name": "イストラデフィリン錠20mg「アメル」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "共和薬品工業",
+          "price": "269.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1169016F1047",
+          "ingredient": "イストラデフィリン",
+          "name": "イストラデフィリン錠20mg「オーハラ」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "大原薬品工業",
+          "price": "747.70",
+          "classification": "generic-star"
+        },
+        {
+          "code": "1169016F1055",
+          "ingredient": "イストラデフィリン",
+          "name": "イストラデフィリン錠20mg「ケミファ」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "日本ケミファ",
+          "price": "269.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1169016F2027",
+          "ingredient": "イストラデフィリン",
+          "name": "イストラデフィリンOD錠20mg「サワイ」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "沢井製薬",
+          "price": "269.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1169016F2035",
+          "ingredient": "イストラデフィリン",
+          "name": "イストラデフィリンOD錠20mg「トーワ」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "東和薬品",
+          "price": "269.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1179045F8052",
+          "ingredient": "アリピプラゾール",
+          "name": "アリピプラゾール錠1mg「アメル」",
+          "category": "内用薬",
+          "unit": "1mg1錠",
+          "maker": "共和薬品工業",
+          "price": "6.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G1030",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠1mg「アメル」",
+          "category": "内用薬",
+          "unit": "1mg1錠",
+          "maker": "共和薬品工業",
+          "price": "195.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G1048",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠1mg「サワイ」",
+          "category": "内用薬",
+          "unit": "1mg1錠",
+          "maker": "沢井製薬",
+          "price": "195.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G1056",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠1mg「トーワ」",
+          "category": "内用薬",
+          "unit": "1mg1錠",
+          "maker": "東和薬品",
+          "price": "195.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G1064",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠1mg「明治」",
+          "category": "内用薬",
+          "unit": "1mg1錠",
+          "maker": "Meiji Seika ファルマ",
+          "price": "195.30",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G2036",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠3mg「アメル」",
+          "category": "内用薬",
+          "unit": "3mg1錠",
+          "maker": "共和薬品工業",
+          "price": "258.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G2044",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠3mg「サワイ」",
+          "category": "内用薬",
+          "unit": "3mg1錠",
+          "maker": "沢井製薬",
+          "price": "258.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G2052",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠3mg「トーワ」",
+          "category": "内用薬",
+          "unit": "3mg1錠",
+          "maker": "東和薬品",
+          "price": "258.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G2060",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠3mg「明治」",
+          "category": "内用薬",
+          "unit": "3mg1錠",
+          "maker": "Meiji Seika ファルマ",
+          "price": "258.20",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G3024",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠2mg「サワイ」",
+          "category": "内用薬",
+          "unit": "2mg1錠",
+          "maker": "沢井製薬",
+          "price": "232.90",
+          "classification": "generic"
+        },
+        {
+          "code": "1179057G3032",
+          "ingredient": "グアンファシン塩酸塩",
+          "name": "グアンファシン徐放錠2mg「トーワ」",
+          "category": "内用薬",
+          "unit": "2mg1錠",
+          "maker": "東和薬品",
+          "price": "232.90",
+          "classification": "generic"
+        },
+        {
+          "code": "1190016F1091",
+          "ingredient": "ラメルテオン",
+          "name": "ラメルテオン錠8mg「TSP」",
+          "category": "内用薬",
+          "unit": "8mg1錠",
+          "maker": "T’sファーマ",
+          "price": "20.90",
+          "classification": "generic"
+        },
+        {
+          "code": "2149026F4297",
+          "ingredient": "ドキサゾシンメシル酸塩",
+          "name": "ドキサゾシン錠4mg「TSP」",
+          "category": "内用薬",
+          "unit": "4mg1錠",
+          "maker": "T’sファーマ",
+          "price": "15.00",
+          "classification": "generic"
+        },
+        {
+          "code": "2149048F1103",
+          "ingredient": "アジルサルタン",
+          "name": "アジルサルタン錠20mg「TSP」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "T’sファーマ",
+          "price": "25.80",
+          "classification": "generic"
+        },
+        {
+          "code": "2149048F2100",
+          "ingredient": "アジルサルタン",
+          "name": "アジルサルタン錠40mg「TSP」",
+          "category": "内用薬",
+          "unit": "40mg1錠",
+          "maker": "T’sファーマ",
+          "price": "38.30",
+          "classification": "generic"
+        },
+        {
+          "code": "2149048F3106",
+          "ingredient": "アジルサルタン",
+          "name": "アジルサルタン錠10mg「TSP」",
+          "category": "内用薬",
+          "unit": "10mg1錠",
+          "maker": "T’sファーマ",
+          "price": "17.10",
+          "classification": "generic"
+        },
+        {
+          "code": "2149121F1110",
+          "ingredient": "アジルサルタン・アムロジピンベシル酸塩",
+          "name": "ジルムロ配合錠LD「TSP」",
+          "category": "内用薬",
+          "unit": "1錠",
+          "maker": "T’sファーマ",
+          "price": "23.90",
+          "classification": "generic"
+        },
+        {
+          "code": "2149121F2117",
+          "ingredient": "アジルサルタン・アムロジピンベシル酸塩",
+          "name": "ジルムロ配合錠HD「TSP」",
+          "category": "内用薬",
+          "unit": "1錠",
+          "maker": "T’sファーマ",
+          "price": "24.80",
+          "classification": "generic"
+        },
+        {
+          "code": "2183006F3058",
+          "ingredient": "フェノフィブラート",
+          "name": "フェノフィブラート錠53.3mg「TSP」",
+          "category": "内用薬",
+          "unit": "53.3mg1錠",
+          "maker": "T’sファーマ",
+          "price": "9.10",
+          "classification": "generic"
+        },
+        {
+          "code": "2183006F4054",
+          "ingredient": "フェノフィブラート",
+          "name": "フェノフィブラート錠80mg「TSP」",
+          "category": "内用薬",
+          "unit": "80mg1錠",
+          "maker": "T’sファーマ",
+          "price": "10.80",
+          "classification": "generic"
+        },
+        {
+          "code": "2189011F2277",
+          "ingredient": "シンバスタチン",
+          "name": "シンバスタチン錠10mg「TSP」",
+          "category": "内用薬",
+          "unit": "10mg1錠",
+          "maker": "T’sファーマ",
+          "price": "30.60",
+          "classification": "generic-star"
+        },
+        {
+          "code": "2329029F1028",
+          "ingredient": "エソメプラゾールマグネシウム水和物",
+          "name": "エソメプラゾール錠10mg「JG」",
+          "category": "内用薬",
+          "unit": "10mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "19.40",
+          "classification": "generic"
+        },
+        {
+          "code": "2329029F2024",
+          "ingredient": "エソメプラゾールマグネシウム水和物",
+          "name": "エソメプラゾール錠20mg「JG」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "33.70",
+          "classification": "generic"
+        },
+        {
+          "code": "2482011F2043",
+          "ingredient": "ドロスピレノン・エチニルエストラジオール ベータデクス",
+          "name": "ドロエチフレックス配合錠「あすか」",
+          "category": "内用薬",
+          "unit": "1錠",
+          "maker": "あすか製薬",
+          "price": "98.80",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2037",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「DSEP」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "第一三共エスファ",
+          "price": "830.50",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2045",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「TE」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "トーアエイヨー",
+          "price": "830.50",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2053",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「オーツカ」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "大塚製薬工場",
+          "price": "830.50",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2061",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「サワイ」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "沢井製薬",
+          "price": "830.50",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2070",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「トーワ」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "東和薬品",
+          "price": "891.80",
+          "classification": "generic"
+        },
+        {
+          "code": "2499012F2088",
+          "ingredient": "トルバプタン",
+          "name": "トルバプタンOD錠30mg「ニプロ」",
+          "category": "内用薬",
+          "unit": "30mg1錠",
+          "maker": "ニプロ",
+          "price": "830.50",
+          "classification": "generic"
+        },
+        {
+          "code": "3112006F1031",
+          "ingredient": "エルデカルシトール",
+          "name": "エルデカルシトール錠0.5μg「トーワ」",
+          "category": "内用薬",
+          "unit": "0.5μg1錠",
+          "maker": "東和薬品",
+          "price": "12.30",
+          "classification": "generic"
+        },
+        {
+          "code": "3112006F2038",
+          "ingredient": "エルデカルシトール",
+          "name": "エルデカルシトール錠0.75μg「トーワ」",
+          "category": "内用薬",
+          "unit": "0.75μg1錠",
+          "maker": "東和薬品",
+          "price": "18.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3399003F1170",
+          "ingredient": "リマプロスト アルファデクス",
+          "name": "リマプロスト アルファデクス錠5μg「SN」",
+          "category": "内用薬",
+          "unit": "5μg1錠",
+          "maker": "シオノケミカル",
+          "price": "18.30",
+          "classification": "generic-star"
+        },
+        {
+          "code": "3969010F1042",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠25mg「JG」",
+          "category": "内用薬",
+          "unit": "25mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "27.50",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F1050",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠25mg「サワイ」",
+          "category": "内用薬",
+          "unit": "25mg1錠",
+          "maker": "メディサ新薬",
+          "price": "27.50",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F1069",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠25mg「トーワ」",
+          "category": "内用薬",
+          "unit": "25mg1錠",
+          "maker": "東和薬品",
+          "price": "27.50",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F1077",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠25mg「日新」",
+          "category": "内用薬",
+          "unit": "25mg1錠",
+          "maker": "日新製薬(山形)",
+          "price": "27.50",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F2049",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠50mg「JG」",
+          "category": "内用薬",
+          "unit": "50mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "39.80",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F2057",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠50mg「サワイ」",
+          "category": "内用薬",
+          "unit": "50mg1錠",
+          "maker": "メディサ新薬",
+          "price": "39.80",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F2065",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠50mg「トーワ」",
+          "category": "内用薬",
+          "unit": "50mg1錠",
+          "maker": "東和薬品",
+          "price": "39.80",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F2073",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠50mg「日新」",
+          "category": "内用薬",
+          "unit": "50mg1錠",
+          "maker": "日新製薬(山形)",
+          "price": "39.80",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F3045",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠100mg「JG」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "57.60",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F3053",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠100mg「サワイ」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "メディサ新薬",
+          "price": "57.60",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F3061",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠100mg「トーワ」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "東和薬品",
+          "price": "57.60",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F3070",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠100mg「日新」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "日新製薬(山形)",
+          "price": "57.60",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F4041",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠12.5mg「JG」",
+          "category": "内用薬",
+          "unit": "12.5mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "19.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F4050",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠12.5mg「サワイ」",
+          "category": "内用薬",
+          "unit": "12.5mg1錠",
+          "maker": "メディサ新薬",
+          "price": "19.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F4068",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠12.5mg「トーワ」",
+          "category": "内用薬",
+          "unit": "12.5mg1錠",
+          "maker": "東和薬品",
+          "price": "19.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3969010F4076",
+          "ingredient": "シタグリプチンリン酸塩",
+          "name": "シタグリプチン錠12.5mg「日新」",
+          "category": "内用薬",
+          "unit": "12.5mg1錠",
+          "maker": "日新製薬(山形)",
+          "price": "19.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1032",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチン錠5mg「ZE」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "全星薬品工業",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1040",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチン錠5mg「杏林」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "キョーリンリメディオ",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1059",
+          "ingredient": "リナグリプチン水和物",
+          "name": "リナグリプチン錠5mg「ダイト」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "ダイト",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1067",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチン錠5mg「トーワ」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "東和薬品",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1075",
+          "ingredient": "リナグリプチン水和物",
+          "name": "リナグリプチン錠5mg「日新」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "日新製薬(山形)",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F1083",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチン錠5mg「ニプロ」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "ニプロ",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F2020",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチンOD錠5mg「JG」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "日本ジェネリック",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969014F2039",
+          "ingredient": "リナグリプチン",
+          "name": "リナグリプチンOD錠5mg「トーワ」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "東和薬品",
+          "price": "44.10",
+          "classification": "generic"
+        },
+        {
+          "code": "3969015F1037",
+          "ingredient": "テネリグリプチン臭化水素酸塩水和物",
+          "name": "テネリグリプチン錠20mg「サワイ」",
+          "category": "内用薬",
+          "unit": "20mg1錠",
+          "maker": "沢井製薬",
+          "price": "45.70",
+          "classification": "generic"
+        },
+        {
+          "code": "3969015F2033",
+          "ingredient": "テネリグリプチン臭化水素酸塩水和物",
+          "name": "テネリグリプチン錠40mg「サワイ」",
+          "category": "内用薬",
+          "unit": "40mg1錠",
+          "maker": "沢井製薬",
+          "price": "68.50",
+          "classification": "generic"
+        },
+        {
+          "code": "4291033F2039",
+          "ingredient": "アビラテロン酢酸エステル",
+          "name": "アビラテロン酢酸エステル錠500mg「DSEP」",
+          "category": "内用薬",
+          "unit": "500mg1錠",
+          "maker": "第一三共エスファ",
+          "price": "3,094.60",
+          "classification": "generic"
+        },
+        {
+          "code": "4291033F2047",
+          "ingredient": "アビラテロン酢酸エステル",
+          "name": "アビラテロン酢酸エステル錠500mg「サンド」",
+          "category": "内用薬",
+          "unit": "500mg1錠",
+          "maker": "サンド",
+          "price": "3,094.60",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M1034",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル1mg「F」",
+          "category": "内用薬",
+          "unit": "1mg1カプセル",
+          "maker": "富士製薬工業",
+          "price": "18,451.10",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M1042",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル1mg「トーワ」",
+          "category": "内用薬",
+          "unit": "1mg1カプセル",
+          "maker": "東和薬品",
+          "price": "18,451.10",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M2030",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル2mg「F」",
+          "category": "内用薬",
+          "unit": "2mg1カプセル",
+          "maker": "富士製薬工業",
+          "price": "21,990.80",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M2049",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル2mg「トーワ」",
+          "category": "内用薬",
+          "unit": "2mg1カプセル",
+          "maker": "東和薬品",
+          "price": "21,990.80",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M3037",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル3mg「F」",
+          "category": "内用薬",
+          "unit": "3mg1カプセル",
+          "maker": "富士製薬工業",
+          "price": "24,368.30",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M3045",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル3mg「トーワ」",
+          "category": "内用薬",
+          "unit": "3mg1カプセル",
+          "maker": "東和薬品",
+          "price": "24,368.30",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M4033",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル4mg「F」",
+          "category": "内用薬",
+          "unit": "4mg1カプセル",
+          "maker": "富士製薬工業",
+          "price": "26,209.50",
+          "classification": "generic"
+        },
+        {
+          "code": "4291038M4041",
+          "ingredient": "ポマリドミド",
+          "name": "ポマリドミドカプセル4mg「トーワ」",
+          "category": "内用薬",
+          "unit": "4mg1カプセル",
+          "maker": "東和薬品",
+          "price": "26,209.50",
+          "classification": "generic"
+        },
+        {
+          "code": "4490028F1213",
+          "ingredient": "レボセチリジン塩酸塩",
+          "name": "レボセチリジン塩酸塩錠5mg「TSP」",
+          "category": "内用薬",
+          "unit": "5mg1錠",
+          "maker": "T’sファーマ",
+          "price": "13.40",
+          "classification": "generic"
+        },
+        {
+          "code": "5100195X1023",
+          "ingredient": "無水ボウショウ",
+          "name": "ウチダの無水ボウショウM",
+          "category": "内用薬",
+          "unit": "10g",
+          "maker": "ウチダ和漢薬",
+          "price": "8.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "5200129F1050",
+          "ingredient": "防已黄耆湯エキス",
+          "name": "ジュンコウ 防已黄耆湯FCエキス錠 医療用",
+          "category": "内用薬",
+          "unit": "1錠",
+          "maker": "康和薬通",
+          "price": "6.30",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6132015C1154",
+          "ingredient": "セフジトレン ピボキシル",
+          "name": "セフジトレン ピボキシル細粒小児用10%「トーワ」",
+          "category": "内用薬",
+          "unit": "100mg1g",
+          "maker": "東和薬品",
+          "price": "192.80",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6132015F1126",
+          "ingredient": "セフジトレン ピボキシル",
+          "name": "セフジトレン ピボキシル錠100mg「トーワ」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "東和薬品",
+          "price": "56.60",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6132016F1155",
+          "ingredient": "セフカペン ピボキシル塩酸塩水和物",
+          "name": "セフカペン ピボキシル塩酸塩錠75mg「CH」",
+          "category": "内用薬",
+          "unit": "75mg1錠",
+          "maker": "長生堂製薬",
+          "price": "36.30",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6132016F2151",
+          "ingredient": "セフカペン ピボキシル塩酸塩水和物",
+          "name": "セフカペン ピボキシル塩酸塩錠100mg「CH」",
+          "category": "内用薬",
+          "unit": "100mg1錠",
+          "maker": "長生堂製薬",
+          "price": "41.10",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6290006S1035",
+          "ingredient": "アトバコン",
+          "name": "アトバコン内用懸濁液15%「サワイ」",
+          "category": "内用薬",
+          "unit": "750mg5mL1包",
+          "maker": "沢井製薬",
+          "price": "735.60",
+          "classification": "generic"
+        },
+        {
+          "code": "2234400A1070",
+          "ingredient": "ブロムヘキシン塩酸塩",
+          "name": "ブロムヘキシン塩酸塩注射液4mg「TSP」",
+          "category": "注射薬",
+          "unit": "0.2%2mL1管",
+          "maker": "T’sファーマ",
+          "price": "63.00",
+          "classification": "generic"
+        },
+        {
+          "code": "2391404G1049",
+          "ingredient": "パロノセトロン塩酸塩",
+          "name": "パロノセトロン点滴静注バッグ0.75mg/50mL「HK」",
+          "category": "注射薬",
+          "unit": "0.75mg50mL1袋",
+          "maker": "光製薬",
+          "price": "4,363.00",
+          "classification": "generic"
+        },
+        {
+          "code": "2391404G3025",
+          "ingredient": "パロノセトロン塩酸塩",
+          "name": "パロノセトロン静注0.75mg/5mLシリンジ「HK」",
+          "category": "注射薬",
+          "unit": "0.75mg5mL1筒",
+          "maker": "光製薬",
+          "price": "2,836.00",
+          "classification": "generic"
+        },
+        {
+          "code": "2399403F1055",
+          "ingredient": "インフリキシマブ(遺伝子組換え)[インフリキシマブ後続1]",
+          "name": "インフリキシマブBS点滴静注用100mg「CT」",
+          "category": "注射薬",
+          "unit": "100mg1瓶",
+          "maker": "セルトリオン・ヘルスケア・ジャパン",
+          "price": "14,500.00",
+          "classification": "generic"
+        },
+        {
+          "code": "3319510A4148",
+          "ingredient": "維持液",
+          "name": "リプラスG3号輸液",
+          "category": "注射薬",
+          "unit": "500mL1袋",
+          "maker": "扶桑薬品工業",
+          "price": "210.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "3319510A5152",
+          "ingredient": "維持液",
+          "name": "リプラスG3号輸液",
+          "category": "注射薬",
+          "unit": "200mL1袋",
+          "maker": "扶桑薬品工業",
+          "price": "198.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "3410542D2028",
+          "ingredient": "人工透析液",
+          "name": "キンダリー透析剤5E",
+          "category": "注射薬",
+          "unit": "2瓶1組",
+          "maker": "扶桑薬品工業",
+          "price": "1,769.00",
+          "classification": "originator"
+        },
+        {
+          "code": "3929407D1195",
+          "ingredient": "レボホリナートカルシウム",
+          "name": "レボホリナート点滴静注用25mg「タカタ」",
+          "category": "注射薬",
+          "unit": "25mg1瓶",
+          "maker": "高田製薬",
+          "price": "446.00",
+          "classification": "generic-star"
+        },
+        {
+          "code": "3929407D2183",
+          "ingredient": "レボホリナートカルシウム",
+          "name": "レボホリナート点滴静注用100mg「タカタ」",
+          "category": "注射薬",
+          "unit": "100mg1瓶",
+          "maker": "高田製薬",
+          "price": "1,442.00",
+          "classification": "generic-star"
+        },
+        {
+          "code": "4222400A3020",
+          "ingredient": "メトトレキサート",
+          "name": "メソトレキセート注射液5mg/2mL",
+          "category": "注射薬",
+          "unit": "5mg2mL1瓶",
+          "maker": "ファイザー",
+          "price": "1,027.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "4222400A4027",
+          "ingredient": "メトトレキサート",
+          "name": "メソトレキセート注射液50mg/2mL",
+          "category": "注射薬",
+          "unit": "50mg2mL1瓶",
+          "maker": "ファイザー",
+          "price": "3,394.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "4291421G1038",
+          "ingredient": "フルベストラント",
+          "name": "フルベストラント筋注250mgシリンジ「サンド」",
+          "category": "注射薬",
+          "unit": "250mg5mL1筒",
+          "maker": "サンド",
+          "price": "12,946.00",
+          "classification": "generic"
+        },
+        {
+          "code": "4291442D2048",
+          "ingredient": "トラスツズマブ(遺伝子組換え)[トラスツズマブ後続1]",
+          "name": "トラスツズマブBS点滴静注用150mg「CT」",
+          "category": "注射薬",
+          "unit": "150mg1瓶",
+          "maker": "セルトリオン・ヘルスケア・ジャパン",
+          "price": "9,383.00",
+          "classification": "generic"
+        },
+        {
+          "code": "6399408F8026",
+          "ingredient": "インターフェロン ガンマ-1a(遺伝子組換え)",
+          "name": "イムノマックス-γ注100",
+          "category": "注射薬",
+          "unit": "100万国内標準単位1瓶",
+          "maker": "共和薬品工業",
+          "price": "22,513.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "6399411D2029",
+          "ingredient": "テセロイキン(遺伝子組換え)",
+          "name": "イムネース注35",
+          "category": "注射薬",
+          "unit": "35万単位1瓶",
+          "maker": "共和薬品工業",
+          "price": "81,379.00",
+          "classification": "unspecified"
+        },
+        {
+          "code": "1329711Q1048",
+          "ingredient": "フルチカゾンフランカルボン酸エステル",
+          "name": "フルチカゾンフランカルボン酸エステル点鼻液27.5μg「TSP」56噴霧用",
+          "category": "外用薬",
+          "unit": "3mg6g1キット",
+          "maker": "T’sファーマ",
+          "price": "526.40",
+          "classification": "generic"
+        },
+        {
+          "code": "1329711Q2044",
+          "ingredient": "フルチカゾンフランカルボン酸エステル",
+          "name": "フルチカゾンフランカルボン酸エステル点鼻液27.5μg「TSP」120噴霧用",
+          "category": "外用薬",
+          "unit": "5mg10g1キット",
+          "maker": "T’sファーマ",
+          "price": "1,061.90",
+          "classification": "generic"
+        },
+        {
+          "code": "2234700G1060",
+          "ingredient": "ブロムヘキシン塩酸塩",
+          "name": "ブロムヘキシン塩酸塩吸入液0.2%「TSP」",
+          "category": "外用薬",
+          "unit": "0.2%1mL",
+          "maker": "T’sファーマ",
+          "price": "5.30",
+          "classification": "generic"
+        },
+        {
+          "code": "2290805G1035",
+          "ingredient": "ブデソニド・グリコピロニウム臭化物・ホルモテロールフマル酸塩水和物",
+          "name": "ビレーズトリ7.2エアロスフィア56吸入",
+          "category": "外用薬",
+          "unit": "56吸入1キット",
+          "maker": "アストラゼネカ",
+          "price": "4,127.60",
+          "classification": "originator"
+        },
+        {
+          "code": "2290805G2031",
+          "ingredient": "ブデソニド・グリコピロニウム臭化物・ホルモテロールフマル酸塩水和物",
+          "name": "ビレーズトリ7.2エアロスフィア120吸入",
+          "category": "外用薬",
+          "unit": "120吸入1キット",
+          "maker": "アストラゼネカ",
+          "price": "8,771.90",
+          "classification": "originator"
+        }
+      ]
+    },
     {
       "slug": "pmda-2-13047-toshinto-recall-20261124",
       "date": "2026.11.24",

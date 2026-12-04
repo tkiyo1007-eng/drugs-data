@@ -676,6 +676,68 @@ def topic_price_list_html(products: list[dict]) -> str:
     return '<section class="price-list"><h2>製品別の規格・薬価</h2>' + "".join(cards) + '</section>'
 
 
+NEW_LISTING_STYLE = """
+.new-listing-jump{display:inline-flex;align-items:center;min-height:44px;font-weight:800;margin:5px 0 12px}
+#newListingsTitle{scroll-margin-top:20px}
+.listing-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:18px 0}
+.listing-controls[hidden],.new-listings [hidden]{display:none}
+.listing-controls label{display:grid;gap:4px;font-weight:700}
+.listing-controls label:first-child{flex:1 1 16rem;min-width:0}
+.listing-controls :is(input,select){min-height:44px;width:100%;padding:8px 12px;color:inherit;
+  font:inherit;background:var(--card,#fff);border:1px solid #7791b6;border-radius:10px;box-sizing:border-box}
+.new-listings h3{overflow-wrap:anywhere}
+.new-listings .listing-card{margin:12px 0;padding:clamp(12px,3vw,20px)}
+.listing-meta{display:block;margin-top:4px;font-size:.82rem;font-weight:500}
+.listing-type{font-size:.8rem;margin-bottom:3px}
+.new-listings .cat-table th:first-child{width:51%}
+.new-listings .cat-table th:last-child{width:24%}
+.new-listings .cat-table th,.new-listings .cat-table td{vertical-align:top}
+"""
+
+
+def topic_new_listings_html(rows: list[dict]) -> str:
+    classifications = {
+        "generic": "", "generic-star": "★ 後発医薬品",
+        "originator": "先発医薬品（後発品なし）", "unspecified": "後発品区分の記載なし",
+    }
+    by_ingredient = {}
+    for row in rows:
+        by_ingredient.setdefault((row["category"], row["ingredient"]), []).append(row)
+    groups = sorted(by_ingredient.items(), key=lambda entry: (
+        -sum(row["classification"].startswith("generic") for row in entry[1]), entry[0]))
+    cards = []
+    for (category, ingredient), items in groups:
+        rows_html = []
+        for row in items:
+            label = classifications[row["classification"]]
+            marker = f'<small class="listing-meta">{esc(label)}</small>' if label else ""
+            generic = str(row["classification"].startswith("generic")).lower()
+            rows_html.append(
+                f'<tr data-generic="{generic}"><th scope="row">{esc(row["name"])}'
+                f'<small class="listing-meta">{esc(row["maker"])}</small>{marker}</th>'
+                f'<td>{esc(row["unit"])}</td><td class="num">{esc(row["price"])}円</td></tr>'
+            )
+        cards.append(
+            f'<section class="intent listing-card"><p class="listing-type">{esc(category)}</p>'
+            f'<h3>{esc(ingredient)}</h3>'
+            f'<table class="cat-table" aria-label="{esc(ingredient)}の収載薬価"><thead><tr>'
+            '<th scope="col">販売名・メーカー</th><th scope="col">規格</th>'
+            '<th scope="col" class="num">薬価</th></tr></thead>'
+            f'<tbody>{"".join(rows_html)}</tbody></table></section>'
+        )
+    generics = sum(row["classification"].startswith("generic") for row in rows)
+    return (
+        '<section class="price-list new-listings" aria-labelledby="newListingsTitle">'
+        '<h2 id="newListingsTitle">成分別の収載品目</h2>'
+        '<div class="listing-controls" id="listingControls" hidden>'
+        '<label>収載品目を検索<input id="listingSearch" type="search" placeholder="成分名・品目名・メーカー名"></label>'
+        f'<label>表示範囲<select id="listingScope"><option value="generic">後発医薬品 {generics}品目</option>'
+        f'<option value="all">全{len(rows)}品目</option></select></label></div>'
+        '<p id="listingCount" role="status" aria-live="polite"></p>'
+        f'{"".join(cards)}</section><script src="new-listings.js" defer></script>'
+    )
+
+
 def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[str],
                lifecycle: dict[str, dict], updated_at: str,
                targets: list[dict[str, str]] | None = None,
@@ -716,9 +778,14 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
     source_details = (f'<details><summary>出典を確認</summary>{extra_sources}</details>'
                       if extra_sources else "")
     price_list = topic.get("price_list")
-    price_style = CATEGORY_STYLE + PRICE_LIST_STYLE if price_list else ""
+    new_listings = topic.get("new_listings")
+    price_style = CATEGORY_STYLE + PRICE_LIST_STYLE if price_list or new_listings else ""
     prices_html = "\n" + topic_price_list_html(price_list) if price_list else ""
     notes_heading = "保険適用と効能・効果の確認" if price_list else "変更前の確認事項"
+    if new_listings:
+        price_style += NEW_LISTING_STYLE
+        prices_html = "\n" + topic_new_listings_html(new_listings)
+        notes_heading = "薬価と後発品区分について"
     supplement = (f'<section class="intent"><h2>{notes_heading}</h2>'
                   f'{notes}{source_details}</section>') if notes or extra_sources else ""
     related_html = ""
@@ -726,6 +793,8 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
     # 対象品目を「関連品目」に混ぜると、製品自体が自分の関連品として見えてしまうため。
     targets = targets or []
     target_keys = {item_key(row) for row in targets}
+    listing_jump = ('<a class="new-listing-jump" href="#newListingsTitle">収載品目の一覧へ ↓</a>'
+                    if new_listings else "")
     product_link = ('<p class="source"><a href="../products/kenacort-a-injection.html#productItems" '
                     'data-dsn-event="related-item-open">ケナコルト40mg・50mgの供給状況を比較する</a></p>'
                     if slug == KENACORT_TOPIC_SLUG and KENACORT_KEYS.issubset(target_keys) else "")
@@ -750,7 +819,7 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
 <div class="wrap"><header class="site site-with-top"><a href="../">💊 医薬品供給ナビ</a><a class="top-link" href="../#top">トップへ</a></header>
 <nav class="crumb"><a href="../">トップ</a> › <a href="index.html">話題のニュース</a> › {esc(topic['tag'])}</nav><main>
 <article class="hero"><p class="eyebrow">{esc(topic['tag'])}｜{esc(topic['date'])}</p><h1>{esc(topic['title'])}</h1>
-<p class="lede">{esc(topic['lede'])}</p>{product_link}{f'<ul class="points">{points}</ul>' if points else ''}
+<p class="lede">{esc(topic['lede'])}</p>{listing_jump}{product_link}{f'<ul class="points">{points}</ul>' if points else ''}
 {publisher_html}<p class="source">{source_label}：<a href="{esc(source['url'])}" target="_blank" rel="noopener" data-dsn-event="official-source-open">{esc(source['name'])}</a></p>
 {share_control("この記事を共有")}</article>{prices_html}
 {supplement}
