@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-05",
+      "last_success_date": "2026-12-06",
       "items": [
         {
           "id": "1-2514",
@@ -80,7 +80,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-05",
+      "last_success_date": "2026-12-06",
       "items": [
         {
           "id": "2-13061",
@@ -129,19 +129,11 @@
           "maker": "三笠製薬株式会社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13031",
           "ended": false
-        },
-        {
-          "id": "2-13029",
-          "date": "2026-11-06",
-          "title": "リュープリンSR注射用キット11.25mg",
-          "maker": "武田薬品工業株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13029",
-          "ended": false
         }
       ]
     },
     "III": {
-      "status": "ok",
+      "status": "failed",
       "last_success_date": "2026-12-05",
       "items": []
     }
