@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-04",
+      "last_success_date": "2026-12-05",
       "items": [
         {
           "id": "1-2514",
@@ -80,7 +80,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-04",
+      "last_success_date": "2026-12-05",
       "items": [
         {
           "id": "2-13061",
@@ -137,28 +137,12 @@
           "maker": "武田薬品工業株式会社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13029",
           "ended": false
-        },
-        {
-          "id": "2-13027",
-          "date": "2026-11-05",
-          "title": "アフリベルセプトBS硝子体内注射用キット40mg／mL「NIT」",
-          "maker": "富士製薬工業株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13027",
-          "ended": false
-        },
-        {
-          "id": "2-13026",
-          "date": "2026-11-05",
-          "title": "カルバン錠５０",
-          "maker": "日本ケミファ株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13026",
-          "ended": false
         }
       ]
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-04",
+      "last_success_date": "2026-12-05",
       "items": []
     }
   }
