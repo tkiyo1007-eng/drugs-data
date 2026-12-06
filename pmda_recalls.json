@@ -133,8 +133,8 @@
       ]
     },
     "III": {
-      "status": "failed",
-      "last_success_date": "2026-12-05",
+      "status": "ok",
+      "last_success_date": "2026-12-06",
       "items": []
     }
   }
