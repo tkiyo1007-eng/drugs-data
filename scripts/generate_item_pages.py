@@ -2761,6 +2761,20 @@ def ingredient_pages(rows: list) -> dict:
     return slugs
 
 
+def package_jan_markup(row, key):
+    fields = {
+        "yj": key,
+        "name": row.get("商品名", ""),
+        "maker": row.get("製造メーカー", ""),
+        "seller": row.get("販売メーカー", ""),
+        "spec": row.get("規格", ""),
+    }
+    attrs = "".join(f' data-{name}="{esc(value or "")}"' for name, value in fields.items())
+    assets = ('<link rel="stylesheet" href="../package-jans.css">\n'
+              '<script defer src="../package-jans.js"></script>')
+    return assets, f'<dsn-package-jans{attrs} data-detail></dsn-package-jans>'
+
+
 def page_html(row, key, status, jst_today, siblings, generated_keys,
               lifecycle=None, discrepancy=None, dataset_date="", supplemental_checked_date="",
               supplemental_trusted=True, supplemental_warning="", title_qualifier="",
@@ -2768,7 +2782,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               ingredient_slugs=None, manufacturer_notices=(), catalog_yj_codes=None,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
-              mhlw_source=None):
+              mhlw_source=None, has_package_jan=False):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -3346,6 +3360,7 @@ footer a{{color:var(--sub)}}
 </style>"""
     if 'class="notice-heading-scope"' in promoted_sections or 'class="notice-heading-scope"' in manufacturer_box:
         styles += '<style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style>'
+    jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3372,13 +3387,13 @@ footer a{{color:var(--sub)}}
 <script type="application/ld+json">{breadcrumb_ld}</script>
 <script type="application/ld+json">{webpage_ld}</script>
 <script src="../analytics.js"></script>
-{styles}
+{styles}{jan_assets}
 </head>
 <body>
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
+{intro}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
       {supply_answer}{package_jump}
     </div>{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
@@ -4219,6 +4234,9 @@ def main():
     args = ap.parse_args()
 
     site = Path(args.site)
+    jan_manifest = site / "barcode-index" / "manifest.json"
+    jan_keys = (set(json.loads(jan_manifest.read_text(encoding="utf-8"))["yj_codes"])
+                if jan_manifest.is_file() else set())
     out = site / "items"
     out.mkdir(parents=True, exist_ok=True)  # ローカル検証で出力先が空でも動くように
     jst_today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
@@ -4373,6 +4391,7 @@ def main():
                 share_card=share_cards.get(k, item_share_cards.DEFAULT),
                 zictor_listing=zictor_listing,
                 mhlw_source=mhlw_source,
+                has_package_jan=k in jan_keys,
             ), encoding="utf-8")
 
     limited_item_page.prepare_assets(site)

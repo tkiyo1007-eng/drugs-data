@@ -100,6 +100,8 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap"></noscript>
 <script src="seasons.js"></script>
+<link rel="stylesheet" href="package-jans.css">
+<script defer src="package-jans.js"></script>
 <script src="analytics.js"></script>
 <style>
 :root{
@@ -950,6 +952,11 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 #mItemLink::after{content:"→"} /* 同一サイト内リンクなので外部リンク記号は使わない */
 .maker-link[hidden]{display:none}
 .search-results-jump{display:block;margin-top:10px;min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:#2250cf;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#demo.jan-search #pills,#demo.jan-search .result-bar,#demo.jan-search #list{display:none}
+.jan-result{margin-block:12px;padding:16px;border:1px solid var(--stroke);border-radius:14px;background:var(--card-strong);color:var(--ink);overflow-wrap:anywhere}
+.jan-result p{margin:.4em 0}.jan-source-date{display:block;color:var(--sub)}.jan-result strong{display:block;font-size:1.12em}
+.jan-result button,.jan-result a{display:inline-flex;align-items:center;min-height:44px;margin-inline-end:12px;color:inherit;font:inherit}
+.jan-result button{cursor:pointer;border:1px solid currentColor;border-radius:10px;padding:0 12px;background:transparent}
 .search-results-jump[hidden]{display:none}
 .search-results-jump:focus-visible{outline:2px solid var(--blue-deep);outline-offset:3px}
 @media(max-width:640px){.search-results-jump{width:100%}}
@@ -1748,7 +1755,7 @@ html.season-autumn .autumn-sky{display:none}
     <div class="search-row">
     <div class="search-box">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input id="q" type="search" placeholder="薬品名・成分名・メーカー名・YJコードで検索" aria-label="薬品名・成分名・メーカー名・YJコードで検索" autocomplete="off">
+      <input id="q" type="search" placeholder="医薬品名・バーコード（13桁JAN）" aria-label="医薬品名・成分名・メーカー名・YJコード・バーコードで検索。JANは13桁" autocomplete="off">
       <button type="button" class="search-clear" id="searchClear" aria-label="検索語をクリア" hidden><span aria-hidden="true">×</span></button>
     </div>
 
@@ -1759,6 +1766,7 @@ html.season-autumn .autumn-sky{display:none}
         <strong class="price-list-title">12月4日薬価収載｜新規ジェネリック93品目</strong></span>
       <span class="price-list-arrow" aria-hidden="true">→</span>
     </a>
+    <div id="janResult" class="jan-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <div class="data-update-notice" id="dataUpdateNotice" role="status" aria-live="polite" hidden>
       <span>公開データに変更が見つかりました。</span>
       <button type="button" id="dataUpdateReload">検索条件を保って再読み込み</button>
@@ -2815,6 +2823,7 @@ html.season-autumn .autumn-sky{display:none}
     <h3 id="mTitle">品目詳細</h3>
     <p class="modal-maker" id="mMaker"></p>
     <div id="mOfficialPackages"></div>
+    <div id="mPackageJan"></div>
     <div id="mWinterOverview" class="snowlight-only"></div>
     <nav class="detail-shortcuts" id="mDetailShortcuts" aria-label="品目詳細内の移動" hidden>
       <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
@@ -3305,7 +3314,6 @@ let searchJumpPending = false;
 let trendingSearchExpanded = false;
 let trendingSearchWasActive = false;
 // Keep visual, keyboard and reading order together when the seasonal layout changes.
-const searchInputHint = $q.placeholder;
 let winterHome = null;
 function syncSeasonalSearchHome(){
   const winter = document.documentElement.classList.contains("season-winter");
@@ -3317,7 +3325,6 @@ function syncSeasonalSearchHome(){
   }else{
     document.getElementById("trendingList").after(more);
   }
-  $q.placeholder = winter ? "薬品名・成分名・メーカー名・YJコード" : searchInputHint;
 }
 syncSeasonalSearchHome();
 new MutationObserver(syncSeasonalSearchHome).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
@@ -3429,12 +3436,118 @@ window.addEventListener("keydown", e=>{
     cancelPendingPageAnchorRestore();
   }
 });
+// JAN identifies a sales package. The existing item and watch keys remain YJ codes.
+const janResult = document.getElementById("janResult");
+let janRun = null;
+let janManifest = null;
+let janShard = null;
+function itemJanHtml(d, detail=false){
+  if(!d.yj || !d.row) return "";
+  const field = key=>esc(d.row[CSV_HEAD.indexOf(key)] || "");
+  return `<dsn-package-jans data-yj="${esc(d.yj)}" data-name="${field("商品名")}" data-maker="${field("製造メーカー")}" data-seller="${field("販売メーカー")}" data-spec="${field("規格")}"${detail ? " data-detail" : ""}></dsn-package-jans>`;
+}
+function janQuery(raw){
+  const value = raw.trim().replace(/[０-９]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0));
+  if(!/^(?:[（(]01[)）]|[0-9]{13}|4987[0-9 -]{5})/.test(value)) return null;
+  if(!/^(?:45|49)[0-9]{11}$/.test(value)) return {value, valid:false};
+  const sum = [...value].reduce((total, ch, i)=>total+Number(ch)*(i%2 ? 3 : 1), 0);
+  return {value, valid:sum%10===0};
+}
+async function janJSON(filename){
+  const response = await fetch(new URL("barcode-index/"+filename, document.baseURI), {cache:"no-cache"});
+  if(!response.ok) throw Error("JAN index unavailable");
+  return response.json();
+}
+async function lookupJan(code){
+  if(!janManifest){
+    janManifest = janJSON("manifest.json").then(m=>{
+      if(m.schema!==1 || !m.shards || typeof m.shards!=="object" || Array.isArray(m.shards)) throw Error("JAN index format");
+      return m.shards;
+    }).catch(error=>{janManifest=null; throw error;});
+  }
+  const key = code.slice(-3,-1), shards = await janManifest;
+  if(!Object.hasOwn(shards,key)) return null;
+  const filename = shards[key];
+  if(typeof filename!=="string" || !/^[0-9]{2}-[a-f0-9]{64}\.json$/.test(filename) || !filename.startsWith(key+"-")) throw Error("JAN shard format");
+  if(janShard?.filename!==filename) janShard = {filename, data:janJSON(filename)};
+  const shard = janShard;
+  try{
+    const entries = await shard.data;
+    if(!entries || typeof entries!=="object" || Array.isArray(entries)) throw Error("JAN shard format");
+    return Object.hasOwn(entries,code) ? entries[code] : null;
+  }catch(error){
+    if(janShard===shard) janShard=null;
+    throw error;
+  }
+}
+function clearJanResult(){
+  if(!janRun) return;
+  janRun = null;
+  janResult.hidden = true;
+  document.getElementById("demo").classList.remove("jan-search");
+}
+function showJan(query){
+  document.getElementById("demo").classList.add("jan-search");
+  janResult.hidden = false;
+  if(janRun?.value===query.value && janRun.items===ITEMS) return;
+  const run = {value:query.value, items:ITEMS};
+  janRun = run;
+  if(!query.valid){
+    janResult.textContent = "包装を特定できません。13桁のJANを確認してください。";
+    return;
+  }
+  janResult.textContent = "包装を確認しています…";
+  lookupJan(query.value).then(record=>{
+    if(janRun!==run) return;
+    const item = record && findByKey(record.yj);
+    const normal = s=>String(s || "").normalize("NFKC").trim();
+    const field = key=>normal(item?.row?.[CSV_HEAD.indexOf(key)]);
+    if(!item || !record.package || field("商品名")!==record.name || field("規格")!==record.spec
+      || field("製造メーカー")!==record.maker || field("販売メーカー")!==record.seller){
+      janResult.textContent = "包装を特定できません。掲載済みのJANのみ検索できます。";
+      return;
+    }
+    const url = new URL(record.source);
+    if(url.protocol!=="https:" || !record.checked || !record.version) throw Error("JAN source format");
+    janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
+      + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 販売 "+esc(record.seller) : "")+'</p>'
+      + '<p>JAN <dsn-copy-jan data-jan="'+esc(query.value)+'" data-pack="'+esc(record.package)+'">'+esc(query.value)+'</dsn-copy-jan></p><p><a href="'+esc(url.href)+'" target="_blank" rel="noopener">包装コードの出典</a>'
+      +'<small class="jan-source-date">資料　'+esc(record.version)+'<br>確認日　'+esc(record.checked)+'</small></p>'
+      + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>';
+  }).catch(()=>{
+    if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
+  });
+}
+janResult.addEventListener("click", e=>{
+  if(e.target.closest("[data-retry]")){
+    janManifest=null;
+    janShard=null;
+    janRun=null;
+    render();
+    return;
+  }
+  const button = e.target.closest("[data-item]");
+  if(button) openDetail(findByKey(button.dataset.item));
+});
 // #faq等を直リンクで開いた初期描画や、そこにいる間のデータ再読込ではアンカーを守る。
 // 入力・絞り込みの明示操作は呼び出し側から true を渡して検索URLへ切り替える。
 function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   if(shouldSyncHash) cancelPendingPageAnchorRestore();
   syncSearchPriority();
   renderedSearchState = null;
+  const jan = janQuery($q.value);
+  if(jan && DATA_STATE==="ready"){
+    SHOWN = []; LAST_HITS = [];
+    syncSearchResultJump();
+    $loadMore.hidden = $csvBtn.hidden = $searchShareBtn.hidden = true;
+    $list.replaceChildren();
+    $meta.textContent = "";
+    $meta.removeAttribute("aria-busy"); $list.removeAttribute("aria-busy");
+    showJan(jan);
+    if(shouldSyncHash) syncHashSoon();
+    return;
+  }
+  clearJanResult();
   if(DATA_STATE !== "ready"){
     SHOWN = [];
     LAST_HITS = [];
@@ -3643,6 +3756,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</div>
       ${d.d ? `<p class="drug-date drug-row-date">公表行更新 <span class="num">${esc(d.d)}${ago}</span></p>` : ""}
       ${packageInfo}
+      ${itemJanHtml(d)}
       <div class="drug-card-actions">
         <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細を開く <span aria-hidden="true">›</span></a>
         ${comparisonLink}
@@ -3768,6 +3882,7 @@ let lastTrackedSearchKey = "";
 let pendingTrackedSearchKey = "";
 let renderedSearchState = null;
 function showPendingSearchState(){
+  clearJanResult();
   searchJumpPending = true;
   // 380msの入力待ち中に、前の検索語の品目を新しい検索結果のように見せない。
   SHOWN = [];
@@ -3816,7 +3931,7 @@ $q.addEventListener("input", ()=>{
     // 入力待ちの間にFAQ等へ移動した場合、結果は更新してもそのアンカーをURLから消さない。
     renderSupplementalSearchResults(scheduledAtPageAnchorGeneration === pageAnchorGeneration);
     trackCurrentSearch();
-  }, 380);
+  }, janQuery($q.value)?.valid && !searchJumpComposing ? 0 : 380);
 });
 document.querySelectorAll("[data-focus-search]").forEach(link=>{
   link.addEventListener("click", ()=>{
@@ -6201,6 +6316,7 @@ function openDetail(d, opts={}){
   renderDetailExactTopics(d);
   syncModalFavorite(d);
   const pairs = detailPairs(d);
+  document.getElementById("mPackageJan").innerHTML = itemJanHtml(d, true);
   document.getElementById("mOfficialPackages").innerHTML = officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
@@ -6617,6 +6733,7 @@ function sparkAt(el){
   setTimeout(()=>burst.remove(), 700);
 }
 $list.addEventListener("click", e=>{
+  if(e.target.closest("dsn-package-jans")) return;
   const detailLink = e.target.closest(".drug-detail-link");
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
