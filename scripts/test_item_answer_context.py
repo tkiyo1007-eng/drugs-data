@@ -35,6 +35,36 @@ class ItemAnswerContextTests(unittest.TestCase):
         self.assertIn('原材料調達上の問題', result)
         self.assertIn('販売中止を示す区分ではありません', result)
 
+    def test_normal_faq_distinguishes_published_status_from_package_availability(self):
+        row = dict(self.row(), 商品名="テスト散１％", 供給状況="①通常出荷")
+        notice = self.notice()
+        notice["targets"][0].update(scope="package", packages=["瓶500g"])
+        for volume in ["D．薬価削除予定", "A．出荷量通常", "Aプラス．出荷量増加"]:
+            with self.subTest(volume=volume):
+                row["出荷量状況"] = volume
+                result = page_html(row, row["YJコード"], "ok", "2026-12-06", [], set(),
+                                   manufacturer_notices=[notice])
+                faq = result.split('aria-labelledby="quickAnswerTitle">', 1)[1].split("</section>", 1)[0]
+                self.assertIn("厚労省の公表上の出荷区分は？", faq)
+                self.assertIn("①通常出荷", faq)
+                self.assertIn("個別包装の実在庫や卸での受注可否を示すものではありません", faq)
+                self.assertIn(volume, faq)
+                self.assertIn('href="#manufacturerNoticesTitle"', faq)
+                self.assertIn('id="manufacturerNoticesTitle"', result)
+                self.assertIn("2026-06-01", faq)
+                self.assertNotIn("十分な在庫量", faq)
+
+    def test_normal_faq_without_a_matching_manufacturer_notice_omits_the_link(self):
+        row = dict(self.row(), 供給状況="①通常出荷")
+        notice = self.notice()
+        notice["targets"][0]["product_name"] = "別の散剤"
+        result = page_html(row, row["YJコード"], "ok", "2026-12-06", [], set(),
+                           manufacturer_notices=[notice])
+        faq = result.split('aria-labelledby="quickAnswerTitle">', 1)[1].split("</section>", 1)[0]
+        self.assertIn("①通常出荷", faq)
+        self.assertIn("個別包装の実在庫", faq)
+        self.assertNotIn("manufacturerNoticesTitle", faq)
+
     def test_manufacturer_reason_requires_identity_and_product_scope(self):
         notice = self.notice()
         self.assertIn('諸般の事情', supply_answer_html(self.row(), "stopped", [notice]))

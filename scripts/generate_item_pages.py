@@ -821,7 +821,7 @@ def official_status_meaning(row: dict, status: str) -> str:
     """厚労省が公開している出荷対応区分の意味を、推測せず短く示す。"""
     raw = str(row.get("供給状況") or "")
     if status == "ok":
-        return "全ての受注に対応でき、十分な在庫量が確保できている区分です。"
+        return "この公表区分は、個別包装の実在庫や卸での受注可否を示すものではありません。"
     if status == "limited":
         if "自社の事情" in raw:
             return "自社の事情により、全ての受注に対応できない区分です。"
@@ -833,7 +833,8 @@ def official_status_meaning(row: dict, status: str) -> str:
     return "販売中止として収録されている品目です。"
 
 
-def quick_answers_html(row: dict, status: str, display_name: str) -> str:
+def quick_answers_html(row: dict, status: str, display_name: str, *,
+                       has_manufacturer_notices: bool = False) -> str:
     """検索者の「なぜ・解除見込み」に、公表値だけで答える要点欄。"""
     raw_status = str(row.get("供給状況") or STATUSES[status]["label"]).strip()
     reason = str(row.get("理由") or "").strip() or "記載なし"
@@ -851,13 +852,16 @@ def quick_answers_html(row: dict, status: str, display_name: str) -> str:
     elif status == "ended":
         question = f"{display_name}の販売中止・供給状況は？"
     else:
-        question = f"{display_name}は現在、通常出荷？"
+        question = "厚労省の公表上の出荷区分は？"
     reason_part = (f'、理由欄は「<strong>{esc(reason)}</strong>」'
                    if status != "ok" else "")
+    followup = "公表されていない個別事情は推測していません。"
+    if status == "ok" and has_manufacturer_notices:
+        followup = '包装・販売経路ごとの情報は、<a href="#manufacturerNoticesTitle">メーカー案内（原文リンク・日付）</a>をご確認ください。'
     return f'''<section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
       <dl>
-        <div><dt>{esc(question)}</dt><dd>厚生労働省公表データの出荷対応は「<strong>{esc(raw_status)}</strong>」{reason_part}です。{esc(official_status_meaning(row, status))}公表されていない個別事情は推測していません。</dd></div>
+        <div><dt>{esc(question)}</dt><dd>厚生労働省公表データの出荷対応は「<strong>{esc(raw_status)}</strong>」{reason_part}です。{esc(official_status_meaning(row, status))}{followup}</dd></div>
         <div><dt>解除・解消見込みの公表区分は？</dt><dd>公表欄の記載は「<strong>{esc(release)}</strong>」です。この欄は見込みの有無を示す区分です。具体的な時期は厚生労働省の公式システムとメーカー案内の原文もご確認ください。</dd></div>
         <div><dt>公表上の出荷量は？</dt><dd>{shipment_summary}実際の在庫や受注可否は卸・メーカーにもご確認ください。</dd></div>
         <div><dt>この品目情報はいつ更新？</dt><dd>品目行で確認できる最新日は「<strong>{esc(updated)}</strong>」です。サイト全体の基準日は、このページ上部で別に表示します。</dd></div>
@@ -3115,7 +3119,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         "dateModified": item_page_lastmod(row, lifecycle_match, discrepancy_match, manufacturer_notices, manufacturer_bulletins, related_topics),
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
-    quick_answers = quick_answers_html(row, status, display_name)
+    quick_answers = quick_answers_html(row, status, display_name,
+                                       has_manufacturer_notices=bool(manufacturer_box))
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins)
