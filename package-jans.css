@@ -1,0 +1,18 @@
+dsn-package-jans:empty { display: none; }
+dsn-package-jans:not(:empty) {
+  display: grid; gap: .35rem; margin: .8rem 0; padding: .75rem 0;
+  border-block: 1px solid var(--line, #aabac580); font-size: .94rem;
+}
+dsn-package-jans > small { overflow-wrap: anywhere; }
+.package-jan-line, .package-jan-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem;
+}
+.package-jan-line { display: grid; grid-template-columns: 1fr; gap: 0; }
+.package-jan-line + .package-jan-line { border-top: 1px solid var(--line, #aabac580); padding-top: .35rem; }
+.package-jan-controls small { font-size: .8em; }
+.package-jan-controls code { font: 600 1em/1.4 ui-monospace, monospace; user-select: all; }
+.package-jan-controls button, dsn-package-jans button {
+  min-height: 44px; padding: .3em .85em; background: transparent; color: inherit;
+  border: 1px solid currentColor; border-radius: .55rem; font: inherit; cursor: pointer;
+}
+.package-jan-controls small:empty { display: none; }
