@@ -94,7 +94,8 @@
           (k === 'seller' || record[k]) && record[k] === (fields[k] || '').normalize('NFKC').trim())) return;
         const boxes = record.boxes;
         if (!Array.isArray(boxes) || !boxes.length || !boxes.every(b =>
-          validJan(b.jan) && b.package && b.checked && b.version && /^https:\/\//.test(b.source))) return;
+          validJan(b.jan) && b.package && b.checked && b.version &&
+          (/^https:\/\//.test(b.source) || (b.source === '' && b.version.startsWith('医薬品商品マスター（'))))) return;
         const heading = element('strong', '販売包装のJAN');
         const content = document.createDocumentFragment();
         content.append(heading);
@@ -107,8 +108,8 @@
         const sources = new Map(boxes.map(box => [JSON.stringify([box.source, box.version, box.checked]), box]));
         for (const source of sources.values()) {
           const note = element('small');
-          const label = element('a', source.version);
-          label.href = source.source;
+          const label = element(source.source ? 'a' : 'span', source.version);
+          if (source.source) label.href = source.source;
           note.append('出典　', label, '　確認 ' + source.checked);
           content.append(note);
         }

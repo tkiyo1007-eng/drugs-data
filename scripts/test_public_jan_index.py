@@ -31,11 +31,12 @@ class PublicJanIndexTests(unittest.TestCase):
                 self.assertNotIn(jan, forward)
                 self.assertEqual(set(record), {"yj", "name", "maker", "seller", "spec",
                                                "package", "source", "version", "checked"})
-                source = urlsplit(record["source"])
-                self.assertEqual(source.scheme, "https")
-                self.assertTrue(source.netloc)
-                for marker in ("医薬品商品マスター", "MEDIS", "local:product-master"):
-                    self.assertNotIn(marker, json.dumps(record, ensure_ascii=False))
+                if record["source"] == "":
+                    self.assertRegex(record["version"], r"^医薬品商品マスター（[^）]+）$")
+                else:
+                    source = urlsplit(record["source"])
+                    self.assertEqual(source.scheme, "https")
+                    self.assertTrue(source.netloc)
                 forward[jan] = record
 
         for bucket, filename in manifest["items"].items():
@@ -53,6 +54,8 @@ class PublicJanIndexTests(unittest.TestCase):
         self.assertEqual(filenames, {p.name for p in directory.iterdir()})
         self.assertEqual(forward["4987058682036"]["package"], "PTP100錠")
         self.assertEqual(forward["4987058682036"]["yj"], "1172014F1027")
+        self.assertEqual(forward["4987199324673"]["yj"], "2492423A1025")
+        self.assertEqual(forward["4987199324673"]["package"], "10mL×1バイアル")
 
 
 if __name__ == "__main__":
