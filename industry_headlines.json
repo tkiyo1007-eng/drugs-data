@@ -3,43 +3,67 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-07T06:48:58+09:00",
-  "last_success_at": "2026-12-07T06:48:58+09:00",
+  "checked_at": "2026-12-08T12:34:56+09:00",
+  "last_success_at": "2026-12-08T12:34:56+09:00",
   "items": [
     {
-      "title": "【入院分科会】薬剤師賃金増率の分析を‐3.25％増も全職種最低",
-      "url": "https://www.yakuji.co.jp/entry142563.html",
-      "date": "2026-12-04",
+      "title": "【国民民主党】物価高対応し薬価上げを‐中間年改定の凍結申入れ",
+      "url": "https://www.yakuji.co.jp/entry142637.html",
+      "date": "2026-12-08",
       "tag": "業界ニュース"
     },
     {
-      "title": "【薬局機能検討会】OTC備蓄要件選択制に‐健康増進支援薬局を議論",
-      "url": "https://www.yakuji.co.jp/entry142561.html",
-      "date": "2026-12-04",
+      "title": "【アルフレッサHD】ミナリス日本法人を子会社化‐再生医療CDMO拡充",
+      "url": "https://www.yakuji.co.jp/entry142634.html",
+      "date": "2026-12-08",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省】受渡店舗の医薬品表示不可‐一般薬遠隔販売で対応案",
-      "url": "https://www.yakuji.co.jp/entry142559.html",
-      "date": "2026-12-04",
+      "title": "【PhRMA デイビス会長】市場成長へ「薬価改革を」‐年度ごとの成果目標提示",
+      "url": "https://www.yakuji.co.jp/entry142632.html",
+      "date": "2026-12-08",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省】後発品108品目を薬価収載‐DPP-4阻害剤が初登場",
-      "url": "https://www.yakuji.co.jp/entry142557.html",
-      "date": "2026-12-04",
+      "title": "【小野薬品】経口AD薬 第III相開始へ‐関係遺伝子の発現調節作用",
+      "url": "https://www.yakuji.co.jp/entry142631.html",
+      "date": "2026-12-08",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省臨時調査】病院の赤字、なお半数超‐薬局損益率は改定後悪化",
-      "url": "https://www.yakuji.co.jp/entry142556.html",
-      "date": "2026-12-04",
+      "title": "【薬局機能検討会】薬剤師確保へ需給推計活用‐従来の偏在指標から転換",
+      "url": "https://www.yakuji.co.jp/entry142636.html",
+      "date": "2026-12-07",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省 薬価調査速報値】乖離率4.4％と過去最小更新‐後発品など全分類で縮小",
-      "url": "https://www.yakuji.co.jp/entry142539.html",
-      "date": "2026-12-04",
+      "title": "【厚労省】リスク判明で自主管理‐ニトロソアミン類点検後",
+      "url": "https://www.yakuji.co.jp/entry142635.html",
+      "date": "2026-12-07",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【薬学教育協議会】病院薬剤部への就職率上昇‐6年制卒業生動向に変化",
+      "url": "https://www.yakuji.co.jp/entry142630.html",
+      "date": "2026-12-07",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【文科省薬学部調査】ストレート合格率は55.6％‐私立薬大、養成の質が課題",
+      "url": "https://www.yakuji.co.jp/entry142629.html",
+      "date": "2026-12-07",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【富士経済】外資企業の成長に勢い‐26年度国内販売売上高見込み",
+      "url": "https://www.yakuji.co.jp/entry142567.html",
+      "date": "2026-12-07",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【大正製薬／音響研】リポD開栓音に音響特性‐「気持ちの切り替え」想起",
+      "url": "https://www.yakuji.co.jp/entry142564.html",
+      "date": "2026-12-07",
       "tag": "業界ニュース"
     }
   ]
