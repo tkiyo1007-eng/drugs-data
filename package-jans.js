@@ -105,19 +105,6 @@
           line.append(element('span', box.package), copyRow(box.jan, box.package));
           content.append(line);
         }
-        const sources = new Set();
-        for (const box of boxes) {
-          if (!box.source) continue;
-          const title = box.version.includes('マスター') ? '包装資料' : box.version;
-          const key = JSON.stringify([box.source, title, box.checked]);
-          if (sources.has(key)) continue;
-          sources.add(key);
-          const note = element('small');
-          const label = element('a', title);
-          label.href = box.source;
-          note.append('出典　', label, '　確認 ' + box.checked);
-          content.append(note);
-        }
         this.replaceChildren(content);
       } catch {
         if (!this.isConnected || !this.hasAttribute('data-detail')) return;
