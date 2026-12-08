@@ -4024,7 +4024,8 @@ function invegaShipmentNoticeHtml(item){
   const month = months[normalizeYj(item.yj)];
   if(!month) return "";
   return `<div class="drug-packages"><strong>メーカー案内：出荷一時停止予定</strong>
-    <p>PTP100錠は2027年${month}頃にメーカー在庫がなくなる見込みです。在庫消尽後、特約店への出荷を一時停止します（2026年12月案内）。</p></div>`;
+    <p>後続の生産が遅れ、PTP100錠は2027年${month}頃にメーカー在庫がなくなる見込みです。在庫消尽後、特約店への出荷を一時停止します（2026年12月案内）。</p>
+    <p>メーカーは出荷再開までに約8か月を要する見込みとしています。再開日は未確定です。</p></div>`;
 }
 
 function invegaAlternativesHtml(expanded = false){
@@ -4047,7 +4048,8 @@ function invegaAlternativesHtml(expanded = false){
       const label = Array.from(byStatus, ([status, amounts])=>amounts.join("・") + "mg" + (status ? "（" + status + "）" : "")).join(" ／ ");
       return `<li><b>${esc(name)}</b>（${esc(maker)}）<br>${esc(label)}</li>`;
     }).join("")}</ul>
-    <p>リスペリドンはインヴェガの成分パリペリドンとは別成分です。切替の可否や用量は処方医が判断します。</p>
+    <p><b>切替時の注意</b>　薬によって効き方や副作用が異なります。切替の可否や用量は処方医が判断します。服用中の方は、自己判断で中止・変更せず、薬がなくなる前に処方医や薬剤師にご相談ください。</p>
+    <p>ブロナンセリン、ペロスピロン、ルラシドン（ラツーダ）も統合失調症に使われる別成分です。今回メーカーが参考代替品として案内したのは、上に掲載したリスペリドン製剤です。</p>
   </details>`;
 }
 
