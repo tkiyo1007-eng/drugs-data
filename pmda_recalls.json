@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-08",
+      "last_success_date": "2026-12-09",
       "items": [
         {
           "id": "1-2514",
@@ -67,20 +67,12 @@
           "maker": "日本赤十字社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2507",
           "ended": false
-        },
-        {
-          "id": "1-2506",
-          "date": "2026-11-09",
-          "title": "照射赤血球液‐ＬＲ「日赤」",
-          "maker": "日本赤十字社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2506",
-          "ended": false
         }
       ]
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-08",
+      "last_success_date": "2026-12-09",
       "items": [
         {
           "id": "2-13061",
@@ -121,20 +113,12 @@
           "maker": "ロート製薬株式会社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13035",
           "ended": false
-        },
-        {
-          "id": "2-13031",
-          "date": "2026-11-09",
-          "title": "(1)ロキソプロフェンNａテープ50mg「三笠」 / (2)ロキソプロフェンNａテープ100mg「三笠」",
-          "maker": "三笠製薬株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13031",
-          "ended": false
         }
       ]
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-08",
+      "last_success_date": "2026-12-09",
       "items": []
     }
   }
