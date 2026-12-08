@@ -7146,8 +7146,8 @@ function renderTrending(){
       const summary = invega ? "規格別の供給停止予定" : rows.length ? `規格別の原因・代替案（${rows.length}品目）` : "規格別の原因・代替案";
       const supplyNote = invega ? `<div class="trending-names-note">
         <p>ヤンセンファーマのインヴェガ錠は、各規格のPTP100錠が順次供給停止予定です。</p>
-        <p>3mgは2027年1月1日、9mgは2月1日、6mgは3月1日の予定。告知日は2026年12月7日です。理由・再開時期は未確認です。<br><a href="https://drugshortage.jp/updatehistory.php?date=2026-12-08">出典：DSJP 12月8日更新情報</a></p>
-        <p>処方医が切替を検討する際の参考薬：リスペリドン（別成分）。メーカーによる代替薬の指定は未確認です。<br><a href="https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1179053G1023_1?user=1">出典：PMDA インヴェガ錠の電子添文</a></p>
+        <p>3mgは2027年1月1日、9mgは2月1日、6mgは3月1日の予定。告知日は2026年12月7日です。理由・再開時期は未確認です。</p>
+        <p>処方医が切替を検討する際の参考薬：リスペリドン（別成分）。メーカーによる代替薬の指定は未確認です。</p>
       </div>` : "";
       const rowIntro = invega ? "各規格の現在の厚労省公表区分は品目詳細をご確認ください。" : "規格・メーカーを選ぶと品目別の供給理由と、確認できたメーカー案内を見られます。";
       const content = rows.length ? `<p class="trending-names-note">${rowIntro}</p><ul>${rows.map(item=>
