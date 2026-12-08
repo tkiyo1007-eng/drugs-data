@@ -1,5 +1,35 @@
 [
  {
+  "date": "2026/12/08",
+  "title": "外国製造業者認定・登録番号を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/foreign-mfr/0003.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/07",
+  "title": "使用上の注意の改訂指示通知（医薬品）2026年12月7日付（厚生労働省より発出）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-of-precautions/0375.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/07",
+  "title": "「医薬品に関する評価中のリスク等の情報について」を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/risk-communications/0001.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/07",
+  "title": "プログラム医療機器のページを更新（対面助言調整可能時期の更新）しました。",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/devices/0048.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/07",
+  "title": "2026年度 新再生医療等製品の承認品目一覧（2026年11月16日承認分まで）を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/ctp/0018.html",
+  "tag": "承認審査"
+ },
+ {
   "date": "2026/12/04",
   "title": "医薬品の最適使用推進ガイドラインを掲載しました",
   "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0028.html",
@@ -28,35 +58,5 @@
   "title": "「製薬企業からの適正使用等に関するお知らせ」に「柴苓湯による間質性肺炎の早期発見・重症化予防について」を掲載しました",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/properly-use-alert/0004.html",
   "tag": "安全対策"
- },
- {
-  "date": "2026/12/01",
-  "title": "1月簡易相談予定表を掲載しました【医薬品等】",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0005.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/11/30",
-  "title": "添付文書改訂相談に基づく添付文書改訂（医薬品）を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-based-on-the-consultation/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/11/30",
-  "title": "人道的見地から実施される治験の情報（医薬品、機器・再生）を更新しました",
-  "url": "https://www.pmda.go.jp/review-services/trials/0016.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/11/30",
-  "title": "申請電子データシステム機能追加／改修の概要を更新しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/p-drugs/0030.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/11/27",
-  "title": "GMPラウンドテーブル会議（地方開催：福島）の開催報告を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/gmp-qms-gctp/gmp/0023.html",
-  "tag": "承認審査"
  }
 ]
