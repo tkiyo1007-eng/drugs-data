@@ -105,12 +105,17 @@
           line.append(element('span', box.package), copyRow(box.jan, box.package));
           content.append(line);
         }
-        const sources = new Map(boxes.map(box => [JSON.stringify([box.source, box.version, box.checked]), box]));
-        for (const source of sources.values()) {
+        const sources = new Set();
+        for (const box of boxes) {
+          if (!box.source) continue;
+          const title = box.version.includes('マスター') ? '包装資料' : box.version;
+          const key = JSON.stringify([box.source, title, box.checked]);
+          if (sources.has(key)) continue;
+          sources.add(key);
           const note = element('small');
-          const label = element(source.source ? 'a' : 'span', source.version);
-          if (source.source) label.href = source.source;
-          note.append('出典　', label, '　確認 ' + source.checked);
+          const label = element('a', title);
+          label.href = box.source;
+          note.append('出典　', label, '　確認 ' + box.checked);
           content.append(note);
         }
         this.replaceChildren(content);

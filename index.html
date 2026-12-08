@@ -3508,11 +3508,12 @@ function showJan(query){
     const url = record.source === "" ? null : new URL(record.source);
     if((url ? url.protocol!=="https:" : !record.version?.startsWith("医薬品商品マスター（"))
       || !record.checked || !record.version) throw Error("JAN source format");
-    const sourceLink = url ? '<a href="'+esc(url.href)+'" target="_blank" rel="noopener">包装コードの出典</a>' : '';
+    const sourceNote = url ? '<p><a href="'+esc(url.href)+'" target="_blank" rel="noopener">包装コードの出典</a>'
+      +'<small class="jan-source-date">資料　'+esc(record.version.includes("マスター") ? "包装資料" : record.version)
+      +'<br>確認日　'+esc(record.checked)+'</small></p>' : '';
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 販売 "+esc(record.seller) : "")+'</p>'
-      + '<p>JAN <dsn-copy-jan data-jan="'+esc(query.value)+'" data-pack="'+esc(record.package)+'">'+esc(query.value)+'</dsn-copy-jan></p><p>'+sourceLink
-      +'<small class="jan-source-date">資料　'+esc(record.version)+'<br>確認日　'+esc(record.checked)+'</small></p>'
+      + '<p>JAN <dsn-copy-jan data-jan="'+esc(query.value)+'" data-pack="'+esc(record.package)+'">'+esc(query.value)+'</dsn-copy-jan></p>'+sourceNote
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>';
   }).catch(()=>{
     if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
