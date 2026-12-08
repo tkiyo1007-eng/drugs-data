@@ -4027,6 +4027,30 @@ function invegaShipmentNoticeHtml(item){
     <p>PTP100錠は2027年${month}頃にメーカー在庫がなくなる見込みです。在庫消尽後、特約店への出荷を一時停止します（2026年12月案内）。</p></div>`;
 }
 
+function invegaAlternativesHtml(expanded = false){
+  const groups = [
+    ["リスパダール錠", "ヤンセンファーマ", [["1","1179038F1023"], ["2","1179038F2020"], ["3","1179038F3026"]]],
+    ["リスパダールOD錠", "ヤンセンファーマ", [["0.5","1179038F7021"], ["1","1179038F5029"], ["2","1179038F6025"]]],
+    ["リスペリドン錠「アメル」", "共和薬品工業", [["0.5","1179038F4057"], ["1","1179038F1074"], ["2","1179038F2070"], ["3","1179038F3034"]]],
+    ["リスペリドンOD錠「アメル」", "共和薬品工業", [["0.5","1179038F7064"], ["1","1179038F5045"], ["2","1179038F6041"], ["3","1179038F8052"]]],
+  ];
+  const hasStatus = LIVE && !!SOURCE_DATE;
+  return `<details class="drug-packages invega-alternatives"${expanded ? " open" : ""}><summary>メーカー案内の参考代替品（リスペリドン）</summary>
+    ${hasStatus ? `<small>厚労省の品目別供給区分　${esc(SOURCE_DATE)}基準</small>` : "<small>供給区分は未確認です。</small>"}
+    <ul>${groups.map(([name, maker, strengths])=>{
+      const byStatus = new Map();
+      for(const [strength, key] of strengths){
+        const status = hasStatus ? STATUS[findByKey(key)?.s]?.label || "未確認" : "";
+        if(!byStatus.has(status)) byStatus.set(status, []);
+        byStatus.get(status).push(strength);
+      }
+      const label = Array.from(byStatus, ([status, amounts])=>amounts.join("・") + "mg" + (status ? "（" + status + "）" : "")).join(" ／ ");
+      return `<li><b>${esc(name)}</b>（${esc(maker)}）<br>${esc(label)}</li>`;
+    }).join("")}</ul>
+    <p>リスペリドンはインヴェガの成分パリペリドンとは別成分です。切替の可否や用量は処方医が判断します。</p>
+  </details>`;
+}
+
 function officialPackageSupplyHtml(item, detail = false){
   if(item.yj !== "2478003F1031" || item.s !== "ok" || !LIVE || !SOURCE_DATE
       || OFFICIAL_PACKAGE_SOURCE?.date !== SOURCE_DATE) return "";
@@ -6324,7 +6348,9 @@ function openDetail(d, opts={}){
   syncModalFavorite(d);
   const pairs = detailPairs(d);
   document.getElementById("mPackageJan").innerHTML = itemJanHtml(d, true);
-  document.getElementById("mOfficialPackages").innerHTML = invegaShipmentNoticeHtml(d) + officialPackageSupplyHtml(d, true)
+  const invegaNotice = invegaShipmentNoticeHtml(d);
+  const officialPackages = document.getElementById("mOfficialPackages");
+  officialPackages.innerHTML = invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview){
@@ -7132,6 +7158,7 @@ function renderTrending(){
     }
   }
   const list = document.getElementById("trendingList");
+  const alternativesOpen = !!list.querySelector(".invega-alternatives[open]");
   const open = new Set(Array.from(list.querySelectorAll(".trending-names[open]"),node=>
     node.closest("[data-trending-slug]").dataset.trendingSlug));
   const capture = element=>{
@@ -7154,7 +7181,7 @@ function renderTrending(){
       const supplyNote = invega ? `<div class="trending-names-note">
         <p>2026年12月のメーカー案内では、後続の生産に遅れが生じ、在庫がなくなり次第、特約店への出荷を一時停止する予定です。</p>
         <p>PTP100錠のメーカー在庫がなくなる見込みは、3mg・6mgが2027年1月頃、9mgが3月頃です。出荷再開には約8か月を要する見込みで、再開日は未確定です。</p>
-        <p>メーカーが挙げた参考代替品はリスパダールとリスペリドン「アメル」の錠・OD錠です。切替は処方医が判断します。</p>
+        ${invegaAlternativesHtml(alternativesOpen)}
       </div>` : "";
       const rowIntro = invega ? "各規格の現在の厚労省公表区分は品目詳細をご確認ください。" : "規格・メーカーを選ぶと品目別の供給理由と、確認できたメーカー案内を見られます。";
       const content = rows.length ? `<p class="trending-names-note">${rowIntro}</p><ul>${rows.map(item=>
@@ -8017,8 +8044,10 @@ function refreshDataFreshness(){
   if(!Object.values(SUPPLEMENTAL_STATE).includes("loading")) updateSupplementalStatus();
 }
 function setSourceDate(date){
+  const previous = SOURCE_DATE;
   SOURCE_DATE = validSourceDate(date, DATASET_DATE) ? date : "";
   renderSourceFreshness();
+  if(LIVE && SOURCE_DATE !== previous) renderTrending();
   if(currentDetailKey && document.getElementById("mBack")?.classList?.contains("open")){
     const current = findByKey(currentDetailKey);
     if(current) refreshOpenDetail(current);
