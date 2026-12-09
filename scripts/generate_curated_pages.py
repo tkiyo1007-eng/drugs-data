@@ -75,6 +75,16 @@ PRODUCT_INDEX_SUMMARIES = {
     "hilnamin": "散・細粒・錠剤の規格別",
     "gentacin-ointment": "供給状況と公表理由",
 }
+INVEGA_PACKAGES = {
+    "1179053G1023": ("3mg", "2027年1月頃"),
+    "1179053G2020": ("6mg", "2027年1月頃"),
+    "1179053G3026": ("9mg", "2027年3月頃"),
+}
+INVEGA_NOTICE_URL = (
+    "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/"
+    "Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1"
+)
+INVEGA_NOTICE_LISTING = "https://child-adolesc.jp/notice/2026-12-07/"
 HILNAMIN_PRODUCT = {"slug": "hilnamin", "label": "ヒルナミン", "query": "ヒルナミン"}
 SUPPLY_COMPARISONS = {
     "juvela-ointment": ("包装別の供給情報", "280gのチューブ包装と500gボトルのメーカー案内"),
@@ -1296,6 +1306,66 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 {analytics_footer()}</body></html>"""
 
 
+def invega_page(rows, generated_keys, source_date, mhlw_source):
+    title = "インヴェガ錠の供給状況｜3mg・6mg・9mgの出荷停止予定と再開見通し｜医薬品供給ナビ"
+    description = ("インヴェガ錠（パリペリドン）3mg・6mg・9mgの流通情報。"
+                   "厚労省の品目別供給区分、PTP100錠の在庫消尽見込み、出荷一時停止の理由と再開の見通しを確認できます。")
+    canonical = SITE_ROOT + "products/invega.html"
+    structured = [
+        {"@type": "WebPage", "url": canonical, "name": title, "description": description},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "医薬品供給ナビ", "item": SITE_ROOT},
+            {"@type": "ListItem", "position": 2, "name": "注目製品", "item": SITE_ROOT + "products/index.html"},
+            {"@type": "ListItem", "position": 3, "name": "インヴェガ錠", "item": canonical}]},
+    ]
+    records = {item_key(row): row for row in rows if item_key(row) in INVEGA_PACKAGES}
+    table_rows = []
+    for key, (strength, timing) in INVEGA_PACKAGES.items():
+        row = records.get(key)
+        name = esc(strength)
+        status = "未確認"
+        date_html = ""
+        if row:
+            name = (f'<a href="{esc(row_link(row, generated_keys))}" data-dsn-event="related-item-open" '
+                    f'aria-label="インヴェガ錠{esc(strength)}の品目詳細">{name}</a>')
+            status = esc(row.get("供給状況")) or "未確認"
+            row_date = normalize_date(row.get("更新日"))
+            if row_date:
+                date_html = f'<small>公表行更新<br>{esc(row_date)}</small>'
+        table_rows.append(f'<tr><th scope="row">{name}</th><td>{status}{date_html}</td><td>{esc(timing)}</td></tr>')
+    workbook = item_workbook_url(source_date, mhlw_source)
+    mhlw_url = workbook or MHLW_SUPPLY_GUIDANCE_URL
+    mhlw_label = "厚労省の供給状況報告（Excel）" if workbook else "厚労省の供給状況報告"
+    return f"""<!DOCTYPE html><html lang="ja"><head>
+{common_head(title, description, canonical, "website", structured)}
+<style>{STYLE}
+.hero h1 span{{display:inline-block}}
+.supply-table{{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,2.5vw,16px);line-height:1.5}}
+.supply-table caption{{text-align:left;font-size:18px;font-weight:700;margin:16px 0 8px}}
+.supply-table th,.supply-table td{{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}}
+.supply-table thead th{{color:var(--sub);background:#f1f6fc;font-size:13px}}.supply-table small{{display:block;color:var(--sub);font-size:12px}}
+.supply-table a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
+</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
+<nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
+<main><header class="hero"><h1>インヴェガ錠の<span>供給状況</span></h1>
+<p>インヴェガ錠（パリペリドン）は、3規格ともメーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です（ヤンセンファーマ、2026年12月の案内）。</p>
+<table class="supply-table"><caption>規格別の流通情報（PTP100錠）</caption>
+<thead><tr><th scope="col">規格</th><th scope="col">厚労省の<br>品目別供給区分</th><th scope="col">メーカー在庫の<br>消尽見込み</th></tr></thead>
+<tbody>{"".join(table_rows)}</tbody></table>
+<p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
+</header><section class="intent"><h2>出荷一時停止の理由と再開の見通し</h2>
+<p>メーカーは、後続の生産に遅れが生じたためと説明しています。出荷再開までは約8か月を要する見込みで、具体的な再開時期は日程が確定次第、改めて案内されます。</p>
+<p class="source"><a href="{esc(INVEGA_NOTICE_URL)}" data-dsn-event="official-source-open">ヤンセンファーマの出荷一時停止案内（2026年12月・PDF）</a><br>
+<a href="{INVEGA_NOTICE_LISTING}" data-dsn-event="official-source-open">日本児童青年精神医学会の周知記事（12月7日掲載）</a></p>
+</section><section class="intent"><h2>メーカーが挙げた参考代替品</h2>
+<p>案内にはリスペリドン製剤が掲載されています。切り替えの可否や用量は処方医が判断します。</p>
+<ul><li>リスパダール錠（1・2・3mg）、リスパダールOD錠（0.5・1・2mg）</li>
+<li>リスペリドン錠「アメル」、リスペリドンOD錠「アメル」（各0.5・1・2・3mg）</li></ul>
+<p>服用中の方は自己判断で中止・変更せず、薬がなくなる前に処方医や薬剤師にご相談ください。</p>
+</section>{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+{analytics_footer()}</body></html>"""
+
+
 def list_page(kind: str, records: list[dict], updated_at: str, generated_keys: set[str] | None = None) -> str:
     topic = kind == "topics"
     heading = "話題のニュース" if topic else "最近お問い合わせの多い製品"
@@ -1309,6 +1379,7 @@ def list_page(kind: str, records: list[dict], updated_at: str, generated_keys: s
         slugs = {record["slug"] for record in records}
         listed_in_primary = set()
         for slug, label, detail in (
+            ("invega", "インヴェガ錠", "3mg・6mg・9mgの出荷停止予定と再開見通し"),
             ("movicol", "モビコール配合内用剤", "LD・HDの規格別"),
             ("juvela-ointment", "ユベラ軟膏", "包装別のメーカー案内"),
             ("teramuro", "テラムロ配合錠", "AP・BPと販売元別"),
@@ -1829,12 +1900,12 @@ def main() -> int:
     topics_doc = load_json(site / "industry_topics.json")
     products_doc = load_json(site / "featured_products.json")
     topics = topics_doc.get("topics") or []
-    products = list(products_doc.get("products") or [])
+    products = [p for p in products_doc.get("products") or [] if p["slug"] != "invega"]  # 専用比較ページを生成
     hilnamin_rows = [row for row in rows if norm(row.get("商品名")).startswith("ヒルナミン")]
     if hilnamin_rows and not any(p["slug"] == "hilnamin" for p in products):
         products.append(HILNAMIN_PRODUCT)
     groups = category_groups(rows)
-    if len(topics) + len(products) + len(STRENGTH_HUBS) + len(groups) + 2 > args.max_pages:
+    if len(topics) + len(products) + len(STRENGTH_HUBS) + len(groups) + 3 > args.max_pages:
         raise ValueError("生成対象が安全上限を超えています")
     ingredients = ingredient_groups(rows)
     if len(ingredients) > MAX_INGREDIENT_PAGES:
@@ -1906,6 +1977,12 @@ def main() -> int:
         product_dates[product["slug"]] = max(lastmod, curated_date, TEMPLATE_UPDATED_AT, PRODUCT_TEMPLATE_UPDATED_AT)
         if product["slug"] == "lulicon-cream":
             product_dates[product["slug"]] = max(product_dates[product["slug"]], "2026-09-11")
+    invega_rows = [row for row in rows if item_key(row) in INVEGA_PACKAGES]
+    if invega_rows or (product_dir / "invega.html").exists():
+        (product_dir / "invega.html").write_text(
+            invega_page(invega_rows, generated_keys, source_date, mhlw_source), encoding="utf-8")
+        product_dates["invega"] = max(source_date, "2026-12-09")
+        products.append({"slug": "invega", "label": "インヴェガ錠"})
     for slug in STRENGTH_HUBS:
         snapshot = ""
         package_keys = set()
