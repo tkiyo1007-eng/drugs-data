@@ -1540,26 +1540,50 @@ def manufacturer_notice_label(row: dict, notices=(), bulletins=None) -> str:
             else "確認済みメーカー案内")
 
 
-def invega_notice_lead(row, notices, bulletins):
-    for match in matching_manufacturer_notices(row, notices, bulletins):
-        notice = match["notice"]
-        if (notice.get("id") != "janssen-invega-temporary-stop-202612" or match["source_changed"]
-                or manufacturer_notice_needs_review(notice, bulletins)):
+def invega_notice_summary(row, notices, bulletins):
+    """Use the same verified PTP100 forecast in the page and its search snippet."""
+    notice_id = "janssen-invega-temporary-stop-202612"
+    if not any(notice.get("id") == notice_id for notice in notices):
+        return None
+    matches = [
+        match for match in matching_manufacturer_notices(row, notices, bulletins)
+        if match["notice"]["event_type"] in {"supply", "limited", "stopped", "resumed", "resumption_planned", "discontinued"}
+        and (match["target"]["scope"] == "product" or "PTP100錠" in notice_package_names(match["target"]))
+    ]
+    latest_date = max((match["notice"]["announced_at"] for match in matches), default="")
+    latest = [match for match in matches if latest_date.startswith(match["notice"]["announced_at"])]
+    # A later notice, or two notices whose month-only dates overlap, supersede this lead.
+    if len(latest) != 1:
+        return None
+    match = latest[0]
+    notice = match["notice"]
+    if notice["id"] != notice_id or match["source_changed"] or manufacturer_notice_needs_review(notice, bulletins):
+        return None
+    for package in match["target"]["packages"]:
+        if not isinstance(package, dict) or package.get("package") != "PTP100錠":
             continue
-        for package in match["target"]["packages"]:
-            if not isinstance(package, dict) or package.get("package") != "PTP100錠":
-                continue
-            for plan in package.get("supply", {}).get("plans", []):
-                if plan.get("event") == "stock_depletion" and plan.get("timing"):
-                    headline = "メーカー案内：在庫消尽次第、出荷一時停止"
-                    body = (f'<section class="stbox" aria-label="メーカーの出荷案内"><h2>{headline}</h2>'
-                            f'<p>PTP100錠のメーカー在庫消尽見込み　<strong>{esc(plan["timing"])}</strong></p>'
-                            '<p>2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。</p>'
-                            f'<p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
-                            'ヤンセンファーマの案内原文（2026年12月・PDF）</a>　'
-                            '<a href="../products/invega.html">3規格を比較</a></p></section>')
-                    return headline, body
-    return "", ""
+        plans = {plan["event"]: plan["timing"] for plan in package.get("supply", {}).get("plans", [])}
+        timing = plans.get("stock_depletion")
+        if not timing:
+            continue
+        name = unicodedata.normalize("NFKC", row["商品名"]).strip()
+        title = f"{name}の出荷停止予定｜PTP100錠は{timing}に在庫消尽見込み｜医薬品供給ナビ"
+        description = f"{name}のPTP100錠は、{timing}にメーカー在庫が尽きる見込みです。"
+        if notice.get("reason"):
+            description += f'{notice["maker"]}の案内では、{notice["reason"]}'
+        restart = plans.get("shipment_resumption")
+        if restart == "日程が確定次第案内（再開まで約8か月の見込み）":
+            description += "再開まで約8か月を見込んでおり、具体的な日程は未定です。"
+        elif restart:
+            description += f"出荷再開の見通しは{restart}です。"
+        body = ('<section class="stbox" aria-label="メーカーの出荷案内"><h2>メーカー案内：在庫消尽次第、出荷一時停止</h2>'
+                f'<p>PTP100錠のメーカー在庫消尽見込み　<strong>{esc(timing)}</strong></p>'
+                '<p>2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。</p>'
+                f'<p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                'ヤンセンファーマの案内原文（2026年12月・PDF）</a>　'
+                '<a href="../products/invega.html">3規格を比較</a></p></section>')
+        return title, description, body
+    return None
 
 
 def notice_package_names(target: dict) -> list:
@@ -2966,14 +2990,14 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             row, key, mhlw_package, excel_date, item_workbook_url(excel_date, mhlw_source))
         hint = package_hint
         desc = f"{search_name}。{package_hint}。品目全体は厚労省の「通常出荷」。厚労省原表の基準日：{excel_date}。"
-    invega_headline, maker_lead = invega_notice_lead(row, manufacturer_notices, manufacturer_bulletins)
-    if invega_headline:
-        priority = invega_headline
-        priority_description = "メーカー在庫がなくなり次第、特約店への出荷を一時停止するとの案内があります"
     title = page_title(name, st["label"], supplements, search_qualifier, hint, priority or (hint if package_headline else ""))
     if priority:
         desc = (f"{search_name}。{priority_description}。厚労省の公表区分は「{st['label']}」。"
                 "対象包装・出典と供給状況を確認できます。")
+    maker_lead = ""
+    invega = invega_notice_summary(row, manufacturer_notices, manufacturer_bulletins)
+    if invega:
+        title, desc, maker_lead = invega
     url = f"{SITE_ROOT}items/{key}.html"
     # 商品名は同名品目があるため、LPの詳細リンクも一意な品目キーを使う。
     lp_link = SITE_ROOT + "#item=" + quote(key, safe="")

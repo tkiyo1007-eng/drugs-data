@@ -15,6 +15,7 @@ from generate_item_pages import (
     hub_html,
     index_html,
     ingredient_pages,
+    invega_notice_summary,
     item_hub_slugs,
     item_page_lastmod,
     latest_publication_date,
@@ -50,6 +51,38 @@ from generate_item_pages import (
 
 
 class ItemPageMetadataTests(unittest.TestCase):
+    def test_invega_search_metadata_uses_each_verified_package_forecast(self):
+        root = Path(__file__).resolve().parent.parent
+        notice = next(n for n in load_manufacturer_notices(root / "manufacturer_notices.json")
+                      if n["id"] == "janssen-invega-temporary-stop-202612")
+        for target in notice["targets"]:
+            row = {"YJコード": target["yj_code"], "商品名": target["product_name"], "製造メーカー": notice["maker"]}
+            package, = target["packages"]
+            plans = {plan["event"]: plan["timing"] for plan in package["supply"]["plans"]}
+            with self.subTest(yj=target["yj_code"]):
+                title, description, lead = invega_notice_summary(row, [notice], None)
+                self.assertEqual(title.count("mg"), 1)
+                self.assertIn("PTP100錠は" + plans["stock_depletion"], title)
+                self.assertIn(plans["stock_depletion"], description)
+                self.assertIn("再開まで約8か月", description)
+                self.assertIn("具体的な日程は未定", description)
+                future_package = dict(package, supply={"plans": [
+                    {"event": "stock_depletion", "timing": "2027年5月頃"},
+                    {"event": "shipment_resumption", "timing": "2027年8月頃"},
+                ]})
+                revised = dict(notice, targets=[dict(target, packages=[future_package])])
+                new_title, new_desc, _ = invega_notice_summary(row, [revised], None)
+                self.assertIn("2027年5月頃", new_title)
+                self.assertIn("2027年8月頃", new_desc)
+                self.assertNotIn("未定", new_desc)
+                self.assertIn(plans["stock_depletion"], lead)
+                changed = dict(notice, observed_source_sha256="0" * 64)
+                self.assertIsNone(invega_notice_summary(row, [changed], None))
+                resumed = dict(notice, id="later-resumption", announced_at="2027-01-01", event_type="resumed")
+                self.assertIsNone(invega_notice_summary(row, [resumed, notice], None))
+                other_pack = dict(resumed, targets=[dict(target, packages=["PTP1000錠"])])
+                self.assertEqual(title, invega_notice_summary(row, [other_pack, notice], None)[0])
+
     def test_missing_volume_is_explicit_in_answer_and_table(self):
         for marker in ("－", "-"):
             with self.subTest(marker=marker):

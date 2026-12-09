@@ -1307,9 +1307,15 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 
 
 def invega_page(rows, generated_keys, source_date, mhlw_source):
-    title = "インヴェガ錠の供給状況｜3mg・6mg・9mgの出荷停止予定と再開見通し｜医薬品供給ナビ"
-    description = ("インヴェガ錠（パリペリドン）3mg・6mg・9mgの流通情報。"
-                   "メーカーが案内したPTP100錠の在庫消尽時期、出荷再開の見通し、現場での入荷制限の報告、厚労省の品目別供給区分を掲載しています。")
+    title = "インヴェガ錠の出荷停止予定と再開の見通し｜3mg・6mg・9mg｜医薬品供給ナビ"
+    strengths_by_timing = {}
+    for strength, timing in INVEGA_PACKAGES.values():
+        strengths_by_timing.setdefault(timing, []).append(strength)
+    depletion = "、".join("・".join(strengths) + "が" + timing
+                         for timing, strengths in strengths_by_timing.items())
+    description = ("インヴェガ錠（パリペリドン）はメーカー在庫が尽き次第、特約店への出荷を一時停止する予定です。"
+                   f"2026年12月のメーカー案内では、PTP100錠の在庫消尽は{depletion}の見込み。"
+                   "再開まで約8か月を見込んでおり、再開日は未定です。")
     canonical = SITE_ROOT + "products/invega.html"
     structured = [
         {"@type": "WebPage", "url": canonical, "name": title, "description": description},
@@ -1350,7 +1356,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
 .supply-table a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
 </style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
-<main><header class="hero"><h1>インヴェガ錠の<span>供給状況</span></h1>
+<main><header class="hero"><h1>インヴェガ錠の<span>出荷停止予定</span>と<span>再開の見通し</span></h1>
 <h2>メーカー案内：在庫消尽次第、出荷一時停止</h2>
 <p>ヤンセンファーマは2026年12月、後続の生産の遅れにより、各規格の在庫がなくなり次第、特約店への出荷を一時停止すると案内しました。</p>
 <table class="supply-table"><caption>メーカー在庫の消尽見込み（PTP100錠）</caption>
