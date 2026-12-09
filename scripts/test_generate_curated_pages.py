@@ -35,6 +35,7 @@ from generate_curated_pages import (
     CADUET_STRENGTH_SLUGS,
     discontinuation_guide_page,
     guide_page,
+    invega_page,
     ingredient_page,
     ingredient_index_page,
     list_page,
@@ -110,6 +111,20 @@ class IngredientSourceDateTests(unittest.TestCase):
 
 
 class CuratedPageGenerationTests(unittest.TestCase):
+    def test_invega_table_uses_current_yj_rows_and_keeps_package_forecast_distinct(self):
+        row = {"商品名": "インヴェガ錠３ｍｇ", "YJコード": "1179053G1023", "供給状況": "⑤供給停止", "更新日": "2026/12/14"}
+        other = dict(row, YJコード="other", 供給状況="別品目")
+        page = invega_page([other, row], set(), "2026-12-15", None)
+        table = page.split("<tbody>")[1].split("</tbody>")[0]
+        self.assertEqual(table.count("<tr>"), 3)
+        self.assertEqual(table.count("未確認"), 2)
+        self.assertNotIn("別品目", table)
+        self.assertRegex(table, r"#item=1179053G1023.*?⑤供給停止.*?2026-12-14.*?2027年1月頃")
+        self.assertRegex(table, r"9mg</th><td>未確認</td><td>2027年3月頃")
+        self.assertIn("厚労省原表の基準日　2026-12-15", page)
+        self.assertIn("約8か月", page)
+        self.assertIn('rel="canonical" href="https://kyokyu-navi.jp/products/invega.html"', page)
+
     def test_topic_renders_verified_publisher_pdfs_only_on_the_matching_article(self):
         doc = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))
         topic = next(item for item in doc["topics"] if item["slug"] == "rakool-packaged-supply-20261118")
@@ -691,7 +706,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
         topics = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))["topics"]
         products = json.loads((ROOT / "featured_products.json").read_text(encoding="utf-8"))["products"]
         topic_slugs = {record["slug"] for record in topics}
-        product_slugs = {record["slug"] for record in products} | set(STRENGTH_HUBS) | {"hilnamin"}
+        product_slugs = {record["slug"] for record in products} | set(STRENGTH_HUBS) | {"hilnamin", "invega"}
         topic_files = {path.stem for path in (ROOT / "topics").glob("*.html") if path.name != "index.html"}
         product_files = {path.stem for path in (ROOT / "products").glob("*.html") if path.name != "index.html"}
 
@@ -980,11 +995,21 @@ class CuratedPageGenerationTests(unittest.TestCase):
                 self.assertLess(item.index(href), item.index('id="itemFreshnessTitle"'))
 
     def test_sawai_teramuro_discontinuation_headline_only_names_ptp140(self):
+        from generate_item_pages import supplemental_context, version_date
+
+        health, discrepancies, version = (
+            json.loads((ROOT / filename).read_text(encoding="utf-8"))
+            for filename in ("maker_collection_health.json", "supply_discrepancies.json", "version.json")
+        )
+        trusted = supplemental_context(health, discrepancies, version_date(version))["trusted"]
         for code in ("2149117F1050", "2149117F2056"):
             with self.subTest(code=code):
                 page = (ROOT / "items" / f"{code}.html").read_text(encoding="utf-8")
                 self.assertIn("メーカー：販売中止の案内（PTP140錠）", page)
-                self.assertRegex(page, r'<meta name="description" content="[^"]*対象はPTP140錠。')
+                description = re.search(r'<meta name="description" content="([^"]+)"', page)[1]
+                expected = "対象はPTP140錠。" if trusted else "メーカー：販売中止の案内（PTP140錠）"
+                self.assertIn(expected, description)
+                self.assertNotIn("PTP100錠", description)
                 self.assertIn("PTP100錠", page)
 
     def test_checked_in_high_demand_products_have_safe_intent_specific_copy(self):
