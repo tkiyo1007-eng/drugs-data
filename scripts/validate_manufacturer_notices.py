@@ -207,6 +207,7 @@ MAKER_MANUAL_SOURCE_URLS = {
     },
     'テルモ': {'https://jasect.org/wp/wp-content/uploads/2023/02/23PN005.pdf'},
     'ヤンセンファーマ': {
+        'https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1',
         'https://www.js-adhd.org/doc/js-adhd/oshirase_20260706.pdf',
         'https://www.js-adhd.org/doc/js-adhd/oshirase_20260723_01.pdf',
     },

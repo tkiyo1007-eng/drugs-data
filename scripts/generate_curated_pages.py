@@ -1309,7 +1309,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 def invega_page(rows, generated_keys, source_date, mhlw_source):
     title = "インヴェガ錠の供給状況｜3mg・6mg・9mgの出荷停止予定と再開見通し｜医薬品供給ナビ"
     description = ("インヴェガ錠（パリペリドン）3mg・6mg・9mgの流通情報。"
-                   "厚労省の品目別供給区分、PTP100錠の在庫消尽見込み、出荷一時停止の理由と再開の見通しを確認できます。")
+                   "メーカーが案内したPTP100錠の在庫消尽時期、出荷再開の見通し、現場での入荷制限の報告、厚労省の品目別供給区分を掲載しています。")
     canonical = SITE_ROOT + "products/invega.html"
     structured = [
         {"@type": "WebPage", "url": canonical, "name": title, "description": description},
@@ -1319,7 +1319,8 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
             {"@type": "ListItem", "position": 3, "name": "インヴェガ錠", "item": canonical}]},
     ]
     records = {item_key(row): row for row in rows if item_key(row) in INVEGA_PACKAGES}
-    table_rows = []
+    maker_rows = []
+    public_rows = []
     for key, (strength, timing) in INVEGA_PACKAGES.items():
         row = records.get(key)
         name = esc(strength)
@@ -1331,8 +1332,9 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
             status = esc(row.get("供給状況")) or "未確認"
             row_date = normalize_date(row.get("更新日"))
             if row_date:
-                date_html = f'<small>公表行更新<br>{esc(row_date)}</small>'
-        table_rows.append(f'<tr><th scope="row">{name}</th><td>{status}{date_html}</td><td>{esc(timing)}</td></tr>')
+                date_html = esc(row_date)
+        maker_rows.append(f'<tr><th scope="row">{name}</th><td>{esc(timing)}</td></tr>')
+        public_rows.append(f'<tr><th scope="row">{esc(strength)}</th><td>{status}</td><td>{date_html or "未確認"}</td></tr>')
     workbook = item_workbook_url(source_date, mhlw_source)
     mhlw_url = workbook or MHLW_SUPPLY_GUIDANCE_URL
     mhlw_label = "厚労省の供給状況報告（Excel）" if workbook else "厚労省の供給状況報告"
@@ -1343,20 +1345,27 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
 .supply-table{{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,2.5vw,16px);line-height:1.5}}
 .supply-table caption{{text-align:left;font-size:18px;font-weight:700;margin:16px 0 8px}}
 .supply-table th,.supply-table td{{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}}
-.supply-table thead th{{color:var(--sub);background:#f1f6fc;font-size:13px}}.supply-table small{{display:block;color:var(--sub);font-size:12px}}
+.supply-table thead th{{color:var(--sub);background:#f1f6fc;font-size:13px}}
+.hero h2{{margin:16px 0 8px;font-size:18px}}.field-report{{margin:18px 0 0;padding:12px 14px;background:#f1f6fc;border-radius:10px}}.field-report strong{{display:block}}
 .supply-table a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
 </style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
 <main><header class="hero"><h1>インヴェガ錠の<span>供給状況</span></h1>
-<p>インヴェガ錠（パリペリドン）は、3規格ともメーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です（ヤンセンファーマ、2026年12月の案内）。</p>
-<table class="supply-table"><caption>規格別の流通情報（PTP100錠）</caption>
-<thead><tr><th scope="col">規格</th><th scope="col">厚労省の<br>品目別供給区分</th><th scope="col">メーカー在庫の<br>消尽見込み</th></tr></thead>
-<tbody>{"".join(table_rows)}</tbody></table>
+<h2>メーカー案内：在庫消尽次第、出荷一時停止</h2>
+<p>ヤンセンファーマは2026年12月、後続の生産の遅れにより、各規格の在庫がなくなり次第、特約店への出荷を一時停止すると案内しました。</p>
+<table class="supply-table"><caption>メーカー在庫の消尽見込み（PTP100錠）</caption>
+<thead><tr><th scope="col">規格</th><th scope="col">在庫消尽の見込み</th></tr></thead>
+<tbody>{"".join(maker_rows)}</tbody></table>
+<p>メーカー案内の出荷量はC「出荷停止」、対応状況は⑤「供給停止」です。在庫消尽の時期は特約店への出荷状況により前後します。</p>
+<p class="source"><a href="{esc(INVEGA_NOTICE_URL)}" data-dsn-event="official-source-open">ヤンセンファーマの案内原文（2026年12月・PDF）</a></p>
+<p class="field-report"><strong>現場からの入荷情報</strong>2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。</p>
+</header><section class="intent"><h2>出荷再開の見通し</h2>
+<p>メーカーは再開までに約8か月を要すると見込んでいます。具体的な再開時期は日程が確定次第、改めて案内されます。</p>
+<p class="source"><a href="{INVEGA_NOTICE_LISTING}" data-dsn-event="official-source-open">日本児童青年精神医学会の周知記事（12月7日掲載）</a></p>
+</section><section class="intent"><h2>厚労省の品目別供給区分</h2>
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
-</header><section class="intent"><h2>出荷一時停止の理由と再開の見通し</h2>
-<p>メーカーは、後続の生産に遅れが生じたためと説明しています。出荷再開までは約8か月を要する見込みで、具体的な再開時期は日程が確定次第、改めて案内されます。</p>
-<p class="source"><a href="{esc(INVEGA_NOTICE_URL)}" data-dsn-event="official-source-open">ヤンセンファーマの出荷一時停止案内（2026年12月・PDF）</a><br>
-<a href="{INVEGA_NOTICE_LISTING}" data-dsn-event="official-source-open">日本児童青年精神医学会の周知記事（12月7日掲載）</a></p>
+<table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
+<tbody>{"".join(public_rows)}</tbody></table>
 </section><section class="intent"><h2>メーカーが挙げた参考代替品</h2>
 <p>案内にはリスペリドン製剤が掲載されています。切り替えの可否や用量は処方医が判断します。</p>
 <ul><li>リスパダール錠（1・2・3mg）、リスパダールOD錠（0.5・1・2mg）</li>
