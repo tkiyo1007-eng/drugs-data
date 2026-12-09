@@ -187,6 +187,21 @@ jobs:
               # https://www.sobi.com/japan/ja/pr-gamifant-launch-announcement-261116
               # https://pro.sobi.com/ja-jp/products/gamifant
               "3999480A1026": ("ガミファント点滴静注液５０ｍｇ", "Swedish Orphan Biovitrum Japan"),
+              # 12月8日版原表の新規7品目。共同・別ルートの販売元は添文を照合。
+              # https://www.pmda.go.jp/PmdaSearch/rdSearch/02/1169016F1055?user=1
+              "1169016F1055": ("イストラデフィリン錠２０ｍｇ「ケミファ」", "日本ケミファ・共創未来ファーマ"),
+              # https://www.daiichisankyo-ep.co.jp/news/post-68.html
+              "2499012F2037": ("トルバプタンＯＤ錠３０ｍｇ「ＤＳＥＰ」", "第一三共エスファ"),
+              "4291033F2039": ("アビラテロン酢酸エステル錠５００ｍｇ「ＤＳＥＰ」", "第一三共エスファ"),
+              # https://www.otsukakj.jp/news_release/20261204.html
+              "2499012F2053": ("トルバプタンＯＤ錠３０ｍｇ「オーツカ」", "大塚製薬工場"),
+              # https://www.nipro.co.jp/assets/document/newsrelease/261203_2.pdf
+              "2499012F2088": ("トルバプタンＯＤ錠３０ｍｇ「ニプロ」", "ニプロ"),
+              "3969014F1083": ("リナグリプチン錠５ｍｇ「ニプロ」", "ニプロ"),
+              # 新コードの販売名と、12月4日付新規添文4件（33990A8F1088）を照合。
+              # https://www.mhlw.go.jp/topics/2026/04/dl/tp20261204-01_01.pdf#page=48
+              # https://www.info.pmda.go.jp/psearch/tenpulist.jsp?DATE=20261204
+              "3399003F1170": ("リマプロスト　アルファデクス錠５μｇ「ＳＮ」", "日本ケミファ・シオノケミカル・日本薬品工業・東和薬品"),
           }
           for yj, x in xl.items():
               if yj in seen: continue
