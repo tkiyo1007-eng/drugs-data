@@ -1071,8 +1071,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .trending-list:not(.show-all) .trending-entry:nth-child(n+7){display:none}
 .trending-toggle{min-height:44px;margin-top:8px;padding:8px 2px;border:0;background:transparent;color:var(--blue-deep);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .trending-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-#trending nav,#trending > .topic-note{display:none}
-#trending.expanded nav,#trending.expanded > .topic-note{display:block}
+#trending > .topic-note{display:none}
+#trending.expanded > .topic-note{display:block}
 .trending-entry{min-width:0}
 .trending-chip{
   display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;
@@ -1089,9 +1089,6 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .trending-formal-link{display:block;min-height:44px;box-sizing:border-box;padding:10px 2px;color:var(--blue-deep);overflow-wrap:anywhere;text-underline-offset:3px}
 .trending-names li>small{display:block;padding:0 2px 10px;color:var(--sub);font-size:11px;overflow-wrap:anywhere}
 .trending-names-note{margin:0;padding:4px 12px 12px;color:var(--sub)}
-.trending-page-links{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
-.trending-page-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue-deep);font-size:14px;font-weight:700;overflow-wrap:anywhere;text-underline-offset:3px}
-.trending-page-links a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .trending-chip:focus-visible,.trending-names summary:focus-visible,.trending-formal-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 /* 検索と選定品目を最初に。紹介・集計はその後にまとめる。 */
 .snowlight-only{display:none}
@@ -1810,12 +1807,6 @@ html.season-autumn .autumn-sky{display:none}
     <div class="trending-entry" data-trending-slug="invega"><a class="trending-chip" href="products/invega.html">インヴェガ錠</a><p class="trending-hint">メーカー在庫がなくなり次第、出荷一時停止</p></div>
   </div>
   <button type="button" id="trendingToggle" class="trending-toggle" aria-expanded="false" aria-controls="trendingList">ほかの製品を見る</button>
-  <nav aria-label="品目別の供給情報">
-    <p class="topic-note">品目別ページで供給状況・公表理由・解除見込みを確認</p>
-    <ul class="trending-page-links">
-      <li><a href="items/3999001Q6029.html">ラグノスＮＦ経口ゼリー分包１２ｇ</a></li>
-    </ul>
-  </nav>
   <p class="topic-note"><a href="products/index.html">注目製品の一覧を見る</a></p>
 </section>
 
