@@ -3,9 +3,33 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-08T12:34:56+09:00",
-  "last_success_at": "2026-12-08T12:34:56+09:00",
+  "checked_at": "2026-12-09T11:59:26+09:00",
+  "last_success_at": "2026-12-09T11:59:26+09:00",
   "items": [
+    {
+      "title": "【都薬調査】立地などで機能に差なし‐近接薬局有りも地域貢献",
+      "url": "https://www.yakuji.co.jp/entry142724.html",
+      "date": "2026-12-09",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【SMO協会】ベテランCRCに業務負荷‐25年度採用は退職上回る",
+      "url": "https://www.yakuji.co.jp/entry142722.html",
+      "date": "2026-12-09",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【規制改革推進会議】合併・学部譲渡をルール化‐薬学部再編にも影響か",
+      "url": "https://www.yakuji.co.jp/entry142721.html",
+      "date": "2026-12-09",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "後発品企業指標活用手探り‐項目別得点の開示カギに",
+      "url": "https://www.yakuji.co.jp/entry142720.html",
+      "date": "2026-12-09",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【国民民主党】物価高対応し薬価上げを‐中間年改定の凍結申入れ",
       "url": "https://www.yakuji.co.jp/entry142637.html",
@@ -16,54 +40,6 @@
       "title": "【アルフレッサHD】ミナリス日本法人を子会社化‐再生医療CDMO拡充",
       "url": "https://www.yakuji.co.jp/entry142634.html",
       "date": "2026-12-08",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【PhRMA デイビス会長】市場成長へ「薬価改革を」‐年度ごとの成果目標提示",
-      "url": "https://www.yakuji.co.jp/entry142632.html",
-      "date": "2026-12-08",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【小野薬品】経口AD薬 第III相開始へ‐関係遺伝子の発現調節作用",
-      "url": "https://www.yakuji.co.jp/entry142631.html",
-      "date": "2026-12-08",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【薬局機能検討会】薬剤師確保へ需給推計活用‐従来の偏在指標から転換",
-      "url": "https://www.yakuji.co.jp/entry142636.html",
-      "date": "2026-12-07",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【厚労省】リスク判明で自主管理‐ニトロソアミン類点検後",
-      "url": "https://www.yakuji.co.jp/entry142635.html",
-      "date": "2026-12-07",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【薬学教育協議会】病院薬剤部への就職率上昇‐6年制卒業生動向に変化",
-      "url": "https://www.yakuji.co.jp/entry142630.html",
-      "date": "2026-12-07",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【文科省薬学部調査】ストレート合格率は55.6％‐私立薬大、養成の質が課題",
-      "url": "https://www.yakuji.co.jp/entry142629.html",
-      "date": "2026-12-07",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【富士経済】外資企業の成長に勢い‐26年度国内販売売上高見込み",
-      "url": "https://www.yakuji.co.jp/entry142567.html",
-      "date": "2026-12-07",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【大正製薬／音響研】リポD開栓音に音響特性‐「気持ちの切り替え」想起",
-      "url": "https://www.yakuji.co.jp/entry142564.html",
-      "date": "2026-12-07",
       "tag": "業界ニュース"
     }
   ]
