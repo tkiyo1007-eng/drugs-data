@@ -68,6 +68,27 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual((entries[0]["date"], entries[0]["date_label"]), ("2026-11-19", "掲載"))
         self.assertIn("PTP100錠", entries[0]["summary"])
 
+    def test_invega_notice_keeps_depletion_forecasts_separate_from_current_status(self):
+        root = Path(__file__).resolve().parents[1]
+        notices = json.loads((root / "manufacturer_notices.json").read_text())["notices"]
+        notice, = (row for row in notices if row["id"] == "janssen-invega-temporary-stop-202612")
+        self.assertEqual(notice["announced_at"], "2026-12")
+        self.assertEqual(notice["collection_mode"], "manual")
+        self.assertEqual(notice["maker_supply_status"], {"handling": "⑤「供給停止」", "volume": "C「出荷停止」"})
+        depletion = {}
+        for target in notice["targets"]:
+            package, = target["packages"]
+            self.assertEqual((package["package"], package["supply"]["status"]), ("PTP100錠", "unconfirmed"))
+            plans = {plan["event"]: plan["timing"] for plan in package["supply"]["plans"]}
+            depletion[target["yj_code"]] = plans["stock_depletion"]
+        self.assertEqual(depletion, {
+            "1179053G1023": "2027年1月頃", "1179053G2020": "2027年1月頃", "1179053G3026": "2027年3月頃",
+        })
+        notes = json.loads((root / "official_news_explanations.json").read_text())
+        card, = (card for card in maker_news(root, notes) if card["url"] == notice["url"])
+        self.assertEqual((card["date"], card["tag"]), ("2026-12-07", "供給に関する案内"))
+        self.assertIn("日本児童青年精神医学会", card["summary"])
+
     def test_package_status_summary_can_use_a_general_maker_label(self):
         url = "https://www.nichiiko.co.jp/medicine/files/supply-matrix.pdf"
         notice = {"maker": "日医工", "title": "包装別の供給状況", "url": url,

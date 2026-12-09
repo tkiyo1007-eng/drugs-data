@@ -2,6 +2,204 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "janssen-invega-temporary-stop-202612",
+      "maker": "ヤンセンファーマ",
+      "title": "インヴェガ錠3mg・6mg・9mg　在庫消尽後に出荷を一時停止",
+      "url": "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1",
+      "source_index_url": "https://child-adolesc.jp/notice/2026-12-07/",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-09",
+      "sha256": "f7f9605b9807b0e9662b8f7b98568c12390f07452ce23b1822520e1cb4bdcc65",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "後続の生産が遅れているため、メーカー在庫がなくなり次第、特約店への出荷を一時停止します。",
+      "maker_supply_status": {
+        "handling": "⑤「供給停止」",
+        "volume": "C「出荷停止」"
+      },
+      "targets": [
+        {
+          "yj_code": "1179053G1023",
+          "product_name": "インヴェガ錠３ｍｇ",
+          "maker": "ヤンセンファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "672105744",
+              "gs1_sales": "14987672105741",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月頃"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "日程が確定次第案内（再開まで約8か月の見込み）"
+                  }
+                ],
+                "note": "特約店への出荷はメーカー在庫がなくなり次第、一時停止します。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1179053G2020",
+          "product_name": "インヴェガ錠６ｍｇ",
+          "maker": "ヤンセンファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "672105768",
+              "gs1_sales": "14987672105765",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月頃"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "日程が確定次第案内（再開まで約8か月の見込み）"
+                  }
+                ],
+                "note": "特約店への出荷はメーカー在庫がなくなり次第、一時停止します。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1179053G3026",
+          "product_name": "インヴェガ錠９ｍｇ",
+          "maker": "ヤンセンファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "672105782",
+              "gs1_sales": "14987672105789",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年3月頃"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "日程が確定次第案内（再開まで約8か月の見込み）"
+                  }
+                ],
+                "note": "特約店への出荷はメーカー在庫がなくなり次第、一時停止します。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "type": "案内文に記載された参考代替品（成分はリスペリドン）",
+          "source_url": "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1",
+          "target_yj_codes": [
+            "1179053G1023",
+            "1179053G2020",
+            "1179053G3026"
+          ],
+          "products": [
+            {
+              "name": "リスパダール錠１ｍｇ",
+              "yj_code": "1179038F1023",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスパダール錠２ｍｇ",
+              "yj_code": "1179038F2020",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスパダール錠３ｍｇ",
+              "yj_code": "1179038F3026",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスパダールＯＤ錠０．５ｍｇ",
+              "yj_code": "1179038F7021",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスパダールＯＤ錠１ｍｇ",
+              "yj_code": "1179038F5029",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスパダールＯＤ錠２ｍｇ",
+              "yj_code": "1179038F6025",
+              "maker": "ヤンセンファーマ"
+            },
+            {
+              "name": "リスペリドン錠０．５ｍｇ「アメル」",
+              "yj_code": "1179038F4057",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドン錠１ｍｇ「アメル」",
+              "yj_code": "1179038F1074",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドン錠２ｍｇ「アメル」",
+              "yj_code": "1179038F2070",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドン錠３ｍｇ「アメル」",
+              "yj_code": "1179038F3034",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドンＯＤ錠０．５ｍｇ「アメル」",
+              "yj_code": "1179038F7064",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドンＯＤ錠１ｍｇ「アメル」",
+              "yj_code": "1179038F5045",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドンＯＤ錠２ｍｇ「アメル」",
+              "yj_code": "1179038F6041",
+              "maker": "共和薬品工業"
+            },
+            {
+              "name": "リスペリドンＯＤ錠３ｍｇ「アメル」",
+              "yj_code": "1179038F8052",
+              "maker": "共和薬品工業"
+            }
+          ],
+          "cautions": [
+            "薬剤の変更は処方医にご相談ください。"
+          ]
+        }
+      ],
+      "cautions": [
+        "在庫消尽の時期は特約店への出荷状況により前後します。"
+      ]
+    },
+    {
       "id": "amel-hilnamin-tablets-current-packs-20261201",
       "maker": "共和薬品工業",
       "title": "ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止",

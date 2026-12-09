@@ -510,6 +510,11 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-compare-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-size:13px;font-weight:700;color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .drug-compare-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px;border-radius:4px}
 .drug-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
+.invega-mhlw{margin:8px 0;color:var(--sub);font-size:.85rem;line-height:1.6}
+.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
+.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
+.invega-notice .invega-field{color:var(--sub)}
+.modal-badges:has(#mTag[hidden]):not(:has(.delist-badge:not([hidden]),.discontinued-badge)){display:none}
 .status-tag{
   font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px;
   /* 淡い地色の上にステータス色をそのまま置くとコントラストが 2.2〜3.3:1 にしかならない。
@@ -1123,6 +1128,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 /* 先頭の6品目は、品目名と詳細へのリンクを表示する。 */
 .trending-list:not(.show-all){grid-template-columns:repeat(3,minmax(0,1fr))}
 .trending-list:not(.show-all) .trending-hint{display:none}
+#trendingList:not(.show-all) [data-trending-slug="invega"] .trending-hint{display:block;color:var(--sub);font-size:.75rem;min-height:0}
 @media(max-width:800px){.trending-list:not(.show-all){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.trending-list.show-all{grid-template-columns:1fr}}
 .has-search-term .pills{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px;gap:6px;margin:6px 0}
@@ -1801,7 +1807,7 @@ html.season-autumn .autumn-sky{display:none}
     <section id="trending" aria-labelledby="trendingHeading">
   <h3 id="trendingHeading">問い合わせが多い品目</h3>
   <div class="trending-list" id="trendingList">
-    <div class="trending-entry" data-trending-slug="invega"><a class="trending-chip" href="products/invega.html">インヴェガ錠</a></div>
+    <div class="trending-entry" data-trending-slug="invega"><a class="trending-chip" href="products/invega.html">インヴェガ錠</a><p class="trending-hint">メーカー在庫がなくなり次第、出荷一時停止</p></div>
   </div>
   <button type="button" id="trendingToggle" class="trending-toggle" aria-expanded="false" aria-controls="trendingList">ほかの製品を見る</button>
   <nav aria-label="品目別の供給情報">
@@ -2834,6 +2840,7 @@ html.season-autumn .autumn-sky{display:none}
     </nav>
     <div class="modal-note" id="mDataProvenance" role="group" aria-labelledby="mDataProvenanceTitle">
       <h4 id="mDataProvenanceTitle">供給区分の出典・日付</h4>
+      <p id="mSecondaryMhlw" class="invega-mhlw" hidden></p>
       <p id="mSourceDate">厚労省の原Excel基準日：確認できません</p>
       <p id="mDatasetDate">全体データ基準日：確認できません</p>
       <p id="mItemDate">公表行更新日：確認できません</p>
@@ -3715,6 +3722,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     const ago = days!=null ? `<span class="drug-ago num">（${days.toLocaleString()}日前）</span>` : "";
     const delistBadge = d.delist ? `<span class="delist-badge">薬価削除予定</span>` : "";
     const discontinuedBadge = discontinuationBadgesHtml(d);
+    const invegaNotice = invegaShipmentNoticeHtml(d);
     // 厚労省区分は変更せず、日付・メーカー・製品規格まで一致した新しい
     // メーカー公式案内が異なる状態を示す場合だけ、独立した黄色バッジを付ける。
     const discrepancyBadge = discrepancyFor(d)
@@ -3741,17 +3749,17 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ? `<a class="drug-compare-link" href="${TERAMURO_PRODUCT_PAGE}#comparison-${d.yj}"
           aria-label="規格・販売元を比較（${esc(d.n)}）" data-dsn-event="related-item-open">規格・販売元を比較</a>`
       : "";
-    return `<article class="drug-card" data-i="${i}" style="--sc:${st.color};animation-delay:${Math.min(i*35,350)}ms">
+    return `<article class="drug-card" data-i="${i}" style="--sc:${invegaNotice ? "var(--blue-mid)" : st.color};animation-delay:${Math.min(i*35,350)}ms">
       <div class="drug-head">
         <div class="drug-name"><button type="button" class="drug-open" aria-haspopup="dialog">${esc(d.n)}</button></div>
         <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}">${favoriteLabel}</button>
       </div>
       <div class="drug-maker">${esc(d.m)}${spec}</div>
-      <div class="drug-foot">
+      ${invegaNotice}
+      ${invegaNotice ? `<p class="invega-mhlw">厚労省・品目全体　${esc(st.label)}（${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}）</p>` : `<div class="drug-foot">
         <span class="status-tag">${st.label}</span>
         <span class="drug-source">厚労省・品目全体${SOURCE_DATE ? `　${esc(SOURCE_DATE)}基準` : "　基準日未確認"}</span>
-      </div>
-      ${invegaShipmentNoticeHtml(d)}
+      </div>`}
       ${officialPackageSupplyHtml(d)}
       ${supplyOutlookHtml(d)}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</div>
@@ -4021,13 +4029,19 @@ const DETAIL_ORDER = ["規格","供給状況","理由","解除・解消見込み
 let SPECIFICATION_COMPARISON = null;
 let RELEASE_OUTLOOKS = null;
 let OFFICIAL_PACKAGE_SOURCE = null;
+const INVEGA_NOTICE_URL = "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1";
+const INVEGA_STOCK_MONTH = new Map([["1179053G1023","1月"], ["1179053G2020","1月"], ["1179053G3026","3月"]]);
+const INVEGA_FIELD_REPORT = "2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。";
+function invegaSourceLink(){
+  return `<a href="${esc(INVEGA_NOTICE_URL)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">ヤンセンファーマの案内原文（2026年12月・PDF）</a>`;
+}
 function invegaShipmentNoticeHtml(item){
-  const months = {"1179053G1023":"1月", "1179053G2020":"1月", "1179053G3026":"3月"};
-  const month = months[normalizeYj(item.yj)];
+  const month = INVEGA_STOCK_MONTH.get(item.yj);
   if(!month) return "";
-  return `<div class="drug-packages"><strong>メーカー案内：出荷一時停止予定</strong>
-    <p>後続の生産が遅れ、PTP100錠は2027年${month}頃にメーカー在庫がなくなる見込みです。在庫消尽後、特約店への出荷を一時停止します（2026年12月案内）。</p>
-    <p>メーカーは出荷再開までに約8か月を要する見込みとしています。再開日は未確定です。</p></div>`;
+  return `<div class="drug-packages invega-notice"><strong>メーカー案内：在庫消尽次第、出荷一時停止</strong>
+    <p>後続の生産が遅れ、PTP100錠は2027年${month}頃にメーカー在庫がなくなる見込みです。在庫消尽後、特約店への出荷を一時停止します。</p>
+    <p>出荷再開まで約8か月を要する見込みで、再開日は未確定です。</p><p>${invegaSourceLink()}</p>
+    <p class="invega-field"><b>現場からの入荷情報</b>　${esc(INVEGA_FIELD_REPORT)}</p></div>`;
 }
 
 function invegaAlternativesHtml(expanded = false){
@@ -4666,6 +4680,7 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   // 回収対象ロットや経過措置を出荷対応の対象と読ませない。
   const matches = manufacturerNoticesFor(item, true).filter(({notice,target})=>
     ["limited","stopped","resumed","resumption_planned","supply","discontinued"].includes(notice.event_type)
+    && !(INVEGA_STOCK_MONTH.has(item.yj) && notice.url === INVEGA_NOTICE_URL)
     && target.packages.some(p=>p.package.trim()));
   if(!matches.length) return "";
   matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
@@ -6334,7 +6349,12 @@ function openDetail(d, opts={}){
   }
   if(opts.track !== false) dsnTrack("detail-open");
   const st = STATUS[d.s];
+  const invegaNotice = invegaShipmentNoticeHtml(d);
   const tag = document.getElementById("mTag");
+  tag.hidden = Boolean(invegaNotice);
+  const secondaryStatus = document.getElementById("mSecondaryMhlw");
+  secondaryStatus.hidden = !invegaNotice;
+  secondaryStatus.textContent = invegaNotice ? `厚労省の品目別供給区分　${st.label}` : "";
   tag.textContent = st.label;
   tag.style.setProperty("--sc", st.color);
   document.getElementById("mDiscontinuation").innerHTML = discontinuationBadgesHtml(d);
@@ -6352,12 +6372,11 @@ function openDetail(d, opts={}){
   syncModalFavorite(d);
   const pairs = detailPairs(d);
   document.getElementById("mPackageJan").innerHTML = itemJanHtml(d, true);
-  const invegaNotice = invegaShipmentNoticeHtml(d);
   const officialPackages = document.getElementById("mOfficialPackages");
   officialPackages.innerHTML = invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
-  if(winterOverview){
+  if(winterOverview && !invegaNotice){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
     const period = releaseOutlookFor(d);
     const outlookLabel = d.s === "stopped" ? "解消見込み" : "解除見込み";
@@ -7182,10 +7201,11 @@ function renderTrending(){
     if(groups[t.slug]){
       const rows = grouped[t.slug].slice().sort((a,b)=>a.n.localeCompare(b.n,"ja",{numeric:true}) || a.yj.localeCompare(b.yj));
       const invega = t.slug === "invega";
-      const summary = invega ? "規格別の供給停止予定" : rows.length ? `規格別の原因・代替案（${rows.length}品目）` : "規格別の原因・代替案";
+      const summary = invega ? "規格別の出荷一時停止予定" : rows.length ? `規格別の原因・代替案（${rows.length}品目）` : "規格別の原因・代替案";
       const supplyNote = invega ? `<div class="trending-names-note">
         <p>2026年12月のメーカー案内では、後続の生産に遅れが生じ、在庫がなくなり次第、特約店への出荷を一時停止する予定です。</p>
         <p>PTP100錠のメーカー在庫がなくなる見込みは、3mg・6mgが2027年1月頃、9mgが3月頃です。出荷再開には約8か月を要する見込みで、再開日は未確定です。</p>
+        <p>${invegaSourceLink()}</p><p><b>現場からの入荷情報</b>　${esc(INVEGA_FIELD_REPORT)}</p>
         ${invegaAlternativesHtml(alternativesOpen)}
       </div>` : "";
       const rowIntro = invega ? "各規格の現在の厚労省公表区分は品目詳細をご確認ください。" : "規格・メーカーを選ぶと品目別の供給理由と、確認できたメーカー案内を見られます。";
@@ -7196,7 +7216,7 @@ function renderTrending(){
     }
     const reference = key && singles.has(key)
       ? `<a class="trending-reference" data-trending-reference="${esc(key)}" href="#item=${esc(key)}" aria-label="${esc(label)}の原因と代替案">原因と代替案</a>` : "";
-    const hint = inquirySummary(hintRows) || trendingNoticeHint(hintRows);
+    const hint = t.slug === "invega" ? "メーカー在庫がなくなり次第、出荷一時停止" : inquirySummary(hintRows) || trendingNoticeHint(hintRows);
     const href = landingPages.get(t.slug) || (key ? '#item='+key : '#'+new URLSearchParams({q:t.q}).toString());
     const chipLabel = shortLabels[t.slug]
       ? `<span class="snowlight-only">${esc(shortLabels[t.slug])}</span><span class="trending-full-label">${esc(label)}</span>`

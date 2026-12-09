@@ -1540,6 +1540,28 @@ def manufacturer_notice_label(row: dict, notices=(), bulletins=None) -> str:
             else "確認済みメーカー案内")
 
 
+def invega_notice_lead(row, notices, bulletins):
+    for match in matching_manufacturer_notices(row, notices, bulletins):
+        notice = match["notice"]
+        if (notice.get("id") != "janssen-invega-temporary-stop-202612" or match["source_changed"]
+                or manufacturer_notice_needs_review(notice, bulletins)):
+            continue
+        for package in match["target"]["packages"]:
+            if not isinstance(package, dict) or package.get("package") != "PTP100錠":
+                continue
+            for plan in package.get("supply", {}).get("plans", []):
+                if plan.get("event") == "stock_depletion" and plan.get("timing"):
+                    headline = "メーカー案内：在庫消尽次第、出荷一時停止"
+                    body = (f'<section class="stbox" aria-label="メーカーの出荷案内"><h2>{headline}</h2>'
+                            f'<p>PTP100錠のメーカー在庫消尽見込み　<strong>{esc(plan["timing"])}</strong></p>'
+                            '<p>2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。</p>'
+                            f'<p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                            'ヤンセンファーマの案内原文（2026年12月・PDF）</a>　'
+                            '<a href="../products/invega.html">3規格を比較</a></p></section>')
+                    return headline, body
+    return "", ""
+
+
 def notice_package_names(target: dict) -> list:
     packages = (p["package"] if isinstance(p, dict) else p for p in target["packages"])
     return list(dict.fromkeys(name.strip() for name in packages if name.strip()))
@@ -2944,6 +2966,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             row, key, mhlw_package, excel_date, item_workbook_url(excel_date, mhlw_source))
         hint = package_hint
         desc = f"{search_name}。{package_hint}。品目全体は厚労省の「通常出荷」。厚労省原表の基準日：{excel_date}。"
+    invega_headline, maker_lead = invega_notice_lead(row, manufacturer_notices, manufacturer_bulletins)
+    if invega_headline:
+        priority = invega_headline
+        priority_description = "メーカー在庫がなくなり次第、特約店への出荷を一時停止するとの案内があります"
     title = page_title(name, st["label"], supplements, search_qualifier, hint, priority or (hint if package_headline else ""))
     if priority:
         desc = (f"{search_name}。{priority_description}。厚労省の公表区分は「{st['label']}」。"
@@ -3090,7 +3116,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 lis.append(
                     f'<li><a href="{href}" data-dsn-event="related-item-open">'
                     f'{esc((display_names or {}).get(s_key, s["商品名"]))}</a>'
-                    f'<span class="tag status-{s_status}">{s_st["label"]}</span>'
+                    f'<span class="tag status-{s_status}">{"厚労省：" if maker_lead else ""}{s_st["label"]}</span>'
                     f'<span class="mk">{esc("｜".join(filter(None, [(s.get("規格") or "").strip(), (s.get("販売メーカー") or s.get("製造メーカー") or "").strip()])))}</span></li>')
             sib_html = f"""
 <section>
@@ -3235,7 +3261,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} else "",
                      source_workbook=item_workbook_url(excel_date, mhlw_source),
-                     notice_status=notice_status))
+                     notice_status=notice_status, maker_lead=maker_lead))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3337,8 +3363,9 @@ footer a{{color:var(--sub)}}
         identity = esc(maker) + ("｜" + esc(spec) if spec else "")
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
-        intro = f"""    <h1>{esc(display_name)}<span class="tag status-{status}">厚労省：{st['label']}</span>{supplemental_tags}{delist_tag}</h1>
-    {maker_line}{teramuro_comparison}
+        status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
+        intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
+    {maker_line}{maker_lead}{teramuro_comparison}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
