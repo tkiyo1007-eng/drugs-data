@@ -63,6 +63,8 @@ HILNAMIN_TABLETS = frozenset({"1172014F1027", "1172014F2139", "1172014F3038"})
 HILNAMIN_POWDER_KEY = "1172014B2056"
 HILNAMIN_GRANULES_KEY = "1172014C1055"
 VITAMEDIN_B50_KEY = "3179110M1034"
+NEUROVITAN_KEY = "3179106F1039"
+NEUROVITAN_LTL_LIST = "https://www.ltl-pharma.com/wp-content/uploads/resource/distribution_info/distribution_info.pdf"
 BIPERIDEN_TABLET_KEY = "1162001F1082"
 MYZER_CREAM_KEY = "2646725N1150"
 TANABE_P20575_KEYS = frozenset({
@@ -94,7 +96,7 @@ PACKAGE_UPDATE_EVENTS = {
     "6290002M1151": "discontinued",   # フルコナゾール50mg「サンド」
     "6290002M2158": "discontinued",   # フルコナゾール100mg「サンド」
 }
-PACKAGE_OVERVIEW_KEYS = frozenset({JUVELA_KEY, "3179106F1039", *PACKAGE_UPDATE_EVENTS}) | HILNAMIN_TABLETS
+PACKAGE_OVERVIEW_KEYS = frozenset({JUVELA_KEY, NEUROVITAN_KEY, *PACKAGE_UPDATE_EVENTS}) | HILNAMIN_TABLETS
 GENTACIN_KEY = "2634710M1077"
 ZESTAC_KEY = "2649865N1023"
 TAGAMET_KEY = "2325001F1211"
@@ -1791,6 +1793,23 @@ def notice_date_label(value):
     return day
 
 
+def fresh_manual_neurovitan_snapshot(match, today):
+    """A separate, recently hand-checked source, not the aggregate collection status."""
+    notice, target = match["notice"], match["target"]
+    if (match["source_changed"] or notice["url"] != NEUROVITAN_LTL_LIST
+            or notice.get("collection_mode") != "manual" or notice.get("maker") != "LTLファーマ"
+            or notice.get("event_type") != "limited" or target.get("scope") != "package"
+            or target.get("yj_code") != NEUROVITAN_KEY):
+        return False
+    try:
+        published = date.fromisoformat(notice["announced_at"])
+        verified = date.fromisoformat(iso_publication_date(notice["verified_at"]))
+        day = date.fromisoformat(today)
+    except (TypeError, ValueError):
+        return False
+    return published <= verified <= day <= verified + timedelta(days=7)
+
+
 def package_overview_content(key, match, display_name, status_label, official_reason=""):
     notice, target = match["notice"], match["target"]
     packages = list(dict.fromkeys(p["package"] for p in target["packages"]))
@@ -1859,6 +1878,25 @@ def package_overview_content(key, match, display_name, status_label, official_re
         heading = "メーカー案内　" + esc(hint)
         body += (f'<a class="source-link" data-dsn-event="official-source-open" '
                  f'href="{esc(notice["url"])}">{esc(label)}</a>')
+    elif (key == NEUROVITAN_KEY and notice["event_type"] == "limited" and notice.get("reason")
+          and notice.get("resumption") and (notice.get("maker_supply_status") or {}).get("volume")
+          and all(p["supply"]["status"] == "limited" for p in target["packages"])):
+        heading = "LTLファーマの限定出荷案内"
+        hint = "出荷調整の理由・対象包装"
+        maker_status = notice["maker_supply_status"]
+        description = f'{day}の{notice["maker"]}の案内。{notice["reason"]}対象は{scope}。{notice["resumption"]}'
+        lines = [
+            ("対象包装（案内時点で限定出荷）", " ／ ".join(packages)),
+            ("メーカーが示した理由", notice["reason"]),
+            ("解除時期", notice["resumption"]),
+        ]
+        if maker_status.get("handling"):
+            lines.append(("生産の状況", maker_status["handling"]))
+        lines.append(("出荷量の見通し（解除日ではありません）", maker_status["volume"]))
+        body = source + "".join(f'<p><strong>{label}</strong>　{esc(value)}</p>' for label, value in lines)
+        verified = iso_publication_date(notice["verified_at"])
+        body += (f'<small>原文確認日 {esc(verified)}。メーカー資料の時点の情報です。'
+                 '現在の受注可否・卸在庫は確認できません。</small>')
     elif key in LIMITED_REASON_KEYS:
         heading = "メーカーが案内した限定出荷の理由"
         hint = "メーカーが示した理由・対象包装"
@@ -2952,7 +2990,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             desc = search_name + comparison_desc.removeprefix(row["商品名"])
     elif key in PACKAGE_OVERVIEW_KEYS | LIMITED_REASON_KEYS | BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS:
         matches = matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins)
-        overview = package_overview_notice(key, matches, manufacturer_bulletins) if supplemental_trusted else None
+        overview = package_overview_notice(key, matches, manufacturer_bulletins) if (
+            supplemental_trusted or key == NEUROVITAN_KEY) else None
+        if overview and not supplemental_trusted and not fresh_manual_neurovitan_snapshot(overview, jst_today):
+            overview = None
         if overview:
             official_reason = reason_description if key == JUVELA_KEY and status == "limited" else ""
             hint, desc, package_overview = package_overview_content(

@@ -27476,19 +27476,19 @@
     {
       "id": "ltl-neurovitan-limited-20261026",
       "maker": "LTLファーマ",
-      "title": "ノイロビタン配合錠の限定出荷（2026年11月19日更新の一覧）",
+      "title": "ノイロビタン配合錠の限定出荷（2026年12月7日更新の一覧）",
       "url": "https://www.ltl-pharma.com/wp-content/uploads/resource/distribution_info/distribution_info.pdf",
-      "announced_at": "2026-11-19",
-      "verified_at": "2026-11-21",
-      "content_updated_at": "2026-11-21",
-      "sha256": "be6fed36c0de6e7607db37d6b3709a31040483affa20b44fb7235ad496502b8b",
+      "announced_at": "2026-12-07",
+      "verified_at": "2026-12-10",
+      "content_updated_at": "2026-12-10",
+      "sha256": "226f6098a9678ebaeff5f1bb4be64fc1eea90eeee108a6dbeacd5956e87f35f5",
       "collection_mode": "manual",
       "event_type": "limited",
       "reason": "2026年7月の熊本地震で製造所が被災したため、9月28日から限定出荷となっています。",
       "effective_at": "2026-09-28",
-      "resumption": "限定出荷の解除時期は未定です（2026年11月19日時点）。",
+      "resumption": "限定出荷の解除時期は未定です（2026年12月7日時点）。",
       "cautions": [
-        "約80％はメーカーが11月19日に示した今後の出荷量の見込みです。限定出荷の解除時期は未定です。",
+        "約80％はメーカーが12月7日更新の一覧で示した今後の出荷量の見込みです。限定出荷の解除時期は未定です。",
         "資料時点のメーカー案内であり、現在の受注可否・卸在庫を示すものではありません。厚労省公表区分とは別に確認してください。",
         "この資料は手動確認したもので、後続案内を自動追跡していません。"
       ],
@@ -27507,7 +27507,7 @@
               "package": "500錠（PTP）",
               "supply": {
                 "status": "limited",
-                "status_text": "限定出荷（2026年11月19日のメーカー一覧）",
+                "status_text": "限定出荷（2026年12月7日のメーカー一覧）",
                 "plans": []
               }
             },
@@ -27515,7 +27515,7 @@
               "package": "1000錠（瓶）",
               "supply": {
                 "status": "limited",
-                "status_text": "限定出荷（2026年11月19日のメーカー一覧）",
+                "status_text": "限定出荷（2026年12月7日のメーカー一覧）",
                 "plans": []
               }
             }
@@ -62591,6 +62591,140 @@
       "cautions": [
         "LDは本剤を必要とする小児への供給を優先し、供給量に限りがある場合があります。HDの12月停止と翌年6月の再開は2026年10月時点の予定です。",
         "資料の日付時点の案内です。現在の品目区分は厚労省公表欄をご確認ください。"
+      ]
+    },
+    {
+      "id": "eapharma-movicol-ld-supply-third-202612",
+      "maker": "EAファーマ",
+      "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
+      "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
+      "source_index_url": "https://www.eapharma.co.jp/medical/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-02",
+      "verified_at": "2026-12-10",
+      "content_updated_at": "2026-12-10",
+      "sha256": "65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。",
+      "targets": [
+        {
+          "yj_code": "2359110B1037",
+          "product_name": "モビコール配合内用剤ＬＤ",
+          "maker": "EAファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "LD 100包（EAファーマ販売）",
+              "unified_product_code": "699059402",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "小児への供給を優先し限定出荷を継続",
+                "note": "2027年6月頃まで（メーカー案内時点の見通し）、小児向けに限定出荷。"
+              }
+            }
+          ],
+          "seller": "EAファーマ"
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
+          "target_yj_codes": [
+            "2359110B1037"
+          ],
+          "type": "メーカー原文の成人向け候補",
+          "products": [
+            {
+              "name": "グーフィス錠５ｍｇ",
+              "maker": "EAファーマ",
+              "yj_code": "2359008F1025",
+              "scope": "成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。"
+            }
+          ],
+          "cautions": [
+            "切替可否や候補の供給・受注状況は個別にご確認ください。"
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカー案内はEAファーマ販売の100包が対象です。厚労省の品目全体の区分、現在の受注可否・卸在庫とは別です。",
+        "2027年6月頃は案内時点の見通しで、通常出荷が再開する確定日ではありません。",
+        "候補の記載だけで切替の可否は決まりません。医師・薬剤師へご確認ください。"
+      ]
+    },
+    {
+      "id": "eapharma-movicol-hd-supply-third-202612",
+      "maker": "EAファーマ",
+      "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
+      "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
+      "source_index_url": "https://www.eapharma.co.jp/medical/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-02",
+      "verified_at": "2026-12-10",
+      "content_updated_at": "2026-12-10",
+      "sha256": "65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624",
+      "collection_mode": "manual",
+      "event_type": "stopped",
+      "reason": "海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。",
+      "targets": [
+        {
+          "yj_code": "2359110B2025",
+          "product_name": "モビコール配合内用剤ＨＤ",
+          "maker": "EAファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "HD 100包（EAファーマ販売）",
+              "unified_product_code": "699059426",
+              "supply": {
+                "status": "stopped",
+                "plans": [],
+                "status_text": "2026年12月から一時出荷停止",
+                "note": "一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。"
+              }
+            }
+          ],
+          "seller": "EAファーマ"
+        }
+      ],
+      "alternatives": [
+        {
+          "source_url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
+          "target_yj_codes": [
+            "2359110B2025"
+          ],
+          "type": "メーカー原文の年齢別案内",
+          "products": [
+            {
+              "name": "モビコール配合内用剤ＬＤ",
+              "maker": "EAファーマ",
+              "yj_code": "2359110B1037",
+              "scope": "小児について原文はLDの継続使用を案内しています。LD自体が小児向けの限定出荷で、HDと含量が異なります。"
+            },
+            {
+              "name": "グーフィス錠５ｍｇ",
+              "maker": "EAファーマ",
+              "yj_code": "2359008F1025",
+              "scope": "成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。"
+            }
+          ],
+          "cautions": [
+            "切替可否や候補の供給・受注状況は個別にご確認ください。"
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカー案内はEAファーマ販売の100包が対象です。厚労省の品目全体の区分、現在の受注可否・卸在庫とは別です。",
+        "2027年6月頃は案内時点の見通しで、通常出荷が再開する確定日ではありません。",
+        "候補の記載だけで切替の可否は決まりません。医師・薬剤師へご確認ください。"
       ]
     },
     {
