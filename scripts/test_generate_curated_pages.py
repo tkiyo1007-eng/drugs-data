@@ -468,11 +468,18 @@ class CuratedPageGenerationTests(unittest.TestCase):
         page = (ROOT / "products" / "movicol.html").read_text(encoding="utf-8")
         self.assertIn('id="packages-2359110B1037"', page)
         self.assertIn('id="packages-2359110B2025"', page)
-        self.assertIn("2026年10月のEAファーマの案内", page)
+        self.assertIn("2026年12月のEAファーマの案内", page)
         self.assertIn("LD 100包（EAファーマ販売）", page)
         self.assertIn("HD 100包（EAファーマ販売）", page)
-        self.assertIn("2026年12月から一時出荷停止予定", page)
-        self.assertIn("MVC-H-2-PM-05818.pdf", page)
+        self.assertIn("2026年12月から一時出荷停止", page)
+        self.assertNotIn("2026年12月から一時出荷停止予定", page)
+        self.assertIn("2027年6月頃まで（メーカー案内時点の見通し）", page)
+        self.assertIn("MVC-info_3.pdf", page)
+        self.assertIn("メーカー公式掲載日 2026年12月2日", page)
+        brief = page.split('id="packageSnapshotTitle"', 1)[1].split('</section>', 1)[0]
+        self.assertLess(brief.index('MVC-info_3.pdf'), brief.index('海外製造所の品質システム'))
+        self.assertLess(page.index('id="packageSnapshotTitle"'), page.index('id="ld"'))
+        self.assertNotIn("グーフィス", brief)
 
     def test_product_entry_reuses_encoded_search_and_official_links_before_details(self):
         product = {"slug": "entry-test", "label": "確認製品", "query": '製品A & "テスト"'}

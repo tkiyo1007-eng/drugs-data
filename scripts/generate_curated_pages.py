@@ -841,7 +841,7 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
 
 def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                              include_details=False, show_notice_details=False,
-                             link_comparison=False, show_package_notes=False) -> tuple[str, set[str]]:
+                             link_comparison=False, show_package_notes=False, lead_evidence=False) -> tuple[str, set[str]]:
     """品目に一致する最新の包装別案内を、厚労省区分と区別して掲載する。"""
     groups = {}
     package_keys = set()
@@ -942,8 +942,16 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             reason_html = ""
         group_title = notice.get("title") if link_comparison else ""
         label = f'　{esc(group_title)}' if group_title else f'の{esc(seller or maker)}の案内'
-        sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{summary_html}{"".join(entries)}'
-                        f'{reason_html}{timing_html}<p><a href="{esc(url)}" data-dsn-event="official-source-open">メーカーの掲載資料を確認</a>{index_html}</p>')
+        source = f'<p><a href="{esc(url)}" data-dsn-event="official-source-open">メーカーの掲載資料を確認</a>{index_html}</p>'
+        if lead_evidence:
+            listed = (f'<p class="note">メーカー公式掲載日 {esc(notice_date_label(notice["listed_at"]))}</p>'
+                      if notice.get("listed_at") else "")
+            reason_at_top = (f'<p><strong>出荷調整の理由</strong>　{esc(reason)}</p>' if reason else "")
+            sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{listed}{source}'
+                            f'{reason_at_top}{summary_html}{"".join(entries)}{timing_html}')
+        else:
+            sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{summary_html}{"".join(entries)}'
+                            f'{reason_html}{timing_html}{source}')
     return ('<section class="intent" aria-labelledby="packageSnapshotTitle">'
             '<h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2>'
             '<p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p>'
@@ -1169,7 +1177,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
         if package_snapshot:
             description = "テラムロ配合錠AP・BPの供給状況を販売元別に比較。メーカーの出荷調整や販売中止の案内を、規格と対象包装ごとに確認できます。"
     if slug == "movicol" and package_snapshot:
-        description = "モビコールLD・HDの厚労省公表区分と解除・解消見込みを比較。EAファーマ販売の100包は、メーカーの包装別案内を確認できます。"
+        description = "モビコールLD・HDの出荷調整の理由、EAファーマ販売100包のメーカー原文、厚労省の規格別供給区分・解除見通しを確認できます。"
     title = f"{heading}{'｜販売元別' if slug == 'teramuro' else ''}｜医薬品供給ナビ"
     purpose = ('<p class="lede">厚労省の供給区分をAP・BPと販売元ごとに比較できます。'
                'メーカー資料がある品目は、該当する包装別案内も確認できます。</p>'
@@ -1300,7 +1308,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 {package_style}{seller_style}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › {esc(brand)}</nav><main>
 <header class="hero"><h1>{esc(heading)}</h1><p class="note">厚労省の公表データ　基準日 {esc(source_date or '未確認')}{workbook_link}</p>{purpose}{seller_picker}{picker}</header>
-{"".join(sections)}{maker_supply_note}{package_snapshot}{packaging_change}
+{package_snapshot if slug == "movicol" else ""}{"".join(sections)}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
 <p class="source"><a href="{MHLW_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公表情報を確認</a></p>
 {share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {analytics_footer()}</body></html>"""
@@ -2009,7 +2017,7 @@ def main() -> int:
             notice_rows = [row for row in rows if item_key(row) in MOVICOL_KEYS]
             snapshot, package_keys = product_package_snapshot(
                 notice_rows, notice_index, bulletins, generated_keys,
-                include_details=True, show_package_notes=True)
+                include_details=True, show_package_notes=True, lead_evidence=True)
         (product_dir / f"{slug}.html").write_text(
             strength_hub_page(slug, rows, generated_keys, source_date,
                               package_snapshot=snapshot, package_keys=package_keys,
@@ -2017,6 +2025,8 @@ def main() -> int:
         product_dates[slug] = max(source_date, STRENGTH_HUB_EDIT_DATE)
         if slug in {"teramuro", "movicol"}:
             product_dates[slug] = max(product_dates[slug], PRIORITY_PRODUCT_EDIT_DATE)
+        if slug == "movicol":
+            product_dates[slug] = max(product_dates[slug], "2026-12-10")
     (guide_dir / f"{GUIDE_SLUG}.html").write_text(
         guide_page(), encoding="utf-8")
     (guide_dir / f"{WATCH_GUIDE_SLUG}.html").write_text(watch_guide_page(), encoding="utf-8")
