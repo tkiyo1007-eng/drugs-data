@@ -134,6 +134,13 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("厚労省原表の基準日　2026-12-15", page)
         self.assertIn("約8か月", page)
         self.assertIn('rel="canonical" href="https://kyokyu-navi.jp/products/invega.html"', page)
+        title = re.search(r"<title>(.*?)</title>", page)[1]
+        description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
+        self.assertTrue(title.startswith("インヴェガ錠の出荷停止予定と再開の見通し"))
+        self.assertIn("3mg・6mg・9mg", title)
+        self.assertIn("PTP100錠の在庫消尽は3mg・6mgが2027年1月頃、9mgが2027年3月頃の見込み", description)
+        self.assertIn("約8か月", description)
+        self.assertIn("再開日は未定", description)
 
     def test_topic_renders_verified_publisher_pdfs_only_on_the_matching_article(self):
         doc = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))
