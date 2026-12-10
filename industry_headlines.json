@@ -3,9 +3,33 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-09T11:59:26+09:00",
-  "last_success_at": "2026-12-09T11:59:26+09:00",
+  "checked_at": "2026-12-10T18:07:57+09:00",
+  "last_success_at": "2026-12-10T18:07:57+09:00",
   "items": [
+    {
+      "title": "【富士フイルム富山化学】国産抗菌薬原薬の工場竣工‐アンピシリン国内需要カバー",
+      "url": "https://www.yakuji.co.jp/entry142732.html",
+      "date": "2026-12-10",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【インテージHC】ED薬など市場拡大貢献‐10月度OTC医薬品市場",
+      "url": "https://www.yakuji.co.jp/entry142731.html",
+      "date": "2026-12-10",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【兵庫県薬】タスクシェア手順書策定へ‐行政と共通認識形成目指す",
+      "url": "https://www.yakuji.co.jp/entry142729.html",
+      "date": "2026-12-10",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【大阪府薬】逆ざやの発生状況を調査‐薬局経営への影響懸念",
+      "url": "https://www.yakuji.co.jp/entry142727.html",
+      "date": "2026-12-10",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【都薬調査】立地などで機能に差なし‐近接薬局有りも地域貢献",
       "url": "https://www.yakuji.co.jp/entry142724.html",
@@ -13,33 +37,9 @@
       "tag": "業界ニュース"
     },
     {
-      "title": "【SMO協会】ベテランCRCに業務負荷‐25年度採用は退職上回る",
-      "url": "https://www.yakuji.co.jp/entry142722.html",
-      "date": "2026-12-09",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【規制改革推進会議】合併・学部譲渡をルール化‐薬学部再編にも影響か",
-      "url": "https://www.yakuji.co.jp/entry142721.html",
-      "date": "2026-12-09",
-      "tag": "業界ニュース"
-    },
-    {
       "title": "後発品企業指標活用手探り‐項目別得点の開示カギに",
       "url": "https://www.yakuji.co.jp/entry142720.html",
       "date": "2026-12-09",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【国民民主党】物価高対応し薬価上げを‐中間年改定の凍結申入れ",
-      "url": "https://www.yakuji.co.jp/entry142637.html",
-      "date": "2026-12-08",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【アルフレッサHD】ミナリス日本法人を子会社化‐再生医療CDMO拡充",
-      "url": "https://www.yakuji.co.jp/entry142634.html",
-      "date": "2026-12-08",
       "tag": "業界ニュース"
     }
   ]
