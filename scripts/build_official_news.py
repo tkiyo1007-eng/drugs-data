@@ -9,6 +9,8 @@ import re
 from urllib.parse import urlsplit
 
 from fetch_pmda_recalls import CLASSES, JST, PMDA
+from generate_item_pages import load_manufacturer_bulletins, manufacturer_notice_changed, manufacturer_notice_needs_review
+from invega_notices import matching_invega_targets
 from validate_manufacturer_notices import is_official_maker_source, valid_date
 
 SUPPLY_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
@@ -60,6 +62,11 @@ def supply_news(site):
 def maker_news(site, explanations):
     entries = {}
     reviewed = read(site, "manufacturer_notices.json")["notices"]
+    bulletins = load_manufacturer_bulletins(site / "manufacturer_bulletins.json")
+    invega_sources = {}
+    for notice in sorted(reviewed, key=lambda item: (item.get("verified_at", ""), item.get("announced_at", ""))):
+        if matching_invega_targets(notice):
+            invega_sources[(notice["maker"], notice["url"])] = notice
     events = read(site, "maker_announcement_events.json")
     for row in [*(item for group in events.values() for item in group), *reviewed]:
         maker, url, label = row.get("maker"), row.get("url"), MAKER_LABELS.get(row.get("event_type"))
@@ -68,6 +75,15 @@ def maker_news(site, explanations):
         if not is_official_maker_source(maker, urlsplit(url)):
             continue
         note = explanations.get(url, {})
+        invega = invega_sources.get((maker, url))
+        # A hash-bound explanation applies only to the corresponding reviewed PDF.
+        if note.get("sha256") and (invega is None or note["sha256"] != invega.get("sha256")):
+            note = {}
+        if invega is not None:
+            # A feed event with the same URL is not a second reviewed notice.
+            if (row is not invega or manufacturer_notice_changed(row, bulletins)
+                    or manufacturer_notice_needs_review(row, bulletins)):
+                continue
         # A package-level bulletin may cover multiple shipment statuses.
         label = MAKER_LABELS.get(note.get("event_type"), label)
         posted = note.get("posted_at") or row.get("listed_at")
@@ -79,6 +95,12 @@ def maker_news(site, explanations):
         title_confirms_day = bool(announced and titled_day == announced)
         detected = row.get("first_seen") or entries.get(url, {}).get("date")
         day = posted or (announced if title_confirms_day else detected or announced)
+        date_label = "掲載" if posted else "案内" if title_confirms_day or not detected else "確認"
+        if invega is not None and not posted:
+            if valid_date(announced):
+                day, date_label = announced, "案内"
+            else:
+                day, date_label = row.get("verified_at"), "原文確認"
         if not valid_date(day):
             continue
         # Keep one card per source. An editorial title can name multiple
@@ -88,8 +110,10 @@ def maker_news(site, explanations):
         editorial_title = note.get("title")
         title = editorial_title.strip() if isinstance(editorial_title, str) and editorial_title.strip() else row["title"]
         entries[url] = dict(date=day, kind="maker", tag=label, source=maker, title=title,
-                            url=url, date_label="掲載" if posted else "案内" if title_confirms_day or not detected else "確認",
+                            url=url, date_label=date_label,
                             summary=note.get("summary"))
+        if invega is not None:
+            entries[url]["product"] = "invega"
         reprint_url = note.get("reprint_url")
         if isinstance(reprint_url, str) and REPRINT_URL.fullmatch(reprint_url):
             entries[url]["reprint_url"] = reprint_url

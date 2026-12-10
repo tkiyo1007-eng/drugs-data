@@ -1,11 +1,14 @@
 import datetime as dt
+from copy import deepcopy
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from build_official_news import build, maker_news
 from fetch_pmda_recalls import collect, parse_index
+from validate_manufacturer_notices import MAKER_MANUAL_SOURCE_URLS
 
 class OfficialNewsTests(unittest.TestCase):
     def test_recall_table_distinguishes_medicines_and_preserves_official_id(self):
@@ -88,6 +91,44 @@ class OfficialNewsTests(unittest.TestCase):
         card, = (card for card in maker_news(root, notes) if card["url"] == notice["url"])
         self.assertEqual((card["date"], card["tag"]), ("2026-12-07", "供給に関する案内"))
         self.assertIn("日本児童青年精神医学会", card["summary"])
+        self.assertEqual(card["product"], "invega")
+
+    def test_invega_followup_links_only_a_reviewed_matching_package(self):
+        site = Path(__file__).resolve().parents[1]
+        original = next(row for row in json.loads((site / "manufacturer_notices.json").read_text())["notices"]
+                        if row["id"] == "janssen-invega-temporary-stop-202612")
+        url = "https://www.janssen.example/next-notice.pdf"
+        followup = {**original, "id": "janssen-invega-followup", "url": url, "title": "出荷予定の続報",
+                    "listed_at": "2026-12-15", "verified_at": "2026-12-16", "sha256": "1" * 64}
+        event = {**followup, "title": "自動取得した見出し", "listed_at": "2026-12-14"}
+        earlier_note = {url: {"sha256": original["sha256"], "posted_at": "2026-12-07", "summary": "旧版の予定"}}
+        with tempfile.TemporaryDirectory() as directory, patch.dict(MAKER_MANUAL_SOURCE_URLS, {"ヤンセンファーマ": {url}}):
+            root = Path(directory)
+            (root / "maker_announcement_events.json").write_text(json.dumps({"品目": [event]}))
+
+            def cards(notices):
+                (root / "manufacturer_notices.json").write_text(json.dumps({"notices": notices}))
+                return list(maker_news(root, earlier_note))
+
+            card, = cards([followup])
+            self.assertEqual((card["product"], card["url"], card["title"]), ("invega", url, followup["title"]))
+            self.assertEqual((card["date"], card["date_label"], card["summary"]), ("2026-12-15", "掲載", None))
+            month_only = {k: v for k, v in followup.items() if k != "listed_at"}
+            undated, = cards([month_only])
+            self.assertEqual((undated["date"], undated["date_label"]), ("2026-12-16", "原文確認"))
+            self.assertEqual(cards([{**followup, "observed_source_sha256": "2" * 64}]), [])
+
+            unreviewed, = cards([])
+            self.assertNotIn("product", unreviewed)
+            for key, value in (("yj_code", "1179053G9999"), ("maker", "別会社"), ("package", "PTP1000錠")):
+                with self.subTest(key=key):
+                    target = deepcopy(followup["targets"][0])
+                    if key == "package":
+                        target["packages"][0] = {"package": value}
+                    else:
+                        target[key] = value
+                    unrelated, = cards([{**followup, "targets": [target]}])
+                    self.assertNotIn("product", unrelated)
 
     def test_package_status_summary_can_use_a_general_maker_label(self):
         url = "https://www.nichiiko.co.jp/medicine/files/supply-matrix.pdf"

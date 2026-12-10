@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from jst_time import jst_today
+from invega_notices import INVEGA_STRENGTHS, reviewed_invega
 from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
@@ -75,16 +76,8 @@ PRODUCT_INDEX_SUMMARIES = {
     "hilnamin": "散・細粒・錠剤の規格別",
     "gentacin-ointment": "供給状況と公表理由",
 }
-INVEGA_PACKAGES = {
-    "1179053G1023": ("3mg", "2027年1月頃"),
-    "1179053G2020": ("6mg", "2027年1月頃"),
-    "1179053G3026": ("9mg", "2027年3月頃"),
-}
-INVEGA_NOTICE_URL = (
-    "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/"
-    "Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1"
-)
-INVEGA_NOTICE_LISTING = "https://child-adolesc.jp/notice/2026-12-07/"
+INVEGA_FIRST_NOTICE = "janssen-invega-temporary-stop-202612"
+INVEGA_PAGE_EDIT_DATE = "2026-12-10"  # 成分ページ・規格比較に確認済み案内の連動を追加
 HILNAMIN_PRODUCT = {"slug": "hilnamin", "label": "ヒルナミン", "query": "ヒルナミン"}
 SUPPLY_COMPARISONS = {
     "juvela-ointment": ("包装別の供給情報", "280gのチューブ包装と500gボトルのメーカー案内"),
@@ -1314,16 +1307,62 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 {analytics_footer()}</body></html>"""
 
 
-def invega_page(rows, generated_keys, source_date, mhlw_source):
-    title = "インヴェガ錠の出荷停止予定と再開の見通し｜3mg・6mg・9mg｜医薬品供給ナビ"
-    strengths_by_timing = {}
-    for strength, timing in INVEGA_PACKAGES.values():
-        strengths_by_timing.setdefault(timing, []).append(strength)
-    depletion = "、".join("・".join(strengths) + "が" + timing
-                         for timing, strengths in strengths_by_timing.items())
-    description = ("インヴェガ錠（パリペリドン）はメーカー在庫が尽き次第、特約店への出荷を一時停止する予定です。"
-                   f"2026年12月のメーカー案内では、PTP100錠の在庫消尽は{depletion}の見込み。"
-                   "再開まで約8か月を見込んでおり、再開日は未定です。")
+def invega_overview(histories):
+    current = [h.current for h in histories.values() if h.current]
+    original = (len(current) == len(INVEGA_STRENGTHS) and
+                all(entry.notice["id"] == INVEGA_FIRST_NOTICE and entry.stock_depletion for entry in current))
+    heading = "インヴェガ錠の出荷停止予定と再開の見通し" if original else "インヴェガ錠の供給状況と再開の見通し"
+    if not original:
+        summary = "インヴェガ錠（パリペリドン）PTP100錠のメーカー案内。"
+        details = {}
+        for key in INVEGA_STRENGTHS:
+            entry = histories[key].current if key in histories else None
+            if entry:
+                facts = [entry.status, f"在庫消尽見込み {entry.stock_depletion}" if entry.stock_depletion else "",
+                         f"再開予定 {entry.shipment_resumption}" if entry.shipment_resumption else ""]
+                detail = "、".join(fact for fact in facts if fact) or "最新案内に時期の記載なし"
+            else:
+                detail = "最新の包装別案内を確認中"
+            details.setdefault(detail, []).append(INVEGA_STRENGTHS[key])
+        summary += "。".join(f'{"・".join(strengths)}は{detail}' for detail, strengths in details.items()) + "。"
+        return heading, summary, original
+    by_timing = {}
+    for key, history in histories.items():
+        by_timing.setdefault(history.current.stock_depletion, []).append(INVEGA_STRENGTHS[key])
+    depletion = "、".join("・".join(strengths) + "が" + timing for timing, strengths in by_timing.items() if timing)
+    description = "インヴェガ錠（パリペリドン）はメーカー在庫が尽き次第、特約店への出荷を一時停止する予定です。"
+    if depletion:
+        description += f"PTP100錠の在庫消尽は{depletion}の見込みです。"
+    restarts = {entry.shipment_resumption for entry in current}
+    if restarts == {"日程が確定次第案内（再開まで約8か月の見込み）"}:
+        description += "再開まで約8か月を見込んでおり、再開日は未定です。"
+    return heading, description, original
+
+
+def invega_lastmod(histories):
+    dates = [entry.notice["verified_at"] for h in histories.values() for entry in h.entries]
+    return max([INVEGA_PAGE_EDIT_DATE, *dates])
+
+
+def invega_change_list(histories):
+    # 同じ原文で同じ変更があった規格は1行にまとめる。
+    changes = {}
+    for key, history in histories.items():
+        for entry in history.entries:
+            if entry.changes:
+                changes.setdefault((entry.date, entry.url, tuple(entry.changes)), []).append(INVEGA_STRENGTHS[key])
+    if not changes:
+        return ""
+    lines = []
+    for (day, url, descriptions), strengths in sorted(changes.items(), reverse=True):
+        lines.append(f'<li><a href="{esc(url)}" data-dsn-event="official-source-open">{esc(notice_date_label(day))}の案内</a>　'
+                     f'{"・".join(strengths)}　{esc("／".join(descriptions))}</li>')
+    return '<section class="intent"><h2>メーカー案内の変更履歴</h2><ul>' + "".join(lines) + '</ul></section>'
+
+
+def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
+    heading, description, original = invega_overview(histories)
+    title = heading + "｜3mg・6mg・9mg｜医薬品供給ナビ"
     canonical = SITE_ROOT + "products/invega.html"
     structured = [
         {"@type": "WebPage", "url": canonical, "name": title, "description": description},
@@ -1332,10 +1371,19 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
             {"@type": "ListItem", "position": 2, "name": "注目製品", "item": SITE_ROOT + "products/index.html"},
             {"@type": "ListItem", "position": 3, "name": "インヴェガ錠", "item": canonical}]},
     ]
-    records = {item_key(row): row for row in rows if item_key(row) in INVEGA_PACKAGES}
+    records = {item_key(row): row for row in rows if item_key(row) in INVEGA_STRENGTHS}
     maker_rows = []
     public_rows = []
-    for key, (strength, timing) in INVEGA_PACKAGES.items():
+    restart_groups = {}
+    sources = {}
+    for key, strength in INVEGA_STRENGTHS.items():
+        history = histories.get(key)
+        entry = history.current if history else None
+        if entry:
+            sources[entry.notice["id"]] = entry
+        timing = (entry.stock_depletion or "記載なし") if entry else "未確認"
+        restart = (entry.shipment_resumption or "記載なし") if entry else "未確認"
+        restart_groups.setdefault(restart, []).append(strength)
         row = records.get(key)
         name = esc(strength)
         status = "未確認"
@@ -1347,11 +1395,53 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
             row_date = normalize_date(row.get("更新日"))
             if row_date:
                 date_html = esc(row_date)
-        maker_rows.append(f'<tr><th scope="row">{name}</th><td>{esc(timing)}</td></tr>')
+        maker_state = esc(entry.status) if entry and entry.status else ""
+        state_cell = f'<br>{maker_state}' if maker_state else ""
+        if history and history.review_note and not entry:
+            state_cell = f'<br>{esc(history.review_note)}'
+        maker_rows.append(f'<tr><th scope="row">{name}</th><td>{esc(timing)}{state_cell}</td></tr>')
         public_rows.append(f'<tr><th scope="row">{esc(strength)}</th><td>{status}</td><td>{date_html or "未確認"}</td></tr>')
     workbook = item_workbook_url(source_date, mhlw_source)
     mhlw_url = workbook or MHLW_SUPPLY_GUIDANCE_URL
     mhlw_label = "厚労省の供給状況報告（Excel）" if workbook else "厚労省の供給状況報告"
+    reason_lines = []
+    source_lines = []
+    for entry in sorted(sources.values(), key=lambda e: e.date, reverse=True):
+        notice = entry.notice
+        reason = notice.get("reason") or ""
+        scope = "・".join(INVEGA_STRENGTHS[key] for key, h in histories.items()
+                         if h.current and h.current.notice["id"] == notice["id"])
+        label = f'{notice["maker"]}の案内原文（{notice_date_label(entry.date)}）'
+        if reason:
+            reason_lines.append(f'<p>{"" if original else esc(scope) + "　"}{esc(reason)}</p>')
+        links = [f'<a href="{esc(entry.url)}" data-dsn-event="official-source-open">{esc(label)}</a>']
+        if notice["id"] == INVEGA_FIRST_NOTICE and notice.get("source_index_url"):
+            links.append(f'<a href="{esc(notice["source_index_url"])}" data-dsn-event="official-source-open">学会の掲載ページ</a>')
+        source_lines.append('<p class="source">' + ' ／ '.join(links) + '</p>')
+    heading_html = "メーカー案内：在庫消尽次第、出荷一時停止" if original else "メーカーの包装別案内"
+    evidence = "".join(reason_lines) if sources else "<p>この包装の最新のメーカー案内は確認中です。</p>"
+    heading_markup = ("インヴェガ錠の<span>出荷停止予定</span>と<span>再開の見通し</span>"
+                      if original else esc(heading))
+    maker_class = ""
+    if original:
+        stated = next(iter(sources.values())).notice.get("maker_supply_status", {})
+        if stated.get("volume") and stated.get("handling"):
+            maker_class = f'<p>メーカー案内の出荷量は{esc(stated["volume"])}、対応状況は{esc(stated["handling"])}です。</p>'
+    restart_html = "".join(f'<p><strong>{esc("・".join(strengths))}</strong>　{esc(timing)}</p>'
+                           for timing, strengths in restart_groups.items())
+    alternative_sections = []
+    for entry in sources.values():
+        for alternative in entry.notice.get("alternatives", []):
+            names = [unicodedata.normalize("NFKC", drug["name"]) for drug in alternative.get("products", []) if drug.get("name")]
+            if names:
+                alternative_sections.append(
+                    f'<p>{esc(notice_date_label(entry.date))}　{esc(alternative.get("type") or "参考代替品")}。'
+                    f'<a href="{esc(entry.url)}" data-dsn-event="official-source-open">メーカー原文</a></p>'
+                    f'<details><summary>製品名と規格を見る</summary><ul>'
+                    + "".join(f"<li>{esc(name)}</li>" for name in names) + "</ul></details>")
+    alternatives = ('<section class="intent"><h2>メーカーが挙げた参考代替品</h2>' + "".join(alternative_sections)
+                    + '<p>切り替えの可否や用量は処方医が判断します。服用中の方は、薬がなくなる前に処方医や薬剤師にご相談ください。</p></section>'
+                    if alternative_sections else "")
     return f"""<!DOCTYPE html><html lang="ja"><head>
 {common_head(title, description, canonical, "website", structured)}
 <style>{STYLE}
@@ -1364,28 +1454,18 @@ def invega_page(rows, generated_keys, source_date, mhlw_source):
 .supply-table a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
 </style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
-<main><header class="hero"><h1>インヴェガ錠の<span>出荷停止予定</span>と<span>再開の見通し</span></h1>
-<h2>メーカー案内：在庫消尽次第、出荷一時停止</h2>
-<p>ヤンセンファーマは2026年12月、後続の生産の遅れにより、各規格の在庫がなくなり次第、特約店への出荷を一時停止すると案内しました。</p>
+<main><header class="hero"><h1>{heading_markup}</h1>
+<h2>{heading_html}</h2>{evidence}
 <table class="supply-table"><caption>メーカー在庫の消尽見込み（PTP100錠）</caption>
-<thead><tr><th scope="col">規格</th><th scope="col">在庫消尽の見込み</th></tr></thead>
-<tbody>{"".join(maker_rows)}</tbody></table>
-<p>メーカー案内の出荷量はC「出荷停止」、対応状況は⑤「供給停止」です。在庫消尽の時期は特約店への出荷状況により前後します。</p>
-<p class="source"><a href="{esc(INVEGA_NOTICE_URL)}" data-dsn-event="official-source-open">ヤンセンファーマの案内原文（2026年12月・PDF）</a></p>
+<thead><tr><th scope="col">規格</th><th scope="col">在庫消尽の見込み・出荷状況</th></tr></thead>
+<tbody>{"".join(maker_rows)}</tbody></table>{maker_class}{"".join(source_lines)}
 <p class="field-report"><strong>現場からの入荷情報</strong>2026年12月、当サイトには3mg・6mg・9mgすべてで入荷制限を受けているとの報告が寄せられました。</p>
-</header><section class="intent"><h2>出荷再開の見通し</h2>
-<p>メーカーは再開までに約8か月を要すると見込んでいます。具体的な再開時期は日程が確定次第、改めて案内されます。</p>
-<p class="source"><a href="{INVEGA_NOTICE_LISTING}" data-dsn-event="official-source-open">日本児童青年精神医学会の周知記事（12月7日掲載）</a></p>
-</section><section class="intent"><h2>厚労省の品目別供給区分</h2>
+</header><section class="intent"><h2>出荷再開の見通し</h2>{restart_html}</section>
+{invega_change_list(histories)}<section class="intent"><h2>厚労省の品目別供給区分</h2>
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
 <table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
-</section><section class="intent"><h2>メーカーが挙げた参考代替品</h2>
-<p>案内にはリスペリドン製剤が掲載されています。切り替えの可否や用量は処方医が判断します。</p>
-<ul><li>リスパダール錠（1・2・3mg）、リスパダールOD錠（0.5・1・2mg）</li>
-<li>リスペリドン錠「アメル」、リスペリドンOD錠「アメル」（各0.5・1・2・3mg）</li></ul>
-<p>服用中の方は自己判断で中止・変更せず、薬がなくなる前に処方医や薬剤師にご相談ください。</p>
-</section>{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+</section>{alternatives}{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {analytics_footer()}</body></html>"""
 
 
@@ -1497,7 +1577,7 @@ def ingredient_brand_names(name: str, rows: list[dict[str, str]], limit: int = 5
 
 def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, dict],
                     category_codes: dict[str, str], dataset_date: str = "",
-                    version_metadata=None) -> tuple[str, str]:
+                    version_metadata=None, invega_histories=None) -> tuple[str, str]:
     slug, name, rows = group["slug"], group["name"], group["rows"]
     canonical = f"{SITE_ROOT}ingredients/{slug}.html"
     counts = category_counts(rows)
@@ -1530,6 +1610,16 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
             )
             shortcuts = f"<p>公表理由・メーカー案内へ：{links}</p>"
             lastmod = max(lastmod, "2026-11-13")
+    maker_intro = ""
+    if slug == "1179053" and name == "パリペリドン" and invega_histories:
+        _, description, original = invega_overview(invega_histories)
+        lead = ("インヴェガ錠は、メーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です。"
+                if original else "インヴェガ錠の規格ごとに、メーカーが案内した出荷状況と見通しを確認できます。")
+        maker_intro = (f'<p class="lede"><strong>メーカーの包装別案内</strong>　{esc(lead)}</p>'
+                       '<p><a href="../products/invega.html" data-dsn-event="related-item-open">'
+                       '3mg・6mg・9mgの出荷状況を比較</a></p>')
+        title = "パリペリドン（インヴェガ錠）の供給状況・出荷調整｜医薬品供給ナビ"
+        lastmod = max(lastmod, invega_lastmod(invega_histories))
     summary = "".join(f'<span class="chip" style="color:{STATUS[key][1]};background:{STATUS[key][2]}">{STATUS[key][0]} {count}</span>'
                       for key, count in counts.items() if count)
     item_list = {"@type": "ItemList", "name": f"{name}の品目", "numberOfItems": len(rows),
@@ -1554,7 +1644,7 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
 {common_head(title, description, canonical, 'website', [collection, breadcrumb])}<meta name="apple-itunes-app" content="app-id={APP_ID}"><style>{STYLE}{CATEGORY_STYLE}{INGREDIENT_DATE_STYLE}</style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">成分別の供給状況</a> › {esc(name)}</nav><main>
-<section class="hero"><p class="eyebrow">成分（一般名）</p><h1>{esc(name)}の供給状況</h1>
+<section class="hero"><p class="eyebrow">成分（一般名）</p><h1>{esc(name)}の供給状況</h1>{maker_intro}
 <p class="lede">一般名「{esc(name)}」{esc(brand_text)}の{len(rows)}品目について、厚生労働省公表データの現在の供給区分を一覧にしています。限定出荷・供給停止の品目を先に、公表されている品目行の更新日が新しい順に並べています。</p>
 {dataset_dates_html(dataset_date, version_metadata)}
 <div class="summary">{summary}</div>{shortcuts}
@@ -2000,11 +2090,12 @@ def main() -> int:
         product_dates[product["slug"]] = max(lastmod, curated_date, TEMPLATE_UPDATED_AT, PRODUCT_TEMPLATE_UPDATED_AT)
         if product["slug"] == "lulicon-cream":
             product_dates[product["slug"]] = max(product_dates[product["slug"]], "2026-09-11")
-    invega_rows = [row for row in rows if item_key(row) in INVEGA_PACKAGES]
+    invega_rows = [row for row in rows if item_key(row) in INVEGA_STRENGTHS]
+    invega_histories = {item_key(row): reviewed_invega(row, notices, bulletins) for row in invega_rows}
     if invega_rows or (product_dir / "invega.html").exists():
         (product_dir / "invega.html").write_text(
-            invega_page(invega_rows, generated_keys, source_date, mhlw_source), encoding="utf-8")
-        product_dates["invega"] = max(source_date, "2026-12-09")
+            invega_page(invega_rows, generated_keys, source_date, mhlw_source, invega_histories), encoding="utf-8")
+        product_dates["invega"] = max(source_date, invega_lastmod(invega_histories))
         products.append({"slug": "invega", "label": "インヴェガ錠"})
     for slug in STRENGTH_HUBS:
         snapshot = ""
@@ -2064,7 +2155,7 @@ def main() -> int:
     for slug, ingredient in ingredients.items():
         page, lastmod = ingredient_page(
             ingredient, generated_keys, lifecycle, category_code_by_name,
-            dataset_date=dataset_date, version_metadata=version_doc)
+            dataset_date=dataset_date, version_metadata=version_doc, invega_histories=invega_histories)
         (ingredient_dir / f"{slug}.html").write_text(page, encoding="utf-8")
         ingredient_dates[slug] = lastmod
     for stale in ingredient_dir.glob("*.html"):
