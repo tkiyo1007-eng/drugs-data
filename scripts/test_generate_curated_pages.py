@@ -36,6 +36,7 @@ from generate_curated_pages import (
     discontinuation_guide_page,
     guide_page,
     invega_page,
+    reviewed_invega,
     ingredient_page,
     ingredient_index_page,
     list_page,
@@ -114,7 +115,13 @@ class CuratedPageGenerationTests(unittest.TestCase):
     def test_invega_table_uses_current_yj_rows_and_keeps_package_forecast_distinct(self):
         row = {"商品名": "インヴェガ錠３ｍｇ", "YJコード": "1179053G1023", "供給状況": "⑤供給停止", "更新日": "2026/12/14"}
         other = dict(row, YJコード="other", 供給状況="別品目")
-        page = invega_page([other, row], set(), "2026-12-15", None)
+        document = json.loads((ROOT / "manufacturer_notices.json").read_text())
+        notice = next(n for n in document["notices"] if n["id"] == "janssen-invega-temporary-stop-202612")
+        histories = {}
+        for target in notice["targets"]:
+            source_row = {"YJコード": target["yj_code"], "商品名": target["product_name"], "製造メーカー": notice["maker"], "販売メーカー": notice["maker"]}
+            histories[target["yj_code"]] = reviewed_invega(source_row, [notice])
+        page = invega_page([other, row], set(), "2026-12-15", None, histories)
         maker_table, public_table = re.findall(r"<tbody>(.*?)</tbody>", page, re.S)
         self.assertEqual(maker_table.count("<tr>"), 3)
         self.assertEqual(public_table.count("<tr>"), 3)
@@ -141,6 +148,34 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("PTP100錠の在庫消尽は3mg・6mgが2027年1月頃、9mgが2027年3月頃の見込み", description)
         self.assertIn("約8か月", description)
         self.assertIn("再開日は未定", description)
+
+    def test_invega_reviewed_revision_updates_ingredient_and_comparison_together(self):
+        from copy import deepcopy
+
+        notice = next(n for n in json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+                      if n["id"] == "janssen-invega-temporary-stop-202612")
+        revision = deepcopy(notice)
+        revision.update(id="reviewed-test-revision", announced_at="2027-01-10", verified_at="2027-01-10",
+                        url="https://example.test/revised.pdf")
+        revision["targets"] = [deepcopy(notice["targets"][0])]
+        revision["targets"][0]["packages"][0]["supply"]["plans"][0]["timing"] = "2027年2月頃"
+        rows = [{"YJコード": t["yj_code"], "商品名": t["product_name"], "製造メーカー": notice["maker"],
+                 "一般名": "パリペリドン", "供給状況": "①通常出荷"} for t in notice["targets"]]
+        histories = {r["YJコード"]: reviewed_invega(r, [notice, revision]) for r in rows}
+        hub = invega_page(rows, set(histories), "2027-01-10", None, histories)
+        self.assertIn("2027年1月頃 → 2027年2月頃", hub)
+        self.assertIn("2027年1月10日の案内", hub)
+        self.assertIn("revised.pdf", hub)
+        self.assertIn("6mg</a></th><td>2027年1月頃", hub)
+        self.assertIn("9mg</a></th><td>2027年3月頃", hub)
+        page, lastmod = ingredient_page({"slug": "1179053", "name": "パリペリドン", "rows": rows},
+                                        set(histories), {}, {}, invega_histories=histories)
+        description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
+        self.assertIn("3mgは在庫消尽見込み 2027年2月頃", description)
+        self.assertIn('href="../products/invega.html"', page)
+        self.assertLess(page.index("メーカーの包装別案内"), page.index("通常出荷 3"))
+        self.assertEqual(lastmod, "2027-01-10")
+        self.assertEqual(hub.count("在庫消尽見込み：2027年1月頃 → 2027年2月頃"), 1)
 
     def test_topic_renders_verified_publisher_pdfs_only_on_the_matching_article(self):
         doc = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))

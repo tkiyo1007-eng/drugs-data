@@ -200,3 +200,20 @@ main反映後の監視はPages公開成功後、定期監視は従来の時刻�
   日付付きで記録し、「月末時点」とは表記しない。解除日数は保持期間内に開始と解除が
   そろった品目だけの参考値で、長期の制限を含まない旨を明記する。
 - ページに出典表記の例を載せ、医療メディア等が引用しやすくする。
+
+## インヴェガ錠の案内を更新するとき
+
+メーカー原文を確認したら、`manufacturer_notices.json` に案内を追加します。前の案内は履歴として残します。資料の公表日・確認日・原文URL・SHA-256を記録し、3mg・6mg・9mgをYJコードで識別します。在庫消尽や再開の見込みは、原文が対象とする規格のPTP100錠に登録します。月までしか分からない公表日は月のまま記録します。
+
+品目詳細、規格比較、成分ページ、ニュース欄は、同じ台帳から生成します。既存の生成・確認手順は次のとおりです。
+
+```sh
+python3 scripts/validate_manufacturer_notices.py
+python3 scripts/generate_item_pages.py --csv drugs_app_ready.csv --site .
+python3 scripts/generate_curated_pages.py --csv drugs_app_ready.csv --site .
+python3 scripts/build_official_news.py
+```
+
+ニュース配信用の `official_news.json` は公開時にも生成されます。包装の見込みと厚労省の品目区分は別々に確認します。初回案内は差分に数えず、続報では比較できた変更にだけ日付と原文が付きます。
+
+検索からの利用はGoogle Search Consoleで「インヴェガ 出荷停止」「インヴェガ 出荷調整」「パリペリドン」を個別に絞り、「ページ」で規格比較・3規格・成分ページへの着地を確認します。変更後は7日分がそろった時点で前の7日間と比べ、28日後にも表示回数、クリック数、CTR、平均掲載順位を同じ条件で確認します。
