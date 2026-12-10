@@ -1362,6 +1362,11 @@ def invega_change_list(histories):
 
 def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
     heading, description, original = invega_overview(histories)
+    notice_heading = "メーカーの包装別案内"
+    if original:
+        maker = next(h.current.notice["maker"] for h in histories.values() if h.current)
+        notice_heading = f"{maker}の出荷一時停止案内"
+        description = f"{maker}の案内では、{description}"
     title = heading + "｜3mg・6mg・9mg｜医薬品供給ナビ"
     canonical = SITE_ROOT + "products/invega.html"
     structured = [
@@ -1418,7 +1423,6 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
         if notice["id"] == INVEGA_FIRST_NOTICE and notice.get("source_index_url"):
             links.append(f'<a href="{esc(notice["source_index_url"])}" data-dsn-event="official-source-open">学会の掲載ページ</a>')
         source_lines.append('<p class="source">' + ' ／ '.join(links) + '</p>')
-    heading_html = "メーカー案内：在庫消尽次第、出荷一時停止" if original else "メーカーの包装別案内"
     evidence = "".join(reason_lines) if sources else "<p>この包装の最新のメーカー案内は確認中です。</p>"
     heading_markup = ("インヴェガ錠の<span>出荷停止予定</span>と<span>再開の見通し</span>"
                       if original else esc(heading))
@@ -1455,7 +1459,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
 </style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
 <main><header class="hero"><h1>{heading_markup}</h1>
-<h2>{heading_html}</h2>{evidence}
+<h2>{esc(notice_heading)}</h2>{evidence}
 <table class="supply-table"><caption>メーカー在庫の消尽見込み（PTP100錠）</caption>
 <thead><tr><th scope="col">規格</th><th scope="col">在庫消尽の見込み・出荷状況</th></tr></thead>
 <tbody>{"".join(maker_rows)}</tbody></table>{maker_class}{"".join(source_lines)}
