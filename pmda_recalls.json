@@ -2,8 +2,24 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-10",
+      "last_success_date": "2026-12-11",
       "items": [
+        {
+          "id": "1-2517",
+          "date": "2026-12-10",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2517",
+          "ended": false
+        },
+        {
+          "id": "1-2516",
+          "date": "2026-12-10",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2516",
+          "ended": false
+        },
         {
           "id": "1-2515",
           "date": "2026-12-09",
@@ -80,7 +96,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-10",
+      "last_success_date": "2026-12-11",
       "items": [
         {
           "id": "2-13061",
@@ -113,20 +129,12 @@
           "maker": "テルモ株式会社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13042",
           "ended": false
-        },
-        {
-          "id": "2-13035",
-          "date": "2026-11-11",
-          "title": "(1)ロートクール４０α / (2)ロートビタ４０α / (3)ロートＣキューブアイスクールａ / (4)ロートＣキューブクールａ / (5)ロートＣキューブａ / (6)ロートアイストレッチ",
-          "maker": "ロート製薬株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13035",
-          "ended": false
         }
       ]
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-10",
+      "last_success_date": "2026-12-11",
       "items": []
     }
   }
