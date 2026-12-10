@@ -134,7 +134,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("9mg</th><td>未確認</td><td>未確認", public_table)
         self.assertNotIn("2027年", public_table)
         main = page.split("<main>")[1]
-        self.assertLess(main.index("メーカー案内：在庫消尽次第、出荷一時停止"), main.index("現場からの入荷情報"))
+        self.assertLess(main.index("<h2>ヤンセンファーマの出荷一時停止案内</h2>"), main.index("メーカー在庫の消尽見込み"))
         self.assertLess(main.index("現場からの入荷情報"), main.index("厚労省の品目別供給区分"))
         self.assertIn("出荷量はC「出荷停止」、対応状況は⑤「供給停止」", main)
         self.assertIn("3mg・6mg・9mgすべてで入荷制限を受けているとの報告", main)
@@ -145,6 +145,11 @@ class CuratedPageGenerationTests(unittest.TestCase):
         description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
         self.assertTrue(title.startswith("インヴェガ錠の出荷停止予定と再開の見通し"))
         self.assertIn("3mg・6mg・9mg", title)
+        self.assertTrue(description.startswith("ヤンセンファーマの案内では、インヴェガ錠"))
+        self.assertIn(f'<meta property="og:description" content="{description}">', page)
+        self.assertIn(f'<meta name="twitter:description" content="{description}">', page)
+        graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page)[1])
+        self.assertEqual(graph["@graph"][0]["description"], description)
         self.assertIn("PTP100錠の在庫消尽は3mg・6mgが2027年1月頃、9mgが2027年3月頃の見込み", description)
         self.assertIn("約8か月", description)
         self.assertIn("再開日は未定", description)
@@ -163,6 +168,8 @@ class CuratedPageGenerationTests(unittest.TestCase):
                  "一般名": "パリペリドン", "供給状況": "①通常出荷"} for t in notice["targets"]]
         histories = {r["YJコード"]: reviewed_invega(r, [notice, revision]) for r in rows}
         hub = invega_page(rows, set(histories), "2027-01-10", None, histories)
+        self.assertIn("<h2>メーカーの包装別案内</h2>", hub)
+        self.assertNotIn("ヤンセンファーマの出荷一時停止案内", hub)
         self.assertIn("2027年1月頃 → 2027年2月頃", hub)
         self.assertIn("2027年1月10日の案内", hub)
         self.assertIn("revised.pdf", hub)
