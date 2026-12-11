@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026/12/11",
+ "updatedAt": "2026/12/12",
  "limited": {
-  "count": 8,
-  "medianDays": 30,
-  "avgDays": 41.9
+  "count": 14,
+  "medianDays": 50,
+  "avgDays": 45.4
  }
 }

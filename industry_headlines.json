@@ -3,8 +3,8 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-11T16:06:07+09:00",
-  "last_success_at": "2026-12-11T16:06:07+09:00",
+  "checked_at": "2026-12-12T00:27:39+09:00",
+  "last_success_at": "2026-12-12T00:27:39+09:00",
   "items": [
     {
       "title": "【厚労省】2品目を緊急収載‐抗HIV薬など",
@@ -40,18 +40,6 @@
       "title": "【薬価部会で業界意見】低薬価品の薬価上げ要求‐不採算品再算定見直しを",
       "url": "https://www.yakuji.co.jp/entry142862.html",
       "date": "2026-12-11",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【富士フイルム富山化学】国産抗菌薬原薬の工場竣工‐アンピシリン国内需要カバー",
-      "url": "https://www.yakuji.co.jp/entry142732.html",
-      "date": "2026-12-10",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【兵庫県薬】タスクシェア手順書策定へ‐行政と共通認識形成目指す",
-      "url": "https://www.yakuji.co.jp/entry142729.html",
-      "date": "2026-12-10",
       "tag": "業界ニュース"
     }
   ]
