@@ -3,9 +3,45 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-11T06:31:50+09:00",
-  "last_success_at": "2026-12-11T06:31:50+09:00",
+  "checked_at": "2026-12-11T16:06:07+09:00",
+  "last_success_at": "2026-12-11T16:06:07+09:00",
   "items": [
+    {
+      "title": "【厚労省】2品目を緊急収載‐抗HIV薬など",
+      "url": "https://www.yakuji.co.jp/entry142869.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省】メトホルミンに注意喚起‐ミトコンドリア病追記",
+      "url": "https://www.yakuji.co.jp/entry142868.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【政府】革新薬創出など支援‐成長戦略実行計画原案",
+      "url": "https://www.yakuji.co.jp/entry142867.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【上野厚労相】マンジャロ処方実態把握へ‐外国人旅行者にも拡大",
+      "url": "https://www.yakuji.co.jp/entry142866.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【中医協総会】薬局物価高対応めぐり応酬‐損益率悪化で追加措置要望",
+      "url": "https://www.yakuji.co.jp/entry142865.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【薬価部会で業界意見】低薬価品の薬価上げ要求‐不採算品再算定見直しを",
+      "url": "https://www.yakuji.co.jp/entry142862.html",
+      "date": "2026-12-11",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【富士フイルム富山化学】国産抗菌薬原薬の工場竣工‐アンピシリン国内需要カバー",
       "url": "https://www.yakuji.co.jp/entry142732.html",
@@ -13,33 +49,9 @@
       "tag": "業界ニュース"
     },
     {
-      "title": "【インテージHC】ED薬など市場拡大貢献‐10月度OTC医薬品市場",
-      "url": "https://www.yakuji.co.jp/entry142731.html",
-      "date": "2026-12-10",
-      "tag": "業界ニュース"
-    },
-    {
       "title": "【兵庫県薬】タスクシェア手順書策定へ‐行政と共通認識形成目指す",
       "url": "https://www.yakuji.co.jp/entry142729.html",
       "date": "2026-12-10",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【大阪府薬】逆ざやの発生状況を調査‐薬局経営への影響懸念",
-      "url": "https://www.yakuji.co.jp/entry142727.html",
-      "date": "2026-12-10",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【都薬調査】立地などで機能に差なし‐近接薬局有りも地域貢献",
-      "url": "https://www.yakuji.co.jp/entry142724.html",
-      "date": "2026-12-09",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "後発品企業指標活用手探り‐項目別得点の開示カギに",
-      "url": "https://www.yakuji.co.jp/entry142720.html",
-      "date": "2026-12-09",
       "tag": "業界ニュース"
     }
   ]
