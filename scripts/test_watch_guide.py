@@ -1,4 +1,5 @@
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -28,10 +29,33 @@ class WatchGuideTests(unittest.TestCase):
     def test_import_limits_and_columns_match_web_implementation(self):
         self.assertIn("5MB", self.page)
         self.assertIn("10,000行", self.page)
-        self.assertIn('"yjコード","yjcode","薬価基準収載医薬品コード"', self.web)
-        self.assertIn('"商品名","品名","医薬品名","製品名"', self.web)
+        self.assertIn("UTF-8", self.page)
+        self.assertIn("販売包装の13桁", self.page)
+        self.assertIn("「薬価基準収載医薬品コード」だけでは品目を特定できません", self.page)
+        self.assertIn("file.size > 5 * 1024 * 1024", self.web)
+        self.assertIn("保留した行と理由を見る", self.page)
+        self.assertIn(">保留した行と理由を見る</summary>", self.web)
         self.assertRegex(self.web, r"rows\.length > 10001")
         self.assertIn('["YJコード","商品名","メーカー","供給状況","更新日"]', self.web)
+
+    def test_import_recognizes_documented_headers_and_separates_price_code(self):
+        # Test the published parser, regardless of the order of its aliases.
+        norm = re.search(r"function norm\(s\)\{.*?\n\}", self.web, re.S).group()
+        fields = re.search(r"const watchIdentityColumns = .*?function watchIdentityFields\(headers\)\{.*?\n\}",
+                           self.web, re.S).group()
+        subprocess.run(["node", "-e", norm + "\n" + fields + r"""
+const assert = require("node:assert/strict");
+for (const [key, aliases] of Object.entries({
+    yj:["yjコード","yjcode"], name:["商品名","品名","医薬品名","製品名"], jan:["JANコード","JAN"]
+})) {
+    for (const label of aliases) assert.deepEqual([...watchIdentityFields([label])], [[key,0]]);
+}
+const price = "薬価基準収載医薬品コード";
+assert.throws(()=>watchIdentityFields([price]), /薬価コードだけ/);
+assert.deepEqual([...watchIdentityFields(["YJコード",price,"包装","JANコード"])],
+                 [["yj",0],["priceCode",1],["pack",2],["jan",3]]);
+assert.throws(()=>watchIdentityFields(["商品名","品名"]), /複数/);
+"""], check=True)
 
     def test_privacy_and_medical_safety_statements(self):
         self.assertIn("外部へ送信しません", self.page)

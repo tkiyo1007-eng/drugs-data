@@ -41,7 +41,7 @@ DISCONTINUATION_GUIDE_PUBLISHED_AT = "2026-10-11"
 DISCONTINUATION_GUIDE_UPDATED_AT = "2026-10-19"  # 品目別・規格別の確認入口を追加した編集日
 WATCH_GUIDE_SLUG = "monitor-adopted-drugs"
 WATCH_GUIDE_PUBLISHED_AT = "2026-09-26"
-WATCH_GUIDE_UPDATED_AT = "2026-12-01"
+WATCH_GUIDE_UPDATED_AT = "2026-12-13"
 TEMPLATE_UPDATED_AT = "2026-08-28"
 PRODUCT_TEMPLATE_UPDATED_AT = "2026-09-06"
 PRODUCT_INDEX_UPDATED_AT = "2026-11-22"
@@ -632,18 +632,20 @@ def watch_guide_page() -> str:
 <ul class="points"><li>CSVは端末内だけで照合し、外部へ送信しません</li><li>監視リストはこのブラウザ内に保存されます（アカウントは不要）</li><li>変化は厚生労働省公表データの日次の差分です</li></ul>
 {share_control("このガイドを共有")}</article>
 <section class="intent"><h2>1. 採用品目のCSVを用意する</h2>
-<p>「商品名」または「YJコード」の列があるCSVを用意します。見出しは「商品名・品名・医薬品名・製品名」「YJコード・薬価基準収載医薬品コード」のいずれかで認識します。同じ商品名の品目が複数ある場合はYJコードで区別するため、YJコード列があると確実です。</p>
-<table class="cat-table"><thead><tr><th scope="col">YJコード</th><th scope="col">商品名</th></tr></thead>
-<tbody><tr><td>（12桁のコード）</td><td>〇〇錠10mg「△△」</td></tr><tr><td>（12桁のコード）</td><td>□□カプセル5mg</td></tr></tbody></table>
-<p class="note">1ファイル5MB・データ10,000行までです。ほかの列があってもかまいません。</p></section>
+<p>「商品名」「YJコード」「JANコード」のうち、少なくとも1列を入れて、UTF-8形式で保存します。同じ名前の薬が複数ある場合は、YJコードか販売包装のJANコードを添えてください。</p>
+<table class="cat-table"><thead><tr><th scope="col">列の見出しの例</th><th scope="col">入力する内容</th></tr></thead>
+<tbody><tr><td>商品名・品名・医薬品名・製品名</td><td>規格や屋号を含む販売名</td></tr><tr><td>YJコード</td><td>品目を識別するコード</td></tr><tr><td>JANコード</td><td>販売包装の13桁の番号</td></tr></tbody></table>
+<p>「薬価基準収載医薬品コード」だけでは品目を特定できません。包装を照合するときは「包装」と「JANコード」を同じ行に入れます。監視の単位は品目です。</p>
+<p class="note">1ファイル5MB・見出しを除いて10,000行までです。患者さんの情報など、照合に使わない列は事前に取り除いてください。</p></section>
 <section class="intent"><h2>2. Web版の「監視」でCSVを読み込む</h2>
-<p><a href="../#watchDashboard" data-dsn-event="search-cta-open">Web版の監視リスト</a>を開き、「リストを管理」の「CSVから追加・復元」でファイルを選びます。照合できた件数、照合できなかった件数、YJコードが必要な同名品目の件数が表示されます。</p></section>
+<p><a href="../#watchDashboard" data-dsn-event="search-cta-open">Web版の監視リスト</a>を開き、「リストを管理」の「CSVから追加・復元」でファイルを選びます。すべて一致すれば、そのまま登録されます。</p>
+<p>商品名とコードが違う薬を示す場合などは、「保留した行と理由を見る」で行番号と原因を確認できます。確認画面では一致した品目だけを追加するか、「取り消す」を押してCSVを直してください。YJコードだけのリストに未収録のコードが混じっている場合は、一致分が自動で登録されます。</p></section>
 <section class="intent"><h2>3. 登録した薬の供給状況を確認する</h2>
 <p>「監視」を開くと、登録した薬の名前と規格、現在の供給区分が並びます。未確認の変更がある薬は先頭に表示されます。品目名を押すと詳細が開きます。</p>
 <p>供給区分が変わった薬には「通常出荷 → 限定出荷」のように前後の区分が表示されます。変更を読み終えたら「確認済みにする」を押してください。</p>
 <p class="safety">ここでの変更は厚生労働省が公表した供給区分の変化です。実在庫や入手可否を示すものではありません。代替の検討は、適応・用量・剤形などを確認し、医師・薬剤師が判断してください。</p></section>
 <section class="intent"><h2>4. 院内・薬局内で共有する</h2>
-<p>「変更を共有」または「文章をコピー」で、変化した品目の一覧をチャットや連絡票に貼り付けられます。</p></section>
+<p>「変更を共有」または「文章をコピー」で、未確認の変更を最大30品目まで共有できます。前回の確認後に同じ薬の供給区分が何度か変わった場合は、途中の変更も共有文に入ります。</p></section>
 <section class="intent"><h2>5. 監視リストを保存・別の端末へ移す</h2>
 <p>「リストを管理」の「監視リストをCSV保存」で、YJコード・商品名・メーカー・供給状況・更新日をCSVに保存できます。ブラウザのデータを消すと監視リストも消えるため、定期的な保存をおすすめします。保存したCSVは、別の端末やブラウザで「CSVから追加・復元」に読み込めば元に戻せます。</p>
 <p>スマートフォンでは「ホーム画面に追加」で、アプリのように開けます（対応するブラウザの場合）。</p></section>
