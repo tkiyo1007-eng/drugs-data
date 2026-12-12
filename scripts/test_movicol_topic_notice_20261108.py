@@ -30,6 +30,24 @@ class MovicolTopicNoticeTests(unittest.TestCase):
         self.assertIn('HD 100包（統一商品コード699059426）', supply['points'][2])
         self.assertIn('一時出荷停止の予定', supply['points'][2])
 
+    def test_third_editions_supersede_only_the_same_sales_pack(self):
+        root = Path(__file__).resolve().parent.parent
+        notices = {notice['id']: notice for notice in json.loads(
+            (root / 'manufacturer_notices.json').read_text())['notices']}
+        for strength in ('ld', 'hd'):
+            current = notices[f'eapharma-movicol-{strength}-supply-third-202612']
+            target, = current['targets']
+            previous = notices[target['previous_notice_id']]
+            old, = [t for t in previous['targets'] if t['yj_code'] == target['yj_code']]
+            for field in ('product_name', 'maker', 'seller', 'scope'):
+                self.assertEqual(target[field], old[field])
+            self.assertEqual([p['unified_product_code'] for p in target['packages']],
+                             [p['unified_product_code'] for p in old['packages']])
+            html = (root / 'items' / (target['yj_code'] + '.html')).read_text()
+            split = html.index('<details><summary>過去の案内', html.index('id="manufacturerNoticesTitle"'))
+            self.assertIn(f'data-notice-id="{current["id"]}"', html[:split])
+            self.assertIn(f'data-notice-id="{previous["id"]}"', html[split:])
+
 
 if __name__ == '__main__':
     unittest.main()

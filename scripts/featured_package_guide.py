@@ -1,0 +1,253 @@
+"""検索用の6製品について、原文の対象包装と既存の販売包装JANとの照合結果を生成。"""
+from __future__ import annotations
+
+import calendar
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+from generate_item_pages import (
+    HILNAMIN_GRANULES_KEY, HILNAMIN_POWDER_KEY, HILNAMIN_TABLETS, JUVELA_KEY, KENACORT_KEYS,
+    MOVICOL_LD_KEY, PACKAGE_PLAN_LABELS, manufacturer_notice_needs_review,
+    matching_manufacturer_notices, teramuro_strength, valid_package_supply,
+)
+from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS
+
+MOVICOL = {MOVICOL_LD_KEY, "2359110B2025"}
+PRODUCTS = {
+    **dict.fromkeys(INVEGA_STRENGTHS, "invega"),
+    **dict.fromkeys(MOVICOL, "movicol"),
+    **dict.fromkeys(HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY}, "hilnamin"),
+    **dict.fromkeys(KENACORT_KEYS, "kenacort-a-injection"),
+    JUVELA_KEY: "juvela-ointment",
+}
+IDENTITY = {"name": "商品名", "spec": "規格", "maker": "製造メーカー", "seller": "販売メーカー"}
+STATES = {"normal": "通常出荷", "limited": "限定出荷", "stopped": "出荷停止"}
+
+# 同一YJ・同一統一商品コードの両方を検証した場合にのみ、この書き方の違いを許可する。
+PACKAGE_ALIASES = {
+    JUVELA_KEY: {"280g[56gチューブ×5]": "56g×5本", "500gボトル": "500g"},
+    HILNAMIN_POWDER_KEY: {"瓶500g": "バラ500g"},
+    HILNAMIN_GRANULES_KEY: {"アルミ袋500g": "500g×1袋"},
+    "2454402A2037": {"5バイアル": "5ml×5バイアル"},
+    "2454402A3033": {"10バイアル": "10瓶"},
+}
+
+
+def text(value):
+    return unicodedata.normalize("NFKC", value or "").strip()
+
+
+def compact(value):
+    return "".join(text(value).split()).casefold()
+
+
+def window(day):
+    """年月だけの資料を、実在しない月初の日付で順序付けない。"""
+    if len(day) == 10:
+        value = date.fromisoformat(day)
+        return value, value
+    first = date.fromisoformat(day + "-01")
+    return first, first.replace(day=calendar.monthrange(first.year, first.month)[1])
+
+
+def previous_and_latest(records):
+    """最大の可能日と重なり得る案内が複数なら順序不明。古い案内へのフォールバックもしない。"""
+    latest_start = max(record["start"] for record in records)
+    last = [record for record in records if record["end"] >= latest_start]
+    if len(last) != 1:
+        return None, None
+    latest = last[0]
+    older = [record for record in records if record["end"] < latest["start"]]
+    if not older:
+        return None, latest
+    previous_start = max(record["start"] for record in older)
+    previous = [record for record in older if record["end"] >= previous_start]
+    return previous[0] if len(previous) == 1 else None, latest
+
+
+def change_text(previous, current):
+    if not previous or not previous["verified"] or text(previous["notice"]["maker"]) != text(current["notice"]["maker"]):
+        return ""
+    if previous["notice"].get("source_issuer") != current["notice"].get("source_issuer"):
+        return ""
+    old, new = previous["supply"], current["supply"]
+    parts = []
+    if old["status"] in STATES and new["status"] in STATES and old["status"] != new["status"]:
+        parts.append(f'{STATES[old["status"]]} → {STATES[new["status"]]}')
+    older_plans = {plan["event"]: plan["timing"] for plan in old["plans"]}
+    for plan in new["plans"]:
+        old_value = older_plans.get(plan["event"])
+        if old_value and old_value != plan["timing"]:
+            parts.append(f'{PACKAGE_PLAN_LABELS[plan["event"]]}：{old_value} → {plan["timing"]}')
+    return "／".join(parts)
+
+
+def source_fields(notice):
+    # 発行元と製造販売元が異なる案内があるため、原文で確認した発行元だけを表示する。
+    fields = {"date": notice["announced_at"], "url": notice["url"]}
+    if notice.get("source_issuer"):
+        fields["sourceIssuer"] = notice["source_issuer"]
+    if notice.get("source_kind") == "rolling-list":
+        fields["sourceKind"] = "rolling-list"
+    return fields
+
+
+def applicable_packages(row, matches, bulletins):
+    by_pack = defaultdict(list)
+    broad = []
+    for match in matches:
+        notice, target = match["notice"], match["target"]
+        if notice.get("event_type") not in SUPPLY_EVENTS:
+            continue
+        maker = text(target.get("maker") or notice["maker"])
+        if maker not in {text(row.get("製造メーカー")), text(row.get("販売メーカー"))}:
+            continue
+        seller = text(target.get("seller"))
+        if seller and seller not in re.split(r"[・/,、]", text(row.get("販売メーカー"))):
+            continue
+        start, end = window(notice["announced_at"])
+        verified = ((notice.get("collection_mode") == "manual" or bulletins is not None)
+                    and not match["source_changed"] and not manufacturer_notice_needs_review(notice, bulletins))
+        if target["scope"] in {"product", "seller_route"} and not target["packages"]:
+            broad.append((seller, end))
+            continue
+        for package in target["packages"]:
+            if isinstance(package, str):
+                package = {"package": package}
+            label = package["package"]
+            code = text(package.get("unified_product_code")).replace("-", "")
+            if code and not re.fullmatch(r"[0-9]{9}", code):
+                raise ValueError(f"統一商品コードの形式が不正: {notice['id']}")
+            supply = package.get("supply")
+            by_pack[seller, code or compact(label)].append({
+                "start": start, "end": end, "notice": notice, "label": label, "code": code,
+                "supply": supply, "verified": verified and valid_package_supply(supply),
+            })
+    # 後発の同じ包装にコードがなければ、移管や包装変更の前後を区別できない。
+    without_code = [(seller, compact(r["label"]), r["end"])
+                    for (seller, _), entries in by_pack.items() for r in entries if not r["code"]]
+    packages = []
+    for (seller, _), records in by_pack.items():
+        prior, last = previous_and_latest(records)
+        if not last or not last["verified"]:
+            continue
+        # 後発の品目全体の案内があれば、そこにない包装の現状は確定しない。
+        if any((not route or not seller or route == seller) and end >= last["start"] for route, end in broad):
+            continue
+        if last["code"] and any((not route or not seller or route == seller)
+                                and label == compact(last["label"]) and end >= last["start"]
+                                for route, label, end in without_code):
+            continue
+        notice, supply = last["notice"], last["supply"]
+        change = change_text(prior, last)
+        package = {
+            "label": last["label"], "seller": seller, "notice": notice["title"],
+            **source_fields(notice),
+            "status": supply.get("status_text", ""), "note": supply.get("note", ""),
+            "shipmentStopped": supply["status"] == "stopped" and notice["event_type"] != "discontinued",
+            "plans": [{"label": PACKAGE_PLAN_LABELS[p["event"]], "timing": p["timing"]} for p in supply["plans"]],
+            "change": change,
+        }
+        # 原文全体の要旨をこの包装にも適用できると確認した場合だけ表示する。
+        if supply.get("include_notice_summary") is True and notice.get("summary"):
+            package["summary"] = notice["summary"]
+        if change:
+            previous = prior["notice"]
+            package["previous"] = source_fields(previous)
+        packages.append((last["code"], package))
+    # 同じ案内日は実際に変わった包装を先に、その後は包装名の自然順で表示する。
+    def natural_label(entry):
+        return [int(part) if i % 2 else part for i, part in enumerate(re.split(r"(\d+)", compact(entry[1]["label"])))]
+
+    packages.sort(key=natural_label)
+    return sorted(packages, key=lambda p: (p[1]["date"], bool(p[1]["change"])), reverse=True)
+
+
+def box_matches(yj, box, record_seller, code, package):
+    jan = box["jan"]
+    if not re.fullmatch(r"(?:45|49)[0-9]{11}", jan) or sum(
+            int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate(jan)) % 10:
+        return False
+    # 既存JANと原文の統一商品コードの照合。GS1等からJANを生成しない。
+    if not code or not jan.startswith("4987") or jan[4:] != code:
+        return False
+    box_label, notice_label = compact(box["package"]), compact(package["label"])
+    seller = package["seller"]
+    if seller and text(record_seller) != seller:
+        # 共同販売製品では同一の包装量でもJANは販売経路によって異なる。
+        suffix = f"({compact(seller)}取扱分)"
+        if not box_label.endswith(suffix):
+            return False
+        box_label = box_label.removesuffix(suffix)
+    if box_label == notice_label:
+        return True
+    if yj in MOVICOL and seller == "EAファーマ":
+        strength = "ld" if yj == MOVICOL_LD_KEY else "hd"
+        if notice_label == f"{strength}100包(eaファーマ販売)":
+            return box_label == "100包"
+    if yj in HILNAMIN_TABLETS and notice_label.startswith("瓶・バラ"):
+        return box_label == notice_label.removeprefix("瓶・")
+    # 書式を入れ替えるだけ。PTPとバラ、100錠と1000錠は別のまま保持する。
+    match = re.fullmatch(r"([0-9]+錠)\((ptp|バラ)\)", box_label)
+    if match and notice_label == match[2] + match[1]:
+        return True
+    return PACKAGE_ALIASES.get(yj, {}).get(notice_label) == box_label
+
+
+def match_jans(key, item, packages, index_record):
+    if not index_record or any(index_record.get(k) != item[k] or (not item[k] and k != "seller")
+                               for k in IDENTITY):
+        return {}
+    candidates = defaultdict(list)
+    for box in index_record["boxes"]:
+        for i, (code, package) in enumerate(packages):
+            if box_matches(key, box, item["seller"], code, package):
+                candidates[box["jan"]].append(i)
+    reverse_counts = Counter(i for matches in candidates.values() for i in matches)
+    return {jan: ix[0] for jan, ix in candidates.items() if len(ix) == 1 and reverse_counts[ix[0]] == 1}
+
+
+def read_boxes(site, keys):
+    directory = site / "barcode-index"
+    if not (directory / "manifest.json").is_file():
+        return {}
+    manifest = json.loads((directory / "manifest.json").read_bytes())
+    if manifest["schema"] != 1:
+        raise ValueError("JAN索引の版が不明です")
+    boxes = {}
+    for bucket, filename in manifest["items"].items():
+        if not re.fullmatch(r"[0-9]{2}", bucket) or not re.fullmatch(rf"yj-{bucket}-[0-9a-f]{{64}}\.json", filename):
+            raise ValueError("販売包装JAN索引ファイル名が不正です")
+        for key, item in json.loads((directory / filename).read_bytes()).items():
+            if key in keys:
+                if key in boxes:
+                    raise ValueError("販売包装JAN索引に同一YJの複数行があります")
+                boxes[key] = item
+    return boxes
+
+
+def write_guide(site: Path, rows, notice_index, bulletins, source_date):
+    groups = defaultdict(list)
+    for row in rows:
+        key = row.get("YJコード", "").strip()
+        slug = PRODUCTS.get(key) or ("teramuro" if teramuro_strength(row.get("商品名")) else "")
+        if slug and re.fullmatch(r"[0-9A-Z]{12}", key):
+            groups[key].append((slug, row))
+    boxes = read_boxes(site, groups.keys())
+    items = {}
+    for key, entries in groups.items():
+        if len(entries) != 1:
+            continue
+        slug, row = entries[0]
+        item = {k: text(row.get(field)) for k, field in IDENTITY.items()}
+        matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
+        packages = applicable_packages(row, matches, bulletins)
+        items[key] = dict(slug=slug, **item, packages=[p for _, p in packages],
+                          jans=match_jans(key, item, packages, boxes.get(key)))
+    document = {"schema": 1, "sourceDate": source_date, "items": items}
+    (site / "featured-package-guide.json").write_text(
+        json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -149,6 +149,24 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("約8か月", description)
         self.assertIn("再開日は未定", description)
 
+    def test_invega_reference_products_link_to_an_exact_catalogue_item(self):
+        notice = next(n for n in json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+                      if n["id"] == "janssen-invega-temporary-stop-202612")
+        target = notice["targets"][0]
+        row = {"YJコード": target["yj_code"], "商品名": target["product_name"],
+               "製造メーカー": notice["maker"], "販売メーカー": notice["maker"]}
+        histories = {target["yj_code"]: reviewed_invega(row, [notice])}
+        drug = notice["alternatives"][0]["products"][0]
+        reference = {"YJコード": drug["yj_code"], "商品名": drug["name"], "製造メーカー": drug["maker"]}
+        def links(extra, generated=()):
+            page = invega_page([row, *extra], set(generated), "2026-12-11", None, histories)
+            return re.findall(r'<a href="([^"]+)"', page.split("製品名と規格を見る</summary>")[1].split("</details>")[0])
+        self.assertEqual(links([reference]), ["../#item=" + drug["yj_code"]])
+        self.assertEqual(links([reference], [drug["yj_code"]]), ["../items/" + drug["yj_code"] + ".html"])
+        for rows in ([], [reference, reference], [dict(reference, 商品名="別規格")],
+                     [dict(reference, 製造メーカー="別会社")]):
+            self.assertEqual(links(rows), [])
+
     def test_invega_reviewed_revision_updates_ingredient_and_comparison_together(self):
         from copy import deepcopy
 
@@ -529,6 +547,20 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://kyokyu-navi.jp/products/entry-test.html"', page)
         self.assertIn('<nav class="crumb" aria-label="パンくず">', page)
 
+    def test_six_featured_entries_link_once_to_the_correct_package_search(self):
+        queries = {"invega": "インヴェガ", "movicol": "モビコール配合内用剤",
+                   "juvela-ointment": "ユベラ軟膏", "hilnamin": "ヒルナミン",
+                   "teramuro": "テラムロ配合錠", "kenacort-a-injection": "ケナコルト"}
+        for slug, query in queries.items():
+            with self.subTest(slug=slug):
+                page = (ROOT / "products" / f"{slug}.html").read_text(encoding="utf-8")
+                entry = re.search(r'<(header|section) class="hero">(.*?)</\1>', page, re.S).group(2)
+                href = '../#q=' + quote(query, safe='') + '&amp;view=packages'
+                self.assertIn(f'href="{href}" data-dsn-event="search-cta-open">包装別のJANを確認・コピー</a>', entry)
+                self.assertEqual(page.count('view=packages'), 1)
+        other = (ROOT / "products" / "caduet.html").read_text(encoding="utf-8")
+        self.assertNotIn('view=packages', other)
+
     def test_search_normalizes_width_and_orders_more_severe_status_first(self):
         rows = [
             {"商品名": "テスト配合錠１番", "供給状況": "①通常出荷"},
@@ -870,6 +902,25 @@ class CuratedPageGenerationTests(unittest.TestCase):
             self.assertNotIn("2027年3月", omitted)
             self.assertNotIn("解除見込み（品目全体）", omitted)
 
+    def test_shared_package_caveat_appears_once_and_different_notes_stay_with_each_box(self):
+        key = "2649805M1026"
+        row = {"YJコード":key, "商品名":"ユベラ軟膏", "製造メーカー":"試験製薬"}
+        first = {"status":"stopped", "status_text":"供給停止", "note":"2月資料時点", "plans":[]}
+        second = dict(first, status="limited", status_text="限定出荷")
+        target = {"yj_code":key, "product_name":row["商品名"], "scope":"package",
+                  "packages":[{"package":"チューブ", "supply":first}, {"package":"ボトル", "supply":second}]}
+        notice = {"maker":"試験製薬", "announced_at":"2026-02", "sha256":"b"*64,
+                  "url":"https://example.test/notice.pdf", "event_type":"limited", "targets":[target]}
+        def render():
+            return product_package_snapshot([row], {key:[notice]}, {"items":[]}, {key}, show_package_notes=True)[0]
+        html = render()
+        self.assertEqual(html.count("2月資料時点"), 1)
+        self.assertLess(html.index("2月資料時点"), html.index("チューブ：供給停止"))
+        second["note"] = "ボトルの注意"
+        html = render()
+        self.assertIn("チューブ：供給停止<br>2月資料時点", html)
+        self.assertIn("ボトル：限定出荷<br>ボトルの注意", html)
+
     def test_priority_product_hero_links_to_available_strengths(self):
         for slug, label in (("kenacort-a-injection", "ケナコルト－Ａ注"), ("hilnamin", "ヒルナミン")):
             with self.subTest(slug=slug):
@@ -972,7 +1023,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
         args = (product,[row],{key},{})
         snapshot, _ = product_package_snapshot([row], {key:[notice]}, {"items":[]}, {key}, show_notice_details=True)
         page, _ = product_page(*args, package_snapshot=snapshot)
-        self.assertIn('href="#packageSnapshotTitle">メーカーの供給予定・対象包装</a>', page)
+        self.assertIn('href="#packageSnapshotTitle">メーカーの出荷案内・対象包装</a>', page)
         self.assertIn("メーカー公式掲載日 2026年10月19日", page)
         self.assertIn("統一商品コード 279-11523-8", page)
         self.assertIn(notice["reason"], page)
@@ -996,6 +1047,11 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("PTP100錠：出荷停止", html)
         self.assertIn(f'href="../items/{code}.html"', html)
         self.assertNotIn(notice["reason"], html)
+        verified = dict(notice, source_issuer="資料発行元", source_kind="rolling-list")
+        with_source, _ = product_package_snapshot([row], {code: [verified]}, {"items": []}, {code})
+        self.assertIn('aria-label="資料発行元の供給一覧（随時更新）（別タブで開く）"', with_source)
+        self.assertLess(with_source.index(notice["url"]), with_source.index("PTP100錠：出荷停止"))
+        self.assertIn('target="_blank" rel="noopener"', with_source)
         product_snapshot = dict(notice, announced_at="2026-11-24", event_type="supply",
                                 targets=[dict(target, scope="product", packages=[])])
         self.assertEqual((html, keys), product_package_snapshot(
