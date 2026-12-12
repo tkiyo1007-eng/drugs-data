@@ -101,6 +101,16 @@ jobs:
           python-version: '3.11'
       - name: 最新の公表情報からニュース欄のデータを生成
         run: python3 scripts/build_official_news.py
+      - name: 保存した原表の前版と出荷量を比較
+        env:
+          SOURCE_COMMIT: ${{ needs.target.outputs.sha }}
+        run: |
+          # 補助データ専用。比較できないときも、検証済みの供給CSVと検索は公開する。
+          if ! (timeout 90s git fetch --no-tags --depth=64 origin "$SOURCE_COMMIT" &&
+                python3 scripts/build_shipment_diff.py --history . --site . --output-dir .); then
+            rm -f shipment-diff.json
+            echo "::warning::出荷量の前版比較を作成できません。差分を除いて公開します。"
+          fi
       - name: 検証したartifactの配信整合性表を作成
         env:
           SOURCE_COMMIT: ${{ needs.target.outputs.sha }}
