@@ -204,6 +204,7 @@ MAKER_MANUAL_SOURCE_URLS = {
     },
     'ブリストル・マイヤーズ スクイブ': {
         'https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2610.pdf',
+        'https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2612.pdf',
     },
     'テルモ': {'https://jasect.org/wp/wp-content/uploads/2023/02/23PN005.pdf'},
     'ヤンセンファーマ': {
@@ -307,7 +308,7 @@ def archived_identity(record, yj, label, errors):
         return False
     return True
 
-def validate_package_supply(package, label, errors):
+def validate_package_supply(package, label, errors, notice_summary=None):
     """包装の資料時点の状態と予定を分離する。予定日から状態を推測しない。"""
     if 'supply' not in package:
         return  # 既存の包装名・コードのみの案内はそのまま扱う。
@@ -332,6 +333,11 @@ def validate_package_supply(package, label, errors):
                     or plan['event'] not in PACKAGE_PLAN_EVENTS
                     or not isinstance(plan.get('timing'), str) or not plan['timing'].strip()):
                 errors.append(label + ': invalid package plan')
+    if 'include_notice_summary' in supply:
+        if not isinstance(supply['include_notice_summary'], bool):
+            errors.append(label + ': invalid package summary flag')
+        elif supply['include_notice_summary'] and (not isinstance(notice_summary, str) or not notice_summary.strip()):
+            errors.append(label + ': missing notice summary for package')
     if 'note' in supply and (not isinstance(supply['note'], str) or not supply['note'].strip()):
         errors.append(label + ': invalid package supply note')
 
@@ -349,6 +355,10 @@ def validate(document, rows):
         ids.add(label)
         for field in ['maker', 'title', 'reason']:
             if not isinstance(n.get(field), str) or not n[field].strip(): errors.append(label + ': missing ' + field)
+        if 'source_issuer' in n and not (isinstance(n['source_issuer'], str) and n['source_issuer'].strip()):
+            errors.append(label + ': invalid source issuer')
+        if 'source_kind' in n and n['source_kind'] != 'rolling-list':
+            errors.append(label + ': invalid source kind')
         observed = n.get('observed_source_sha256')
         if 'observed_source_sha256' in n and (not isinstance(observed, str) or not re.fullmatch(r'[a-f0-9]{64}', observed)):
             errors.append(label + ': invalid observed source sha256')
@@ -398,7 +408,7 @@ def validate(document, rows):
                 errors.append(label + ': missing package scope')
             else:
                 for package in packages:
-                    validate_package_supply(package, label, errors)
+                    validate_package_supply(package, label, errors, n.get('summary'))
             if t.get('scope') == 'seller_route_and_package' and not t.get('seller'): errors.append(label + ': missing sales route')
         alternatives = n.get('alternatives')
         if not isinstance(alternatives, list): errors.append(label + ': invalid alternatives'); continue

@@ -81,6 +81,14 @@ Web専用の `industry_headlines.json` は薬事日報公式RSSのHEADLINE NEWS�
 X自動投稿候補から除外する。既存の自動収集文書はこの項目を省略したまま使用する。
 Webは原文確認日と自動追跡対象外の注意を表示する。既存クライアントの包装名・品目区分・保存形式は変更しない。
 
+## Web検索の包装別案内
+
+`featured-package-guide.json` は `scripts/generate_curated_pages.py` が品目表、確認済みメーカー案内、販売包装JAN索引から生成する。品目の識別、監視、URLは引き続きYJコードを使う。
+
+- `sourceDate` は `version.json` と `mhlw_source.json` の原表基準日が一致したときだけ設定する。検索データと基準日が合わなければ案内を結び付けない。
+- `items[YJ].packages` は資料時点の案内。`source_issuer` は文書の発行元、`source_kind: "rolling-list"` は同じURLで更新される一覧を示す。`supply.include_notice_summary` が真のときだけ文書の要約をその包装にも付ける。
+- `items[YJ].jans` は、既存の13桁JANから同じ品目の `packages` 内の位置への対応。品名、規格、製造元、販売元、包装、原文の統一商品コードが確認でき、一対一に定まる場合だけ収録する。包装名だけで新旧コードや販売経路を同一視しない。対応がないJANも検索・コピーは可能で、案内の対象かは未確認とする。
+
 ## 表示上の原則
 
 - 厚労省の現在の供給区分とメーカーの将来の販売予定は別の事実として表示する。

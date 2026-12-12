@@ -1858,8 +1858,8 @@ def package_overview_content(key, match, display_name, status_label, official_re
         description = f'{day}の{notice["maker"]}の案内（{scope}）。{notice["reason"]}'
         body = f'{source}<p><strong>対象包装　{esc(" ／ ".join(packages))}</strong></p>'
         if key in KENACORT_KEYS and notice.get("summary"):
-            heading = "ケナコルトのメーカー供給予定"
-            hint = "メーカーの供給予定"
+            heading = "ケナコルトの出荷量と供給状況"
+            hint = "メーカー発表の出荷量"
             description = f'{day}の{notice["maker"]}の案内（{scope}）。{notice["summary"]}'
             body += f'<p>{esc(notice["summary"])}</p>'
         if key == LAGNOS_NF_KEY:
@@ -2069,6 +2069,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
                     and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
+    if item_key(row) in {MOVICOL_LD_KEY, "2359110B2025"}:
+        matches.sort(key=lambda match: match["notice"]["id"] in previous_ids)
     cards = []
     for match in matches:
         notice, target = match["notice"], match["target"]

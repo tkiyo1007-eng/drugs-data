@@ -3,6 +3,7 @@
   "notices": [
     {
       "id": "janssen-invega-temporary-stop-202612",
+      "source_issuer": "ヤンセンファーマ",
       "maker": "ヤンセンファーマ",
       "title": "インヴェガ錠3mg・6mg・9mg　在庫消尽後に出荷を一時停止",
       "url": "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1",
@@ -201,6 +202,8 @@
     },
     {
       "id": "amel-hilnamin-tablets-current-packs-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -341,6 +344,8 @@
     },
     {
       "id": "amel-hilnamin-granules-current-pack-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン細粒10％　アルミ袋500gは限定出荷",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -375,6 +380,8 @@
     },
     {
       "id": "amel-hilnamin-powder-current-pack-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン散50％　瓶500gは販売中止・在庫消尽",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -417,6 +424,7 @@
     },
     {
       "id": "amel-hilnamin-tablets-supply-20261125",
+      "source_issuer": "共和薬品工業",
       "maker": "共和薬品工業",
       "title": "ヒルナミン錠3規格　製造再開と包装別の出荷予定（11月25日付）",
       "url": "https://www.amel-di.com/medical/di/download/news?nid=70052",
@@ -2769,6 +2777,7 @@
     },
     {
       "id": "dsep-teramuro-packaging-discontinuation-202407",
+      "source_issuer": "第一三共エスファ・第一三共",
       "maker": "第一三共エスファ",
       "title": "テラムロ配合錠AP・BP「DSEP」の一部包装の販売終了",
       "url": "https://med.daiichisankyo-ep.co.jp/information/files/1926/EPALL1N36101-1.pdf",
@@ -2838,6 +2847,7 @@
     },
     {
       "id": "nichiiko-teramuro-ap-bp-discontinuation-202510",
+      "source_issuer": "日医工",
       "maker": "日医工",
       "title": "テラムロ配合錠AP・BP「日医工」の販売中止（成分重複品統合）",
       "url": "https://www.nichiiko.co.jp/medicine/file/00820/information/HJ01042-01.pdf",
@@ -14222,6 +14232,7 @@
     },
     {
       "id": "dsep-teramlo-ap-bp-supply-november-202611",
+      "source_issuer": "第一三共エスファ",
       "maker": "第一三共エスファ",
       "title": "テラムロ配合錠AP・BP「DSEP」の出荷制限（11月9日案内）",
       "url": "https://med.daiichisankyo-ep.co.jp/information/files/2292/gentei_20261109_E1_G.pdf",
@@ -21036,6 +21047,7 @@
     },
     {
       "id": "nipro-teramuro-ap-bp-package-history-202508",
+      "source_issuer": "ニプロ",
       "maker": "ニプロ",
       "title": "テラムロ配合錠AP・BP「ニプロ」の包装別供給案内（2025年8月）",
       "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uVtfvIAC",
@@ -24165,6 +24177,7 @@
     },
     {
       "id": "eisai-yubera-package-202602",
+      "source_issuer": "アルフレッサファーマ・エーザイ",
       "maker": "エーザイ",
       "title": "ユベラ軟膏 欠品ならびに限定出荷のご案内",
       "url": "https://medical2.eisai.jp/fileviewer/6971e7148cafe/",
@@ -28334,6 +28347,7 @@
     },
     {
       "id": "towa-teramuro-resumption-and-restriction-202610",
+      "source_issuer": "東和薬品",
       "maker": "東和薬品",
       "title": "テラムロ配合錠AP・BP「トーワ」の出荷再開と限定出荷の理由",
       "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83764&t=4&f=%E3%83%86%E3%83%A9%E3%83%A0%E3%83%AD%E9%85%8D%E5%90%88%E9%8C%A0APBP%EF%BD%A2%E3%83%88%E3%83%BC%E3%83%AF%EF%BD%A3_%E5%87%BA%E8%8D%B7%E5%86%8D%E9%96%8B%EF%BC%86%E9%99%90%E5%AE%9A%E5%87%BA%E8%8D%B7%E7%B6%99%E7%B6%9A%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
@@ -42071,6 +42085,7 @@
     },
     {
       "id": "nichiiko-gifu-telmisartan-amlodipine-ap-bp-202505",
+      "source_issuer": "日医工",
       "maker": "日医工",
       "title": "テラムロ配合錠AP・BP「NIG」 限定出荷のお知らせ",
       "url": "https://www.nichiiko.co.jp/medicine/file/78450/information/20250514cG7.pdf",
@@ -59456,6 +59471,7 @@
     },
     {
       "id": "nipro-pharma-telamuro-ee-nich-route-202505",
+      "source_issuer": "日医工",
       "maker": "ニプロファーマ",
       "title": "テラムロ配合錠AP・BP「EE」 日医工取扱分の限定出荷",
       "url": "https://www.nichiiko.co.jp/medicine/file/90840/information/20250514cI6.pdf",
@@ -59890,6 +59906,73 @@
                 "plans": [],
                 "status_text": "限定出荷（自社の事情、10月のメーカー資料）",
                 "note": "統一商品コード 279-11503-0。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "資料の日付時点の案内です。現在の品目区分は厚労省公表欄をご確認ください。",
+        "確認したメーカー原文に代替候補名の記載はありません。"
+      ]
+    },
+    {
+      "id": "bms-kenacort-a-supply-20261207",
+      "source_issuer": "ブリストル・マイヤーズ スクイブ",
+      "maker": "ブリストル・マイヤーズ スクイブ",
+      "title": "ケナコルト-A注40mg・50mgの出荷量引き上げと限定出荷継続",
+      "url": "https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2612.pdf",
+      "announced_at": "2026-12-07",
+      "listed_at": "2026-12-07",
+      "verified_at": "2026-12-10",
+      "content_updated_at": "2026-12-10",
+      "sha256": "20e81100dc2e070478603085dd977dbf097b417668249bfbfd09d725391fe780",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "新製造ラインの適格性評価が長引き、2025年4月から限定出荷が続いています。既存ラインで製造を再開しましたが、通常出荷に必要な在庫量には達していません。",
+      "summary": "12月から、出荷量を通常時の10～15％程度から約30％へ引き上げました。限定出荷は続いており、通常出荷の再開時期は未定です。",
+      "targets": [
+        {
+          "yj_code": "2454402A3033",
+          "product_name": "ケナコルト－Ａ筋注用関節腔内用水懸注４０ｍｇ／１ｍＬ",
+          "maker": "ブリストル・マイヤーズ スクイブ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "10バイアル",
+              "unified_product_code": "279-11523-8",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "12月7日のメーカー案内では在庫消尽時期も未定です。",
+                "include_notice_summary": true
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2454402A2037",
+          "product_name": "ケナコルト－Ａ皮内用関節腔内用水懸注５０ｍｇ／５ｍＬ",
+          "maker": "ブリストル・マイヤーズ スクイブ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "5バイアル",
+              "unified_product_code": "279-11503-0",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "12月7日のメーカー案内では在庫消尽時期も未定です。",
+                "include_notice_summary": true
               }
             }
           ]
@@ -62482,6 +62565,7 @@
     },
     {
       "id": "eapharma-movicol-ld-hd-supply-second-202610",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf",
@@ -62595,6 +62679,7 @@
     },
     {
       "id": "eapharma-movicol-ld-supply-third-202612",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
@@ -62628,6 +62713,7 @@
               }
             }
           ],
+          "previous_notice_id": "eapharma-movicol-ld-hd-supply-second-202610",
           "seller": "EAファーマ"
         }
       ],
@@ -62659,6 +62745,7 @@
     },
     {
       "id": "eapharma-movicol-hd-supply-third-202612",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
@@ -62692,6 +62779,7 @@
               }
             }
           ],
+          "previous_notice_id": "eapharma-movicol-ld-hd-supply-second-202610",
           "seller": "EAファーマ"
         }
       ],

@@ -21,10 +21,11 @@ const records = Object.assign({}, ...Object.values(manifest.items).map(name =>
   JSON.parse(fs.readFileSync('barcode-index/' + name, 'utf8'))));
 
 class Node {
-  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.open = false; }
+  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.dataset = {}; this.open = false; }
   setAttribute(name, value) { this.attrs[name] = value; }
   hasAttribute(name) { return Object.hasOwn(this.attrs, name); }
-  addEventListener() {}
+  addEventListener(name, callback) { this[name] = callback; }
+  dispatchEvent(event) { this.event = event.type; }
   append(...children) {
     this.children.push(...children.flatMap(child => child.tag === 'fragment' ? child.children : [child]));
   }
@@ -36,28 +37,39 @@ function descendants(node, tag, skipClosed = false) {
   return node.children.flatMap(child => (child.tag === tag ? [child] : []).concat(descendants(child, tag, skipClosed)));
 }
 
-async function render(yj, packages, detail = false) {
+function components(fetchJSON, pageDate) {
+  const constructors = {};
+  vm.runInNewContext(source, {
+    URL, HTMLElement: Node, CustomEvent: class { constructor(type){this.type=type;} },
+    document: {
+      currentScript: {src: 'https://example.test/package-jans.js'},
+      querySelector(selector) {
+        assert.equal(selector, '.dataset-context .mhlw-excel-date');
+        return pageDate ? {textContent:pageDate} : null;
+      },
+      createElement: tag => new Node(tag), createDocumentFragment: () => new Node('fragment')
+    },
+    customElements: {define(name, ctor) { constructors[name] = ctor; }},
+    fetch: async url => ({ok: true, json: () => fetchJSON(url.pathname)})
+  });
+  return constructors;
+}
+
+async function render(yj, packages, view = 'list', pageDate, fields = {}) {
   const record = records[yj];
   const boxes = packages.map(jan => {
     const box = record.boxes.find(box => box.jan === jan);
     assert.ok(box, 'Missing JAN fixture ' + jan);
     return box;
   });
-  let PackageJans;
-  vm.runInNewContext(source, {
-    URL, HTMLElement: Node,
-    document: {
-      currentScript: {src: 'https://example.test/package-jans.js'},
-      createElement: tag => new Node(tag), createDocumentFragment: () => new Node('fragment')
-    },
-    customElements: {define(name, ctor) { if (name === 'dsn-package-jans') PackageJans = ctor; }},
-    fetch: async url => ({ok: true, json: async () =>
-      url.pathname.endsWith('/manifest.json') ? manifest : {[yj]: {...record, boxes}}})
-  });
+  const PackageJans = components(path => path.endsWith('/manifest.json')
+    ? manifest : {[yj]: {...record, boxes}}, pageDate)['dsn-package-jans'];
   const component = new PackageJans();
   component.isConnected = true;
-  component.dataset = {yj, ...record};
-  if (detail) component.setAttribute('data-detail', '');
+  component.dataset = {yj, ...record, ...fields};
+  if (view === 'detail') component.setAttribute('data-detail', '');
+  if (view === 'quick-copy') component.setAttribute('data-quick-copy', '');
+  if (view === 'picker') component.setAttribute('data-switch-pack', '');
   await component.connectedCallback();
   return component;
 }
@@ -78,12 +90,102 @@ async function preview(yj, packages, first) {
   }
 }
 
+async function checkFeaturedNotice() {
+  const yj = '1179053G2020';
+  const record = records[yj];
+  const small = '4987672105768', large = '4987672105775';
+  const pack = {label:'PTP100錠', seller:record.seller, date:'2026-12', sourceIssuer: '発行元',
+    url:'https://example.test/maker-notice', status:'', plans:[], note:'', summary:'対象包装の出荷量見込み'};
+  const guide = {schema:1, sourceDate:'2026-12-11', items:{
+    [yj]: {name:record.name, maker:record.maker, seller:record.seller, spec:record.spec,
+      slug:'invega', packages:[pack], jans:{[small]:0}}
+  }};
+  async function read(jan, fields = {}, load = () => guide) {
+    const Notice = components(load)['dsn-box-notice'];
+    const box = new Notice();
+    box.isConnected = true;
+    box.dataset = {...record, yj, jan, sourceDate:guide.sourceDate, ...fields};
+    box.setAttribute('data-expanded', '');
+    await box.connectedCallback();
+    return box;
+  }
+  const result = await read(small);
+  const [only] = descendants(result, 'a');
+  assert.equal(only.href, pack.url);
+  assert.equal(only.textContent, '発行元の案内原文');
+  assert.ok(only.attrs['aria-label'].includes(record.name + ' PTP100錠'));
+  assert.match(only.attrs['aria-label'], /2026年12月（新しいタブで開く）/);
+  assert.equal(only.target, '_blank');
+  assert.equal(only.rel, 'noopener');
+  assert.match(descendants(result, 'strong')[0].textContent, /案内の対象/);
+  assert.match(descendants(result, 'small')[0].textContent, /2026年12月/);
+  assert.ok(descendants(result, 'span').some(node => node.textContent === pack.summary));
+  assert.equal(descendants(await read(large), 'span').length, 0);
+  // Keep the reviewed source's query and fragment intact.
+  pack.url = 'https://example.test/download?rev=2#section';
+  assert.equal(descendants(await read(small), 'a')[0].href, pack.url);
+  pack.url = 'https://example.test/current';
+  pack.sourceKind = 'rolling-list';
+  pack.previous = {date:'2026-11-25',url:'https://example.test/earlier.pdf',sourceIssuer:'発行元'};
+  assert.equal(descendants(await read(small), 'a').length, 1, 'no confirmed change');
+  pack.change = '限定出荷 → 出荷停止';
+  const both = descendants(await read(small), 'a');
+  assert.deepEqual(both.map(link => link.href), [pack.url, pack.previous.url]);
+  assert.deepEqual(both.map(link => link.textContent), ['発行元の供給一覧（随時更新）', '前回の原文（2026年11月25日）']);
+  assert.equal(descendants(await read(large), 'a').length, 0);
+  pack.previous.url = pack.url;
+  const shared = await read(small);
+  assert.equal(descendants(shared, 'a').length, 1);
+  assert.ok(descendants(shared, 'small').some(node => node.textContent.includes('同じURLで更新')));
+  pack.previous.url = 'http://example.test/earlier.pdf';
+  assert.equal(descendants(await read(small), 'a').length, 1);
+  pack.url = 'javascript:void(0)';
+  assert.equal(descendants(await read(small), 'a').length, 0);
+  // The same YJ, a different sales route, or a stale guide cannot establish coverage.
+  assert.match((await read(large)).textContent, /未確認/);
+  assert.match((await read(small, {seller:'別の販売元'})).textContent, /未確認/);
+  assert.match((await read(small, {sourceDate:'2026-12-12'})).textContent, /基準日が一致せず/);
+  const unverified = await read(small, {sourceDate:''}, () => assert.fail('Guide requested before source date verification'));
+  assert.match(unverified.textContent, /基準日を確認できず/);
+  assert.equal(descendants(unverified, 'a').length, 0);
+  const offline = await read(small, {}, () => { throw Error('offline'); });
+  assert.match(offline.textContent, /読み込めず/);
+  assert.equal(descendants(offline, 'button')[0].textContent, '案内を再取得');
+  const list = await render(yj, [small, large], 'detail', '  ' + guide.sourceDate + '  ');
+  const notices = descendants(list, 'dsn-box-notice');
+  assert.deepEqual(notices.map(n => n.dataset.jan), [small, large]);
+  assert.ok(notices.every(n => n.dataset.sourceDate === guide.sourceDate));
+  // Live search must not substitute any date rendered elsewhere on the page.
+  const live = await render(yj, [small], 'detail', guide.sourceDate, {sourceDate:''});
+  assert.equal(descendants(live, 'dsn-box-notice')[0].dataset.sourceDate, '');
+  assert.deepEqual(codes(live, true), [small]);
+}
+
 async function check() {
+  await checkFeaturedNotice();
   // アレンドロン酸錠35mg「サワイ」: reverse source order to separate quantity from JAN order.
   const box20 = '4987080231011', box40 = '4987080231028', box50 = '4987080231035';
   const boxes = [box50, box40, box20];
+  const quick = await render('3999018F2141', boxes, 'quick-copy');
+  assert.deepEqual(codes(quick, true), [box20]);
+  assert.equal(descendants(quick, 'button', true)[0].attrs['aria-label'], records['3999018F2141'].name + ' PTP20錠のJANをコピー');
+  const picker = await render('3999018F2141', boxes, 'picker');
+  const [select] = descendants(picker, 'select');
+  assert.deepEqual(codes(picker), [box20]);
+  assert.equal(picker.event, 'dsn-package-change');
+  assert.equal(picker.selectedPackage.record.package, 'PTP20錠');
+  assert.deepEqual(descendants(select, 'option').map(el => el.value), boxes);
+  select.value = box50;
+  select.change();
+  assert.equal(picker.selectedPackage.record.package, 'PTP50錠');
+  assert.equal(picker.selectedPackage.value, box50);
+  assert.deepEqual(codes(picker), [box50]);
+  assert.equal(descendants(picker, 'button')[0].attrs['aria-label'], records['3999018F2141'].name + ' PTP50錠のJANをコピー');
+  assert.deepEqual(codes(await render('3999018F2141', [box20,box20], 'picker')), []);
+  assert.equal(descendants(await render('3999018F2141', [box20], 'picker'), 'select').length, 0);
+  assert.equal(descendants(quick, 'details').length, 0);
   await preview('3999018F2141', boxes, box20);
-  const detail = await render('3999018F2141', boxes, true);
+  const detail = await render('3999018F2141', boxes, 'detail');
   assert.equal(descendants(detail, 'details').length, 0);
   assert.deepEqual(codes(detail, true), boxes);
   await preview('3999018F2141', [box50], box50);

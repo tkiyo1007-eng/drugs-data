@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from jst_time import jst_today
+from featured_package_guide import write_guide
 from invega_notices import INVEGA_STRENGTHS, reviewed_invega
 from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
@@ -876,7 +877,7 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             seller = target["seller"] if target["scope"] == "seller_route_and_package" else ""
             if seller and not maker_tokens(seller).issubset(maker_tokens(row.get("販売メーカー"))):
                 continue
-            packages = []
+            package_rows = []
             for package in target["packages"]:
                 supply = package.get("supply") if isinstance(package, dict) else None
                 if not valid_package_supply(supply):
@@ -890,11 +891,17 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                 if include_details or link_comparison:
                     details.extend(f'{PACKAGE_PLAN_LABELS[plan["event"]]} {esc(plan["timing"].removesuffix("予定"))}'
                                    for plan in supply["plans"])
-                if show_package_notes and supply.get("note"):
-                    details.append(esc(supply["note"]))
-                packages.append(f'<li>{"<br>".join(details)}</li>')
-            if not packages:
+                note = supply.get("note", "") if show_package_notes else ""
+                package_rows.append(("<br>".join(details), note))
+            if not package_rows:
                 continue
+            notes = {note for _, note in package_rows}
+            common_note = package_rows[0][1] if len(package_rows) > 1 and len(notes) == 1 else ""
+            packages = []
+            for details, note in package_rows:
+                suffix = f'<br>{esc(note)}' if note and not common_note else ""
+                packages.append(f'<li>{details}{suffix}</li>')
+            note_html = f'<p class="note">{esc(common_note)}</p>' if common_note else ""
             href = esc(row_link(row, generated_keys))
             name = esc(row["商品名"])
             anchor = ""
@@ -910,7 +917,7 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             group = (notice["url"], notice["maker"], notice["announced_at"], seller, record_id)
             entries = groups.setdefault(group, (notice, []))[1]
             entries.append(f'<h4{anchor}><a href="{href}" data-dsn-event="related-item-open">{name}</a></h4>'
-                           f'<ul>{"".join(packages)}</ul>{back_link}')
+                           f'{note_html}<ul>{"".join(packages)}</ul>{back_link}')
     if not groups:
         return "", package_keys
     sections = []
@@ -935,7 +942,16 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             reason_html = ""
         group_title = notice.get("title") if link_comparison else ""
         label = f'　{esc(group_title)}' if group_title else f'の{esc(seller or maker)}の案内'
-        source = f'<p><a href="{esc(url)}" data-dsn-event="official-source-open">メーカーの掲載資料を確認</a>{index_html}</p>'
+        issuer = notice.get("source_issuer")
+        if issuer:
+            source_title = (f"{issuer}の供給一覧（随時更新）" if notice.get("source_kind") == "rolling-list"
+                            else f"{issuer}の案内原文")
+            source_link = (f'<a href="{esc(url)}" target="_blank" rel="noopener" '
+                           f'aria-label="{esc(source_title)}（別タブで開く）" data-dsn-event="official-source-open">'
+                           f'{esc(source_title)} <span aria-hidden="true">↗</span></a>')
+        else:
+            source_link = f'<a href="{esc(url)}" data-dsn-event="official-source-open">メーカーの掲載資料を確認</a>'
+        source = f'<p>{source_link}{index_html}</p>'
         if lead_evidence:
             listed = (f'<p class="note">メーカー公式掲載日 {esc(notice_date_label(notice["listed_at"]))}</p>'
                       if notice.get("listed_at") else "")
@@ -943,12 +959,17 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{listed}{source}'
                             f'{reason_at_top}{summary_html}{"".join(entries)}{timing_html}')
         else:
-            sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{summary_html}{"".join(entries)}'
-                            f'{reason_html}{timing_html}{source}')
+            sections.append(f'<h3>{esc(notice_date_label(day))}{label}</h3>{seller_html}{source if issuer else ""}'
+                            f'{summary_html}{"".join(entries)}{reason_html}{timing_html}{"" if issuer else source}')
     return ('<section class="intent" aria-labelledby="packageSnapshotTitle">'
             '<h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2>'
             '<p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p>'
             + "".join(sections) + '</section>', package_keys)
+
+
+def package_search_link(query: str) -> str:
+    href = "../#q=" + quote(query, safe="") + "&view=packages"
+    return f'<a href="{esc(href)}" data-dsn-event="search-cta-open">包装別のJANを確認・コピー</a>'
 
 
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
@@ -1015,18 +1036,19 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
         if source_date:
             lede += f' 厚労省の基準日 {esc(source_date)}。'
     items_heading = "<h2>該当品目</h2>"
-    primary_link = f'<a href="{esc(query_link)}" data-dsn-event="search-cta-open">この製品をWeb版で検索</a>'
+    primary_link = (package_search_link(product["query"]) if slug in SUPPLY_COMPARISONS else
+                    f'<a href="{esc(query_link)}" data-dsn-event="search-cta-open">この製品をWeb版で検索</a>')
     snapshot_before_items = ""
     if slug in {"kenacort-a-injection", "hilnamin"}:
         items_heading = '<h2 id="productItems">規格別の品目</h2>'
         if slug == "kenacort-a-injection" and package_snapshot:
-            title = f"{label}の出荷調整・供給状況｜40mg・50mgの規格別と供給予定｜医薬品供給ナビ"
+            title = f"{label}の出荷調整・供給状況｜40mg・50mgの規格別と出荷量｜医薬品供給ナビ"
             description = (f"{label}の40mg/1mLと50mg/5mLの厚労省公表区分を比較。"
-                           "メーカーが案内した出荷予定・限定出荷の理由・対象包装と原文も確認できます。")
+                           "メーカーが公表した出荷量・限定出荷の理由・対象包装と原文も確認できます。")
             collection.update(name=title, description=description)
-            primary_link = '<a href="#packageSnapshotTitle">メーカーの供給予定・対象包装</a>'
+            primary_link = '<a href="#packageSnapshotTitle">メーカーの出荷案内・対象包装</a>' + primary_link
             package_snapshot += (f'<p class="source"><a href="../topics/{KENACORT_TOPIC_SLUG}.html" '
-                                 'data-dsn-event="related-item-open">メーカー発表時の記事を読む</a></p>')
+                                 'data-dsn-event="related-item-open">出荷量の変更を記事で確認</a></p>')
         primary_link = '<a href="#productItems">規格別の供給状況を見る</a>' + primary_link
     elif slug == "juvela-ointment" and len(rows) == 1:
         href = esc(product_row_link(product, rows[0], generated_keys))
@@ -1256,8 +1278,12 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 <li><strong>BP PTP100錠</strong>　123-87484-7 → 376-78462-7</li></ul>
 <p><a href="https://www.nichiiko.co.jp/medicine/file/78450/information/GHI0312-01.pdf#page=5" data-dsn-event="official-source-open">日医工の販売元変更案内</a>・<a href="https://www.nichiiko.co.jp/medicine/file/78450/information/HL1012-03.pdf" data-dsn-event="official-source-open">発売日と包装情報の案内（2026年5月27日更新）</a></p>
 </section>'''
-    picker = (f'<nav class="strength-nav" aria-label="ページ内の供給情報">{"".join(jump_links)}</nav>'
-              if show_picker or package_snapshot or packaging_change else "")
+    if not (show_picker or package_snapshot or packaging_change):
+        jump_links.clear()
+    if items:
+        jump_links.append(package_search_link(brand))
+    picker = (f'<nav class="strength-nav" aria-label="規格・包装の確認">{"".join(jump_links)}</nav>'
+              if jump_links else "")
     seller_picker = teramuro_seller_picker(groups) if slug == "teramuro" else ""
     seller_style = (
         '.seller-picker{margin:12px 0}'
@@ -1414,7 +1440,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
         label = f'{notice["maker"]}の案内原文（{notice_date_label(entry.date)}）'
         if reason:
             reason_lines.append(f'<p>{"" if original else esc(scope) + "　"}{esc(reason)}</p>')
-        links = [f'<a href="{esc(entry.url)}" data-dsn-event="official-source-open">{esc(label)}</a>']
+        links = [f'<a href="{esc(entry.url)}" target="_blank" rel="noopener" aria-label="{esc(label)}（別タブで開く）" data-dsn-event="official-source-open">{esc(label)} <span aria-hidden="true">↗</span></a>']
         if notice["id"] == INVEGA_FIRST_NOTICE and notice.get("source_index_url"):
             links.append(f'<a href="{esc(notice["source_index_url"])}" data-dsn-event="official-source-open">学会の掲載ページ</a>')
         source_lines.append('<p class="source">' + ' ／ '.join(links) + '</p>')
@@ -1429,16 +1455,36 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
             maker_class = f'<p>メーカー案内の出荷量は{esc(stated["volume"])}、対応状況は{esc(stated["handling"])}です。</p>'
     restart_html = "".join(f'<p><strong>{esc("・".join(strengths))}</strong>　{esc(timing)}</p>'
                            for timing, strengths in restart_groups.items())
+    # The same catalogue backs JAN and name search. Resolve an exact
+    # strength/manufacturer before making a reference product clickable.
+    candidate_ids = {drug.get("yj_code") for entry in sources.values()
+                     for group in entry.notice.get("alternatives", [])
+                     for drug in group.get("products", []) if drug.get("yj_code")}
+    catalogue = {}
+    for row in rows:
+        key = row.get("YJコード")
+        if key in candidate_ids:
+            catalogue[key] = None if key in catalogue else row
     alternative_sections = []
     for entry in sources.values():
         for alternative in entry.notice.get("alternatives", []):
-            names = [unicodedata.normalize("NFKC", drug["name"]) for drug in alternative.get("products", []) if drug.get("name")]
-            if names:
+            links = []
+            for drug in alternative.get("products", []):
+                if not drug.get("name"):
+                    continue
+                label = esc(unicodedata.normalize("NFKC", drug["name"]))
+                row = catalogue.get(drug.get("yj_code"))
+                if (row and norm(row.get("商品名")) == norm(drug["name"])
+                        and drug.get("maker") and norm(drug["maker"]) == norm(row.get("製造メーカー"))):
+                    label = (f'<a href="{esc(row_link(row, generated_keys))}" '
+                             f'data-dsn-event="related-item-open">{label}</a>')
+                links.append(f"<li>{label}</li>")
+            if links:
                 alternative_sections.append(
                     f'<p>{esc(notice_date_label(entry.date))}　{esc(alternative.get("type") or "参考代替品")}。'
                     f'<a href="{esc(entry.url)}" data-dsn-event="official-source-open">メーカー原文</a></p>'
                     f'<details><summary>製品名と規格を見る</summary><ul>'
-                    + "".join(f"<li>{esc(name)}</li>" for name in names) + "</ul></details>")
+                    + "".join(links) + "</ul></details>")
     alternatives = ('<section class="intent"><h2>メーカーが挙げた参考代替品</h2>' + "".join(alternative_sections)
                     + '<p>切り替えの可否や用量は処方医が判断します。服用中の方は、薬がなくなる前に処方医や薬剤師にご相談ください。</p></section>'
                     if alternative_sections else "")
@@ -1451,11 +1497,12 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
 .supply-table th,.supply-table td{{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}}
 .supply-table thead th{{color:var(--sub);background:#f1f6fc;font-size:13px}}
 .hero h2{{margin:16px 0 8px;font-size:18px}}.field-report{{margin:18px 0 0;padding:12px 14px;background:#f1f6fc;border-radius:10px}}.field-report strong{{display:block}}
-.supply-table a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
+.supply-table a,.jan-entry a{{display:inline-flex;align-items:center;min-height:44px}}.source a{{text-underline-offset:3px}}
 </style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › インヴェガ錠</nav>
 <main><header class="hero"><h1>{heading_markup}</h1>
 <h2>{heading_html}</h2>{evidence}
+<div class="jan-entry">{package_search_link("インヴェガ")}</div>
 <table class="supply-table"><caption>メーカー在庫の消尽見込み（PTP100錠）</caption>
 <thead><tr><th scope="col">規格</th><th scope="col">在庫消尽の見込み・出荷状況</th></tr></thead>
 <tbody>{"".join(maker_rows)}</tbody></table>{maker_class}{"".join(source_lines)}
@@ -2063,6 +2110,8 @@ def main() -> int:
         mhlw_source = load_json(site / "mhlw_source.json")
     except (OSError, ValueError):
         mhlw_source = None
+    guide_date = source_date if isinstance(mhlw_source, dict) and mhlw_source.get("excel_date") == source_date else ""
+    write_guide(site, rows, notice_index, bulletins, guide_date)
     for product in products:
         matched = hilnamin_rows if product["slug"] == "hilnamin" else search_rows(rows, product.get("query"))
         if not matched:
@@ -2080,7 +2129,7 @@ def main() -> int:
         snapshot, package_keys = (product_package_snapshot(
             matched, notice_index, bulletins, generated_keys,
             show_notice_details=product["slug"] == "kenacort-a-injection",
-            link_comparison=product["slug"] == "hilnamin", show_package_notes=product["slug"] == "hilnamin")
+            link_comparison=product["slug"] == "hilnamin", show_package_notes=product["slug"] in {"hilnamin", "juvela-ointment"})
             if product["slug"] in SUPPLY_COMPARISONS else ("", set()))
         page, lastmod = product_page(product, matched, generated_keys, lifecycle,
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
@@ -2094,7 +2143,7 @@ def main() -> int:
     invega_histories = {item_key(row): reviewed_invega(row, notices, bulletins) for row in invega_rows}
     if invega_rows or (product_dir / "invega.html").exists():
         (product_dir / "invega.html").write_text(
-            invega_page(invega_rows, generated_keys, source_date, mhlw_source, invega_histories), encoding="utf-8")
+            invega_page(rows, generated_keys, source_date, mhlw_source, invega_histories), encoding="utf-8")
         product_dates["invega"] = max(source_date, invega_lastmod(invega_histories))
         products.append({"slug": "invega", "label": "インヴェガ錠"})
     for slug in STRENGTH_HUBS:

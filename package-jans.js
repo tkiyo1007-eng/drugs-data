@@ -1,3 +1,68 @@
+// A product name only selects the guide. Supply information requires a matching
+// catalogue identity; package applicability additionally requires an exact JAN.
+(() => {
+  'use strict';
+  const url = new URL('featured-package-guide.json', document.currentScript.src);
+  const normalize = text => String(text ?? '').normalize('NFKC').trim();
+  const families = [
+    [/^インヴェガ錠/, 'invega'],
+    [/^モビコール配合内用剤/, 'movicol'],
+    [/^ユベラ軟膏$/, 'juvela-ointment'],
+    [/^ヒルナミン(?:散|細粒|錠)/, 'hilnamin'],
+    [/^テラムロ配合錠/, 'teramuro'],
+    [/^ケナコルト-A.*水懸注/, 'kenacort-a-injection'],
+  ];
+  function slugFor(name) {
+    const normalized = normalize(name);
+    return families.find(([pattern]) => pattern.test(normalized))?.[1] || '';
+  }
+  let request;
+  let loadedAt = 0;
+  function load() {
+    if (!request || (loadedAt && Date.now() - loadedAt >= 5 * 60 * 1000)) {
+      loadedAt = 0;
+      request = fetch(url, {cache: 'no-cache'}).then(async response => {
+        if (!response.ok) throw new Error('包装の案内を取得できません');
+        const guide = await response.json();
+        if (guide?.schema !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(guide.sourceDate)
+            || !guide.items || typeof guide.items !== 'object' || Array.isArray(guide.items)) {
+          throw new Error('包装の案内の形式を確認できません');
+        }
+        loadedAt = Date.now();
+        return guide;
+      }).catch(error => {
+        request = null;
+        throw error;
+      });
+    }
+    return request;
+  }
+  function item(guide, yj, identity) {
+    const entry = guide?.items?.[yj];
+    if (!entry || !identity || !entry.name || !entry.maker || !entry.spec
+        || !entry.slug || entry.slug !== slugFor(identity.name)
+        || !['name','maker','seller','spec'].every(key => normalize(identity[key]) === normalize(entry[key]))
+        || !Array.isArray(entry.packages) || !entry.jans || typeof entry.jans !== 'object') return null;
+    return entry;
+  }
+  function sourceLabel(pack) {
+    const issuer = pack.sourceIssuer;
+    if (pack.sourceKind === 'rolling-list') return (issuer || 'メーカー') + 'の供給一覧（随時更新）';
+    return issuer ? issuer + 'の案内原文' : '案内原文';
+  }
+  function sourceHref(pack) {
+    if (!pack || typeof pack.url !== 'string' || !/^https:\/\//.test(pack.url)) return '';
+    try {
+      const url = new URL(pack.url);
+      if (url.username || url.password) return '';
+      return pack.url;
+    } catch {
+      return '';
+    }
+  }
+  globalThis.featuredPackageGuide = Object.freeze({load, item, slugFor, sourceLabel, sourceHref});
+})();
+
 // Packaging data is optional. The main search and YJ detail work independently.
 (() => {
   'use strict';
@@ -73,23 +138,28 @@
   }
 
   let lastCopyStatus;
+  let copySequence = 0;
 
-  function copyRow(jan, pack) {
+  function copyRow(jan, pack, name) {
     const row = element('span');
     row.className = 'package-jan-controls';
     const number = element('code', jan);
     const button = element('button', 'コピー');
     button.type = 'button';
-    button.setAttribute('aria-label', pack + 'のJANをコピー');
+    button.setAttribute('aria-label', (name ? name + ' ' : '') + pack + 'のJANをコピー');
     const feedback = element('small');
     feedback.setAttribute('role', 'status');
     button.addEventListener('click', async () => {
+      // A delayed rejection must never copy a previous JAN over a newer selection.
+      const sequence = ++copySequence;
+      const current = () => sequence === copySequence && button.isConnected;
       if (lastCopyStatus) lastCopyStatus.textContent = '';
       lastCopyStatus = feedback;
       try {
         await navigator.clipboard.writeText(jan);
-        feedback.textContent = 'コピーしました';
+        if (current()) feedback.textContent = 'コピーしました';
       } catch {
+        if (!current()) return;
         const selection = window.getSelection();
         if (selection) {
           const range = document.createRange();
@@ -113,21 +183,176 @@
   class CopyJan extends HTMLElement {
     connectedCallback() {
       const {jan, pack} = this.dataset;
-      if (validJan(jan) && pack) this.replaceChildren(copyRow(jan, pack));
+      if (validJan(jan) && pack) this.replaceChildren(copyRow(jan, pack, this.dataset.name));
     }
   }
 
-  function packageLine(box) {
+  function noticeDateLabel(value) {
+    const parts = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.exec(value);
+    if (!parts) return '';
+    return parts[1] + '年' + Number(parts[2]) + '月' + (parts[3] ? Number(parts[3]) + '日' : '');
+  }
+
+  function noticeLink(url, label, context) {
+    const link = element('a', label);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', label + '、' + context + '（新しいタブで開く）');
+    link.setAttribute('data-dsn-event', 'official-source-open');
+    return link;
+  }
+
+  // The guide ties an independently verified sales JAN to a specific notice.
+  // A quantity, the item's MHLW status or another JAN never establishes coverage.
+  class BoxNotice extends HTMLElement {
+    async connectedCallback() {
+      const fields = this.dataset;
+      const guide = globalThis.featuredPackageGuide;
+      if (!guide?.slugFor(fields.name) || !validJan(fields.jan)) return;
+      const request = Symbol();
+      this.request = request;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.sourceDate || '')) {
+        this.textContent = '厚労省データの基準日を確認できず、この包装が案内の対象かは未確認です。';
+        return;
+      }
+      this.textContent = 'メーカー案内を確認中…';
+      try {
+        const data = await guide.load();
+        if (!this.isConnected || this.request !== request) return;
+        if (fields.sourceDate !== data.sourceDate) {
+          this.textContent = 'データの基準日が一致せず、対象包装は未確認です。';
+          return;
+        }
+        const item = guide.item(data, fields.yj, fields);
+        const index = item?.jans?.[fields.jan];
+        const pack = Number.isInteger(index) ? item.packages[index] : null;
+        const dateLabel = noticeDateLabel(pack?.date);
+        const href = guide.sourceHref(pack);
+        if (!pack?.label || !dateLabel || !href) {
+          this.textContent = 'この包装を対象とするメーカー案内は未確認です。';
+          return;
+        }
+        const body = element('div');
+        body.className = 'box-notice-body';
+        if (pack.change) body.append(element('span', '前の案内からの変更　' + pack.change));
+        if (pack.seller) body.append(element('span', '対象の販売元　' + pack.seller));
+        if (pack.status) body.append(element('span', '案内時の出荷対応　' + pack.status));
+        for (const plan of pack.plans || []) {
+          if (plan.label && plan.timing) body.append(element('span', plan.label + '　' + plan.timing));
+        }
+        if (pack.summary) body.append(element('span', pack.summary));
+        if (pack.note) body.append(element('span', pack.note));
+        const context = item.name + ' ' + pack.label;
+        const previous = pack.change && pack.previous;
+        const prevDate = previous && noticeDateLabel(previous.date);
+        const previousHref = guide.sourceHref(previous);
+        const source = noticeLink(href, guide.sourceLabel(pack), context + '、資料日 ' + dateLabel);
+        if (prevDate && previous.date < pack.date && previousHref) {
+          const links = element('div');
+          links.className = 'box-notice-originals';
+          links.append(source);
+          if (previous.url !== pack.url) {
+            const previousLabel = previous.sourceKind === 'rolling-list'
+              ? '前回の参照先　' + guide.sourceLabel(previous)
+              : '前回の原文（' + prevDate + '）';
+            const previousContext = previous.sourceKind === 'rolling-list' ? '資料日 ' + prevDate : guide.sourceLabel(previous);
+            links.append(noticeLink(previousHref, previousLabel, context + '、' + previousContext));
+          } else {
+            links.append(element('small', '前回の資料日　' + prevDate + '（同じURLで更新）'));
+          }
+          body.append(links);
+        } else {
+          body.append(source);
+        }
+        const label = 'この包装はメーカー案内の対象';
+        if (this.hasAttribute('data-expanded')) {
+          this.replaceChildren(element('strong', label), element('small', '資料日　' + dateLabel), body);
+        } else {
+          const disclosure = element('details');
+          disclosure.append(element('summary', label + '（' + dateLabel + '）'), body);
+          this.replaceChildren(disclosure);
+        }
+      } catch {
+        if (!this.isConnected || this.request !== request) return;
+        this.textContent = 'メーカー案内を読み込めず、対象包装は未確認です。';
+        if (this.hasAttribute('data-expanded')) {
+          const retry = element('button', '案内を再取得');
+          retry.type = 'button';
+          retry.addEventListener('click', () => this.connectedCallback());
+          this.append(retry);
+        }
+      }
+    }
+  }
+
+  function packageLine(box, record, fields) {
     const line = element('div');
     line.className = 'package-jan-line';
-    line.append(element('span', box.package), copyRow(box.jan, box.package));
+    line.append(element('span', box.package), copyRow(box.jan, box.package, record.name));
+    if (globalThis.featuredPackageGuide?.slugFor(record.name)) {
+      const notice = element('dsn-box-notice');
+      Object.assign(notice.dataset, {
+        yj: fields.yj, name: record.name, maker: record.maker, seller: record.seller, spec: record.spec,
+        // Static item pages carry the generation-time MHLW source date in their dataset note.
+        // An explicitly empty date from the live search means its snapshot could not be verified.
+        jan: box.jan, sourceDate: fields.sourceDate ?? document.querySelector('.dataset-context .mhlw-excel-date')?.textContent.trim() ?? ''
+      });
+      line.append(notice);
+    }
     return line;
+  }
+
+  // Choices come from the validated YJ shard. A JAN changes the code and
+  // its evidence together; labels and pack counts never identify a notice.
+  function quickPicker(host, record) {
+    const boxes = record.boxes;
+    const initial = boxes.find(box => box.jan === host.preferredJan) || selectPreviewBox(boxes);
+    const pack = element('strong');
+    pack.className = 'jan-pack-name';
+    const line = element('div');
+    line.className = 'jan-pack-line';
+    line.append(pack);
+    const control = element('div');
+    control.className = 'jan-copy-line';
+    function selectBox(box) {
+      const {name, maker, seller, spec} = record;
+      const {yj} = host.dataset;
+      pack.textContent = box.package;
+      control.replaceChildren(element('strong', 'JAN'), copyRow(box.jan, box.package, name));
+      host.selectedPackage = {value:box.jan, record:{yj, name, maker, seller, spec, package:box.package}};
+      host.dispatchEvent(new CustomEvent('dsn-package-change', {bubbles:true}));
+    }
+    if (boxes.length > 1) {
+      const picker = element('label');
+      picker.className = 'jan-picker';
+      const label = element('span', '他の包装');
+      label.setAttribute('aria-hidden', 'true');
+      const select = element('select');
+      select.setAttribute('aria-label', record.name + 'の他の包装を選ぶ');
+      for (const box of boxes) {
+        const option = element('option', box.package);
+        option.value = box.jan;
+        option.selected = box === initial;
+        select.append(option);
+      }
+      select.addEventListener('change', () => {
+        const box = boxes.find(b => b.jan === select.value);
+        if (box) selectBox(box);
+      });
+      picker.append(label, select);
+      line.append(picker);
+    }
+    host.replaceChildren(line, control);
+    selectBox(initial);
   }
 
   class PackageJans extends HTMLElement {
     async connectedCallback() {
       const fields = this.dataset;
       const yj = fields.yj;
+      const request = Symbol();
+      this.request = request;
       if (!/^(?:[A-Z0-9]{12}|X[0-9]{5})$/.test(yj)) return;
       try {
         let bucket = 0;
@@ -141,12 +366,22 @@
           throw new Error('Invalid item index');
         }
         const record = (await load(file))[yj];
-        if (!record || !this.isConnected || !['name','maker','seller','spec'].every(k =>
+        if (!record || !this.isConnected || this.request !== request || !['name','maker','seller','spec'].every(k =>
           (k === 'seller' || record[k]) && record[k] === (fields[k] || '').normalize('NFKC').trim())) return;
         const boxes = record.boxes;
         if (!Array.isArray(boxes) || !boxes.length || !boxes.every(b =>
           validJan(b.jan) && b.package && b.checked && b.version &&
           (/^https:\/\//.test(b.source) || (b.source === '' && b.version.startsWith('医薬品商品マスター（'))))) return;
+        if (new Set(boxes.map(b => b.jan)).size !== boxes.length) return;
+        if (this.hasAttribute('data-switch-pack')) {
+          quickPicker(this, record);
+          return;
+        }
+        if (this.hasAttribute('data-quick-copy')) {
+          const box = selectPreviewBox(boxes);
+          this.replaceChildren(element('strong', 'JAN'), element('span', box.package), copyRow(box.jan, box.package, record.name));
+          return;
+        }
         const content = document.createDocumentFragment();
         content.append(element('strong', '販売包装のJAN'));
         if (boxes.length > 1 && !this.hasAttribute('data-detail')) {
@@ -157,29 +392,37 @@
           const summary = element('summary', '他の包装を見る' + count);
           more.append(summary);
           for (const box of boxes) {
-            if (box !== preview) more.append(packageLine(box));
+            if (box !== preview) more.append(packageLine(box, record, fields));
           }
           more.addEventListener('toggle', () => {
             summary.textContent = (more.open ? '他の包装を閉じる' : '他の包装を見る') + count;
           });
-          content.append(packageLine(preview), more);
+          content.append(packageLine(preview, record, fields), more);
         } else {
-          for (const box of boxes) content.append(packageLine(box));
+          for (const box of boxes) content.append(packageLine(box, record, fields));
         }
         this.replaceChildren(content);
       } catch {
-        if (!this.isConnected || !this.hasAttribute('data-detail')) return;
+        if (!this.isConnected || this.request !== request
+            || !(this.hasAttribute('data-detail') || this.hasAttribute('data-quick-copy'))) return;
         const retry = element('button', 'JANを再取得');
         retry.type = 'button';
+        retry.setAttribute('data-jan-retry', '');
         retry.addEventListener('click', () => {
           pending.delete('manifest.json');
-          this.replaceChildren();
-          this.connectedCallback();
+          const row = this.closest('.featured-result-row');
+          const targets = row ? row.querySelectorAll('dsn-package-jans') : [this];
+          for (const target of targets) {
+            if (target.dataset.yj !== yj || !target.querySelector('[data-jan-retry]')) continue;
+            target.replaceChildren();
+            target.connectedCallback();
+          }
         });
         this.replaceChildren(document.createTextNode('包装別JANを読み込めませんでした。'), retry);
       }
     }
   }
+  customElements.define('dsn-box-notice', BoxNotice);
   customElements.define('dsn-copy-jan', CopyJan);
   customElements.define('dsn-package-jans', PackageJans);
 })();
