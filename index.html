@@ -1764,16 +1764,16 @@ html.season-autumn .autumn-sky{display:none}
 
     <button type="button" class="search-results-jump" id="searchResultsJump" aria-controls="meta list" hidden disabled>結果へ</button>
     </div>
-    <a class="price-list-link" id="topPriceListLink" href="topics/new-generic-price-list-20261204.html">
-      <span class="price-list-copy"><span class="price-list-label">薬価収載 特集</span>
-        <strong class="price-list-title">12月4日薬価収載｜新規ジェネリック93品目</strong></span>
-      <span class="price-list-arrow" aria-hidden="true">→</span>
-    </a>
     <div id="janResult" class="jan-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <div class="data-update-notice" id="dataUpdateNotice" role="status" aria-live="polite" hidden>
       <span>公開データに変更が見つかりました。</span>
       <button type="button" id="dataUpdateReload">検索条件を保って再読み込み</button>
     </div>
+    <a class="price-list-link" id="topPriceListLink" href="topics/new-generic-price-list-20261204.html">
+      <span class="price-list-copy"><span class="price-list-label">薬価収載 特集</span>
+        <strong class="price-list-title">12月4日薬価収載｜新規ジェネリック93品目</strong></span>
+      <span class="price-list-arrow" aria-hidden="true">→</span>
+    </a>
     <div class="data-load-error" id="dataLoadError" role="alert" hidden>
       <strong>供給状況データを表示できません</strong>
       <span id="dataLoadErrorText">誤った情報を表示しないため、検索結果を停止しています。</span>
@@ -2501,6 +2501,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.12</div>
+      <div class="news-body"><span class="news-tag">画面の見やすさ</span>ダークモードで規格表や入荷情報を読みやすくしました。「更新」から品目の詳細を開いて閉じると、元の品目に戻れます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.10</div>
       <div class="news-body"><span class="news-tag">インヴェガ錠</span>供給ニュースとパリペリドンの成分ページから、規格ごとの出荷予定とメーカーの原文を確認できます。<a href="products/invega.html">インヴェガ錠3規格の供給情報</a></div>
     </div>
@@ -3001,6 +3005,8 @@ function pageScrollBehavior(){
     let bestAbove = -Infinity, nearest = Infinity;
     if(!current){
       for(const entry of targets.filter(entry=>entry !== watch)){
+        // 更新の移動先は通常検索と同じ結果欄。変更品目以外では検索タブを維持する。
+        if(entry.target.id === "daily-update" && document.getElementById("pillChanged")?.getAttribute("aria-pressed") !== "true") continue;
         const top = entry.target.getBoundingClientRect().top;
         if(top <= focusY && top > bestAbove){ current = entry; bestAbove = top; }
         if(bestAbove === -Infinity && Math.abs(top-focusY) < nearest){ current = entry; nearest = Math.abs(top-focusY); }
@@ -6657,8 +6663,10 @@ function openDetail(d, opts={}){
     }
   }
   if(!wasOpen){
-    lastFocus = document.activeElement;
+    lastFocus = opts.opener || document.activeElement;
     lastFocusResult = captureSearchResultFocus(lastFocus);
+    // 戻る操作でブラウザが先に一覧の先頭へ移動しても、元の品目を同じ位置に戻す。
+    if(lastFocusResult) lastFocusResult.top = lastFocus.getBoundingClientRect().top;
   }
   $mBack.classList.add("open");
   document.body.style.overflow = "hidden";
@@ -6691,15 +6699,24 @@ function closeDetail(opts={}){
   if(!returnFocus) returnFocus = searchResultFocusTarget(lastFocusResult);
   if(canRestoreHistoryFocus(returnFocus)){
     returnFocus.focus({preventScroll:true});
-    if(lastFocus?.matches(".fav-chg") && location.hash === "#watchDashboard"){
-      const top = returnFocus.getBoundingClientRect().top;
-      // popstate 後の標準アンカー移動はフォーカスとスクロールを再設定する。
-      // その処理が終わった時点で、詳細を開いた登録行の位置を復元する。
+    const anchor = location.hash;
+    if((lastFocus?.matches(".fav-chg") && anchor === "#watchDashboard")
+        || (lastFocusResult && anchor === "#daily-update")){
+      const top = lastFocusResult?.top ?? returnFocus.getBoundingClientRect().top;
+      // 監視・更新から詳細を閉じると、popstate後のアンカー移動で焦点が外れる。
+      // 利用者が既に別の操作へ移っていれば、その焦点を優先する。
       setTimeout(()=>{
-        if(currentDetailKey || location.hash !== "#watchDashboard" || !canRestoreHistoryFocus(returnFocus)) return;
-        if(![document.body,$watchDashboard,returnFocus].includes(document.activeElement)) return;
+        if(currentDetailKey || location.hash !== anchor || !canRestoreHistoryFocus(returnFocus)) return;
+        if(![document.body,document.getElementById(anchor.slice(1)),returnFocus].includes(document.activeElement)) return;
         returnFocus.focus({preventScroll:true});
-        if(returnFocus === lastFocus || returnFocus.matches(".fav-chg")){
+        if(anchor === "#daily-update"){
+          const rect = returnFocus.getBoundingClientRect();
+          const start = document.querySelector(".site-nav").getBoundingClientRect().bottom;
+          const end = document.querySelector(".mobile-quick-nav").getBoundingClientRect().top || innerHeight;
+          // カード下部だけが見えていた場合は、品目名を固定バーの間に戻す。
+          const y = top >= start && top + rect.height <= end ? top : (start + end - rect.height) / 2;
+          window.scrollBy({top:rect.top - y,behavior:"instant"});
+        }else if(returnFocus === lastFocus || returnFocus.matches(".fav-chg")){
           window.scrollBy({top:returnFocus.getBoundingClientRect().top - top,behavior:"instant"});
         }else{
           returnFocus.scrollIntoView({block:"nearest",behavior:"instant"});
@@ -6822,7 +6839,11 @@ $list.addEventListener("click", e=>{
     return;
   }
   const card = e.target.closest(".drug-card");
-  if(card) openDetail(SHOWN[+card.dataset.i]);
+  if(card){
+    // Safariではタップしたボタンに焦点が移らないことがある。
+    const opener = detailLink || card.querySelector(".drug-open");
+    openDetail(SHOWN[+card.dataset.i], {opener});
+  }
 });
 // 生成済みの正式YJコードは、品目固有のタイトル・説明を持つ静的ページで共有する。
 // キー一覧が未読込・取得失敗・未生成・内部IDなら、従来の #item= へ即時fallbackする。
