@@ -23,10 +23,10 @@ def comparison_html(rows, note):
                     f'<td>{escape(status)}</td><td>{escape(reason)}</td><td>{escape(release)}</td></tr>')
     return ('<section id="compare"><h2>同成分・同剤形の供給状況</h2>'
             f'<p>{escape(note)}適応・規格・剤形の互換性は必ず添付文書と医師・薬剤師の判断でご確認ください。</p>'
-            '<div class="table-scroll" tabindex="0" role="region" aria-label="規格別比較表、横にスクロールできます">'
+            '<section class="table-scroll" tabindex="0" aria-label="規格別比較表、横にスクロールできます">'
             '<table><thead><tr><th scope="col">品名・規格</th><th scope="col">出荷対応</th>'
             '<th scope="col">公表理由</th><th scope="col">解除・解消見込み</th></tr></thead>'
-            f'<tbody>{"".join(body)}</tbody></table></div></section>')
+            f'<tbody>{"".join(body)}</tbody></table></section></section>')
 
 
 def overview_html(row, name, maker, release, source_date, imported, version, updated,

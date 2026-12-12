@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -52,6 +53,8 @@ ALLOWED_SHIPMENT_VOLUMES = {
 # 通常出荷等の区分ではない。列ずれ・一括欠損を通さないため率も検査する。
 MISSING_SHIPMENT_VOLUME = "－"
 MAX_MISSING_SHIPMENT_VOLUME_RATE = 0.1
+MAX_OVERALL_MISSING_SELLER_RATE = 4.5
+MISSING_HEADROOM_WARNING = 30
 SUPPLY_METADATA_PATTERN = re.compile(
     r"解除/解消見込み:\s*(.*?)\s*/\s*出荷量状況:\s*(.*)\Z")
 YJ_PATTERN = re.compile(r"(?:[0-9A-Z]{12}|X[0-9]{5})\Z")
@@ -65,10 +68,46 @@ def parse_date(value):
         return None
 
 
+def missing_changes(rows, previous_csv, min_rows, max_rows):
+    """今回の空欄を品目IDで分類。過去データが不完全なら推定しない。"""
+    columns = ("販売メーカー", "薬価")
+
+    def by_id(records):
+        items = {}
+        for row in records:
+            key = (row.get("YJコード") or "").strip()
+            if not YJ_PATTERN.fullmatch(key) or key in items or None in row:
+                return None
+            if any(row.get(field) is None for field in columns):
+                return None
+            items[key] = {field for field in columns if not row[field].strip()}
+        return items if items and min_rows <= len(items) <= max_rows else None
+
+    try:
+        with Path(previous_csv).open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, strict=True)
+            headers = reader.fieldnames or []
+            if len(set(headers)) != len(headers):
+                return None
+            previous = by_id(reader)
+    except (OSError, UnicodeError, csv.Error):
+        return None
+    current = by_id(rows)
+    if not previous or not current:
+        return None
+    changes = {}
+    for field in columns:
+        missing = {key for key, fields in current.items() if field in fields}
+        new = len(missing - previous.keys())
+        lost = sum(field not in previous[key] for key in missing & previous.keys())
+        changes[field] = (new, lost, len(missing) - new - lost)
+    return changes
+
+
 def validate_csv(path, *, today=None, min_rows=10000, max_rows=30000, max_age_days=10,
                  max_missing_sales_maker_rate=None, max_missing_price_rate=None,
                  reject_maker_noise=True, max_age_business_days=None,
-                 reviewed_missing_sales=None):
+                 reviewed_missing_sales=None, previous_csv=None):
     errors = []
     today = today or jst_today()
     try:
@@ -249,10 +288,12 @@ def validate_csv(path, *, today=None, min_rows=10000, max_rows=30000, max_age_da
             f"販売メーカーの記載なし率が上限を超えています: "
             f"対象外を除き{guarded_missing:,}/{len(rows):,}件（{guarded_missing_rate:.2f}%、"
             f"上限 {max_missing_sales_maker_rate:.2f}%）")
-    if max_missing_sales_maker_rate is not None and missing_sales_maker_rate > 4.5:
+    if (max_missing_sales_maker_rate is not None
+            and missing_sales_maker_rate > MAX_OVERALL_MISSING_SELLER_RATE):
         errors.append(
             f"販売メーカー記載なしの全体率が上限を超えています: "
-            f"{missing_sales_maker:,}/{len(rows):,}件（{missing_sales_maker_rate:.4f}%、上限 4.50%）")
+            f"{missing_sales_maker:,}/{len(rows):,}件（{missing_sales_maker_rate:.4f}%、"
+            f"上限 {MAX_OVERALL_MISSING_SELLER_RATE:.2f}%）")
     missing_price = sum(not (row.get("薬価") or "").strip() for row in rows)
     missing_price_rate = (missing_price / len(rows) * 100) if rows else 0.0
     if max_missing_price_rate is not None and missing_price_rate > max_missing_price_rate:
@@ -273,19 +314,66 @@ def validate_csv(path, *, today=None, min_rows=10000, max_rows=30000, max_age_da
         "missing_shipment_volume": missing_volume,
         "missing_shipment_volume_rate": missing_volume_rate,
     }
+    if previous_csv is not None:
+        summary["missing_changes"] = missing_changes(rows, previous_csv, min_rows, max_rows)
     return errors, summary
+
+
+def report_missing_fields(summary, seller_limit, price_limit):
+    """実行概要と警告には集計値だけを載せ、品質検査の合否は変更しない。"""
+    total = summary["rows"]
+    if not total:
+        return
+    sellers = summary["missing_sales_maker"]
+    guarded = sellers - summary["reviewed_missing_sales"]
+    limits = [
+        ("販売元全体", sellers, MAX_OVERALL_MISSING_SELLER_RATE),
+        ("販売元（確認済み除外後）", guarded, seller_limit),
+        ("薬価", summary["missing_price"], price_limit),
+    ]
+    lines = ["### 販売元・薬価の空欄チェック", "",
+             f"全{total:,}品目を固定したとき、上限まで増やせる空欄数を示します。"
+             f"残り{MISSING_HEADROOM_WARNING}件以下と既存値の消失は警告、上限超過は検査停止です。", ""]
+    for label, missing, limit in limits:
+        headroom = int(Decimal(str(limit)) * total / 100) - missing
+        margin = f"残り{headroom:,}件" if headroom >= 0 else f"{-headroom:,}件超過"
+        message = f"{label}　空欄{missing:,}件（{missing / total:.4%}、上限{limit:.2f}%）　{margin}"
+        lines.append(f"- {message}")
+        if 0 <= headroom <= MISSING_HEADROOM_WARNING:
+            print(f"::warning::{message}（全{total:,}品目で計算）")
+
+    changes = summary["missing_changes"]
+    lines.extend(["", "今回の空欄の内訳（前回CSVと品目IDで照合、除外前）", ""])
+    if changes is None:
+        message = "前回または今回のCSVを照合できないため、空欄の内訳は不明です。"
+        lines.append(message)
+        print(f"::warning::{message}")
+    else:
+        for field, (new, lost, ongoing) in changes.items():
+            message = f"{field}　新規品目の空欄{new:,}件、既存値の消失{lost:,}件、前回から継続{ongoing:,}件"
+            lines.append(f"- {message}")
+            if lost:
+                print(f"::warning::{message}")
+
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if destination := os.environ.get("GITHUB_STEP_SUMMARY"):
+        try:
+            with Path(destination).open("a", encoding="utf-8") as handle:
+                handle.write(report)
+        except OSError:
+            print("::warning::空欄の集計を実行概要に書き込めませんでした。実行ログをご確認ください。")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path, default=Path("drugs_app_ready.csv"))
+    parser.add_argument("--previous-csv", type=Path, help="前回の供給CSVと照合し、空欄の増減を実行概要に表示")
     parser.add_argument("--min-rows", type=int, default=10000)
     parser.add_argument("--max-rows", type=int, default=30000)
     parser.add_argument("--max-age-days", type=int, default=10)
-    # 列ずれ等の大量欠落を止めるための上限。現状値（約3.4%）ちょうどに置くと、販売元記載の
-    # ない正常な新規品目1件で更新全体が止まる（2026-09-26: 558/16,403件=3.4018%で停止）ため余裕を持たせる。
     parser.add_argument("--max-missing-sales-maker-rate", type=float, default=4.0,
-                        help="販売メーカー欄の記載なし率の上限（既定4.0%%）")
+                        help="確認済み除外後の販売メーカー欄の記載なし率の上限（既定4.0%%）")
     parser.add_argument("--max-missing-price-rate", type=float, default=6.0,
                         help="薬価欄の記載なし率の上限（既定6.0%%）")
     args = parser.parse_args(argv)
@@ -305,7 +393,8 @@ def main(argv=None):
     errors, summary = validate_csv(
         args.csv, min_rows=args.min_rows, max_rows=args.max_rows, max_age_days=args.max_age_days,
         max_missing_sales_maker_rate=args.max_missing_sales_maker_rate,
-        max_missing_price_rate=args.max_missing_price_rate, reviewed_missing_sales=reviewed)
+        max_missing_price_rate=args.max_missing_price_rate, reviewed_missing_sales=reviewed,
+        previous_csv=args.previous_csv)
     print(f"品目数: {summary.get('rows', 0):,}件")
     if summary.get("newest"):
         print(f"最新更新日: {summary['newest']}")
@@ -318,6 +407,8 @@ def main(argv=None):
               f"薬価記載なし={summary['missing_price']:,}件"
               f"（{summary['missing_price_rate']:.2f}%）")
         print(f"うち品質基準上の確認済み除外: {summary['reviewed_missing_sales']:,}件")
+        if args.previous_csv is not None:
+            report_missing_fields(summary, args.max_missing_sales_maker_rate, args.max_missing_price_rate)
     if summary.get("missing_shipment_volume"):
         print(f"参考: 出荷量状況の原典記載なし={summary['missing_shipment_volume']:,}件"
               f"（{summary['missing_shipment_volume_rate']:.3f}%）。通常出荷の意味ではありません")
