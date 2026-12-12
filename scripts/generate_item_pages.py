@@ -1818,13 +1818,13 @@ def package_overview_content(key, match, display_name, status_label, official_re
                                        if plan["event"] == "stock_depletion"), supply.get("note", ""))
                         if timing:
                             rows.append(f'<li><strong>{esc(package["package"])}</strong>　'
-                                        f'<span style="white-space:nowrap">{esc(timing)}</span></li>')
+                                        f'<span class="package-timing">{esc(timing)}</span></li>')
                     if rows:
                         body += '<ul>' + "".join(rows) + '</ul>'
             if key == MYZER_CREAM_KEY:
                 rows = [
                     f'<li><strong>{esc(p["package"])}</strong>　'
-                    f'<span style="white-space:nowrap">{esc(plan["timing"])}</span></li>'
+                    f'<span class="package-timing">{esc(plan["timing"])}</span></li>'
                     for p in target["packages"] for plan in p["supply"]["plans"]
                     if plan["event"] == "stock_depletion"
                 ]
@@ -3407,6 +3407,8 @@ footer a{{color:var(--sub)}}
 </style>"""
     if 'class="notice-heading-scope"' in promoted_sections or 'class="notice-heading-scope"' in manufacturer_box:
         styles += '<style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style>'
+    if 'class="package-timing"' in package_overview:
+        styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
     return f"""<!DOCTYPE html>
 <html lang="ja">

@@ -1118,6 +1118,23 @@ class VerifiedManufacturerNoticeTests(unittest.TestCase):
                 self.assertIn("ymente261112.pdf#page=3", pricing)
                 self.assertNotIn("延長を申請", pricing)
 
+    def test_package_timings_keep_their_order_and_use_a_shared_nowrap_rule(self):
+        timings = ["2027年1月頃", "2027年3月頃"]
+        packages = [{"package": name, "supply": {"status": "unconfirmed",
+                     "plans": [{"event": "stock_depletion", "timing": timing}]}}
+                    for name, timing in zip(("100個", "500個"), timings)]
+        for key in ("1172014F1043", "2646725N1150"):
+            with self.subTest(yj=key):
+                row = dict(self.row(), YJコード=key)
+                notice = dict(self.notice(), event_type="discontinued", title="販売中止のお知らせ")
+                notice["targets"] = [dict(notice["targets"][0], yj_code=key, scope="product",
+                                          seller="", summary="在庫消尽次第、販売中止", packages=packages)]
+                page = page_html(row, key, "ok", "2026-12-12", [], {key},
+                                 manufacturer_notices=[notice], manufacturer_bulletins={"items": []})
+                self.assertEqual(re.findall(r'<span class="package-timing">(.*?)</span>', page), timings)
+                self.assertIn(".package-timing{white-space:nowrap}", page)
+                self.assertNotIn('style="white-space:nowrap"', page)
+
     def test_tagamet_shows_the_verified_pack_and_estimate_before_freshness(self):
         key = "2325001F1211"
         row = dict(self.row(), 商品名="タガメット錠200mg", YJコード=key, 供給状況="通常出荷")

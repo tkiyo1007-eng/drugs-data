@@ -602,8 +602,23 @@ html.season-winter[data-winter-appearance="dark"] {
 .season-winter[data-winter-appearance="dark"] .wrap :is(.hero,.card,.intent,.product,.sib li,.list a,.strength-card,.strength-item,.top-link,.page-share button,.item-search input) {
   color: var(--ink); background: var(--paper); border-color: var(--line);
 }
-.season-winter[data-winter-appearance="dark"] .wrap :is(.points,.evidence-item,.watch-card,.item-search,.quick-answers,.item-freshness,.stbox:not([class*="status-"]),.strength-nav a) {
+.season-winter[data-winter-appearance="dark"] .wrap :is(.points,.evidence-item,.watch-card,.item-search,.quick-answers,.item-freshness,.stbox:not([class*="status-"])) {
   background: var(--tint); border-color: var(--line);
+}
+/* Product pages also include their own light backgrounds and link colours. */
+.season-winter[data-winter-appearance="dark"] .wrap :is(.field-report,.product-outlook,.hero .package-brief,.supply-table thead th) {
+  color: var(--ink);
+  background: var(--tint);
+  border-color: var(--line);
+}
+.season-winter[data-winter-appearance="dark"] .wrap .public-status { color: var(--amber); }
+.season-winter[data-winter-appearance="dark"] .wrap :is(.strength-nav a,.strength-links a,.seller-picker summary) {
+  color: var(--winter-link);
+  background: var(--tint);
+  border-color: var(--line);
+}
+.season-winter[data-winter-appearance="dark"] .wrap :is(.strength-item strong,.strength-packages,.packages-back,.seller-picker a) {
+  color: var(--winter-link);
 }
 .season-winter[data-winter-appearance="dark"] .wrap :is(.cta,.watch-button:not(.on),.item-search button,.actions .primary) { background: var(--winter-blue); color: #fff; }
 .season-winter[data-winter-appearance="dark"] .wrap .cta a {

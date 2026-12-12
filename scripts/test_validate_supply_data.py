@@ -1,12 +1,15 @@
 import csv
 import datetime as dt
+import io
+import os
 import sys
+from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 import tempfile
 import unittest
 from pathlib import Path
 
-from validate_supply_data import ALLOWED_STATUSES, REQUIRED_COLUMNS, validate_csv
+from validate_supply_data import ALLOWED_STATUSES, REQUIRED_COLUMNS, main, validate_csv
 
 
 class ValidateSupplyDataTests(unittest.TestCase):
@@ -137,6 +140,68 @@ class ValidateSupplyDataTests(unittest.TestCase):
             max_missing_sales_maker_rate=40.0)
         self.assertEqual(50.0, summary["missing_sales_maker_rate"])
         self.assertTrue(any("記載なし率が上限" in error for error in errors))
+
+    def run_daily_check(self, previous):
+        summary = self.path.with_name("summary.md")
+        summary.write_text("先行する記録\n", encoding="utf-8")
+        output = io.StringIO()
+        with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                redirect_stdout(output), redirect_stderr(output):
+            result = main(["--csv", str(self.path), "--previous-csv", str(previous),
+                           "--min-rows", "1", "--max-age-days", "100000"])
+        return result, output.getvalue(), summary.read_text(encoding="utf-8")
+
+    def test_daily_summary_distinguishes_new_lost_and_ongoing_blanks_by_id(self):
+        rows = [self.row(商品名="同じ品名", YJコード=f"1234567{i:05d}", 薬価="10",
+                         販売メーカー="販売元") for i in range(1000)]
+        rows[1]["販売メーカー"] = ""
+        rows[2]["薬価"] = ""
+        self.write(rows)
+        previous = self.path.rename(self.path.with_name("previous.csv"))
+        rows[0]["販売メーカー"] = " "
+        rows[1]["薬価"] = ""
+        rows[3] = self.row(YJコード="X00001")
+        self.write(list(reversed(rows)))
+        result, output, summary = self.run_daily_check(previous)
+        self.assertEqual(0, result)
+        self.assertIn("::warning::販売メーカー　新規品目の空欄1件、既存値の消失1件、前回から継続1件", output)
+        self.assertIn("薬価　新規品目の空欄1件、既存値の消失1件、前回から継続1件", summary)
+        self.assertTrue(summary.startswith("先行する記録\n"))
+        self.assertNotIn("同じ品名", summary)
+        self.assertNotIn("X00001", summary)
+
+    def test_daily_warning_headroom_and_limit(self):
+        rows = [self.row(YJコード=f"1234567{i:05d}", 薬価="10", 販売メーカー="販売元")
+                for i in range(1000)]
+        for blank_count in (9, 10, 40, 41):
+            with self.subTest(blank_count=blank_count):
+                for row in rows[:blank_count]:
+                    row["販売メーカー"] = ""
+                self.write(rows)
+                result, output, summary = self.run_daily_check(self.path)
+                self.assertEqual(int(blank_count > 40), result)
+                self.assertEqual(10 <= blank_count <= 40, "::warning::販売元（確認済み除外後）" in output)
+                self.assertIn(f"残り{45 - blank_count}件", summary)
+                self.assertIn("残り60件", summary)
+                self.assertIn(f"残り{40 - blank_count}件" if blank_count <= 40 else "1件超過", summary)
+
+    def test_missing_or_ambiguous_previous_csv_does_not_invent_new_blanks(self):
+        previous = self.path.with_name("previous.csv")
+        rows = [self.row(薬価="10", 販売メーカー="販売元")]
+        for problem in ("absent", "missing_column", "duplicate_id"):
+            with self.subTest(problem=problem):
+                if problem == "missing_column":
+                    self.write(rows, headers=("YJコード", "薬価"))
+                    self.path.rename(previous)
+                elif problem == "duplicate_id":
+                    self.write(rows * 2)
+                    self.path.replace(previous)
+                self.write(rows)
+                result, output, summary = self.run_daily_check(previous)
+                self.assertEqual(0, result)
+                self.assertIn("::warning::前回または今回のCSV", output)
+                self.assertIn("内訳は不明", summary)
+                self.assertNotIn("新規品目の空欄", summary)
 
     def test_default_sales_maker_limit_tolerates_one_new_blank_but_stops_bulk_loss(self):
         # 2026-09-26: 販売元記載のない新規1品目で 558/16,403件=3.4018% となり、旧上限3.4%で停止した。
