@@ -881,6 +881,9 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .watch-detail{color:var(--blue);font-weight:700}
 .watch-change,.watch-discrepancy{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:700;line-height:1.55}
 .watch-change{color:var(--ink)}
+.watch-change-step{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px .75em;margin-top:3px;color:var(--ink)}
+.watch-change-step time{color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums}
+.watch-change-step>span{flex:1 1 10em;min-width:0;overflow-wrap:anywhere}
 .watch-discrepancy{color:#795508}
 .watch-dashboard-actions,.watch-pagination{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .watch-dashboard .watch-btn{min-height:44px;white-space:normal}
@@ -889,6 +892,11 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .watch-import{border-top:1px solid var(--line)}
 .watch-import summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;font-weight:700}
 .watch-import .watch-dashboard-actions{margin:0 0 6px}
+.watch-import-review{border-top:1px solid var(--line);margin-top:8px;font-size:14px;line-height:1.65}
+.watch-import-review ul{list-style:none;padding:0;overflow-wrap:anywhere}
+.watch-import-review li{padding-block:4px;border-bottom:1px solid var(--line)}
+.watch-import-review .watch-dashboard-actions{margin-top:10px}
+#watchImportResult{scroll-margin-block:90px}
 .watch-result.ok,.watch-dashboard-status.ok{color:#176C43}
 .watch-result.warn,.watch-dashboard-status.warn{color:#95540C}
 @media(max-width:760px){
@@ -982,7 +990,17 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 #mSearchedPackage:not([hidden]){display:grid;gap:.35rem;padding:.75rem 1rem;margin:.6rem 0 1rem;border:1px solid var(--stroke);border-radius:12px;background:var(--card-strong);overflow-wrap:anywhere}
 #mSearchedPackage h4,#mItemScopeHeading{margin:0;font-size:1rem}
 #mSearchedPackage .searched-package-code{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem}
-#mPackageJan>details>summary{min-height:44px;align-content:center;color:var(--blue-deep);font-weight:700;cursor:pointer}
+#mJanLines>details>summary,#mInquiry>summary{min-height:44px;align-content:center;color:var(--blue-deep);font-weight:700;cursor:pointer}
+#mInquiry{margin-block:8px 12px;padding-inline:12px;border:1px solid var(--detail-line);border-radius:10px;background:color-mix(in srgb,var(--blue-mid) 7%,var(--mix));font-size:.9375rem}
+#mInquiry[open]{padding-bottom:12px}
+#mInquiry :is(select,textarea){display:block;width:100%;min-width:0;max-width:100%;border-radius:8px;border:1px solid var(--detail-sub);background:var(--mix);color:var(--ink);font:inherit;font-size:1rem;padding:8px;line-height:1.55}
+#mInquiry .inquiry-choice{display:block;position:relative;margin-top:4px}
+#mInquiry .inquiry-choice::after{content:"";position:absolute;right:15px;top:calc(50% - 6px);width:8px;height:8px;border:solid var(--blue-deep);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#mInquiry select{appearance:none;min-height:44px;padding-right:34px;cursor:pointer}
+#mInquiry textarea{margin-block:10px;resize:vertical;field-sizing:content;max-height:28rem;user-select:text}
+#mInquiry :is(select,textarea):focus-visible{outline:3px solid var(--blue-mid);outline-offset:2px}
+#mInquiryCopy{min-height:44px;padding:8px 14px;background:var(--blue-deep);color:var(--mix);border:0;border-radius:9px;cursor:pointer;font:inherit;font-weight:700}
+#mInquiryStatus{display:block;color:var(--detail-sub);margin-top:6px;font-size:.875rem}
 .modal-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #mDiscontinuation{display:contents}
 .modal .status-tag{display:inline-block}
@@ -1832,6 +1850,53 @@ footer a:hover{color:var(--blue)}
 #shiftBrief [data-shift]:disabled{cursor:default;text-decoration:none;color:var(--night-text)}
 #shiftBrief [data-shift]:not(:disabled):hover,#shiftBrief [data-shift][aria-expanded="true"]{background:color-mix(in srgb,var(--blue-light) 24%,transparent);border-color:var(--blue-mid)}
 #shiftBrief :focus-visible,#newsKinds :focus-visible{outline:3px solid var(--blue-deep);outline-offset:2px}
+/* 期間と出荷量の確認中は、最新日だけを対象にする検索結果と共有操作を表示しない。 */
+#demo.review-open :is(#list,#loadMore,#resultOptions,#meta,#demoNote){display:none!important}
+#shiftBrief .review-modes{display:grid;grid-template-columns:.85fr 1.15fr 1.3fr;background:color-mix(in srgb,var(--blue-light) 18%,transparent);border:1px solid var(--night-line);border-radius:13px;padding:3px;gap:2px;margin:6px 0 12px;max-width:36em}
+#shiftBrief .review-modes button,#shiftBrief :is(#reviewPeriods,#reviewFilters) button{min-height:44px;font-weight:700;color:var(--ink);background:none;padding:6px 10px;line-height:1.4;border:1px solid var(--night-line);border-radius:9px}
+#shiftBrief .review-modes button{border-color:transparent;padding:5px 2px}
+#shiftBrief :is(#reviewPeriods,#reviewFilters) [aria-pressed="true"]{background:var(--night-surface);border-color:var(--blue-mid);color:var(--blue-deep);box-shadow:0 1px 3px #244cad1a}
+#shiftBrief .review-modes button[data-review][aria-pressed="true"]{color:#fff;background:#2355c9;border-color:#2355c9}
+#reviewExtra{font-variant-numeric:tabular-nums}
+#reviewExtra :where(.review-controls,#reviewPeriods,#reviewFilters,#reviewDates,label):not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#reviewExtra .review-controls{gap:4px 14px}
+#reviewExtra label{min-height:44px;font-weight:700;cursor:pointer}
+#reviewWatch{accent-color:#2355c9;margin:0;width:19px;height:19px}
+#reviewDates{margin:6px 0}
+#reviewDates input{min-height:44px;font-size:1rem;background:var(--night-surface);color:var(--ink);border:1px solid var(--night-line);padding:6px 8px;border-radius:8px;max-width:100%;min-width:0}
+#reviewExtra p{margin:7px 0;color:var(--night-text);font-size:.86rem}
+#reviewExtra #reviewSummary{font-weight:700;font-size:1rem;color:var(--ink)}
+#reviewFilters{margin:10px 0}
+#reviewRows{margin:6px 0;padding:0;list-style:none}
+#reviewRows li{border-top:1px solid var(--night-line)}
+#reviewRows .review-row{display:grid;grid-template-columns:8em minmax(0,1fr) minmax(12em,37%) 12px;gap:4px 10px;align-items:center;width:100%;text-align:left;color:var(--night-text);padding:13px 2px;line-height:1.55;background:none;border:0;font-size:.9rem}
+#reviewRows button strong{color:var(--blue-deep)}
+#reviewRows button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--blue-light) 12%,transparent)}
+#reviewRows button:after{content:"";height:8px;width:8px;border:solid var(--blue-deep);border-width:2px 2px 0 0;transform:rotate(45deg);justify-self:center}
+#reviewRows .review-change{color:var(--ink)}
+#reviewRows strong{font-size:1rem}
+#reviewExtra #reviewFilters:not([hidden]){gap:7px}
+#reviewExtra #reviewFilters [aria-pressed="true"],#reviewExtra #reviewPeriods [aria-pressed="true"]{box-shadow:inset 0 -3px var(--blue-mid)}
+#reviewExtra #reviewDates label{flex:0 1 auto}
+#reviewExtra #reviewDates input{width:10em}
+@media(max-width:640px){
+  #reviewExtra #reviewFilters:has(:nth-child(4)):not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reviewExtra #reviewFilters:has(:nth-child(5)) button:first-child{grid-column:1/-1}
+  #reviewExtra #reviewDates:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reviewExtra #reviewDates input{width:100%;padding-inline:3px}
+  #reviewExtra .review-controls{gap:0 10px}
+}
+#reviewRows .review-basis{font-size:.84rem}
+#reviewExtra .csv-btn{min-height:44px;margin:6px 0}
+@media(max-width:840px){
+  #reviewRows .review-row{grid-template-columns:minmax(0,1fr) 14px;gap:2px 6px}
+  #reviewRows .review-row>*{grid-column:1}
+  #reviewRows button:after{grid-column:2;grid-row:1/4}
+}
+@media(max-width:400px){
+  #shiftBrief .review-modes,#reviewPeriods,#reviewFilters{font-size:.84rem}
+  #shiftBrief :is(#reviewPeriods,#reviewFilters) button{padding-inline:8px}
+}
 #shiftList ul{margin:0;padding:0;list-style:none}
 #shiftList li button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;text-align:start;min-height:46px;width:100%;padding:6px;background:transparent;border:0;border-top:1px solid var(--night-line);color:var(--blue-deep)}
 #shiftList li span{font-size:.85rem;color:var(--night-text)}
@@ -2345,21 +2410,49 @@ html.season-autumn .autumn-sky{display:none}
           <h2 id="shiftTitle">供給変更の確認</h2>
           <a href="#watchDashboard" id="shiftWatch">監視リストへ</a>
         </div>
-        <p id="shiftDate"></p>
-        <div id="shiftGroups" role="group" aria-label="変更の内訳から品目を確認" hidden>
-          <button type="button" data-shift="stopped" style="--accent:#E14D4D">供給停止へ<strong></strong></button>
-          <button type="button" data-shift="limited" style="--accent:#E8912F">限定出荷へ<strong></strong></button>
-          <button type="button" data-shift="ok" style="--accent:#2FAE6E">通常出荷へ<strong></strong></button>
-          <button type="button" data-shift="other" hidden>その他の変更<strong></strong></button>
+        <div class="review-modes" role="group" aria-label="確認する変更">
+          <button type="button" data-review="latest" aria-pressed="true" aria-controls="reviewLatest">最新日</button>
+          <button type="button" data-review="range" aria-pressed="false" aria-controls="reviewExtra">期間で確認</button>
+          <button type="button" data-review="volume" aria-pressed="false" aria-controls="reviewExtra">出荷量の変化</button>
         </div>
-        <div id="shiftVolume" hidden>
-          <span>うち出荷量減少</span>
-          <button type="button" data-shift="decreased"><strong></strong></button>
-          <span id="shiftVolumeDate"></span>
+        <div id="reviewLatest">
+          <p id="shiftDate"></p>
+          <div id="shiftGroups" role="group" aria-label="変更の内訳から品目を確認" hidden>
+            <button type="button" data-shift="stopped" style="--accent:#E14D4D">供給停止へ<strong></strong></button>
+            <button type="button" data-shift="limited" style="--accent:#E8912F">限定出荷へ<strong></strong></button>
+            <button type="button" data-shift="ok" style="--accent:#2FAE6E">通常出荷へ<strong></strong></button>
+            <button type="button" data-shift="other" hidden>その他の変更<strong></strong></button>
+          </div>
+          <div id="shiftVolume" hidden>
+            <span>うち出荷量減少</span>
+            <button type="button" data-shift="decreased"><strong></strong></button>
+            <span id="shiftVolumeDate"></span>
+          </div>
+          <div id="shiftList" hidden>
+            <ul aria-label="選択した内訳の品目"></ul>
+            <button type="button" class="csv-btn" hidden>さらに表示</button>
+          </div>
         </div>
-        <div id="shiftList" hidden>
-          <ul aria-label="選択した内訳の品目"></ul>
-          <button type="button" class="csv-btn" hidden>さらに表示</button>
+        <div id="reviewExtra" hidden>
+          <div class="review-controls">
+            <div id="reviewPeriods" role="group" aria-label="変更の検知日">
+              <button type="button" data-period="7" aria-pressed="true">直近7日</button>
+              <button type="button" data-period="30" aria-pressed="false">30日</button>
+              <button type="button" data-period="custom" aria-pressed="false" aria-controls="reviewDates">期間指定</button>
+            </div>
+            <label><input id="reviewWatch" type="checkbox">監視中のみ</label>
+          </div>
+          <div id="reviewDates" hidden>
+            <label>開始日<input type="date" id="reviewFrom"></label>
+            <label>終了日<input type="date" id="reviewTo"></label>
+          </div>
+          <p id="reviewScope"></p>
+          <p id="reviewSummary" role="status" aria-atomic="true"></p>
+          <div id="reviewFilters" role="group" aria-label="変更内容で絞り込む" hidden></div>
+          <button type="button" id="reviewRetry" class="csv-btn" hidden>出荷量の比較を再取得</button>
+          <ul id="reviewRows" aria-label="変更の記録。品目名を押すと現在の詳細を表示"></ul>
+          <button type="button" id="reviewMore" class="csv-btn" hidden>さらに表示</button>
+          <p id="reviewHelp"></p>
         </div>
         <div class="shift-links">
           <a href="#topics">メーカー案内・回収</a>
@@ -2437,8 +2530,20 @@ html.season-autumn .autumn-sky{display:none}
         <button type="button" class="watch-btn secondary" id="watchInstallBtn" hidden>ホーム画面に追加</button>
       </div>
       <input id="watchImportFile" type="file" accept=".csv,text/csv" hidden>
-      <p class="watch-copy" id="watchImportHelp">「商品名」か「YJコード」の列があるCSVを使えます。ファイルはこの端末内で照合します。</p>
+      <p class="watch-copy" id="watchImportHelp">商品名・YJコード・JANコードのいずれかの列が必要です。ファイルはこの端末内で照合します。JANで照合した場合も、監視は品目単位です。</p>
       <p class="watch-result" id="watchImportResult" role="status" aria-live="polite"></p>
+      <div class="watch-import-review" id="watchImportReview" hidden>
+        <details id="watchImportIssues">
+          <summary>保留した行と理由を見る</summary>
+          <p class="watch-copy">見出しを1行目とし、セル内の改行は数えません。</p>
+          <ul id="watchImportRows"></ul>
+          <button type="button" class="watch-btn secondary" id="watchImportMore" hidden>次の行を表示</button>
+        </details>
+        <div class="watch-dashboard-actions" id="watchImportActions" hidden>
+          <button type="button" class="watch-btn" id="watchImportAccept">一致した品目を追加</button>
+          <button type="button" class="watch-btn secondary" id="watchImportCancel">取り消す</button>
+        </div>
+      </div>
     </details>
   </details>
 </section>
@@ -3042,6 +3147,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.13</div>
+      <div class="news-body"><span class="news-tag">休み明けの確認</span>「更新」で直近7日・30日や指定した期間の変更を確認できます。供給区分が同じでも、前回の原表から出荷量の区分が変わった品目は「出荷量の変化」に表示します。品目詳細では、包装を選ぶとJAN入りの問い合わせ文をコピーできます。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.13</div>
       <div class="news-body"><span class="news-tag">供給状況の確認</span>検索欄の下で、通常出荷・限定出荷・供給停止の品目数を押すと、該当する薬を一覧で確認できます。「更新」では、監視中の薬の未確認分と、直近に供給区分が変わった薬を分けて表示します。</div>
     </div>
     <div class="news-item">
@@ -3382,7 +3491,19 @@ html.season-autumn .autumn-sky{display:none}
     <div id="mSearchedPackage" hidden></div>
     <h4 id="mItemScopeHeading" hidden>品目全体・各包装の情報</h4>
     <div id="mOfficialPackages"></div>
-    <div id="mPackageJan"></div>
+    <div id="mPackageJan">
+      <div id="mJanLines"></div>
+      <details id="mInquiry" hidden>
+        <summary>卸への問い合わせメモ</summary>
+        <label for="mInquiryPack">問い合わせる販売包装</label>
+        <span class="inquiry-choice"><select id="mInquiryPack"></select></span>
+        <div id="mInquiryPreview" hidden>
+          <textarea id="mInquiryText" aria-label="問い合わせ文のプレビュー" rows="10" readonly spellcheck="false"></textarea>
+          <button type="button" id="mInquiryCopy">問い合わせ文をコピー</button>
+          <span id="mInquiryStatus" role="status" aria-atomic="true"></span>
+        </div>
+      </details>
+    </div>
     <div id="mWinterOverview" class="snowlight-only"></div>
     <nav class="detail-shortcuts" id="mDetailShortcuts" aria-label="品目詳細内の移動" hidden>
       <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
@@ -3905,7 +4026,13 @@ const $csvBtn = document.getElementById("csvBtn");
 const $searchShareBtn = document.getElementById("searchShareBtn");
 const $searchShareStatus = document.getElementById("searchShareStatus");
 let searchShareGeneration = 0;
-function resetSearchShareFeedback(){
+let sharedSearch = null;
+function resetSearchShareFeedback(keepIdenticalResults = false){
+  // 補足情報の遅着だけで、同じ検索の共有完了メッセージを消さない。
+  if(keepIdenticalResults && sharedSearch && sharedSearch.query === $q.value.trim()
+    && sharedSearch.filter === filter && sharedSearch.items.length === LAST_HITS.length
+    && LAST_HITS.every((item,i)=>item === sharedSearch.items[i])) return;
+  sharedSearch = null;
   searchShareGeneration++;
   $searchShareStatus.textContent = "";
 }
@@ -4497,6 +4624,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   refreshReleaseOutlookPill(true, outlookSearch?.hits.length);
   // 履歴が不明な状態を検索0件と混同しない。検索条件・共有URLはそのまま保つ。
   if((filter === "changed" || filter === "watchChanged") && !historyHasSnapshot()){
+    if(filter === "changed") globalThis.window?.refreshChangeReview?.(false, strictMatch);
     SHOWN = []; LAST_HITS = [];
     syncSearchResultJump();
     $csvBtn.hidden = true; $searchShareBtn.hidden = true; $loadMore.hidden = true;
@@ -4554,11 +4682,11 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   const shown = hits.slice(0, visibleCount);
   SHOWN = shown;
   LAST_HITS = hits;
-  if(filter === "changed") globalThis.window?.refreshShiftBrief?.(hits);
+  if(filter === "changed") globalThis.window?.refreshShiftBrief?.(hits, strictMatch);
   renderedSearchState = {key:norm($q.value.trim()), filter, incomplete:!!noticeAvailability};
   revealPackageLanding();
   resumePendingSearchTracking();
-  resetSearchShareFeedback();
+  resetSearchShareFeedback(true);
   $meta.removeAttribute("aria-busy");
   $list.removeAttribute("aria-busy");
   $csvBtn.hidden = !LIVE || !hits.length;
@@ -4923,6 +5051,7 @@ $searchShareBtn.addEventListener("click", async()=>{
   if(!LIVE || !LAST_HITS.length) return;
   // 別の検索・再試行へ進んだ後に、古い非同期応答の案内を表示しない。
   resetSearchShareFeedback();
+  sharedSearch = {query:$q.value.trim(), filter, items:LAST_HITS};
   const generation = searchShareGeneration;
   clearTimeout(hashTimer);
   hashTimer = null;
@@ -6263,6 +6392,7 @@ document.querySelectorAll('a[href="#daily-update"]').forEach(link=>link.addEvent
   if(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   $q.value = "";
   if($watchFirstAdd) $watchFirstAdd.hidden = true;
+  globalThis.window?.resetChangeReview?.();
   setFilter("changed", {updateHash:false});
 }));
 
@@ -6481,6 +6611,7 @@ for(const name of ["pointerdown", "keydown", "wheel", "touchstart"]){
   window.addEventListener(name, ()=>{ pendingFeaturedReturn = null; }, {capture:true,passive:true});
 }
 function captureSearchResultFocus(element){
+  if(element?.dataset?.reviewKey) return {key:element.dataset.reviewKey,control:"review"};
   if(element?.dataset?.shiftKey) return {key:element.dataset.shiftKey,control:"shift"};
   if(!element || !$list.contains(element)) return null;
   const card = element.closest(".drug-card"), favorite = card?.querySelector(".fav-btn");
@@ -6489,6 +6620,10 @@ function captureSearchResultFocus(element){
 }
 function searchResultFocusTarget(saved){
   if(!saved) return null;
+  if(saved.control === "review"){
+    return [...document.querySelectorAll("#reviewRows [data-review-key]")].find(el=>el.dataset.reviewKey === saved.key)
+      || document.querySelector('[data-review][aria-pressed="true"]');
+  }
   if(saved.control === "shift"){
     return [...document.querySelectorAll("#shiftList [data-shift-key]")].find(el=>el.dataset.shiftKey === saved.key);
   }
@@ -6593,7 +6728,7 @@ updateFavPill();
 
 /* ===== 採用品目CSVの一括登録 =====
    ファイルはブラウザ内で読み取り、読み込んだ文字列をfetchや外部APIへ送らない。
-   レセコン等で列名が異なることを想定し、商品名かYJコードのどちらか一方で照合できる。 */
+   記載された識別情報が食い違うときは、別の列へのフォールバックで補わない。 */
 const $watchImportBtn = document.getElementById("watchImportBtn");
 const $watchImportFile = document.getElementById("watchImportFile");
 const $watchImportResult = document.getElementById("watchImportResult");
@@ -6601,96 +6736,260 @@ const $watchDashboardStatus = document.getElementById("watchDashboardStatus");
 $watchImportBtn.addEventListener("click", ()=> $watchImportFile.click());
 
 async function importWatchFile(file){
+  const request = ++watchImportSequence;
+  const items = ITEMS;
+  resetWatchImportReview();
   $watchImportResult.className = "watch-result";
   $watchDashboardStatus.textContent = "";
-  if(file.size > 5 * 1024 * 1024){
-    $watchImportResult.textContent = "5MBを超えるCSVは読み込めません。採用品目の列だけにして再度お試しください。";
-    $watchImportResult.classList.add("warn");
-    dsnTrack("watchlist-import-failed");
-    return;
-  }
   try{
-    const rows = parseCSV((await file.text()).replace(/^\uFEFF/, ""));
+    if(file.size > 5 * 1024 * 1024) throw new Error("5MBを超えるCSVは読み込めません。採用品目の列だけにして再度お試しください。");
+    $watchImportResult.textContent = "CSVの品目を照合しています…";
+    const text = await file.text();
+    if(request !== watchImportSequence) return;
+    if(text.includes("\uFFFD")) throw new Error("文字を読み取れません。UTF-8のCSVで保存し直してください。");
+    const rows = parseCSV(text.replace(/^\uFEFF/, ""), true);
     if(rows.length < 2) throw new Error("CSVにデータ行がありません");
     if(rows.length > 10001) throw new Error("CSVは見出しを含め10,001行以内にしてください");
-    const headers = rows[0].map(v=>norm(String(v)).replace(/\s+/g,""));
-    const findCol = names => headers.findIndex(h=>names.includes(h));
-    const yjCol = findCol(["yjコード","yjcode","薬価基準収載医薬品コード"]);
-    const nameCol = findCol(["商品名","品名","医薬品名","製品名"]);
-    if(yjCol < 0 && nameCol < 0){
-      throw new Error("「商品名」または「YJコード」列が見つかりません");
-    }
-    const byYj = new Map(ITEMS.filter(x=>x.yj).map(x=>[normalizeYj(x.yj),x]));
-    const byName = new Map();
-    for(const item of ITEMS){
-      const key = norm(item.n).replace(/\s+/g,"");
-      if(!byName.has(key)) byName.set(key, []);
-      byName.get(key).push(item);
-    }
-    let unmatched = 0, ambiguous = 0, matched = 0;
-    const foundKeys = new Set();
-    for(const row of rows.slice(1)){
-      const yj = yjCol >= 0 ? normalizeYj(row[yjCol]) : "";
-      const name = nameCol >= 0 ? norm(String(row[nameCol]||"")).replace(/\s+/g,"") : "";
-      if(!yj && !name) continue;
-      let item = yj ? byYj.get(yj) : null;
-      if(!item && name){
-        const candidates = byName.get(name) || [];
-        if(candidates.length === 1) item = candidates[0];
-        else if(candidates.length > 1){ ambiguous++; continue; }
-      }
-      if(item){ foundKeys.add(itemKey(item)); matched++; }
-      else unmatched++;
-    }
+    const result = await matchWatchRows(rows, items, request);
+    if(request !== watchImportSequence) return;
+    if(!LIVE || items !== ITEMS) throw new Error("供給データが変わりました。もう一度CSVを選んでください。");
+    const {issues, foundKeys, matched, requiresReview} = result;
+    if(issues.length) showWatchImportIssues(issues);
     if(!foundKeys.size){
-      $watchImportResult.textContent = `照合できる品目がありませんでした（未照合 ${unmatched.toLocaleString()}件、YJコードが必要な同名品目 ${ambiguous.toLocaleString()}件）。`;
-      $watchImportResult.classList.add("warn");
-      dsnTrack("watchlist-import-failed");
-    }else{
-      // 別タブの未処理の追加・解除を保持し、読み取れない保存値は上書きしない。
-      try{ FAVS = readStoredFavoriteKeysOrThrow(); }
-      catch(e){
-        const message = "保存済みの監視リストを読み込めませんでした。追加は行っていません。ブラウザの保存設定を確認し、ページを再読み込みしてからお試しください。";
-        showStorageSaveError("favorites", message);
-        $watchImportResult.textContent = message;
-        $watchImportResult.classList.add("warn");
-        dsnTrack("watchlist-import-failed");
-        return;
-      }
-      const beforeSize = FAVS.size;
-      const before = new Set(FAVS);
-      for(const key of foundKeys) FAVS.add(key);
-      const newlyAdded = FAVS.size - beforeSize;
-      if(!saveFavs()){
-        FAVS = before;
-        showStorageSaveError("favorites", FAVORITES_SAVE_ERROR);
-        $watchImportResult.textContent = FAVORITES_SAVE_ERROR;
-        $watchImportResult.classList.add("warn");
-        dsnTrack("watchlist-import-failed");
-        return;
-      }
-      clearStorageSaveError("favorites");
-      try{
-        WATCH_STATE = readStoredWatchState();
-        const wasActivated = WATCH_STATE.activated;
-        WATCH_STATE.activated = true;
-        if(!saveWatchState()) WATCH_STATE.activated = wasActivated;
-      }catch(e){} // 取込は成功。確認状態を読めなければ、その保存値を上書きしない。
-      maybeTrackWatchActivation(beforeSize);
-      updateFavPill(); renderWatchDashboard(); renderFavNotice(); syncInstallButtons(); render(false);
-      $watchImportResult.textContent = `${matched.toLocaleString()}行を照合し、${newlyAdded.toLocaleString()}品目を新たに監視リストへ追加しました` +
-        ((unmatched || ambiguous) ? `（未照合 ${unmatched.toLocaleString()}件、YJコードが必要な同名品目 ${ambiguous.toLocaleString()}件）` : "") +
-        "。CSVの内容は外部へ送信していません。";
-      $watchImportResult.classList.add((unmatched || ambiguous) ? "warn" : "ok");
-      dsnTrack("watchlist-import-success");
-      $watchImportResult.setAttribute("tabindex","-1");
-      $watchImportResult.focus({preventScroll:true});
+      watchImportFailure("照合できる品目がありませんでした（未照合 " + issues.length.toLocaleString() + "件）。");
+      return;
     }
-  }catch(e){
-    $watchImportResult.textContent = `読み込めませんでした：${e.message || "CSV形式をご確認ください"}`;
+    // 従来のYJ単独リストで、未収録のキーだけが混在する場合は有効分を復元する。
+    if(!requiresReview){
+      addMatchedWatchItems(foundKeys,matched,issues.length);
+      return;
+    }
+    $watchImportResult.textContent = "一致 " + matched.toLocaleString() + "行、保留 " + issues.length.toLocaleString() + "行。まだ追加していません。";
     $watchImportResult.classList.add("warn");
-    dsnTrack("watchlist-import-failed");
+    const actions = document.getElementById("watchImportActions");
+    const accept = document.getElementById("watchImportAccept");
+    const cancel = document.getElementById("watchImportCancel");
+    actions.hidden = false;
+    accept.textContent = "一致した" + foundKeys.size.toLocaleString() + "品目を追加";
+    accept.onclick = ()=>{
+      if(request !== watchImportSequence || actions.hidden) return;
+      actions.hidden = true;
+      accept.onclick = cancel.onclick = null;
+      if(!LIVE || items !== ITEMS) return watchImportFailure("供給データが変わりました。もう一度CSVを選んでください。");
+      addMatchedWatchItems(foundKeys,matched,issues.length);
+    };
+    cancel.onclick = ()=>{
+      if(request !== watchImportSequence || actions.hidden) return;
+      resetWatchImportReview();
+      $watchImportResult.textContent = "追加を取り消しました。監視リストは変更していません。";
+      $watchImportResult.className = "watch-result";
+      focusWatchImportResult();
+    };
+    focusWatchImportResult();
+  }catch(e){
+    if(request === watchImportSequence) watchImportFailure("読み込めませんでした。" + (e.message || "CSV形式をご確認ください。"));
   }
+}
+
+let watchImportSequence = 0;
+const watchIdentityColumns = {
+  yj:["yj","yjコード","yjcode","個別医薬品コード","個別医薬品コード(yjコード)"],
+  priceCode:["薬価基準収載医薬品コード","薬価基準コード","薬価コード"],
+  name:["商品名","品名","医薬品名","医薬品名称","製品名","販売名","薬品名"],
+  jan:["jan","janコード","jancode","販売包装jan","販売包装janコード","janコード(13桁)","jan(13桁)"],
+  spec:["規格","規格単位","規格・単位","規格名"],
+  maker:["メーカー","メーカー名","メーカー名称"],
+  manufacturer:["製造メーカー","製造メーカー名","製造販売元","製造販売業者","製造販売業者名","製造元","製造販売会社"],
+  salesMaker:["販売メーカー","販売メーカー名","販売元","発売元","販売会社"],
+  pack:["包装","包装名","販売包装","包装単位"]
+};
+function watchIdentityText(value){
+  return norm(String(value || "")).replace(/\s+/g,"");
+}
+function watchIdentityFields(headers){
+  const fields = new Map();
+  headers.forEach((h,index)=>{
+    const token = watchIdentityText(h);
+    const field = Object.keys(watchIdentityColumns).find(key=>watchIdentityColumns[key].includes(token));
+    if(!field) return;
+    if(fields.has(field)) throw new Error("同じ種類の照合列が複数あります。列を1つにまとめてください。");
+    fields.set(field,index);
+  });
+  if(!fields.has("yj") && !fields.has("name") && !fields.has("jan")){
+    if(fields.has("priceCode")) throw new Error("薬価コードだけでは品目を特定できません。商品名・YJコード・JANコードのいずれかの列を追加してください。");
+    throw new Error("商品名・YJコード・JANコードのいずれかの列が必要です。");
+  }
+  return fields;
+}
+
+// 同じ分割ファイルのJANをまとめ、1回の取込で同じファイルを繰り返し取得しない。
+// 通信は既存の静的な索引だけ。CSVの行や個々のコードを問い合わせに使わない。
+async function watchJanRecords(rows, column, request){
+  const records = new Map();
+  if(column == null) return records;
+  const groups = new Map();
+  for(const row of rows){
+    const jan = janQuery(row[column] || "");
+    if(!jan?.valid) continue;
+    const group = jan.value.slice(-3,-1);
+    if(!groups.has(group)) groups.set(group,new Set());
+    groups.get(group).add(jan.value);
+  }
+  let completed = 0;
+  for(const codes of groups.values()){
+    if(request !== watchImportSequence) return records;
+    if(groups.size > 1) $watchImportResult.textContent = "JAN索引を照合しています（" + (++completed) + " / " + groups.size + "）";
+    for(const code of codes){
+      if(request !== watchImportSequence) return records;
+      let record;
+      try{
+        record = await lookupJan(code);
+      }catch{
+        // 同じ分割ファイルを各行で再試行しない。取得失敗は未登録と区別する。
+        break;
+      }
+      if(record){
+        if(!record.checked || !record.version) continue;
+        try{
+          if(record.source === "" ? !String(record.version).startsWith("医薬品商品マスター（") : new URL(record.source).protocol !== "https:") continue;
+        }catch{ continue; }
+      }
+      records.set(code,record);
+    }
+  }
+  return records;
+}
+
+async function matchWatchRows(rows,items,request){
+  const fields = watchIdentityFields(rows[0]);
+  const records = await watchJanRecords(rows,fields.get("jan"),request);
+  const byYj = new Map(), byName = new Map();
+  for(const item of items){
+    if(!item.yj) continue;
+    const name = watchIdentityText(item.n);
+    byYj.set(item.yj,byYj.has(item.yj) ? null : item);
+    byName.set(name,byName.has(name) ? null : item);
+  }
+  const foundKeys = new Set(), issues = [];
+  let matched = 0, requiresReview = false;
+  for(let index=1;index<rows.length;index++){
+    const row = rows[index];
+    if(row.every(cell=>!cell.trim())) continue;
+    const hold = (reason,review=true)=>{
+      issues.push({number:index+1,reason});
+      if(review) requiresReview = true;
+    };
+    if(row.length !== rows[0].length){ hold("列数が見出しと異なります"); continue; }
+    const get = key=>(row[fields.get(key)] || "").trim();
+    const yj = get("yj").normalize("NFKC").toUpperCase();
+    const name = watchIdentityText(get("name"));
+    const jan = get("jan");
+    if(!yj && !name && !jan){ hold("商品名・YJ・JANがすべて空欄です"); continue; }
+    if(yj && !/^(?:[0-9][A-Z0-9]{11}|X[0-9]{5})$/.test(yj)){ hold("YJコードの形式が不正です"); continue; }
+    if(yj && !byYj.has(yj)){ hold("YJコードが照合できません",fields.size !== 1); continue; }
+    let record;
+    if(jan){
+      const query = janQuery(jan);
+      if(!query?.valid){ hold("JANの桁数またはチェックデジットが不正です"); continue; }
+      if(!records.has(query.value)){ hold("JAN索引を確認できません。再度お試しください"); continue; }
+      record = records.get(query.value);
+      if(!record){ hold("このJANは未登録です"); continue; }
+      if(yj && record.yj !== yj){ hold("YJコードとJANが異なる品目を示しています"); continue; }
+    }
+    const code = yj || record?.yj;
+    const item = code ? byYj.get(code) : byName.get(name);
+    if(item === null){ hold("複数の品目に該当します。YJコードをご確認ください"); continue; }
+    if(!item){ hold("供給データに一致する品目がありません"); continue; }
+    // 薬価コードからは品目を決めない。別の列で特定した品目との矛盾だけを確認する。
+    if(get("priceCode") && get("priceCode").normalize("NFKC").toUpperCase() !== item.yj){
+      hold("薬価コードとYJコードの対応を確認できません"); continue;
+    }
+    if(record && !janMatchesItem(record,item)){ hold("JANと供給データの品目情報が一致しません"); continue; }
+    if(name && name !== watchIdentityText(item.n)){ hold("商品名がコードと一致しません"); continue; }
+    if(get("spec") && watchIdentityText(get("spec")) !== watchIdentityText(item.spec)){ hold("規格が一致しません"); continue; }
+    if(get("manufacturer") && watchIdentityText(get("manufacturer")) !== watchIdentityText(item.manufacturer)){ hold("製造メーカーが一致しません"); continue; }
+    if(get("salesMaker") && watchIdentityText(get("salesMaker")) !== watchIdentityText(item.salesMaker)){ hold("販売メーカーが一致しません"); continue; }
+    if(get("maker") && ![item.manufacturer,item.salesMaker,item.m].some(v=>watchIdentityText(v)===watchIdentityText(get("maker")))){
+      hold("メーカーが一致しません"); continue;
+    }
+    if(get("pack") && (!record || watchIdentityText(record.package)!==watchIdentityText(get("pack")))){
+      hold(record ? "包装がJANと一致しません" : "包装の照合にはJANが必要です"); continue;
+    }
+    foundKeys.add(itemKey(item));
+    matched++;
+  }
+  return {foundKeys,matched,issues,requiresReview};
+}
+
+function focusWatchImportResult(){
+  $watchImportResult.setAttribute("tabindex","-1");
+  $watchImportResult.focus({preventScroll:true});
+}
+function watchImportFailure(message){
+  $watchImportResult.textContent = message;
+  $watchImportResult.classList.add("warn");
+  dsnTrack("watchlist-import-failed");
+  focusWatchImportResult();
+}
+function resetWatchImportReview(){
+  const review = document.getElementById("watchImportReview");
+  if(!review || review.hidden) return;
+  review.hidden = true;
+  document.getElementById("watchImportActions").hidden = true;
+  document.getElementById("watchImportIssues").open = false;
+  document.getElementById("watchImportRows").replaceChildren();
+  for(const id of ["watchImportAccept","watchImportCancel","watchImportMore"]) document.getElementById(id).onclick = null;
+}
+function showWatchImportIssues(issues){
+  const list = document.getElementById("watchImportRows");
+  const more = document.getElementById("watchImportMore");
+  let shown = 0;
+  function showMore(){
+    for(const issue of issues.slice(shown,shown+20)){
+      const li = document.createElement("li");
+      li.textContent = issue.number.toLocaleString()+"行目　"+issue.reason;
+      list.append(li);
+      shown++;
+    }
+    more.hidden = shown >= issues.length;
+    more.textContent = "さらに表示（残り" + (issues.length-shown).toLocaleString()+"行）";
+  }
+  document.getElementById("watchImportReview").hidden = false;
+  more.onclick = showMore;
+  showMore();
+}
+
+function addMatchedWatchItems(foundKeys,matched,unmatched){
+  // 別タブの未処理の追加・解除を保持し、読み取れない保存値は上書きしない。
+  try{ FAVS = readStoredFavoriteKeysOrThrow(); }
+  catch(e){
+    const message = "保存済みの監視リストを読み込めませんでした。追加は行っていません。ブラウザの保存設定を確認し、ページを再読み込みしてからお試しください。";
+    showStorageSaveError("favorites", message);
+    return watchImportFailure(message);
+  }
+  const beforeSize = FAVS.size;
+  const before = new Set(FAVS);
+  for(const key of foundKeys) FAVS.add(key);
+  const newlyAdded = FAVS.size - beforeSize;
+  if(!saveFavs()){
+    FAVS = before;
+    showStorageSaveError("favorites", FAVORITES_SAVE_ERROR);
+    return watchImportFailure(FAVORITES_SAVE_ERROR);
+  }
+  clearStorageSaveError("favorites");
+  try{
+    WATCH_STATE = readStoredWatchState();
+    const wasActivated = WATCH_STATE.activated;
+    WATCH_STATE.activated = true;
+    if(!saveWatchState()) WATCH_STATE.activated = wasActivated;
+  }catch(e){} // 取込は成功。確認状態を読めなければ、その保存値を上書きしない。
+  maybeTrackWatchActivation(beforeSize);
+  updateFavPill(); renderWatchDashboard(); renderFavNotice(); syncInstallButtons(); render(false);
+  $watchImportResult.textContent = `${matched.toLocaleString()}行を照合し、${newlyAdded.toLocaleString()}品目を新たに監視リストへ追加しました` +
+    (unmatched ? `（未照合 ${unmatched.toLocaleString()}件）` : "") + "。CSVの内容は外部へ送信していません。";
+  $watchImportResult.classList.add(unmatched ? "warn" : "ok");
+  dsnTrack("watchlist-import-success");
+  focusWatchImportResult();
 }
 $watchImportFile.addEventListener("change", async ()=>{
   const file = $watchImportFile.files && $watchImportFile.files[0];
@@ -6735,13 +7034,15 @@ function getWatchChangesSinceLastCheck(){
   const grouped = new Map();
   for(const event of relevant){
     const key = changeEventKey(event);
-    const previous = grouped.get(key);
-    if(!previous) grouped.set(key, {key,name:event.name,from:event.from,to:event.to,date:event.date});
-    else{ previous.to = event.to; previous.date = event.date; previous.name = event.name || previous.name; }
+    // 未確認数は品目単位。途中の変更が埋もれないよう、検知ごとの前後をそのまま残す。
+    if(!grouped.has(key)) grouped.set(key,[]);
+    grouped.get(key).push(event);
   }
-  return [...grouped.values()].sort((a,b)=>b.date.localeCompare(a.date));
+  return [...grouped].map(([key,events])=>({key,...events.at(-1),events}))
+    .sort((a,b)=>b.date.localeCompare(a.date));
 }
 function classifyWatchChange(change){
+  if(change.events.length > 1) return "multiple";
   const from = SEV[mapStatus(change.from)] ?? 0, to = SEV[mapStatus(change.to)] ?? 0;
   return to > from ? "worse" : to < from ? "better" : "other";
 }
@@ -6824,6 +7125,7 @@ function renderWatchDashboard(){
   }
   dashboard.setAttribute("aria-busy", String(DATA_STATE === "loading"));
   globalThis.window?.refreshShiftWatch?.();
+  globalThis.window?.redrawChangeReview?.();
   globalThis.window?.refreshPulseSummary?.();
 }
 
@@ -6869,21 +7171,25 @@ function markWatchChangesChecked(){
 }
 function buildWatchChangeText(){
   if(!historyCanConfirm() || !WATCH_UNREAD.length) return "";
-  const groups = [["worse","悪化"],["better","改善"],["other","その他の変更"]];
-  const lines = ["医薬品供給ナビ｜監視品目の変更",`前回確認後に${WATCH_UNREAD.length}品目が変わりました。`,""];
+  const groups = [["worse","悪化"],["multiple","複数回の変更"],["better","改善"],["other","その他の変更"]];
+  const checkpoint = historyDateKey(WATCH_STATE.lastCheckedChangeDate);
+  const period = checkpoint ? `${checkpoint} 確認分より後` : "直近30日間";
+  const lines = ["医薬品供給ナビ｜監視品目の変更",`${period}の変更　${WATCH_UNREAD.length}品目`,
+    "日付は厚労省の公表情報から変更を検知した日です。",""];
   let shown = 0;
   for(const [kind,label] of groups){
     const changes = WATCH_UNREAD.filter(change=>classifyWatchChange(change)===kind);
     if(!changes.length || shown >= 30) continue;
     lines.push(`【${label}】`);
     for(const change of changes.slice(0,30-shown)){
-      lines.push(`・${change.name}（${STATUS[mapStatus(change.from)].label} → ${STATUS[mapStatus(change.to)].label}）${change.date.slice(5).replace("/","/")}`);
+      lines.push(`・${change.name}`);
+      for(const event of change.events) lines.push(`  ${event.date}　${watchTransitionLabel(event)}`);
       shown++;
     }
     lines.push("");
   }
   if(WATCH_UNREAD.length > shown) lines.push(`ほか${WATCH_UNREAD.length-shown}品目`,"");
-  lines.push("厚生労働省公表データの差分です。実際の流通状況は卸・メーカーにもご確認ください。");
+  lines.push("実際の流通状況は卸・メーカーにもご確認ください。");
   return lines.join("\n");
 }
 async function writeWatchClipboard(){
@@ -6897,8 +7203,8 @@ async function writeWatchClipboard(){
   return true;
 }
 async function shareWatchChanges(){
-  if(!WATCH_UNREAD.length) return;
   const text = buildWatchChangeText();
+  if(!text) return;
   const url = new URL("updates/index.html?src=share", location.href).href;
   try{
     if(navigator.share) await navigator.share({title:"医薬品供給ナビ｜監視品目の変更",text,url});
@@ -6968,6 +7274,22 @@ function registeredItemIndex(){
   }
   return watchItemsByKey;
 }
+function watchTransitionLabel(event){
+  const from = mapStatus(event.from), to = mapStatus(event.to);
+  // 大区分だけでは「限定出荷 → 限定出荷」になるため、内訳の変更は原表の文言で示す。
+  if(from === to) return `${event.from} → ${event.to}`;
+  return `${STATUS[from].label} → ${STATUS[to].label}`;
+}
+function watchTransitionHtml(change, confirmed){
+  const label = confirmed ? "未確認の変更" : "前回取得分の変更";
+  if(!(change.events?.length > 1)){
+    return `<span class="watch-change">${label}　${esc(watchTransitionLabel(change))}（${esc(change.date.slice(5))}）</span>`;
+  }
+  const steps = change.events.map(event=>
+    `<span class="watch-change-step"><time datetime="${esc(event.date.replaceAll("/","-"))}">${esc(event.date)}</time><span>${esc(watchTransitionLabel(event))}</span></span>`
+  ).join("");
+  return `<span class="watch-change">${label}　${change.events.length}件（検知日順）${steps}</span>`;
+}
 let renderedFavNoticeHTML = "";
 function renderFavNotice(){
   const pagination = document.getElementById("watchPagination");
@@ -6989,8 +7311,7 @@ function renderFavNotice(){
   const confirmed = historyCanConfirm();
   const html = pageKeys.map(key=>{
     const d = items.get(key), change = changes.get(key);
-    const transition = change
-      ? `<span class="watch-change">${confirmed ? "未確認の変更" : "前回取得分の変更"}　${esc(STATUS[mapStatus(change.from)].label)} → ${esc(STATUS[mapStatus(change.to)].label)}（${esc(change.date.slice(5))}）</span>` : "";
+    const transition = change ? watchTransitionHtml(change,confirmed) : "";
     if(!d){
       const name = change?.name || (key.startsWith("name:") ? key.slice(5) : key);
       return `<li class="watch-row"><div class="watch-unavailable"><span class="watch-item-name">${esc(name)}</span><small>現在の供給データに該当品目がありません。</small>${transition}</div></li>`;
@@ -7342,8 +7663,8 @@ function updateDetailDataProvenance(d){
 function refreshOpenDetail(d){
   const modal = $mBack.querySelector(".modal");
   // 固定の報告欄は自身の開閉を保ち、遅着で増える説明欄の位置対応へ混ぜない。
-  const positions = "details:not(#mReport):not([data-notice-history])";
-  const detailsOpen = [...modal.querySelectorAll(positions)].map(details=>details.open);
+  const positions = ()=>[...modal.querySelectorAll("details:not(#mReport):not([data-notice-history])")].filter(el=>el.id!=="mInquiry");
+  const detailsOpen = positions().map(details=>details.open);
   const historyOpen = new Map([...modal.querySelectorAll("details[data-notice-history]")]
     .map(details=>[details.dataset.noticeHistory, details.open]));
   const active = modal.contains(document.activeElement) ? document.activeElement : null;
@@ -7359,7 +7680,7 @@ function refreshOpenDetail(d){
   modal.querySelectorAll("details[data-notice-history]").forEach(details=>{
     if(historyOpen.has(details.dataset.noticeHistory)) details.open = historyOpen.get(details.dataset.noticeHistory);
   });
-  modal.querySelectorAll(positions).forEach((details,index)=>{
+  positions().forEach((details,index)=>{
     if(index < detailsOpen.length) details.open = detailsOpen[index];
   });
   modal.scrollTop = scrollTop;
@@ -7393,6 +7714,106 @@ function renderDetailPackage(panel, html, preserve){
   panel.innerHTML = html;
   detailPackageInputs.set(panel, html);
 }
+
+// 既存のJAN欄が品目と出典を検証して描いた行だけを使う。数量や並び順では照合しない。
+let detailInquiry;
+function createDetailInquiry(){
+  const panel = document.getElementById("mInquiry");
+  const picker = document.getElementById("mInquiryPack");
+  const preview = document.getElementById("mInquiryPreview");
+  const text = document.getElementById("mInquiryText");
+  const status = document.getElementById("mInquiryStatus");
+  const copy = document.getElementById("mInquiryCopy");
+  const observer = new MutationObserver(populate);
+  let bound = null, revision = 0;
+
+  function reset(){
+    observer.disconnect();
+    bound = null;
+    panel.open = false;
+    panel.hidden = true;
+    picker.replaceChildren();
+    update();
+  }
+  function bind(item, search, preserve){
+    const host = document.querySelector("#mJanLines dsn-package-jans[data-detail]");
+    if(preserve && bound && bound.item===item && bound.host===host && bound.items===ITEMS) return;
+    reset();
+    if(!LIVE || !host || host.dataset.yj!==item.yj) return;
+    const preferred = search?.items===ITEMS && janMatchesItem(search.record,item) ? search : null;
+    bound = {item, host, items:ITEMS, preferred};
+    // 案内やコピー完了表示の更新では、選択中の包装を変えない。
+    observer.observe(host,{childList:true});
+    populate();
+  }
+  function packages(){
+    if(!bound || bound.items!==ITEMS || currentDetailKey!==itemKey(bound.item)
+        || !bound.host.isConnected || bound.host.dataset.yj!==bound.item.yj) return [];
+    const rows = [...bound.host.querySelectorAll(":scope > .package-jan-line")];
+    const boxes = rows.map(row=>({
+      label:row.querySelector(":scope > span:first-child")?.textContent.trim(),
+      jan:row.querySelector(":scope > .package-jan-controls > code")?.textContent.trim()
+    }));
+    return boxes.every(b=>b.label && b.jan && janQuery(b.jan)?.valid)
+      && new Set(boxes.map(b=>b.jan)).size===boxes.length ? boxes : [];
+  }
+  function populate(){
+    const boxes = packages();
+    panel.hidden = !boxes.length;
+    picker.replaceChildren(new Option("包装を選んでください",""));
+    for(const box of boxes){
+      const duplicate = boxes.some(b=>b.label===box.label && b.jan!==box.jan);
+      const option = new Option(duplicate ? box.jan+"　"+box.label : box.label,box.jan);
+      const chosen = bound.preferred;
+      option.selected = chosen?.value===box.jan && chosen.record.package===box.label;
+      picker.add(option);
+    }
+    update();
+  }
+  function message(){
+    const box = packages().find(b=>b.jan===picker.value);
+    if(!box) return "";
+    const {yj,name,spec,maker,seller} = bound.host.dataset;
+    return [
+      name, "規格　"+spec, "製造　"+maker,
+      seller && seller!==maker ? "販売（品目全体）　"+seller : "",
+      "包装　"+box.label, "JAN　"+box.jan, /^[A-Z0-9]{12}$/.test(yj) ? "YJ　"+yj : "",
+      "この包装は発注できますか。可能でしたら、納期の目安もお知らせください。"
+    ].filter(Boolean).join("\n");
+  }
+  function update(){
+    revision++;
+    text.value = message();
+    preview.hidden = !text.value;
+    copy.disabled = !text.value;
+    copy.removeAttribute("aria-disabled");
+    status.textContent = "コピーのみで、卸には送信されません。";
+  }
+  picker.addEventListener("change",update);
+  copy.addEventListener("click",async ()=>{
+    if(copy.getAttribute("aria-disabled")==="true") return;
+    const draft = message();
+    if(!panel.open || !draft || draft!==text.value || !$mBack.classList.contains("open")){
+      update();
+      return;
+    }
+    const token = ++revision;
+    copy.setAttribute("aria-disabled","true");
+    status.textContent = "コピー中…";
+    try{
+      await navigator.clipboard.writeText(draft);
+      if(token===revision) status.textContent = "コピーしました。卸には送信されていません。";
+    }catch{
+      if(token!==revision) return;
+      status.textContent = "コピーできませんでした。上の文面を選択してコピーしてください。";
+      if(panel.open && document.activeElement===copy) text.select();
+    }finally{
+      if(token===revision) copy.removeAttribute("aria-disabled");
+    }
+  });
+  return {bind,reset};
+}
+
 // YJの剤形記号が共通でも、銘柄に明記された投与経路・放出特性などが違う製品は並べない。
 function comparisonForm(item){
   const name = item.n.normalize("NFKC").toUpperCase().split("「")[0];
@@ -7488,7 +7909,9 @@ function openDetail(d, opts={}){
   const fullJanList = itemJanHtml(d, "detail");
   const allPackagesHtml = currentDetailPackage
     ? '<details><summary>全包装のJANを見る</summary>'+fullJanList+'</details>' : fullJanList;
-  renderDetailPackage(document.getElementById("mPackageJan"), allPackagesHtml, opts.preserveView);
+  renderDetailPackage(document.getElementById("mJanLines"), allPackagesHtml, opts.preserveView);
+  detailInquiry ??= createDetailInquiry();
+  detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
   officialPackages.innerHTML = invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
@@ -7765,6 +8188,7 @@ function openDetail(d, opts={}){
   }
 }
 function closeDetail(opts={}){
+  detailInquiry?.reset();
   resetDetailReport();
   if(opts.route !== false && (location.hash.startsWith("#item=") || location.hash.startsWith("#drug="))){
     if(history.state && history.state.modal === true){
@@ -9524,6 +9948,7 @@ function failDataLoad(message){
     refreshIncomingSearchData(false);
   }
   initialSupplyCheckFinished = true;
+  globalThis.window?.redrawChangeReview?.();
   void checkForPublishedUpdate(initialManifest);
  }catch(e){
    failDataLoad("公開データの読み込み中にエラーが発生しました。");
@@ -9583,6 +10008,241 @@ document.querySelectorAll('a[href*="apps.apple.com"][href*="id6777696446"]').for
   link.addEventListener("click", ()=>dsnTrack("app-store-open"));
 });
 
+// 原表2版の出荷量は、供給区分の検知履歴とは対象も基準日も異なる。
+async function readShipmentDiff(rowsByYj){
+  const response = await fetchFirst(["shipment-diff.json"]);
+  if(!response || responseUsesCachedData(response)) throw new Error("shipment unavailable");
+  const {payload, sha256} = await response.json();
+  if(typeof payload !== "string" || !globalThis.crypto?.subtle) throw new Error("missing shipment data");
+  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(payload));
+  if(Array.from(new Uint8Array(digest), n=>n.toString(16).padStart(2,"0")).join("") !== sha256)
+    throw new Error("invalid shipment digest");
+  if(!SPECIFICATION_COMPARISON) await supplementalDataLoading;
+  const csv = await LOADED_PUBLIC_DATA.get("drugs_app_ready.csv");
+  const data = JSON.parse(payload);
+  const {schema,previous,current,compared,total,changes} = data;
+  const valid = x=>x && historyDateKey(x.date) && x.date.includes("-")
+    && /^[0-9a-f]{64}$/.test(x.source) && /^[0-9a-f]{64}$/.test(x.csv);
+  if(schema !== 1 || !valid(previous) || !valid(current) || previous.date >= current.date
+    || previous.source === current.source || current.date !== SOURCE_DATE
+    || current.csv !== csv?.sha256 || current.source !== SPECIFICATION_COMPARISON?.source_sha256
+    || current.date !== SPECIFICATION_COMPARISON?.source_date || total !== ITEMS.length
+    || !Number.isInteger(compared) || compared <= 0 || compared > total
+    || !Array.isArray(changes) || changes.length > compared) throw new Error("shipment version mismatch");
+  const seen = new Set(), column = CSV_HEAD.indexOf("供給状況");
+  const known = value=>SUPPLY_ALLOWED_VOLUMES.has(value) && !value.startsWith("D");
+  for(const row of changes){
+    if(!Array.isArray(row) || row.length !== 4) throw new Error("invalid shipment row");
+    const [yj, status, from, to] = row, item = rowsByYj.get(yj);
+    if(!item || !FORMAL_ITEM_YJ.test(yj) || seen.has(yj) || item.row[column]?.trim() !== status || !STATUS[mapPublishedStatus(status)]
+      || !known(from) || !known(to) || from === to || item.v !== to) throw new Error("shipment item mismatch");
+    seen.add(yj);
+  }
+  return data;
+}
+
+function reviewStart(end, days){
+  const date = new Date(end.replaceAll("/", "-")+"T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() - days + 1);
+  return date.toISOString().slice(0,10).replaceAll("-","/");
+}
+
+(function setupChangeReview(){
+  const el = name=>document.getElementById("review"+name);
+  const modes = document.querySelectorAll("[data-review]");
+  const periods = el("Periods").querySelectorAll("button");
+  const demo = document.getElementById("demo"), watch = el("Watch");
+  const from = el("From"), to = el("To"), filters = el("Filters"), list = el("Rows");
+  let mode = "latest", period = "7", selected = "all", limit = 10;
+  let items, byYj, shipment, pending = false, failed = false, accepts, query = "";
+  let displayed = [];
+  function loadShipment(){
+    pending = true;
+    const source = items;
+    readShipmentDiff(byYj).then(data=>{
+      if(items === source) shipment = data;
+    }).catch(()=>{ if(items === source) failed = true; }).finally(()=>{
+      pending = false;
+      if(mode === "volume") draw();
+    });
+  }
+  function updateContent(node, html){
+    if(node.savedMarkup !== html){
+      node.innerHTML = html;
+      node.savedMarkup = html;
+    }
+  }
+  function choose(key){
+    selected = key;
+    limit = 10;
+    draw();
+  }
+  function setMode(key){
+    if(mode !== key) resetSearchShareFeedback();
+    mode = key;
+    const extra = key !== "latest";
+    demo.classList.toggle("review-open",extra);
+    el("Latest").hidden = extra;
+    el("Extra").hidden = !extra;
+    for(const button of modes) button.setAttribute("aria-pressed", String(button.dataset.review===key));
+    if(!extra){
+      watch.checked = false;
+      period = "7";
+      from.value = to.value = "";
+    }
+    choose("all");
+  }
+  function scoped(row){
+    if(watch.checked && !FAVS.has(row.yj)) return false;
+    return !query || (row.item && accepts(row.item));
+  }
+  function rowHtml(row,index){
+    const title = esc(row.name);
+    const basis = mode === "volume" ? STATUS[mapPublishedStatus(row.status)].label + "のまま" : row.date;
+    const label = mode === "volume"
+      ? row.from.split("．")[1] + " → " + row.to.split("．")[1]
+      : watchTransitionLabel(row);
+    const body = '<span class="review-basis">' + esc(basis) + '</span><strong>' + title
+      + '</strong><span class="review-change">' + esc(label) + '</span>';
+    const key = esc([row.yj,row.date || SOURCE_DATE,row.from,row.to].join("/"));
+    const content = row.item
+      ? '<button class="review-row" type="button" data-entry="'+index+'" data-review-key="'+key+'">' + body + '</button>'
+      : '<div class="review-row">' + body + '<span>現行品目との照合不可</span></div>';
+    return '<li>'+content+'</li>';
+  }
+  function showRows(rows, choices, empty){
+    const buttons = [["all","すべて"], ...choices].map(([key,label])=>{
+      const count = key === "all" ? rows.length : rows.filter(r=>r.group === key).length;
+      return {key,label,count};
+    }).filter(b=>b.count);
+    if(!buttons.some(b=>b.key===selected)) selected = "all";
+    const records = selected === "all" ? rows : rows.filter(r=>r.group===selected);
+    const count = new Set(records.map(r=>r.yj)).size;
+    el("Summary").textContent = !records.length ? empty
+      : mode === "volume" ? "出荷量の変化　" + count.toLocaleString() + "品目"
+      : count.toLocaleString() + "品目・変更" + records.length.toLocaleString() + "件";
+    filters.hidden = buttons.length < 2;
+    updateContent(filters, buttons.map(b=>'<button type="button" data-kind="'+b.key+'">'
+      + b.label + ' ' + b.count.toLocaleString() + '</button>').join(""));
+    for(const b of filters.children) b.setAttribute("aria-pressed",String(b.dataset.kind === selected));
+    displayed = records.slice(0,limit);
+    updateContent(list,displayed.map(rowHtml).join(""));
+    el("More").hidden = records.length <= limit;
+    if(records.length > limit) el("More").textContent = "さらに表示（残り"+(records.length-limit).toLocaleString()+"件）";
+  }
+  function historyRows(){
+    if(!historyHasSnapshot()) return showRows([],[],HISTORY_STATE.phase === "loading"
+      ? "変更履歴を確認中です。" : "変更履歴を取得できません。再取得してください。");
+    if(!LATEST_CHANGE_DATE) return showRows([],[],historyCanConfirm()
+      ? "取得した履歴に変更の記録はありません。" : "変更履歴を確認できません。");
+    const custom = period === "custom";
+    const start = custom ? historyDateKey(from.value) : reviewStart(LATEST_CHANGE_DATE,Number(period));
+    const end = custom ? historyDateKey(to.value) : LATEST_CHANGE_DATE;
+    const oldest = CHANGE_EVENTS.at(-1).date;
+    el("Help").textContent = "記録の範囲 " + oldest + "〜" + LATEST_CHANGE_DATE
+      + "。検知日は実際の出荷変更日と異なる場合があります。記録のない日の状況は不明です。";
+    if(!start || !end) return showRows([],[],"開始日と終了日を入力してください。");
+    if(start > end) return showRows([],[],"終了日は開始日以降にしてください。");
+    el("Scope").textContent = (historyCanConfirm() ? "" : "前回取得分・") + "厚労省の供給区分　検知日 " + start + "〜" + end
+      + (query ? "（検索条件に一致する品目）" : "");
+    if(end < oldest || start > LATEST_CHANGE_DATE) return showRows([],[],"指定期間は取得した履歴の範囲外です。");
+    if(start < oldest || end > LATEST_CHANGE_DATE) el("Scope").textContent += "（一部期間は記録の範囲外）";
+    // 途中の変化も1件ずつ残す。以前の名称を現在の別品目へ結びつけない。
+    const rows = CHANGE_EVENTS.filter(e=>e.date >= start && e.date <= end).map(event=>{
+      const item = byYj.get(event.yj);
+      const before = mapPublishedStatus(event.from), after = mapPublishedStatus(event.to);
+      const group = before !== after && ["stopped","limited","ok"].includes(after) ? after : "other";
+      return {...event,group,item:item?.n === event.name ? item : null};
+    }).filter(scoped);
+    showRows(rows,[["stopped","供給停止へ"],["limited","限定出荷へ"],["ok","通常出荷へ"],["other","その他"]],
+      "取得した履歴に該当する変更の記録はありません。");
+  }
+  function volumeRows(){
+    if(failed){
+      el("Retry").hidden = false;
+      return showRows([],[],"出荷量の比較データを取得できないか、原表の版・内容が一致しません。");
+    }
+    if(!shipment){
+      if(!pending && initialSupplyCheckFinished) loadShipment();
+      return showRows([],[],"前版と今回の原表を照合しています。");
+    }
+    el("Scope").textContent = "厚労省の原表　" + shipment.previous.date.replaceAll("-","/") + " → "
+      + shipment.current.date.replaceAll("-","/") + (query ? "（検索条件に一致する品目）" : "");
+    el("Help").textContent = "供給区分が同じで出荷量を比較できた全" + shipment.compared.toLocaleString()
+      + "品目が対象です。出荷量は薬局・卸の在庫を示すものではありません。";
+    const priority = {stop:0, less:1, other:2};
+    const rows = shipment.changes.map(([yj,status,from,to])=>{
+      const item = byYj.get(yj);
+      const group = to.startsWith("B") ? "less" : to.startsWith("C") ? "stop" : "other";
+      return {yj,item,name:item.n,from,to,status,group};
+    }).filter(scoped).sort((a,b)=>priority[a.group] - priority[b.group]);
+    showRows(rows,[["less","新たに減少"],["stop","新たに停止"],["other","通常・増加へ"]],
+      "対象品目で出荷量区分の変化は確認されませんでした。");
+  }
+  function draw(){
+    if(mode === "latest") return;
+    if(items !== ITEMS){
+      items = ITEMS;
+      byYj = new Map(items.map(item=>[item.yj,item]));
+      shipment = null;
+      failed = false;
+    }
+    el("Periods").hidden = mode !== "range";
+    el("Dates").hidden = mode !== "range" || period !== "custom";
+    el("Retry").hidden = true;
+    for(const b of periods) b.setAttribute("aria-pressed",String(b.dataset.period===period));
+    el("Scope").textContent = el("Help").textContent = "";
+    if(watch.checked && !FAVS.size) return showRows([],[],"品目詳細の「監視に追加」で登録すると、ここで変更を確認できます。");
+    if(mode === "range") historyRows();
+    else volumeRows();
+  }
+  for(const b of modes) b.addEventListener("click",()=>setMode(b.dataset.review));
+  for(const b of periods) b.addEventListener("click",()=>{
+    if(b.dataset.period === "custom" && !from.value && !to.value && LATEST_CHANGE_DATE){
+      from.value = reviewStart(LATEST_CHANGE_DATE,Number(period) || 7).replaceAll("/","-");
+      to.value = LATEST_CHANGE_DATE.replaceAll("/","-");
+    }
+    period = b.dataset.period;
+    choose("all");
+  });
+  for(const input of [from,to,watch]) input.addEventListener("change",()=>choose("all"));
+  filters.addEventListener("click",event=>{
+    if(event.target.dataset.kind) choose(event.target.dataset.kind);
+  });
+  el("More").addEventListener("click",()=>{
+    const next = limit;
+    limit += 10;
+    draw();
+    list.querySelector('[data-entry="'+next+'"]')?.focus();
+  });
+  el("Retry").addEventListener("click",()=>{
+    failed = false;
+    draw();
+    document.querySelector('[data-review="volume"]').focus();
+  });
+  list.addEventListener("click",event=>{
+    const button = event.target.closest("[data-entry]");
+    const item = button && displayed[button.dataset.entry]?.item;
+    if(item){ button.focus({preventScroll:true}); openDetail(item); }
+  });
+  window.resetChangeReview = ()=>setMode("latest");
+  window.redrawChangeReview = draw;
+  window.refreshChangeReview = (hidden, predicate)=>{
+    if(hidden){
+      if(mode !== "latest") setMode("latest");
+      return;
+    }
+    if(predicate){
+      accepts = predicate;
+      if(query !== $q.value.trim()){
+        query = $q.value.trim();
+        limit = 10;
+        selected = "all";
+      }
+    }
+    draw();
+  };
+})();
 // 「更新」は既存の絞り込み結果のみを集計する。監視の既読範囲と、原表の出荷量は別に扱う。
 function groupShiftRows(hits, date, lookup){
   const groups = {stopped:[], limited:[], ok:[], other:[], decreased:[], missingVolume:[]};
@@ -9640,7 +10300,7 @@ function groupShiftRows(hits, date, lookup){
   });
   window.refreshShiftWatch = ()=>{
     const checkpoint = historyDateKey(WATCH_STATE.lastCheckedChangeDate);
-    const period = checkpoint ? "前回確認 " + checkpoint + "分まで" : "直近30日間";
+    const period = checkpoint ? "前回 " + checkpoint + "分" : "直近30日間";
     const unread = historyCanConfirm() && WATCH_UNREAD.length;
     const cue = document.getElementById("watchCue");
     cue.textContent = unread ? "未確認 " + WATCH_UNREAD.length.toLocaleString() + "品目" : "";
@@ -9648,8 +10308,9 @@ function groupShiftRows(hits, date, lookup){
       : !historyCanConfirm() ? "監視中の変更を確認"
       : `監視中　未確認 ${WATCH_UNREAD.length.toLocaleString()}品目（${period}）`;
   };
-  window.refreshShiftBrief = (hits)=>{
+  window.refreshShiftBrief = (hits, accepts)=>{
     panel.hidden = !LIVE || DATA_STATE !== "ready" || filter !== "changed" || !!janQuery($q.value);
+    globalThis.window?.refreshChangeReview?.(panel.hidden,accepts);
     if(panel.hidden){ if(selected) showGroup(""); return; }
     window.refreshShiftWatch();
     const confirmed = historyCanConfirm();
