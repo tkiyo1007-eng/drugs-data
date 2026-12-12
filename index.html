@@ -1923,6 +1923,131 @@ footer a:hover{color:var(--blue)}
   #shiftDate,#shiftVolume,#shiftBrief .shift-links{font-size:.82rem}
 }
 </style>
+<style id="pin-comparison">
+#demo .compare-pin,#pinnedComparison :is(button,select){
+  min-height:44px;max-width:100%;padding:4px 10px;border:1px solid var(--desk-edge);border-radius:9px;
+  background:var(--desk-paper);color:var(--desk-link);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer
+}
+#demo .compare-pin[aria-pressed=true],#demo .compare-pin:hover,#pinnedComparison button:hover{background:var(--desk-tint);border-color:var(--desk-link)}
+#pinnedComparison{
+  margin:0 0 12px;border:1px solid var(--desk-edge);border-radius:12px;background:var(--desk-paper);
+  font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere
+}
+#pinnedComparison>summary{
+  min-height:48px;padding:12px 14px;cursor:pointer;color:var(--desk-link);background:var(--desk-tint);
+  font-weight:700;border-radius:inherit
+}
+#pinnedComparison[open]>summary{border-radius:11px 11px 0 0}
+#pinnedComparison>summary small{float:right;font-size:.8rem;font-weight:500;color:var(--desk-sub)}
+#pinnedComparison p{padding:10px 14px;color:var(--desk-sub);font-size:.83rem}
+#pinGrid{display:grid;grid-template-columns:repeat(var(--pin-count),minmax(0,1fr));gap:1px;background:var(--desk-rim)}
+#pinGrid article{
+  display:grid;grid-row:span 5;grid-template-rows:subgrid;gap:6px;background:var(--desk-paper);
+  padding:12px;line-height:1.5;min-width:0
+}
+#pinGrid h3{font-size:.95rem;line-height:1.5;margin:0;text-wrap:balance}
+#pinGrid :is(article>div,dsn-package-jans,.jan-picker){min-width:0}
+#pinGrid small{display:block;font-size:.8rem;color:var(--desk-sub)}
+#pinGrid .pin-state{border-top:1px solid var(--desk-rim);padding-top:8px}
+#pinGrid small.pin-caution{margin-bottom:5px;padding-left:6px;border-left:3px solid #d18c27;color:var(--ink);font-weight:650}
+#pinGrid .pin-state small span{display:inline-block}
+#pinGrid .status-tag{font-size:.88rem;padding:2px 8px;display:inline-block;margin:0 0 3px}
+#pinGrid dsn-package-jans:not(:empty){margin:0;padding:0;border:none;display:block;font-size:inherit}
+#pinGrid dsn-package-jans:not(:empty)+.pin-fallback{display:none}
+#pinGrid :is(.jan-copy-line,.jan-pack-line,.pin-actions,.package-jan-controls){display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px}
+#pinGrid .jan-picker{position:relative;display:inline-flex;align-items:center;min-height:44px;overflow:hidden;color:var(--desk-link);font-weight:650}
+#pinGrid .jan-picker span::after{content:" ▾"}
+#pinGrid .jan-picker:focus-within{outline:2px solid currentColor;outline-offset:2px}
+#pinGrid .jan-picker select{position:absolute;inset:0;opacity:0;width:100%;min-width:0;height:100%;font-size:1rem;padding:0;-webkit-appearance:none;appearance:none}
+#pinGrid .pin-evidence summary{color:var(--desk-link);font-size:.82rem}
+#pinGrid .pin-evidence .box-notice-body{border-left:2px solid var(--desk-edge);padding-left:6px;font-size:.84rem}
+#pinGrid .pin-actions{justify-content:space-between;align-self:end}
+#pinGrid a{color:var(--desk-link)}
+@media(max-width:840px){
+  #pinGrid{grid-template-columns:repeat(min(2,var(--pin-count)),minmax(0,1fr))}
+  #pinGrid article{padding:9px}
+  #pinGrid .package-jan-controls code{font-size:.82rem}
+}
+@media print{#demo .compare-pin,#pinGrid .pin-actions,#pinGrid button{display:none}}
+</style>
+<!-- watch-work-style -->
+<style id="workDeskStyle">
+#workDesk{padding:0;scroll-margin-top:72px;margin:10px 0 16px;color:var(--ink);font-size:.94rem;line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#workDesk :is(button,select,input,a){font:inherit;cursor:pointer;min-width:0;max-width:100%;scroll-margin-block:80px 95px}
+#workDesk :is(button,select,input){min-height:44px;border-radius:9px;padding:7px 11px;background:var(--desk-paper);border:1px solid var(--desk-edge);color:var(--ink)}
+#workDesk :is(button,select,input,a):focus-visible{outline:3px solid var(--desk-link);outline-offset:2px}
+#workDesk :is(button,a){font-weight:700;color:var(--desk-link)}
+#workTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#workTools [data-work]{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;font-size:.905em;line-height:1.4;padding:7px 3px}
+#workTools svg{flex:none;width:19px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+#workCount,#workNotices{border-radius:12px;min-width:22px;padding:2px 6px;background:var(--desk-tint);color:var(--desk-link);font-size:.88em}
+#workTools [aria-expanded="true"],#workDesk .work-button[aria-pressed="true"]{color:#fff;background:#234fc5;border-color:#234fc5}
+#workDesk #workNext{border:none;border-bottom:1px solid var(--desk-rim);border-radius:0;background:none;width:100%;text-align:left;font-size:.88rem;padding-inline:2px}
+#workDesk #workNext::after{content:" ›";float:right}
+#workDesk .work-button:disabled{opacity:.65;cursor:default}
+#workBody{background:var(--desk-paper);border:1px solid var(--desk-edge);border-radius:12px;margin-top:8px;padding:6px clamp(12px,2vw,22px) 14px}
+#workHeading{font-size:1.06rem;line-height:1.5;margin:0;flex:1 1 8em}
+#workDesk .work-toolbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0}
+#workDesk .work-header{margin:0 0 4px;justify-content:space-between}
+#workDesk #workClose{border:0;background:none;padding-inline:3px;font-size:.88rem}
+#workDesk .work-note{font-size:.87rem;color:var(--desk-sub);margin:6px 0}
+#workDesk .work-summary{font-weight:750;margin:12px 0 6px}
+#workDesk .work-list{margin:8px 0 0;padding:0;list-style:none}
+#workDesk .work-list>li{padding:12px 0;border-top:1px solid var(--desk-rim)}
+#workDesk .work-title{display:block;text-align:start;border:none;padding:3px 0;background:none;font-size:1rem;line-height:1.5}
+#workDesk button.work-title::after{content:" ›";font-weight:500}
+#workDesk .work-toolbar :is(input,select,button,label){font-size:.88rem}
+#workDesk .work-button[aria-pressed="false"]{color:var(--desk-sub)}
+#workDesk .work-alert{color:#933700;background:#fff1df;border-radius:6px;padding:3px 7px;display:inline-block;font-size:.85rem;font-weight:750}
+:root[data-color-scheme="dark"] #workDesk .work-alert{background:#502e10;color:#ffd8a9}
+#workDesk .work-kicker{color:var(--desk-sub);font-size:.85rem;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+#workDesk .work-flag{padding:3px 7px;background:var(--desk-tint);color:var(--desk-link);font-size:.84rem;font-weight:700;border-radius:5px}
+#workDesk .work-label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#workDesk .work-toolbar label{color:var(--desk-sub);font-weight:650}
+#workDesk input[type=date]{min-width:0;-webkit-appearance:none}
+#workDesk .work-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px}
+#workDesk .work-line>div{flex:1 1 16rem;min-width:0}
+#workDesk a{display:inline-flex;align-items:center;min-height:42px}
+#workDesk .work-list .work-link{font-size:.88rem}
+#workDesk .work-line .work-toolbar{margin:2px 0}
+#workDesk .work-muted{color:var(--desk-sub);font-size:.89rem}
+@media(max-width:760px){
+  #workTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #workDesk .work-toolbar :is(input,select){font-size:1rem}
+  #workDesk .work-line .work-toolbar{flex:1 1 100%}
+  #workDesk .work-toolbar .work-label{flex:1 1 7.5rem;min-width:0}
+  #workDesk .work-label :is(input,select){width:100%}
+  #workDesk .work-line .work-toolbar .work-label{flex:1 1 40%}
+  #workDesk .work-toolbar :is(input,select){padding-inline:6px}
+  #workDesk #workDates .work-label:last-child{flex-basis:100%}
+}
+@media(max-width:365px){
+  #workTools svg{display:none}
+  #workDesk .work-line .work-toolbar .work-label{flex-basis:100%}
+  #workDesk .work-button{padding-inline:8px}
+}
+#workDesk .work-toolbar select{
+  appearance:none;-webkit-appearance:none;
+  padding-right:23px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 12px center,right 7px center;background-size:5px 5px;background-repeat:no-repeat
+}
+#workDesk .work-toolbar input::placeholder{opacity:1;color:var(--desk-sub)}
+#workDesk .work-line .work-toolbar{align-items:flex-end}
+#workDesk .work-line .work-alert{margin-block:4px}
+@media(forced-colors:active){#workDesk .work-toolbar select{appearance:auto}}
+#workPapers .paper-doc{overflow-wrap:anywhere;line-height:1.6}
+#workPapers .paper-doc summary{cursor:pointer;min-height:44px;padding:9px 2px;font-weight:700}
+#workDesk #workPapers .work-list>li{padding:4px 0}
+#workPapers .paper-doc summary small{display:block;color:var(--desk-sub);font-size:.87rem;font-weight:500}
+#workPapers .paper-title{font-weight:650;margin:4px 0}
+#workPapers .paper-doc a{display:inline-flex;align-items:center;min-height:44px;line-height:1.45;font-weight:650;color:var(--desk-link);text-decoration:underline;text-underline-offset:3px}
+#workPapers .paper-page{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;padding:4px 0;border-top:1px solid var(--desk-rim)}
+#workPapers .paper-page span{flex:1 1 11em;min-width:0}
+#workPapers .paper-page a{background:var(--desk-tint);border-radius:8px;padding:6px 10px}
+#workPapers :is(summary,a,.work-summary):focus-visible{outline:2px solid var(--desk-link);outline-offset:2px}
+#workPapers :is(summary,a,.work-summary){scroll-margin-block:90px 104px}
+</style>
+<!-- end watch-work-style -->
 <style id="pulse-detail">
 #mBack .modal{
   --detail-line:color-mix(in srgb,var(--ink) 17%,var(--mix));
@@ -2493,6 +2618,12 @@ html.season-autumn .autumn-sky{display:none}
     <p class="demo-note" id="historyNotice" role="status" tabindex="-1" hidden></p>
     <button type="button" class="csv-btn" id="historyRetry" aria-describedby="historyNotice" hidden>変更履歴を再取得</button>
     <p class="demo-note" id="supplementalAvailability" role="status" hidden></p>
+    <details id="pinnedComparison" hidden>
+      <summary>選んだ品目を比較　<span id="pinCount"></span><small>このタブのみ</small></summary>
+      <p><strong id="pinSource"></strong>　供給区分と出荷量は品目全体の情報です。包装の出荷可否や卸の在庫は別途ご確認ください。</p>
+      <div id="pinGrid"></div>
+    </details>
+    <div class="search-visually-hidden" role="status" id="pinStatus"></div>
     <div class="drug-list" id="list"></div>
     <button type="button" class="load-more" id="loadMore" hidden></button>
     <template id="searchContextBelowResults"></template>
@@ -2509,6 +2640,32 @@ html.season-autumn .autumn-sky{display:none}
       <p class="watch-copy">次回から、供給区分が変わった薬を先頭で確認できます。登録はこのブラウザに保存されます。</p>
       <button type="button" class="watch-btn" id="watchEmptySearch" data-dsn-event="search-cta-open">薬を検索して追加</button>
     </div>
+<!-- watch-work-tools -->
+<section id="workDesk" aria-label="監視と確認" hidden>
+      <div id="workTools" role="group" aria-label="確認したい項目">
+        <button type="button" data-work="Orders" aria-expanded="false" aria-controls="workOrders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6M9 20h1m8 0h1M10 10l2 2 4-4"/></svg>再発注<span id="workCount" hidden></span></button>
+        <button type="button" data-work="Papers" aria-expanded="false" aria-controls="workPapers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>メーカー資料</button>
+        <button type="button" data-work="Outlook" aria-expanded="false" aria-controls="workOutlook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 1 9M3 4v6h6M12 7v6l4 2"/></svg>見込み変更<span id="workNotices" hidden></span></button>
+        <button type="button" data-work="Dates" aria-expanded="false" aria-controls="workDates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M7 2v6m10-6v6M8 15h1m5 0h1"/></svg>期限カレンダー</button>
+      </div>
+      <button type="button" id="workNext" hidden></button>
+      <div id="workBody" hidden>
+        <div class="work-toolbar work-header">
+          <h3 id="workHeading">確認する項目</h3>
+          <button type="button" id="workClose" aria-label="確認欄を閉じる">閉じる</button>
+        </div>
+        <div class="work-toolbar" id="workScope" role="group" aria-label="対象品目" hidden>
+          <button class="work-button" type="button" aria-pressed="true">監視中のみ</button>
+          <button class="work-button" type="button" aria-pressed="false">全品目</button>
+        </div>
+        <p class="work-note" role="status" id="workMessage" hidden></p>
+        <div id="workOrders" hidden></div>
+        <div id="workPapers" hidden></div>
+        <div id="workOutlook" hidden></div>
+        <div id="workDates" hidden></div>
+      </div>
+    </section>
+<!-- end watch-work-tools -->
     <ul class="watch-items" id="favNotice" aria-label="登録品目" hidden></ul>
     <div class="watch-pagination" id="watchPagination" hidden>
       <button type="button" class="watch-btn secondary" id="watchPrevious" aria-controls="favNotice" hidden>前の20件</button>
@@ -3145,6 +3302,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.13</div>
+      <div class="news-body"><span class="news-tag">監視と比較</span>「監視」で、通常出荷に戻った薬の問い合わせ状況と次回確認日を残せます。メーカー資料の掲載ページ、解除・解消見込みの変更、販売中止や経過措置の期限も確認できます。検索結果で「比較に追加」を押すと、選んだ薬を4品目まで並べて、包装ごとのJANをコピーできます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.13</div>
       <div class="news-body"><span class="news-tag">休み明けの確認</span>「更新」で直近7日・30日や指定した期間の変更を確認できます。供給区分が同じでも、前回の原表から出荷量の区分が変わった品目は「出荷量の変化」に表示します。品目詳細では、包装を選ぶとJAN入りの問い合わせ文をコピーできます。</div>
@@ -4294,9 +4455,9 @@ function janPackageForDetail(search, item){
       || !window.featuredPackageGuide?.slugFor(search.record.name)) return null;
   return search;
 }
-function janNoticeHtml(record, value, sourceDate){
+function janNoticeHtml(record, value, sourceDate, expanded = true){
   if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
-  return `<dsn-box-notice data-expanded data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
+  return `<dsn-box-notice${expanded ? " data-expanded" : ""} data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
     data-name="${esc(record.name)}" data-maker="${esc(record.maker)}" data-seller="${esc(record.seller)}"
     data-spec="${esc(record.spec)}" data-source-date="${esc(sourceDate)}"></dsn-box-notice>`;
 }
@@ -4329,7 +4490,8 @@ function showJan(query){
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 販売 "+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
       + janNoticeHtml(record,query.value,run.sourceDate)
-      + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>';
+      + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
+      + window.comparisonPins.button(item,query.value);
   }).catch(()=>{
     if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
   });
@@ -4538,6 +4700,7 @@ function showComparisonRows(group, cards, stoppedByItem, saved){
 function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   if(shouldSyncHash) cancelPendingPageAnchorRestore();
   syncSearchPriority();
+  globalThis.window?.comparisonPins?.sync();
   renderedSearchState = null;
   const jan = janQuery($q.value);
   if(filter !== "changed" || jan || DATA_STATE !== "ready" || !historyHasSnapshot()) globalThis.window?.refreshShiftBrief?.();
@@ -4760,6 +4923,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     const favorite = isFav(d);
     const favoriteAction = favorite ? "監視リストから解除" : "監視リストに追加";
     const favoriteLabel = favorite ? "★ 監視中" : "★ 監視に追加";
+    const pinButton = globalThis.window?.comparisonPins?.button(d) || "";
     const comparisonLink = showComparisons && /^2149117F[0-9]{4}$/.test(d.yj)
       && supplyReferenceId(d) === "teramuroResearchReference"
       ? `<a class="drug-compare-link" href="${TERAMURO_PRODUCT_PAGE}#comparison-${d.yj}"
@@ -4776,6 +4940,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         ${itemJanHtml(d, "quick-copy")}
         <div class="featured-result-authority">厚労省・品目全体<br><b>${esc(st.label)}</b><div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>${supplyOutlookHtml(d, true)}</div>
         <div class="featured-result-actions">
+          ${pinButton}
           <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細 ›</a>
           ${comparisonLink}
           <details class="featured-result-extras"><summary>包装一覧・品目情報</summary>
@@ -4809,6 +4974,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ${packageInfo}
       ${itemJanHtml(d)}
       <div class="drug-card-actions">
+        ${pinButton}
         <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細を開く <span aria-hidden="true">›</span></a>
         ${comparisonLink}
       </div>
@@ -6615,7 +6781,7 @@ function captureSearchResultFocus(element){
   if(element?.dataset?.shiftKey) return {key:element.dataset.shiftKey,control:"shift"};
   if(!element || !$list.contains(element)) return null;
   const card = element.closest(".drug-card"), favorite = card?.querySelector(".fav-btn");
-  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link"].find(selector=>element.matches(selector));
+  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link", ".compare-pin"].find(selector=>element.matches(selector));
   return favorite && control ? {key:favorite.dataset.key, control} : null;
 }
 function searchResultFocusTarget(saved){
@@ -7125,6 +7291,7 @@ function renderWatchDashboard(){
   }
   dashboard.setAttribute("aria-busy", String(DATA_STATE === "loading"));
   globalThis.window?.refreshShiftWatch?.();
+  globalThis.window?.refreshWorkTools?.();
   globalThis.window?.redrawChangeReview?.();
   globalThis.window?.refreshPulseSummary?.();
 }
@@ -8338,7 +8505,7 @@ $list.addEventListener("dsn-package-change", e=>{
   facts.replaceChildren(...template.content.firstElementChild.childNodes);
 });
 $list.addEventListener("click", e=>{
-  if(e.target.closest("dsn-package-jans,.featured-result-comparison summary,.featured-source")) return;
+  if(e.target.closest("dsn-package-jans,.featured-result-comparison summary,.featured-source,.compare-pin")) return;
   const detailLink = e.target.closest(".drug-detail-link");
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -9948,6 +10115,8 @@ function failDataLoad(message){
     refreshIncomingSearchData(false);
   }
   initialSupplyCheckFinished = true;
+  // 原表の基準日が履歴やメーカー資料より遅れて届いた場合も、開いている確認欄を更新する。
+  queueMicrotask(()=>globalThis.window?.refreshWorkTools?.());
   globalThis.window?.redrawChangeReview?.();
   void checkForPublishedUpdate(initialManifest);
  }catch(e){
@@ -10007,6 +10176,165 @@ window.addEventListener("appinstalled", ()=>{ deferredPrompt = null; syncInstall
 document.querySelectorAll('a[href*="apps.apple.com"][href*="id6777696446"]').forEach(link=>{
   link.addEventListener("click", ()=>dsnTrack("app-store-open"));
 });
+
+// タブには識別子だけを残す。品目は現行の原表、包装は既存のJAN欄で照合し直す。
+window.comparisonPins = (()=>{
+  const tray = document.getElementById("pinnedComparison");
+  const grid = document.getElementById("pinGrid");
+  const count = document.getElementById("pinCount");
+  const status = document.getElementById("pinStatus");
+  const storageKey = "dsn-comparison-v1", limit = 4;
+  const pins = new Map();
+  let source;
+
+  function save(){
+    try{
+      if(pins.size) sessionStorage.setItem(storageKey, JSON.stringify(
+        [...pins.values()].map(({item,jan})=>({yj:item.yj,jan}))));
+      else sessionStorage.removeItem(storageKey);
+    }catch{ tray.querySelector("small").textContent = "再読込で解除"; }
+  }
+  function sync(){
+    if(!LIVE || DATA_STATE !== "ready"){ tray.hidden = true; return; }
+    const label = SOURCE_DATE ? "厚労省原表 "+SOURCE_DATE+" 基準" : "厚労省原表の基準日未確認";
+    const stamp = document.getElementById("pinSource");
+    if(stamp.textContent !== label) stamp.textContent = label;
+    if(source === ITEMS) return;
+    source = ITEMS;
+    pins.clear();
+    let saved;
+    try{ saved = JSON.parse(sessionStorage.getItem(storageKey)); }catch{}
+    if(Array.isArray(saved)) for(const entry of saved.slice(0,limit)){
+      if(typeof entry?.yj !== "string" || !FORMAL_ITEM_YJ.test(entry.yj) || pins.has(entry.yj)) continue;
+      if(typeof entry.jan !== "string" || (entry.jan && !janQuery(entry.jan)?.valid)) continue;
+      const item = findByKey(entry.yj);
+      if(item) pins.set(entry.yj,{item,jan:entry.jan});
+    }
+    paint();
+  }
+  function buttonState(item,jan){
+    const pin = pins.get(item.yj);
+    const selected = !!pin && (!jan || pin.jan === jan);
+    const label = selected ? "比較中" : pin ? "包装を反映" : pins.size === limit ? "比較は4件まで" : "比較に追加";
+    return {selected,label,name:item.n+"　"+label+(selected ? "（比較から外す）" : "")};
+  }
+  function button(item,jan){
+    if(!FORMAL_ITEM_YJ.test(item.yj)) return "";
+    const {selected,label,name} = buttonState(item,jan);
+    return `<button type="button" class="compare-pin" data-pin="${item.yj}" aria-controls="pinnedComparison"
+      aria-label="${esc(name)}" aria-pressed="${selected}">${label}</button>`;
+  }
+  function choiceFor(control){
+    if(janResult.contains(control)) return janRun;
+    return control.closest(".drug-card")?.querySelector("[data-switch-pack]")?.selectedPackage;
+  }
+  function refreshButton(control){
+    const item = janResult.contains(control) ? findByKey(control.dataset.pin) : SHOWN[+control.closest(".drug-card").dataset.i];
+    if(!item || item.yj !== control.dataset.pin) return;
+    const {selected,label,name} = buttonState(item,choiceFor(control)?.value);
+    control.setAttribute("aria-label",name);
+    control.setAttribute("aria-pressed",String(selected));
+    control.textContent = label;
+  }
+  function refreshButtons(){
+    for(const control of document.querySelectorAll("#list .compare-pin,#janResult .compare-pin")) refreshButton(control);
+  }
+  function column({item:d,choice}){
+    const st = STATUS[d.s];
+    const fallback = choice ? esc(choice.record.package)+" "+janCopyHtml(choice.value,choice.record.package,d.n) : "未確認";
+    return `<article data-pinned="${d.yj}" style="--sc:${st.color}">
+      <div><h3>${drugTitleHtml(d.n)}</h3><small>YJ ${d.yj}</small></div>
+      <div>規格 ${esc(d.spec || "未確認")}<small>製造 ${esc(d.manufacturer || "未確認")}</small>
+        ${d.salesMaker && d.salesMaker !== d.manufacturer ? `<small>販売 ${esc(d.salesMaker)}</small>` : ""}</div>
+      <div class="pin-state">
+        ${INVEGA_STOCK_MONTH.has(d.yj) ? '<small class="pin-caution">メーカー案内<br>PTP100錠は在庫消尽次第、出荷一時停止</small>' : ""}
+        <span class="status-tag">${esc(st.label)}</span>
+        <div>${rowVolumeHtml(d,shipmentVolumeBadgeHtml(d))}</div>
+        ${d.delist ? '<small>薬価削除予定</small>' : ""}
+        <small>区分更新 <span>${esc(d.sd || "未確認")}</span></small><small>公表行更新 <span>${esc(d.d || "未確認")}</span></small></div>
+      <div><small>販売包装・JAN</small>${itemJanHtml(d,"quick-copy")}<div class="pin-fallback">${fallback}</div><div class="pin-evidence"></div></div>
+      <div class="pin-actions"><a href="#item=${d.yj}" class="drug-detail-link" aria-haspopup="dialog" aria-label="${esc(d.n)}の品目詳細">品目詳細 ›</a>
+        <button type="button" data-unpin aria-label="${esc(d.n)}を比較から外す">外す</button></div>
+    </article>`;
+  }
+  function paint(){
+    tray.hidden = !pins.size;
+    if(!pins.size) tray.open = false;
+    count.textContent = pins.size+" / "+limit;
+    grid.style.setProperty("--pin-count",String(pins.size));
+    grid.innerHTML = [...pins.values()].map(column).join("");
+    for(const host of grid.querySelectorAll("[data-switch-pack]")) host.preferredJan = pins.get(host.dataset.yj).jan;
+  }
+  function change(item,choice,remove){
+    if(remove) pins.delete(item.yj);
+    else pins.set(item.yj,{item,jan:choice?.value || "",choice});
+    save();
+    paint();
+    refreshButtons();
+    status.textContent = item.n+(remove ? "を比較から外しました。" : "を比較に加えました。")+"選択中 "+pins.size+"品目";
+  }
+  function toggle(event){
+    const control = event.target.closest(".compare-pin");
+    if(!control || !LIVE || source !== ITEMS) return;
+    const item = findByKey(control.dataset.pin);
+    const choice = choiceFor(control);
+    if(!item || (choice && !janMatchesItem(choice.record,item))) return;
+    if(janResult.contains(control) && (!choice || janQuery($q.value)?.value !== choice.value)) return;
+    if(!pins.has(item.yj) && pins.size === limit){
+      tray.open = true;
+      tray.querySelector("summary").focus();
+      status.textContent = "比較は4品目までです。1品目を外すと追加できます。";
+      return;
+    }
+    const top = control.getBoundingClientRect().top;
+    const entry = pins.get(item.yj);
+    change(item,choice,entry && (!choice || entry.jan === choice.value));
+    // 比較欄の開閉で、次に操作する検索結果が画面からずれないようにする。
+    window.scrollBy({top:control.getBoundingClientRect().top-top,behavior:"instant"});
+  }
+  $list.addEventListener("click",toggle);
+  janResult.addEventListener("click",toggle);
+  $list.addEventListener("dsn-package-change",event=>{
+    const control = event.target.closest(".drug-card")?.querySelector(".compare-pin");
+    if(control) refreshButton(control);
+  });
+  grid.addEventListener("dsn-package-change",event=>{
+    const host = event.target, choice = host.selectedPackage;
+    const pin = pins.get(host.dataset.yj);
+    if(!pin || !choice || !janMatchesItem(choice.record,pin.item) || !janQuery(choice.value)?.valid) return;
+    const evidence = host.parentElement.querySelector(".pin-evidence");
+    host.parentElement.querySelector(".pin-fallback")?.remove();
+    evidence.replaceChildren();
+    // 索引から選択済みのJANが消えていても、別の包装の初期値へ置き換えない。
+    if(host.preferredJan && host.preferredJan !== choice.value){
+      host.replaceChildren("選んだ包装を確認できません。");
+      pin.choice = null;
+      return;
+    }
+    host.preferredJan = "";
+    pin.choice = choice;
+    // 選択したJANに限って照合。包装名や品目全体の区分から案内を推測しない。
+    evidence.innerHTML = janNoticeHtml(choice.record,choice.value,SOURCE_DATE,false);
+    if(pin.jan !== choice.value){
+      pin.jan = choice.value;
+      save();
+      refreshButtons();
+    }
+  });
+  grid.addEventListener("click",event=>{
+    const control = event.target.closest("[data-unpin],.drug-detail-link");
+    if(!control || !LIVE || source !== ITEMS) return;
+    const pin = pins.get(control.closest("article").dataset.pinned);
+    if(control.hasAttribute("data-unpin")){
+      change(pin.item,null,true);
+      (pins.size ? tray.querySelector("summary") : $q).focus();
+    }else if(!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey){
+      event.preventDefault();
+      openDetail(pin.item,{opener:control,packageSearch:pin.choice && {...pin.choice,items:ITEMS,fromPicker:true}});
+    }
+  });
+  return {button,sync};
+})();
 
 // 原表2版の出荷量は、供給区分の検知履歴とは対象も基準日も異なる。
 async function readShipmentDiff(rowsByYj){
@@ -10371,6 +10699,653 @@ function setOfficialNewsKinds(recent,featured,list,more){
 void loadOfficialNews();
 
 </script>
+<!-- watch-work-script -->
+<script>
+(function setupWatchWork(){
+// 監視の既読とは別に「どの通常出荷への変更を確認したか」を記録する。
+// 発注処理は行わない。確認予定は履歴が配信範囲から外れても消さない。
+const orderKey = "dsnRecoveryChecksV1";
+const orderLabels = {pending:"未対応", waiting:"卸に確認中", done:"再発注を確認", skip:"今回は見送り"};
+let showClosed = false, orderLimit = 8;
+function readOrders(){
+  const store = JSON.parse(localStorage.getItem(orderKey) ?? "{}");
+  if(!store || typeof store !== "object" || Array.isArray(store)) throw Error("invalid orders");
+  for(const [key,row] of Object.entries(store)){
+    if(!FORMAL_ITEM_YJ.test(key) || !row || !Object.hasOwn(orderLabels,row.state)
+      || typeof row.id !== "string" || row.id !== historyDateKey(row.id) || !row.id
+      || (row.due !== "" && !validCheckDay(row.due))) throw Error("invalid order");
+  }
+  return store;
+}
+function validCheckDay(day){
+  return typeof day === "string" && /^\d{4}-\d\d-\d\d$/.test(day) && !!historyDateKey(day);
+}
+function orderClosed(row){ return row.state === "done" || row.state === "skip"; }
+function orderEntries(watched,saved){
+  const result = [];
+  for(const drug of watched){
+    if(!FORMAL_ITEM_YJ.test(drug.yj)) continue;
+    const event = CHANGES_BY_YJ.get(drug.yj), record = saved[drug.yj];
+    const recovery = drug.s === "ok" && event && event.yj === drug.yj
+      && norm(event.name) === norm(drug.n) && mapPublishedStatus(event.to) === "ok"
+      && ["limited","stopped"].includes(mapPublishedStatus(event.from))
+      && event.date <= historyDateKey(DATASET_DATE);
+    if(recovery && (!record || event.date >= record.id)){
+      // 同一品目が再度通常出荷に戻っても、未完了の問い合わせと確認予定日は引き継ぐ。
+      const row = record?.id === event.date ? record : record && !orderClosed(record)
+        ? {...record,id:event.date,carried:true} : {id:event.date,state:"pending",due:""};
+      result.push({drug,row,from:STATUS[mapPublishedStatus(event.from)].label,changed:false});
+    }else if(record){
+      result.push({drug,row:record,from:"",changed:drug.s !== "ok" || !!event});
+    }
+  }
+  return result.sort((a,b)=>Number(a.changed)-Number(b.changed)
+    || (a.row.due||"9999").localeCompare(b.row.due||"9999") || b.row.id.localeCompare(a.row.id));
+}
+function orderLine({drug,row,from,changed},today){
+  const done = orderClosed(row);
+  const transition = from ? from+" → 通常出荷" : "保存した確認分";
+  const warnings = [];
+  if(changed) warnings.push("供給区分と履歴を再確認してください。再発注の確認は保留です。");
+  if(row.carried) warnings.push("再び通常出荷となったため、前回の対応と確認日を引き継ぎました。");
+  if(drug.delist) warnings.push("薬価削除予定。経過措置期限をご確認ください。");
+  if(MANUFACTURER_NOTICES_STATE==="loaded" && !MANUFACTURER_NOTICES_CACHED){
+    for(const {notice,target} of manufacturerNoticesFor(drug)){
+      if(manufacturerNoticeNeedsReview(notice) || (notice.observed_source_sha256 && notice.observed_source_sha256!==notice.sha256)) continue;
+      for(const pack of target.packages || []){
+        const text=pack.supply?.status_text;
+        if(text && /販売中止|販売終了|在庫消尽|出荷停止/.test(text)){
+          warnings.push([target.seller,pack.package,text].filter(Boolean).join("　")+"（メーカー案内時点）");
+        }
+      }
+    }
+  }
+  const name = esc(drug.n), yj = esc(drug.yj);
+  const state = Object.entries(orderLabels).map(([key,label])=>
+    '<option value="'+key+'"'+(row.state===key ? ' selected' : '')+(changed && key==="done" && !done ? ' disabled' : '')+'>'+label+'</option>').join("");
+  return '<li class="work-line" data-order="'+yj+'" data-detection="'+row.id+'"><div>'
+    + '<div class="work-kicker"><span>'+row.id+' 検知　'+transition+'</span>'
+    + (!done && row.due && row.due <= today ? '<span class="work-alert">'+(row.due===today ? '本日確認' : '確認日を過ぎています')+'</span>' : '')+'</div>'
+    + workTitle(drug) + '<span class="work-muted">'+esc(drug.m)+'　現在 '+esc(STATUS[drug.s].label)+'</span> '
+    + (shipmentVolumeBadgeHtml(drug) || '<span class="work-muted">'+esc(drug.v?.replace(/^[^．]+．/,"") || "出荷量未確認")+'</span>')
+    + discontinuationBadgesHtml(drug)
+    + [...new Set(warnings)].map(text=>'<p class="work-alert">'+esc(text)+'</p>').join("") + '</div>'
+    + '<div class="work-toolbar"><label class="work-label">対応<select data-order-state aria-label="'+name+'の対応">'+state+'</select></label>'
+    + (!done ? '<label class="work-label">確認日<input type="date" data-order-day aria-label="'+name+'の次回確認日" value="'+row.due+'"></label>':'')+'</div></li>';
+}
+function renderOrders(panel,entries,saveError,feedback){
+  const today = new Date(jstDayNumber(Date.now())*86400000).toISOString().slice(0,10);
+  const open = entries.filter(e=>!orderClosed(e.row));
+  const selected = showClosed ? entries.filter(e=>orderClosed(e.row)) : open;
+  panel.innerHTML = '<p class="work-note">監視中の薬が通常出荷に戻った記録です。卸の在庫や発注可否は別途ご確認ください。</p>'
+    + (CHANGE_EVENTS.length ? '<div class="work-kicker">検知履歴 '+CHANGE_EVENTS.at(-1).date+'〜'+CHANGE_EVENTS[0].date+' と保存分</div>' : '')
+    + '<div class="work-toolbar"><button type="button" class="work-button" data-closed="false" aria-pressed="'+!showClosed+'">要確認 '+open.length+'</button>'
+    + '<button type="button" class="work-button" data-closed="true" aria-pressed="'+showClosed+'">対応済み '+(entries.length-open.length)+'</button></div>'
+    + '<p class="work-note" role="status" id="workOrderFeedback">'+esc(feedback || (saveError ? "このブラウザに確認状況を保存できません。" : "対応と確認日はこのブラウザに保存されます。「確認済みにする」とは別に管理します。"))+'</p>'
+    + (selected.length ? '<ul class="work-list">'+selected.slice(0,orderLimit).map(e=>orderLine(e,today)).join("")+'</ul>'
+      : '<p class="work-note">'+(showClosed?'対応済みの品目はありません。':'取得した履歴に該当する未対応の品目はありません。')+'</p>')
+    + (selected.length>orderLimit ? '<button type="button" class="work-button" id="workOrderMore">さらに表示</button>' : '');
+}
+function orderChange(control){
+  const line = control.closest("[data-order]");
+  if(!line || !historyCanConfirm() || !workUsable()) return;
+  const key = line.dataset.order, id = line.dataset.detection;
+  const state = line.querySelector("[data-order-state]").value;
+  const due = orderClosed({state}) ? "" : (line.querySelector("[data-order-day]")?.value || "");
+  if(!Object.hasOwn(orderLabels,state) || (due && !validCheckDay(due))) return;
+  const kind = control.hasAttribute("data-order-day") ? "day" : "state";
+  let feedback;
+  try{
+    const saved = readOrders();
+    if(!FAVS.has(key) || !readStoredFavoriteKeysOrThrow().has(key) || saved[key]?.id !== id
+      || JSON.stringify(saved[key]) !== line.dataset.original) throw Error("changed");
+    saved[key] = {state,due,id};
+    localStorage.setItem(orderKey,JSON.stringify(saved));
+    feedback = kind==="day" ? (due ? "確認日を保存しました。" : "確認日を解除しました。")
+      : orderLabels[state]+"に変更しました。"+(orderClosed(saved[key]) ? "「対応済み」から戻せます。" : "");
+  }catch{
+    feedback = "保存できませんでした。別のタブの変更や保存設定をご確認ください。";
+  }
+  renderTools(true,feedback);
+  const target = desk.querySelector('[data-order="'+key+'"] [data-order-'+kind+']')
+    || desk.querySelector('[data-closed="'+showClosed+'"]');
+  target?.focus({preventScroll:true});
+}
+
+// 同じURLの一覧が差し替わった場合、新版に監視品目がなくても旧版のページを案内しない。
+function renderWatchPapers(panel, watched){
+  const today = jstDayNumber(Date.now());
+  const sources = new Map(), groups = new Map(), covered = new Set();
+  const sourceURL = value=>manufacturerSourceURL(value).replace(/#page=\d+$/i,"");
+  for(const n of MANUFACTURER_NOTICES){
+    const url = sourceURL(n.url);
+    const date = normalizedPublicationDate(n.verified_at);
+    if(!url || !date || publicationDayNumber(date) > today) continue;
+    const previous = sources.get(url);
+    if(!previous || date > previous.date) sources.set(url,{date,hash:n.sha256});
+    else if(date === previous.date && previous.hash !== n.sha256) previous.hash = null;
+  }
+  const available = !MANUFACTURER_NOTICES_CACHED && !MANUFACTURER_BULLETINS_CACHED
+    && MANUFACTURER_BULLETINS_STATE === "loaded" && ["ok","partial"].includes(MANUFACTURER_BULLETINS?.status);
+  const warning = MANUFACTURER_NOTICES_CACHED ? "前回取得したメーカー資料を表示しています。"
+    : MANUFACTURER_BULLETINS_CACHED ? "原文の再確認状況は前回取得分です。"
+    : MANUFACTURER_BULLETINS_STATE === "loading" ? "原文の再確認状況を読み込んでいます。"
+    : !available ? "原文の再確認状況を取得できませんでした。" : "";
+  const bySource = new Map();
+  for(const item of MANUFACTURER_BULLETINS?.items || []){
+    const url = sourceURL(item.url);
+    if(!bySource.has(url)) bySource.set(url,[]);
+    bySource.get(url).push(item);
+  }
+  for(const d of watched){
+    for(const {notice:n,target:t} of manufacturerNoticesFor(d,true)){
+      const url = sourceURL(n.url);
+      const date = normalizedPublicationDate(n.verified_at);
+      if(!url || !date || publicationDayNumber(date) > today) continue;
+      const pdf = /\.pdf$/i.test(new URL(url).pathname);
+      const pages = Array.isArray(t.source_pages) && t.source_pages.every(p=>Number.isSafeInteger(p) && p>0)
+        ? t.source_pages : [];
+      if(!pdf && !pages.length) continue;
+      const key = url+"|"+n.sha256;
+      if(!groups.has(key)) groups.set(key,{
+        url,pdf,date,issuers:new Set(),titles:new Set(),dates:new Set(),checks:new Set(),
+        items:new Map(),pages:new Map(),missing:new Map(),changed:false,pending:false
+      });
+      const group = groups.get(key);
+      group.issuers.add(n.source_issuer || n.maker);
+      group.titles.add(n.title);
+      group.dates.add(date);
+      if(date > group.date) group.date = date;
+      const latest = sources.get(url);
+      const records = bySource.get(url) || [];
+      group.changed ||= Boolean(n.observed_source_sha256 && n.observed_source_sha256 !== n.sha256)
+        || Boolean(latest?.hash && latest.hash !== n.sha256)
+        || records.some(r=>r.sha256 && r.sha256 !== n.sha256);
+      const checked = records.find(r=>r.review_status === "confirmed" && r.hash_status === "ok" && r.sha256 === n.sha256);
+      const day = publicationDayNumber(checked?.document_checked_at);
+      const manual = n.collection_mode === "manual";
+      const confirmed = day != null && day <= today;
+      group.checks.add(manual ? "原典の自動再確認：対象外" : confirmed
+        ? "原典の自動再確認日："+normalizedPublicationDate(checked.document_checked_at) : "原典の自動再確認：未確認");
+      group.pending ||= !available || !latest?.hash || manufacturerNoticeNeedsReview(n) || (!manual && !confirmed);
+      covered.add(t.yj_code);
+      group.items.set(t.yj_code,d.n);
+      if(!pages.length || url.includes("#")) group.missing.set(t.yj_code,d.n);
+      else for(const number of pages){
+        if(!group.pages.has(number)) group.pages.set(number,new Map());
+        group.pages.get(number).set(t.yj_code,d.n);
+      }
+    }
+  }
+  const documents = [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!documents.length){
+    panel.innerHTML = `<p class="work-note">${warning}登録した薬の掲載箇所を確認できるメーカー資料は見つかりませんでした。</p>`;
+    return;
+  }
+  const names = items=>[...items.values()].map(esc).join("、");
+  function paper(group){
+    const {items,pages,missing,changed,pending} = group;
+    const issuer = esc([...group.issuers].join("・"));
+    const dates = [...group.dates].sort().reverse().join("、");
+    const link = (label,page)=>`<a href="${esc(group.url)}${page ? "#page="+page : ""}" target="_blank" rel="noopener noreferrer" aria-label="${issuer}　${dates}確認　${label}（別タブ）">${label}</a>`;
+    const heading = changed ? "差し替えあり" : pending ? "再確認待ち"
+      : pages.size ? [...pages.keys()].sort((a,b)=>a-b).join("・")+"ページ" : "ページ不明";
+    const first = esc(items.values().next().value);
+    const title = !changed && !pending && group.titles.size === 1
+      ? `<p class="paper-title">${esc([...group.titles][0])}</p>` : "";
+    const checks = available && !changed ? [...group.checks].map(esc).join(" ／ ") : "";
+    const note = changed ? "この資料は差し替えられました。旧版の掲載ページは表示していません。"
+      : pending ? "原文を再確認できていないため、掲載ページは表示していません。" : "";
+    const entries = note ? `<p class="work-note"><strong>${note}</strong></p><p>${names(items)}</p>`
+      : [...pages].sort(([a],[b])=>a-b).map(([number,rows])=>
+        `<div class="paper-page">${link(number+"ページ",number)}<span>${names(rows)}</span></div>`).join("")
+        + (missing.size ? `<p class="work-note">掲載ページ未確認　${names(missing)}</p>` : "");
+    return `<li><details class="paper-doc">
+      <summary>${issuer}　<span class="${changed || pending ? "work-alert" : "work-flag"}">${heading}</span>
+        <small>${first}${items.size>1 ? " ほか"+(items.size-1)+"品目" : ""} ／ 原文確認日 ${dates}</small>
+      </summary>
+      ${title}${checks ? `<p class="work-note">${checks}</p>` : ""}
+      ${entries}${link(group.pdf ? "PDFを開く" : "原文を開く")}
+    </details></li>`;
+  }
+  const size = 8;
+  function draw(start){
+    const end = Math.min(start+size,documents.length);
+    const pager = documents.length>size ? `<div class="work-toolbar">
+      <button type="button" class="work-button" data-prev ${start ? "" : "disabled"}>前の資料</button>
+      <button type="button" class="work-button" data-next ${end<documents.length ? "" : "disabled"}>次の資料</button>
+    </div>` : "";
+    panel.innerHTML = `<p class="work-summary" tabindex="-1">${covered.size}品目の資料 ${documents.length}件（原文確認日の新しい順）${pager ? "　"+(start+1)+"〜"+end+"件目" : ""}</p>
+      <p class="work-note">${warning ? warning+"掲載ページは表示していません。"
+        : "掲載ページは原文確認時点のものです。PDFの先頭が開く場合は、ページ番号を指定して移動してください。"}</p>
+      <ul class="work-list">${documents.slice(start,end).map(paper).join("")}</ul>${pager}`;
+    if(pager){
+      const move = next=>{ draw(next); panel.querySelector(".work-summary").focus(); };
+      panel.querySelector("[data-prev]").onclick = ()=>move(start-size);
+      panel.querySelector("[data-next]").onclick = ()=>move(end);
+    }
+  }
+  draw(0);
+}
+
+// 照合できた原表どうしの差分。空欄・資料の未取得から「未定」を推定しない。
+let watchOutlookLoad;
+async function readWatchOutlook(){
+  const response = await fetchFirst(["/outlook-diff.json"]);
+  if(!response || responseUsesCachedData(response)) throw new Error("outlook unavailable");
+  const {payload, sha256} = await response.json();
+  if(typeof payload !== "string" || !globalThis.crypto?.subtle) throw new Error("outlook data missing");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  if(Array.from(new Uint8Array(digest), n=>n.toString(16).padStart(2,"0")).join("") !== sha256)
+    throw new Error("outlook digest mismatch");
+  if(!SPECIFICATION_COMPARISON) await supplementalDataLoading;
+  const [csv, metadata] = await Promise.all(["drugs_app_ready.csv", "mhlw_source.json"].map(name=>LOADED_PUBLIC_DATA.get(name)));
+  const {schema, editions, intervals} = JSON.parse(payload);
+  const source = editions?.[0];
+  if(schema !== 1 || !Array.isArray(editions) || editions.length < 2 || editions.length > 15
+    || !Array.isArray(intervals) || intervals.length !== editions.length-1
+    || !releaseOutlooksReady() || source.date !== SOURCE_DATE || source.total !== ITEMS.length
+    || source.csv !== csv?.sha256 || source.metadata !== metadata?.sha256
+    || source.source !== SPECIFICATION_COMPARISON?.source_sha256
+    || source.date !== SPECIFICATION_COMPARISON?.source_date || source.csv !== SPECIFICATION_COMPARISON?.csv_sha256)
+    throw new Error("outlook version mismatch");
+  const sources = new Set();
+  for(const [i, edition] of editions.entries()){
+    if(!historyDateKey(edition.date) || !edition.date.includes("-") || (i && editions[i-1].date <= edition.date)
+      || !Number.isInteger(edition.total) || edition.total <= 0 || sources.has(edition.source)
+      || ![edition.source,edition.csv,edition.metadata].every(hash=>typeof hash === "string" && /^[0-9a-f]{64}$/.test(hash)))
+      throw new Error("invalid outlook edition");
+    sources.add(edition.source);
+  }
+  const rows = new Map(ITEMS.map(item=>[item.yj,item]));
+  const normalize = text=>text.normalize("NFKC").replace(/\s+/g,"");
+  const known = text=>typeof text === "string" && (["未定","なし"].includes(text)
+    || (!/^(未定|不明)/.test(normalize(text)) && /\d{4}年|\d{1,2}月|\d{4}[-/]\d{1,2}|\d+(か月|ヶ月|カ月|箇月|週間|日以内)/.test(normalize(text))));
+  const events = [];
+  for(const [i,{compared,changes}] of intervals.entries()){
+    const previous = editions[i+1], next = editions[i];
+    if(!Number.isInteger(compared) || compared < 1 || compared > Math.min(previous.total,next.total)
+      || !Array.isArray(changes) || changes.length > compared) throw new Error("invalid outlook interval");
+    const seen = new Set();
+    for(const row of changes){
+      if(!Array.isArray(row) || row.length !== 4) throw new Error("invalid outlook event");
+      const [yj,status,from,to] = row, item = rows.get(yj);
+      if(!item || !FORMAL_ITEM_YJ.test(yj) || seen.has(yj) || !SUPPLY_ALLOWED_STATUSES.has(status)
+        || !/^[②③④⑤]/.test(status) || !known(from) || !known(to) || normalize(from) === normalize(to))
+        throw new Error("invalid outlook change");
+      if(i === 0){
+        const reported = item.row[CSV_HEAD.indexOf("代替候補")];
+        const period = releaseOutlookFor(item) || /^解除\/解消見込み:\s*[ウイ]\. (未定|なし)\s*\//.exec(reported)?.[1];
+        if(item.row[CSV_HEAD.indexOf("供給状況")].trim() !== status || period !== to)
+          throw new Error("latest outlook differs");
+      }
+      seen.add(yj);
+      events.push({item,status,from,to,previous:previous.date,next:next.date});
+    }
+  }
+  return {events,dates:editions.map(edition=>edition.date)};
+}
+
+async function renderWatchOutlook(panel, watched, all){
+  const pending = document.createElement("p");
+  pending.className = "work-note";
+  pending.textContent = "見込みの変更を確認しています。";
+  panel.replaceChildren(pending);
+  const load = outlookSnapshot();
+  let data;
+  try{
+    data = await load.promise;
+  }catch(error){
+    if(!panel.contains(pending)) return;
+    panel.innerHTML = '<p class="work-note">見込みの変更を確認できませんでした。検索中のデータと同じ版の履歴が必要です。</p>'
+      + '<button type="button" class="work-button">再試行</button>';
+    panel.querySelector("button").onclick = ()=>{
+      if(watchOutlookLoad === load) watchOutlookLoad = null;
+      renderWatchOutlook(panel, watched, all);
+    };
+    return;
+  }
+  if(!panel.contains(pending)) return;
+  const keys = new Set(watched.map(item=>item.yj));
+  const {dates} = data;
+  badge(get("Notices"),data.events.filter(e=>isFav(e.item)).length,"保存期間の変更");
+  const events = all ? data.events : data.events.filter(event=>keys.has(event.item.yj));
+  const size = 10;
+  const formatDate = day=>day.replaceAll("-", "/");
+  function draw(start){
+    const end = Math.min(start+size,events.length);
+    const pager = events.length > size;
+    const count = events.length ? "見込みの変更 "+events.length+"件" : "比較できた範囲で、該当する変更は見つかりませんでした。";
+    const page = events.slice(start,end);
+    panel.innerHTML = `<p class="work-summary" tabindex="-1">${count}${pager ? "　"+(start+1)+"〜"+end+"件目" : ""}</p>
+      <details class="work-note"><summary>厚労省の公表分　${formatDate(dates.at(-1))}〜${formatDate(dates[0])}（${dates.length}版）</summary>
+        <p>保存した次の基準日を順に比較しました。基準日の間に起きた変更は分かりません。</p>
+        <p>${dates.slice().reverse().map(formatDate).join("、")}</p></details>
+      <p class="work-note">品目と供給区分が同じで、両方の資料に見込みの記載がある場合だけを比較しています。見込みは公表時点のもので、解除や出荷再開の確定日ではありません。</p>
+      ${page.length ? `<ul class="work-list">${page.map(({item,status,from,to,previous,next})=>
+        `<li><button class="work-title" type="button">${esc(item.n)}</button>
+          <div>${status.startsWith("⑤") ? "供給停止の解消見込み" : "限定出荷の解除見込み"}　${esc(from)} → <strong>${esc(to)}</strong></div>
+          <div class="work-note">基準日　${formatDate(previous)} → ${formatDate(next)}　${esc(item.m)}　YJ ${esc(item.yj)}</div></li>`
+      ).join("")}</ul>` : ""}
+      ${pager ? `<div class="work-toolbar">
+        <button type="button" class="work-button" data-prev ${start ? "" : "disabled"}>前の10件</button>
+        <button type="button" class="work-button" data-next ${end<events.length ? "" : "disabled"}>次の10件</button></div>` : ""}`;
+    panel.querySelectorAll(".work-title").forEach((button,i)=>{
+      button.onclick = ()=>workOpenItem(page[i].item.yj, button);
+    });
+    if(pager){
+      const move = position=>{ draw(position); panel.querySelector(".work-summary").focus(); };
+      panel.querySelector("[data-prev]").onclick = ()=>move(start-size);
+      panel.querySelector("[data-next]").onclick = ()=>move(end);
+    }
+  }
+  draw(0);
+}
+
+function outlookSnapshot(){
+  const csv = LOADED_PUBLIC_DATA.get("drugs_app_ready.csv");
+  const source = LOADED_PUBLIC_DATA.get("mhlw_source.json");
+  if(watchOutlookLoad?.items !== ITEMS || watchOutlookLoad.date !== SOURCE_DATE
+      || watchOutlookLoad.csv !== csv || watchOutlookLoad.source !== source){
+    watchOutlookLoad = {items:ITEMS,date:SOURCE_DATE,csv,source,promise:readWatchOutlook()};
+  }
+  return watchOutlookLoad;
+}
+
+// 日付の粒度は資料どおりに扱う。月末・月初の日を補完しない。
+function workDeadline(value){
+  const text = String(value || "").normalize("NFKC").trim();
+  const m = text.match(/^(R|令和)?(\d{1,4})[.年\/-](\d{1,2})[.月\/-](\d{1,2})日?(?:まで)?$/i);
+  if(!m) return "";
+  const year = Number(m[2])+(m[1] ? 2018 : 0);
+  if(year<1900 || (m[1] && !Number(m[2]))) return "";
+  return normalizedPublicationDate(year+"-"+m[3]+"-"+m[4]);
+}
+function workPlanMonth(value){
+  const match = String(value).normalize("NFKC").trim().match(/^(?:案内時点で|出荷終了は|卸への出荷は)?(20\d\d)年(\d{1,2})月(?:(\d{1,2})日)?/);
+  if(!match || (match[3] && !workDeadline(match[1]+"-"+match[2]+"-"+match[3]))) return "";
+  return announcementDateLabel(match[1]+"-"+match[2]);
+}
+const calendarKinds = {limit:"経過措置期限",stock:"在庫消尽",end:"販売中止",supply:"最終供給",other:"終了時期"};
+let calendarMonth = "", calendarKind = "", calendarLimit = 10, calendarSearch = "";
+function calendarEntries(items){
+  const rows = [], keys = new Set(), column = CSV_HEAD.indexOf("経過措置期限");
+  const noticesReady = MANUFACTURER_NOTICES_STATE === "loaded" && !MANUFACTURER_NOTICES_CACHED;
+  const otherReady = SUPPLEMENTAL_STATE.lifecycle === "loaded";
+  const checkable = !MANUFACTURER_BULLETINS_CACHED && MANUFACTURER_BULLETINS_STATE==="loaded"
+    && ["ok","partial"].includes(MANUFACTURER_BULLETINS?.status);
+  const versions = new Map();
+  const baseUrl = url=>manufacturerSourceURL(url).replace(/#page=\d+$/i,"");
+  if(noticesReady){
+    for(const n of MANUFACTURER_NOTICES){
+      const key = baseUrl(n.url), date = normalizedPublicationDate(n.verified_at);
+      const last = versions.get(key);
+      if(!last || last.date < date) versions.set(key,{date,hash:n.sha256});
+      else if(last.date === date && last.hash !== n.sha256) last.hash = "";
+    }
+  }
+  function add(d,kind,month,timing,pack,url,maker,announced,note=""){
+    const key = JSON.stringify([d.yj,kind,month,timing,pack,baseUrl(url)]);
+    if(keys.has(key)) return;
+    keys.add(key);
+    rows.push({d,kind,month,timing,pack,url,maker,announced,note});
+  }
+  for(const d of items){
+    if(d.delist){
+      const raw = String(d.row[column] || "").trim(), date = workDeadline(raw);
+      add(d,"limit",date.slice(0,7),date ? date.replaceAll("-","/")+"まで" : "期限未確認",
+        "品目全体",OFFICIAL_SUPPLY_URL,"厚労省",SOURCE_DATE,raw ? "原表の記載　"+raw : "薬価削除予定。期限の記載はありません。");
+    }
+    const seen = new Set();
+    for(const {notice:n,target} of noticesReady ? manufacturerNoticesFor(d,true) : []){
+      const date = announcementDateLabel(n.announced_at);
+      const url = baseUrl(n.url);
+      let hasPlan = false;
+      if(!checkable || versions.get(url)?.hash !== n.sha256 || manufacturerNoticeChanged(n)
+        || manufacturerNoticeNeedsReview(n) || (n.observed_source_sha256 && n.observed_source_sha256 !== n.sha256)) continue;
+      for(const pack of target.packages || []){
+        for(const plan of pack.supply?.plans || []){
+          if(!["stock_depletion","discontinuation"].includes(plan.event)) continue;
+          const timing = plan.timing.trim();
+          if(/消尽済み|終了済み/.test(timing)) continue;
+          const kind = /出荷終了|卸への出荷は|最終供給/.test(timing) ? "supply"
+            : /販売終了|販売中止/.test(timing) || plan.event==="discontinuation" ? "end" : "stock";
+          const route = target.scope?.startsWith("seller_route")
+            ? (target.seller ? target.seller+"取扱分" : "販売経路限定")+"　" : "";
+          add(d,kind,workPlanMonth(timing),timing,route+pack.package,url,n.source_issuer || n.maker,date);
+          hasPlan = true;
+        }
+      }
+      if(hasPlan) seen.add(url);
+    }
+    const life = otherReady && lifecycleFor(d);
+    if(!life || life.state !== "discontinuation_announced" || !noticesReady || !checkable) continue;
+    const url = baseUrl(life.source_url);
+    if(!url || seen.has(url) || manufacturerSourceChanged(life.source_url)
+      || (life.supply_end_source_url && life.supply_end_source_url!==life.source_url)
+      || MANUFACTURER_NOTICES_BY_YJ.get(d.yj)?.some(n=>baseUrl(n.url)===url && (
+        versions.get(url)?.hash !== n.sha256 || manufacturerNoticeChanged(n) || manufacturerNoticeNeedsReview(n)
+        || (n.observed_source_sha256 && n.observed_source_sha256 !== n.sha256)))) continue;
+    const raw = String(life.supply_end_expected || "");
+    const month = /^20\d\d-\d{2}$/.test(raw) ? announcementDateLabel(raw) : "";
+    const note = life.supply_end_note || "";
+    const kind = note.includes("最終供給時期") ? "supply" : note.includes("在庫消尽時期") ? "stock" : "other";
+    const pack = Array.isArray(life.supply_end_packages) ? life.supply_end_packages.join("・") : "";
+    add(d,kind,month,month ? month.replace("-","/")+" 予定" : "販売中止案内・時期未確認",
+      pack || "対象範囲は原文で確認",url,life.maker,announcementDateLabel(life.announced_at),note);
+  }
+  return rows.sort((a,b)=>(a.month||"9999").localeCompare(b.month||"9999") || b.announced.localeCompare(a.announced) || a.d.n.localeCompare(b.d.n,"ja"));
+}
+function calendarLine(e){
+  const {d,kind,timing,month,url,maker,announced,pack,note} = e;
+  const date = announced ? (kind==="limit" ? "基準日 " : "資料 ")+announced.replaceAll("-","/") : "資料日未確認";
+  return '<li><div class="work-kicker"><span class="work-flag">'+calendarKinds[kind]+(kind==="limit"?"":"の案内")+'</span>'
+    + '<strong>'+esc(timing)+'</strong></div>'+workTitle(d)
+    + '<div>'+esc(pack)+'</div><div class="work-line"><span class="work-muted">'+esc(maker)+'　'+esc(date)+'</span>'
+    + '<a class="work-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(kind==="limit" ? "厚労省の公表情報" : "案内を開く")+' ↗</a></div>'
+    + (note ? '<div class="work-note">'+esc(note)+'</div>' : '')+'</li>';
+}
+function renderCalendar(panel,items){
+  const entries = calendarEntries(items);
+  const months = new Set();
+  for(const row of entries) months.add(row.month || "unknown");
+  const base = SOURCE_DATE.slice(0,7);
+  if(!months.has(calendarMonth) && calendarMonth!=="all"){
+    calendarMonth = [...months.keys()].find(m=>m!=="unknown" && m>=base) || "all";
+  }
+  const warnings = [];
+  if(MANUFACTURER_NOTICES_STATE==="loading" || SUPPLEMENTAL_STATE.lifecycle==="loading" || MANUFACTURER_BULLETINS_STATE==="loading") warnings.push("メーカーの案内を確認中です。");
+  else if(MANUFACTURER_NOTICES_STATE!=="loaded" || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
+    || MANUFACTURER_BULLETINS_STATE!=="loaded" || MANUFACTURER_BULLETINS?.status!=="ok"
+    || SUPPLEMENTAL_STATE.lifecycle!=="loaded") warnings.push("一部の資料は未確認です。照合できた範囲を表示します。");
+  const options = [...months].map(m=>'<option value="'+m+'">'+(m==="unknown"?"時期未確認":m.replace("-","年")+"月")+'</option>').join("");
+  panel.innerHTML = '<p class="work-note">厚労省の経過措置期限とメーカーの予定です。予定を過ぎても終了・消尽済みとは限りません。</p>'
+    + '<p class="work-note">'+warnings.join("")+'</p>'
+    + '<div class="work-toolbar"><label class="work-label">月<select id="workMonth"><option value="all">すべての月</option>'+options+'</select></label>'
+    + '<label class="work-label">区分<select id="workKind"><option value="">すべて</option>'
+    + Object.entries(calendarKinds).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("")+'</select></label>'
+    + '<label class="work-label">絞り込み<input id="workFind" type="search" placeholder="品名・メーカー・YJ" autocomplete="off"></label></div>'
+    + '<p class="work-summary" id="workDateSummary" role="status"></p><ul class="work-list"></ul>'
+    + '<button type="button" class="work-button" id="workDateMore" hidden>さらに表示</button>';
+  const month = panel.querySelector("#workMonth"), type = panel.querySelector("#workKind");
+  const field = panel.querySelector("#workFind"), list = panel.querySelector("ul"), more = panel.querySelector("#workDateMore");
+  month.value=calendarMonth; type.value=calendarKind; field.value=calendarSearch;
+  function show(reset){
+    if(reset) calendarLimit=10;
+    calendarMonth=month.value; calendarKind=type.value; calendarSearch=field.value;
+    const query = norm(calendarSearch).trim().split(/\s+/).filter(Boolean);
+    const results = entries.filter(e=>(calendarMonth==="all" || (e.month||"unknown")===calendarMonth)
+      && (!calendarKind || e.kind===calendarKind)
+      && query.every(token=>norm([e.d.n,e.d.yj,e.d.m,e.d.manufacturer,e.maker].join(" ")).includes(token)));
+    panel.querySelector("#workDateSummary").textContent = results.length
+      ? new Set(results.map(e=>e.d.yj)).size.toLocaleString()+"品目・"+results.length.toLocaleString()+"件"
+      : warnings.length ? "照合できた範囲では該当する予定を確認できません。" : "この条件で該当する記録はありません。";
+    list.innerHTML = results.slice(0,calendarLimit).map(calendarLine).join("");
+    more.hidden = results.length<=calendarLimit;
+    more.textContent = "さらに表示（残り"+Math.max(0,results.length-calendarLimit).toLocaleString()+"件）";
+  }
+  type.onchange=month.onchange=()=>show(true);
+  field.oninput=e=>{ if(!e.isComposing) show(true); };
+  field.oncompositionend=()=>show(true);
+  more.onclick=()=>{ calendarLimit+=10; show(false); list.children[calendarLimit-10]?.querySelector("button")?.focus(); };
+  show(false);
+}
+
+// 「監視」を開いている間だけ照合する。監視リスト・既読の保存処理から独立させる。
+const desk = document.getElementById("workDesk");
+const get = name=>document.getElementById("work"+name);
+const titles = {Orders:"再発注の確認",Papers:"監視品目のメーカー資料",Outlook:"解除・解消見込みの変更",Dates:"販売中止と経過措置"};
+let active = "", all = false, painted = [], revision = 0;
+function workUsable(){
+  return LIVE && DATA_STATE === "ready" && !!DATASET_DATE && !!SOURCE_DATE && document.getElementById("offlineNotice").hidden;
+}
+function workOpenItem(yj,button){
+  const drug = registeredItemIndex().get(yj);
+  if(!drug || !LIVE) return;
+  button.focus({preventScroll:true});
+  openDetail(drug,{opener:button});
+}
+function workTitle(d){
+  return '<button type="button" class="work-title" data-work-item="'+esc(d.yj)+'">'+esc(d.n)+'</button>';
+}
+function badge(node,count,text){
+  node.hidden = !count;
+  node.textContent = count ? count.toLocaleString() : "";
+  const button = node.parentElement;
+  node.setAttribute("aria-hidden","true");
+  if(count) button.setAttribute("aria-label",titles[button.dataset.work]+"、"+text+count.toLocaleString()+"件");
+  else button.removeAttribute("aria-label");
+}
+function renderTools(force=false,feedback=""){
+  if(!$watchDashboard.open) return;
+  const usable = workUsable();
+  const watches = [...FAVS].map(key=>registeredItemIndex().get(key)).filter(Boolean);
+  const stamp = [active,all,ITEMS,DATA_STATE,usable,initialSupplyCheckFinished,SOURCE_DATE,DATASET_DATE,watches.map(d=>d.yj).join(","),
+    HISTORY_STATE,MANUFACTURER_NOTICES_STATE,MANUFACTURER_BULLETINS_STATE,SUPPLEMENTAL_STATE.lifecycle,
+    MANUFACTURER_NOTICES,MANUFACTURER_BULLETINS,RELEASE_OUTLOOKS,PRODUCT_LIFECYCLES];
+  if(!force && stamp.every((value,index)=>value===painted[index])) return;
+  painted = stamp;
+  const gen = ++revision;
+  desk.hidden = false;
+  const confirmed = usable && historyCanConfirm();
+  let saved = {}, saveError=false, entries=[];
+  if(confirmed && watches.length){
+    try{ saved=readOrders(); }catch{ saveError=true; }
+    entries=orderEntries(watches,saved);
+    // 見つけた変更の初期状態だけを保存し、対応済みの判断は利用者に委ねる。
+    if(!saveError && entries.some(({drug,row})=>saved[drug.yj]!==row)){
+      try{
+        const keys=readStoredFavoriteKeysOrThrow();
+        for(const {drug,row} of entries) if(keys.has(drug.yj)) saved[drug.yj]=row;
+        localStorage.setItem(orderKey,JSON.stringify(saved));
+      }catch{ saveError=true; }
+    }
+  }
+  badge(get("Count"),saveError ? 0 : entries.filter(e=>!orderClosed(e.row)).length,"要確認");
+  const outlookBadge = get("Notices");
+  badge(outlookBadge,0);
+  if(watches.length && usable && releaseOutlooksReady()){
+    outlookSnapshot().promise.then(({events})=>{
+      if(gen===revision) badge(outlookBadge,events.filter(e=>isFav(e.item)).length,"保存期間の変更");
+    }).catch(()=>{ /* 見込み変更欄で再取得を案内する */ });
+  }
+  for(const tab of desk.querySelectorAll("[data-work]")){
+    tab.setAttribute("aria-expanded",String(tab.dataset.work===active));
+    get(tab.dataset.work).hidden = tab.dataset.work!==active;
+  }
+  get("Body").hidden = !active;
+  // 初期表示と同じ月を案内する。通知はこの監視欄だけに出す。
+  const reminder = get("Next");
+  reminder.hidden = true;
+  if(!active){
+    if(usable && watches.length){
+      const entries = calendarEntries(watches);
+      const month = entries.find(e=>e.month && e.month>=SOURCE_DATE.slice(0,7))?.month;
+      if(month){
+        const count = new Set(entries.filter(e=>e.month===month).map(e=>e.d.yj)).size;
+        reminder.textContent="監視中の予定　"+month.replace("-","年")+"月・"+count.toLocaleString()+"品目";
+        reminder.hidden=false;
+      }
+    }
+    return;
+  }
+  const panel=get(active);
+  const canSelect = active==="Outlook" || active==="Dates";
+  get("Heading").textContent = titles[active];
+  get("Scope").hidden = !canSelect;
+  [...get("Scope").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(Boolean(i)===all)));
+  let problem = "";
+  if(!usable) problem = DATA_STATE==="loading" || (LIVE && !initialSupplyCheckFinished) ? "供給データを確認しています。"
+    : "供給データと基準日を照合できません。通信状態を確認して再読み込みしてください。";
+  else if(!watches.length && !all) problem = FAVS.size ? "現在の供給データと照合できる監視品目がありません。"
+    : "検索結果から「監視に追加」すると、登録した薬をここで確認できます。"+(canSelect ? "「全品目」でも確認できます。" : "");
+  else if(active==="Orders" && !confirmed) problem = HISTORY_STATE.phase==="loading" ? "変更履歴を確認しています。"
+    : "最新の変更履歴を確認できません。「更新」から履歴を再取得してください。";
+  else if(active==="Papers" && MANUFACTURER_NOTICES_STATE!=="loaded") problem = MANUFACTURER_NOTICES_STATE==="loading"
+    ? "メーカー資料を確認しています。":"メーカー資料を取得できませんでした。";
+  const message=get("Message");
+  message.textContent=problem;
+  message.hidden=!problem;
+  if(problem){ panel.replaceChildren(); return; }
+  if(active==="Orders"){
+    renderOrders(panel,entries,saveError,feedback);
+    for(const node of panel.querySelectorAll("[data-order]")){
+      node.dataset.original=JSON.stringify(saved[node.dataset.order]) || "";
+      if(saveError) for(const field of node.querySelectorAll("input,select")) field.disabled=true;
+    }
+  }
+  if(active==="Papers") renderWatchPapers(panel,watches);
+  if(active==="Outlook") void renderWatchOutlook(panel,watches,all);
+  if(active==="Dates") renderCalendar(panel,all ? ITEMS : watches);
+}
+function resetCalendar(){
+  calendarKind=calendarMonth=calendarSearch="";
+  calendarLimit=10;
+}
+desk.addEventListener("click",event=>{
+  const btn=event.target.closest("button");
+  if(!btn) return;
+  if(btn===get("Next")){
+    const calendar=desk.querySelector('[data-work="Dates"]');
+    calendar.focus({preventScroll:true});
+    calendar.click();
+    return;
+  }
+  if(btn.dataset.work || btn===get("Close")){
+    const source=desk.querySelector('[data-work][aria-expanded="true"]');
+    if(active) get(active).replaceChildren();
+    active=active===btn.dataset.work ? "" : btn.dataset.work || "";
+    all=false; orderLimit=8; showClosed=false; resetCalendar();
+    renderTools(true);
+    if(!active) source?.focus();
+  }else if(btn.parentElement===get("Scope")){
+    if(all===(btn===get("Scope").lastElementChild)) return;
+    all=!all; resetCalendar();
+    renderTools(true);
+  }else if(btn.dataset.workItem){
+    workOpenItem(btn.dataset.workItem,btn);
+  }else if(btn.hasAttribute("data-closed")){
+    showClosed=btn.dataset.closed==="true"; orderLimit=8;
+    renderTools(true);
+    get("Orders").querySelector('[data-closed="'+showClosed+'"]').focus({preventScroll:true});
+  }else if(btn===get("OrderMore")){
+    orderLimit+=8;renderTools(true);
+    get("Orders").querySelectorAll(".work-title")[orderLimit-8]?.focus();
+  }
+});
+desk.addEventListener("change",e=>{
+  if(e.target.matches("[data-order-state],[data-order-day]")) orderChange(e.target);
+});
+$watchDashboard.addEventListener("toggle",()=>renderTools(true));
+window.addEventListener("storage",e=>{ if(e.key===orderKey || e.key===null) renderTools(true); });
+window.addEventListener("pageshow",()=>renderTools(true));
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && active==="Orders") renderTools(true); });
+window.refreshWorkTools=()=>renderTools();
+if($watchDashboard.open) renderTools();
+
+})();
+</script>
+<!-- end watch-work-script -->
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
