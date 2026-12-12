@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from jst_time import jst_today
 from featured_package_guide import write_guide
-from invega_notices import INVEGA_STRENGTHS, reviewed_invega
+from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, reviewed_invega
 from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
@@ -1516,8 +1516,12 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
 <table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
 </section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
-<p>3mg・6mg・9mgともに、<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には1000錠包装があります。<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/800155_1179053G1023_1_17#HDR_Package" data-dsn-event="official-source-open">電子添文の包装欄（2024年10月改訂）</a>に記載されているのはPTP100錠のみです。</p>
-<p>1000錠包装の出荷状況と販売終了時期は未確認です。100錠包装の予定は適用していません。</p>
+<p><strong>3mg・6mg・9mgともに、1,000錠包装の販売終了時期と現在の出荷状況は未確認です。</strong>100錠包装の出荷予定は適用していません。</p>
+<p>ヤンセンファーマの<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には、全3規格に1,000錠包装があります。その後、添付文書の包装欄が次のように変わりました。</p>
+<ul><li><a href="{INSERT_V5}" data-dsn-event="official-source-open">2013年11月改訂・第5版</a><br>100錠と1,000錠（10錠×100）</li>
+<li><a href="{INSERT_V6}" data-dsn-event="official-source-open">2017年11月改訂・第6版</a><br>100錠のみ</li>
+<li><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/800155_1179053G1023_1_17#HDR_Package" data-dsn-event="official-source-open">2024年10月改訂・電子添文</a><br>PTP100錠のみ</li></ul>
+<p class="source">第5版と第6版はMEDLEYに転載された旧添付文書の5ページです。改訂年月から販売終了日は特定できません。</p>
 </details>{alternatives}{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {analytics_footer()}</body></html>"""
 

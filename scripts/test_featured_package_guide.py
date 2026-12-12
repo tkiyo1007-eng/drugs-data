@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from featured_package_guide import applicable_packages, box_matches, match_jans
+from featured_package_guide import applicable_packages, box_matches, match_jans, add_insert_reference
 
 
 ROW = {"YJコード": "1172014F1027", "製造メーカー": "共和薬品工業", "販売メーカー": "共和薬品工業"}
@@ -22,6 +22,49 @@ def record(day, state, *, pack="PTP100錠", code="058682036", timing="2027年1�
 
 
 class FeaturedPackageGuideTests(unittest.TestCase):
+    def test_invega_archived_insert_is_not_a_stop_plan(self):
+        for key, strength, jan in [
+            ("1179053G1023", "3mg", "4987672105751"), ("1179053G2020", "6mg", "4987672105775"),
+            ("1179053G3026", "9mg", "4987672105799"),
+        ]:
+            item = dict(name="インヴェガ錠" + strength, spec=strength + "1錠",
+                        maker="ヤンセンファーマ", seller="ヤンセンファーマ")
+            box = dict(jan=jan, package="PTP1000錠")
+            entries = []
+            add_insert_reference(key, item, [], entries, dict(item, boxes=[box]))
+            code, pack = entries[0]
+            self.assertTrue(pack["referenceOnly"])
+            self.assertEqual(pack["date"], "2017-11")
+            self.assertEqual(pack["sourceKind"], "archived-insert")
+            self.assertFalse(pack["shipmentStopped"] or pack["status"] or pack["plans"] or pack["change"])
+            self.assertIn("2013年11月", pack["note"])
+            self.assertIn("2017年11月", pack["note"])
+            self.assertIn("未確認", pack["note"])
+            self.assertEqual(match_jans(key, item, entries, dict(item, boxes=[box])), {jan: 0})
+            self.assertEqual(code, jan[4:])
+
+    def test_insert_reference_never_overrides_a_notice_or_an_uncertain_identity(self):
+        key = "1179053G1023"
+        item = dict(name="インヴェガ錠3mg", spec="3mg1錠", maker="ヤンセンファーマ", seller="ヤンセンファーマ")
+        box = dict(jan="4987672105751", package="PTP1000錠")
+        index = dict(item, boxes=[box])
+        for wrong in [dict(item, name="インヴェガ錠6mg"), dict(item, spec="6mg1錠"),
+                      dict(item, seller="別会社"), dict(item, maker="別会社")]:
+            entries = []
+            add_insert_reference(key, wrong, [], entries, dict(wrong, boxes=[box]))
+            self.assertFalse(entries)
+        for candidate in [None, dict(index, seller="別会社"), dict(item, boxes=[box, box]),
+                          dict(item, boxes=[dict(box, jan="4987672105775")]),
+                          dict(item, boxes=[dict(box, package="PTP100錠")])]:
+            entries = []
+            add_insert_reference(key, item, [], entries, candidate)
+            self.assertFalse(entries)
+        for pack in ["PTP1000錠", {"package": "別表記", "unified_product_code": "672-10575-1"}]:
+            entries = []
+            add_insert_reference(key, item, [{"target": {"packages": [pack]}, "source_changed": True}],
+                                 entries, index)
+            self.assertFalse(entries)
+
     def test_one_box_only_and_unchanged_resumption_not_reported_as_change(self):
         previous = record("2026-11-25", "limited")
         previous["notice"]["url"] = "https://example.test/november"

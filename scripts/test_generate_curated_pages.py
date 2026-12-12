@@ -112,6 +112,14 @@ class IngredientSourceDateTests(unittest.TestCase):
 
 
 class CuratedPageGenerationTests(unittest.TestCase):
+    def test_invega_package_insert_history_separate_from_shipment_dates(self):
+        page = invega_page([], set(), "2026-12-12", None, {})
+        history = page.split('<summary>PTP1000錠の取り扱い</summary>', 1)[1].split("</details>", 1)[0]
+        for fragment in ("2013年11月", "第5版", "2017年11月", "第6版", "100錠のみ",
+                         "_1_10.pdf#page=5", "_1_11.pdf#page=5", "転載", "未確認", "20110117", "HDR_Package"):
+            self.assertIn(fragment, history)
+        self.assertNotIn("2027年", history)
+
     def test_invega_table_uses_current_yj_rows_and_keeps_package_forecast_distinct(self):
         row = {"商品名": "インヴェガ錠３ｍｇ", "YJコード": "1179053G1023", "供給状況": "⑤供給停止", "更新日": "2026/12/14"}
         other = dict(row, YJコード="other", 供給状況="別品目")
