@@ -115,7 +115,13 @@ def applicable_packages(row, matches, bulletins):
         if target["scope"] in {"product", "seller_route"} and not target["packages"]:
             broad.append((seller, end))
             continue
-        for package in target["packages"]:
+        # 販売中止表の「販売継続包装」は、中止対象に入れず、照合用の補足としてだけ読む。
+        references = [
+            {**ref, "supply": {"status": "unconfirmed", "plans": [], "reference_only": True,
+                                "note": ref["note"]}}
+            for ref in target.get("reference_packages", [])
+        ]
+        for package in target["packages"] + references:
             if isinstance(package, str):
                 package = {"package": package}
             label = package["package"]
@@ -135,14 +141,20 @@ def applicable_packages(row, matches, bulletins):
         prior, last = previous_and_latest(records)
         if not last or not last["verified"]:
             continue
-        # 後発の品目全体の案内があれば、そこにない包装の現状は確定しない。
-        if any((not route or not seller or route == seller) and end >= last["start"] for route, end in broad):
+        notice, supply = last["notice"], last["supply"]
+        reference = (supply.get("reference_only") is True and supply["status"] == "unconfirmed"
+                     and not supply["plans"] and bool(supply.get("note")))
+        # 終了を原文で確認した販売履歴と、出荷可否を示さない補足のみ残す。
+        # 続報のある限定出荷・停止予定などを過去の資料から復活させない。
+        history = (notice["event_type"] == "discontinued" and supply["status"] == "stopped"
+                   and supply.get("sales_end_confirmed") is True and not supply["plans"])
+        if not (last["code"] and (history or reference)) and any(
+                (not route or not seller or route == seller) and end >= last["start"] for route, end in broad):
             continue
         if last["code"] and any((not route or not seller or route == seller)
                                 and label == compact(last["label"]) and end >= last["start"]
                                 for route, label, end in without_code):
             continue
-        notice, supply = last["notice"], last["supply"]
         change = change_text(prior, last)
         package = {
             "label": last["label"], "seller": seller, "notice": notice["title"],
@@ -152,6 +164,8 @@ def applicable_packages(row, matches, bulletins):
             "plans": [{"label": PACKAGE_PLAN_LABELS[p["event"]], "timing": p["timing"]} for p in supply["plans"]],
             "change": change,
         }
+        if reference:
+            package["referenceOnly"] = True
         # 原文全体の要旨をこの包装にも適用できると確認した場合だけ表示する。
         if supply.get("include_notice_summary") is True and notice.get("summary"):
             package["summary"] = notice["summary"]

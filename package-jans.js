@@ -265,7 +265,9 @@
         } else {
           body.append(source);
         }
-        const label = 'この包装はメーカー案内の対象';
+        const label = pack.referenceOnly
+          ? (this.hasAttribute('data-expanded') ? '包装の補足' : '包装の補足・出荷状況は未確認')
+          : 'この包装はメーカー案内の対象';
         if (this.hasAttribute('data-expanded')) {
           this.replaceChildren(element('strong', label), element('small', '資料日　' + dateLabel), body);
         } else {

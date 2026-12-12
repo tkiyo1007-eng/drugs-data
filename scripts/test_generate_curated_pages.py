@@ -435,11 +435,11 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertIn("出荷調整や販売中止の案内", with_snapshot)
         self.assertGreater(with_snapshot.index(snapshot), with_snapshot.index('<h2 id="bp">'))
         towa_supply = with_snapshot.split('<h3 id="towaSupplyTitle">', 1)[1].split('<h3 id="sawaiSupplyTitle">', 1)[0]
-        self.assertIn("2026年11月19日版では、AP・BPともに", towa_supply)
+        self.assertIn("2026年12月11日版では、AP・BPともに", towa_supply)
         self.assertIn("限定出荷（自社の事情）", towa_supply)
         self.assertIn('href="https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&amp;t=6#page=7"', towa_supply)
         sawai_supply = with_snapshot.split('<h3 id="sawaiSupplyTitle">', 1)[1].split("</section>", 1)[0]
-        self.assertIn("2026年11月13日版では、AP・BPともに", sawai_supply)
+        self.assertIn("2026年12月8日版では、AP・BPともに", sawai_supply)
         self.assertIn("限定出荷（他社品の影響）", sawai_supply)
         self.assertIn('href="https://med.sawai.co.jp/file/pr115_4577_1.pdf#page=8"', sawai_supply)
         self.assertIn('href="#dsepPackagingTitle"', with_snapshot)
@@ -452,6 +452,8 @@ class CuratedPageGenerationTests(unittest.TestCase):
         transfer = with_snapshot.split('<h2 id="nigTransferTitle">', 1)[1].split("</section>", 1)[0]
         self.assertIn("2026年2月1日", transfer)
         self.assertIn("2026年2月9日", transfer)
+        self.assertIn("20261210.pdf#page=5", transfer)
+        self.assertIn("移管後の包装別出荷状況は未確認", transfer)
         self.assertIn("123-87483-0 → 376-78452-8", transfer)
         self.assertIn("123-87484-7 → 376-78462-7", transfer)
         missing = strength_hub_page("movicol", [

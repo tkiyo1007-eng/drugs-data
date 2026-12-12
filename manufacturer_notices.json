@@ -2846,6 +2846,184 @@
       "cautions": []
     },
     {
+      "id": "nichiiko-teramuro-nig-transfer-202512",
+      "source_issuer": "日医工",
+      "maker": "日医工",
+      "title": "テラムロ配合錠AP・BP「NIG」PTP100錠の販売元変更と発売日",
+      "url": "https://www.nichiiko.co.jp/medicine/file/78450/information/HL1012-03.pdf#page=5",
+      "announced_at": "2025-12",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "54d213d2280efc6b269f8a2e6832b0eb20474e39976af4b25c9abbe1bb9499f4",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "販売元が2026年2月1日に武田薬品工業から日医工に変わりました。AP・BPともに発売区分Aで、日医工の発売日は2月9日です。",
+      "targets": [
+        {
+          "yj_code": "2149117F1114",
+          "product_name": "テラムロ配合錠ＡＰ「ＮＩＧ」",
+          "maker": "日医工岐阜工場",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1,
+            5,
+            8
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376-78452-8",
+              "gs1_sales": "(01)14987376784525",
+              "supply": {
+                "status": "unconfirmed",
+                "reference_only": true,
+                "plans": [],
+                "note": "販売元変更後、日医工から2026年2月9日発売。現在の包装別出荷状況は未確認です。"
+              }
+            }
+          ],
+          "seller": "日医工"
+        },
+        {
+          "yj_code": "2149117F2110",
+          "product_name": "テラムロ配合錠ＢＰ「ＮＩＧ」",
+          "maker": "日医工岐阜工場",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1,
+            5,
+            8
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376-78462-7",
+              "gs1_sales": "(01)14987376784624",
+              "supply": {
+                "status": "unconfirmed",
+                "reference_only": true,
+                "plans": [],
+                "note": "販売元変更後、日医工から2026年2月9日発売。現在の包装別出荷状況は未確認です。"
+              }
+            }
+          ],
+          "seller": "日医工"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "2025年12月付、2026年5月27日更新の案内です。移管前と移管後で統一商品コードが異なります。"
+      ],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/78450"
+    },
+    {
+      "id": "nichiiko-teramuro-bp-ptp140-discontinued-202301",
+      "source_issuer": "日医工",
+      "maker": "日医工",
+      "title": "テラムロ配合錠BP「日医工」PTP140錠の販売中止",
+      "url": "https://www.nichiiko.co.jp/medicine/file/00830/information/o-FA1812-02.pdf#page=2",
+      "announced_at": "2023-01",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "6c469e13898eee1944388609b52b6e41ca7325eeb55f8a238d4479930e9c68b4",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "日医工は在庫消尽をもって一部包装の販売を中止すると案内し、BPのPTP140錠を販売中止規格に挙げました。案内時点で出荷停止済みです。",
+      "targets": [
+        {
+          "yj_code": "2149117F2080",
+          "product_name": "テラムロ配合錠ＢＰ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "376-00831-0",
+              "gs1_sales": "(01)14987376008317",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止の対象・出荷停止済み（2023年1月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "PTP140錠の在庫消尽日の記載はありません。PTP100錠については2025年10月の販売中止案内をご確認ください。"
+      ],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/00830"
+    },
+    {
+      "id": "towa-teramuro-ptp140-discontinued-202505",
+      "source_issuer": "東和薬品",
+      "maker": "東和薬品",
+      "title": "テラムロ配合錠AP・BP「トーワ」PTP140錠の販売中止",
+      "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80613&t=4#page=5",
+      "announced_at": "2025-05",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "143d7b228368ed06aa5c26f97e9ef8dd7312611203d25c0e844ef217d839e2c6",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "東和薬品は包装集約で供給を停止していたPTP140錠について、在庫はすでに消尽し、供給を再開せず販売を中止すると案内しました。",
+      "targets": [
+        {
+          "yj_code": "2149117F1076",
+          "product_name": "テラムロ配合錠ＡＰ「トーワ」",
+          "maker": "東和薬品",
+          "scope": "package",
+          "source_pages": [
+            1,
+            5
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "155349023",
+              "gs1_sales": "(01)14987155349020",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止・在庫消尽済み（2025年5月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149117F2072",
+          "product_name": "テラムロ配合錠ＢＰ「トーワ」",
+          "maker": "東和薬品",
+          "scope": "package",
+          "source_pages": [
+            1,
+            5
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "155350067",
+              "gs1_sales": "(01)14987155350064",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止・在庫消尽済み（2025年5月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "2025年5月は案内の年月です。表の使用期限は販売終了日ではありません。"
+      ]
+    },
+    {
       "id": "nichiiko-teramuro-ap-bp-discontinuation-202510",
       "source_issuer": "日医工",
       "maker": "日医工",
@@ -42089,15 +42267,15 @@
       "maker": "日医工",
       "title": "テラムロ配合錠AP・BP「NIG」 限定出荷のお知らせ",
       "url": "https://www.nichiiko.co.jp/medicine/file/78450/information/20250514cG7.pdf",
-      "source_index_url": "https://www.nichiiko.co.jp/medicine/significant/data/20261119.pdf",
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/significant/data/20261210.pdf#page=5",
       "announced_at": "2025-05",
-      "verified_at": "2026-11-23",
-      "content_updated_at": "2026-11-23",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "518649b180ae71561426a5dd1eabdf877746c24aa09e2afafa66670bfca39359",
       "collection_mode": "manual",
       "event_type": "limited",
       "reason": "他社製品の出荷制限で注文が増え、供給能力を超えたため、日医工は対象包装を限定出荷と案内しました。",
-      "summary": "2025年5月の案内は販売元の移管前の包装が対象です。日医工販売分については、2026年11月19日版の一覧でAP・BPともに「限定出荷（他社品の影響）」、出荷量は「通常」とされています。解除見込み時期の記載はありません。",
+      "summary": "2025年5月の案内は販売移管前の包装が対象です。日医工の2026年12月10日版の品目別一覧では、AP・BPともに「限定出荷（他社品の影響）」で、出荷量は「通常」、解除見込みは未定です。移管後の包装別の出荷状況は未確認です。",
       "targets": [
         {
           "yj_code": "2149117F1114",
@@ -70758,8 +70936,8 @@
       "title": "テラムロ配合錠AP「サワイ」PTP140錠の販売中止と当時の別包装",
       "url": "https://med.sawai.co.jp/file/pr28_4577_1.pdf",
       "announced_at": "2023-05",
-      "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "19b0656530a0e59dd0774743cdd4e8c417fef7a4dc146b1380bc14de96900c17",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -70781,12 +70959,33 @@
                 "status": "stopped",
                 "status_text": "販売中止・在庫消尽済み（2023年5月の案内）",
                 "plans": [],
-                "note": "統一商品コード080132776、販売包装単位コード14987080132773。"
+                "note": "統一商品コード080132776、販売包装単位コード14987080132773。",
+                "sales_end_confirmed": true
               }
             }
           ],
           "source_pages": [
             1
+          ],
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080132714",
+              "gs1_sales": "(01)14987080132711",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "080132721",
+              "gs1_sales": "(01)14987080132728",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            },
+            {
+              "package": "バラ100錠",
+              "unified_product_code": "080132745",
+              "gs1_sales": "(01)14987080132742",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            }
           ]
         }
       ],
@@ -70821,7 +71020,8 @@
       ],
       "cautions": [
         "対象はテラムロ配合錠AP「サワイ」のPTP140錠です。現行の限定出荷理由は厚労省公表欄をご確認ください。"
-      ]
+      ],
+      "source_issuer": "沢井製薬"
     },
     {
       "id": "sawai-ambroxol-15-20261109-resumption",
@@ -71131,8 +71331,8 @@
       "title": "テラムロ配合錠BP「サワイ」PTP140錠の販売中止と当時の別包装",
       "url": "https://med.sawai.co.jp/file/pr28_4578_1.pdf",
       "announced_at": "2023-05",
-      "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "b29ff2fbf5c3c8388270a5c0533b724ef2fb64f282f70b5f2c6f0291db2e467d",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -71154,12 +71354,21 @@
                 "status": "stopped",
                 "status_text": "販売中止・在庫消尽済み（2023年5月の案内）",
                 "plans": [],
-                "note": "統一商品コード080133773、販売包装単位コード14987080133770。"
+                "note": "統一商品コード080133773、販売包装単位コード14987080133770。",
+                "sales_end_confirmed": true
               }
             }
           ],
           "source_pages": [
             1
+          ],
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080133711",
+              "gs1_sales": "(01)14987080133718",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            }
           ]
         }
       ],
@@ -71184,7 +71393,8 @@
       ],
       "cautions": [
         "対象はテラムロ配合錠BP「サワイ」のPTP140錠です。現行の限定出荷理由は厚労省公表欄をご確認ください。"
-      ]
+      ],
+      "source_issuer": "沢井製薬"
     },
     {
       "id": "sawai-telchia-ap-ptp140-500-discontinuation-202305",

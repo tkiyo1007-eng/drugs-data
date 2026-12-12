@@ -20,7 +20,7 @@ from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
     load_zictor_listing, zictor_package_overview,
-    manufacturer_notice_index, matching_manufacturer_notices,
+    manufacturer_notice_index, matching_manufacturer_notices, package_reference_only,
     manufacturer_notice_needs_review, maker_tokens, notice_date_label, notice_package_names, valid_package_supply,
     PACKAGE_PLAN_LABELS, HILNAMIN_TABLETS, JUVELA_KEY, KENACORT_KEYS, item_workbook_url, official_item_outlook, strict_status, teramuro_strength,
 )
@@ -78,7 +78,7 @@ PRODUCT_INDEX_SUMMARIES = {
     "gentacin-ointment": "供給状況と公表理由",
 }
 INVEGA_FIRST_NOTICE = "janssen-invega-temporary-stop-202612"
-INVEGA_PAGE_EDIT_DATE = "2026-12-10"  # 成分ページ・規格比較に確認済み案内の連動を追加
+INVEGA_PAGE_EDIT_DATE = "2026-12-12"  # 発売時の1000錠包装と出荷案内の対象を区別
 HILNAMIN_PRODUCT = {"slug": "hilnamin", "label": "ヒルナミン", "query": "ヒルナミン"}
 SUPPLY_COMPARISONS = {
     "juvela-ointment": ("包装別の供給情報", "280gのチューブ包装と500gボトルのメーカー案内"),
@@ -844,10 +844,12 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
     for row in rows:
         key = item_key(row)
         matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
+        # 移管の補足は別欄に載せ、移管前の包装に対する出荷案内も残す。
         matches = [match for match in matches
-                   if not (match["notice"].get("event_type") == "supply"
-                           and match["target"]["scope"] == "product"
-                           and not match["target"].get("packages"))]
+                   if not package_reference_only(match["target"])
+                   and not (match["notice"].get("event_type") == "supply"
+                            and match["target"]["scope"] == "product"
+                            and not match["target"].get("packages"))]
         if not matches:
             continue
         latest = max(m["notice"]["announced_at"] for m in matches)
@@ -855,9 +857,9 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
         if len(current) != 1:
             continue
         if include_details:
+            # 同じ規格に別々の販売中止案内があるときも、包装が重ならなければ併記する。
             earlier_ends = [m for m in matches if m["notice"].get("event_type") == "discontinued"
-                            and m["notice"]["announced_at"] < latest
-                            and current[0]["notice"].get("event_type") != "discontinued"]
+                            and m["notice"]["announced_at"] < latest]
             if len(earlier_ends) == 1:
                 end = earlier_ends[0]
                 names = {norm(name) for name in notice_package_names(end["target"])}
@@ -1253,10 +1255,10 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
         maker_supply_note = '''<section class="intent" aria-labelledby="makerSupplyTitle">
 <h2 id="makerSupplyTitle">メーカーの出荷状況一覧</h2>
 <h3 id="towaSupplyTitle">トーワの出荷状況</h3>
-<p>東和薬品の2026年11月19日版では、AP・BPともに出荷量が<strong>減少</strong>し、出荷対応は<strong>限定出荷（自社の事情）</strong>です。解除見込み時期の記載はありません。</p>
+<p>東和薬品の2026年12月11日版では、AP・BPともに出荷量が<strong>減少</strong>し、出荷対応は<strong>限定出荷（自社の事情）</strong>です。解除見込み時期の記載はありません。</p>
 <p><a href="https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&amp;t=6#page=7" data-dsn-event="official-source-open">東和薬品の供給状況一覧（随時更新）</a></p>
 <h3 id="sawaiSupplyTitle">サワイの出荷状況</h3>
-<p>沢井製薬の2026年11月13日版では、AP・BPともに出荷量が<strong>減少</strong>し、出荷対応は<strong>限定出荷（他社品の影響）</strong>です。解除見込み時期の記載はありません。</p>
+<p>沢井製薬の2026年12月8日版では、AP・BPともに出荷量が<strong>減少</strong>し、出荷対応は<strong>限定出荷（他社品の影響）</strong>です。包装別の出荷状況と解除時期は記載されていません。</p>
 <p><a href="https://med.sawai.co.jp/file/pr115_4577_1.pdf#page=8" data-dsn-event="official-source-open">沢井製薬の供給状況一覧（随時更新）</a></p>
 </section>'''
         packaging_change = '''<section class="intent" aria-labelledby="dsepPackagingTitle">
@@ -1273,6 +1275,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 <section class="intent" aria-labelledby="nigTransferTitle">
 <h2 id="nigTransferTitle">NIGの販売元変更と包装コード</h2>
 <p>販売元は2026年2月1日に武田薬品工業から日医工に移管されました。AP・BPのPTP100錠の日医工からの発売日は<strong>2026年2月9日</strong>です。</p>
+<p><a href="https://www.nichiiko.co.jp/medicine/significant/data/20261210.pdf#page=5" data-dsn-event="official-source-open">日医工の12月10日版供給一覧（2026年）</a>では、AP・BPともに限定出荷（他社品の影響）です。移管後の包装別出荷状況は未確認です。</p>
 <h3>統一商品コード（移管前 → 移管後）</h3>
 <ul><li><strong>AP PTP100錠</strong>　123-87483-0 → 376-78452-8</li>
 <li><strong>BP PTP100錠</strong>　123-87484-7 → 376-78462-7</li></ul>
@@ -1512,7 +1515,10 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
 <table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
-</section>{alternatives}{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+</section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
+<p>3mg・6mg・9mgともに、<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には1000錠包装があります。<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/800155_1179053G1023_1_17#HDR_Package" data-dsn-event="official-source-open">電子添文の包装欄（2024年10月改訂）</a>に記載されているのはPTP100錠のみです。</p>
+<p>1000錠包装の出荷状況と販売終了時期は未確認です。100錠包装の予定は適用していません。</p>
+</details>{alternatives}{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {analytics_footer()}</body></html>"""
 
 
@@ -2167,6 +2173,8 @@ def main() -> int:
             product_dates[slug] = max(product_dates[slug], PRIORITY_PRODUCT_EDIT_DATE)
         if slug == "movicol":
             product_dates[slug] = max(product_dates[slug], "2026-12-10")
+        if slug == "teramuro":
+            product_dates[slug] = max(product_dates[slug], "2026-12-12")
     (guide_dir / f"{GUIDE_SLUG}.html").write_text(
         guide_page(), encoding="utf-8")
     (guide_dir / f"{WATCH_GUIDE_SLUG}.html").write_text(watch_guide_page(), encoding="utf-8")
