@@ -84,6 +84,45 @@ class FeaturedPackageGuideTests(unittest.TestCase):
         broad["target"].update(scope="product", packages=[])
         self.assertEqual(applicable_packages(ROW, [earlier, broad], None), [])
 
+    def test_sales_history_and_continuation_never_share_a_status(self):
+        end = record("2023-05", "stopped", pack="PTP140錠", code="080132776")
+        end["notice"]["event_type"] = "discontinued"
+        end["target"]["packages"][0]["supply"] = {
+            "status": "stopped", "status_text": "販売中止・在庫消尽済み",
+            "sales_end_confirmed": True, "plans": [],
+        }
+        end["target"]["reference_packages"] = [
+            {"package": "PTP100錠", "unified_product_code": "080132714",
+             "note": "当時は販売継続。現在の出荷は未確認。"}]
+        broad = record("2026-12", "limited")
+        broad["target"].update(scope="product", packages=[])
+        packs = dict(applicable_packages(ROW, [broad, end], None))
+        self.assertIn("販売中止", packs["080132776"]["status"])
+        self.assertTrue(packs["080132714"]["referenceOnly"])
+        self.assertEqual(packs["080132714"]["status"], "")
+        self.assertIn("未確認", packs["080132714"]["note"])
+        self.assertFalse(any(p["shipmentStopped"] for p in packs.values()))
+        end["source_changed"] = True
+        self.assertEqual(applicable_packages(ROW, [broad, end], None), [])
+
+    def test_transfer_and_newer_supply_of_same_box(self):
+        old = record("2025-05", "limited", code="123874830")
+        new = record("2025-12", "limited", code="376784528")
+        new["target"]["packages"][0]["supply"] = {
+            "status": "unconfirmed", "reference_only": True, "plans": [],
+            "note": "販売元変更。現在の出荷状況は未確認。"}
+        entries = applicable_packages(ROW, [old, new], None)
+        boxes = dict(ITEM, boxes=[{"jan": "4987376784528", "package": "PTP100錠"}])
+        i = match_jans("2149117F1114", ITEM, entries, boxes)["4987376784528"]
+        self.assertEqual(entries[i][0], "376784528")
+        self.assertTrue(entries[i][1]["referenceOnly"])
+        self.assertEqual(entries[i][1]["change"], "")
+        after = record("2026-12", "stopped", code="376784528")
+        replaced = dict(applicable_packages(ROW, [old, new, after], None))["376784528"]
+        self.assertTrue(replaced["shipmentStopped"])
+        self.assertNotIn("referenceOnly", replaced)
+        self.assertEqual(replaced["change"], "")
+
     def test_manufacturer_and_seller_must_match(self):
         mismatch = record("2026-12-01", "stopped")
         mismatch["target"]["maker"] = "別会社"

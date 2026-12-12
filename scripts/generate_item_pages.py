@@ -1603,8 +1603,22 @@ def limited_manufacturer_overview(matches, bulletins, trusted):
             + "".join(entries) + "</section>", "")
 
 
+def package_reference_only(target):
+    packages = target.get("packages", [])
+    return bool(packages) and all(
+        isinstance(p, dict) and valid_package_supply(p.get("supply"))
+        and p["supply"].get("reference_only") is True and p["supply"]["status"] == "unconfirmed"
+        for p in packages)
+
+
 def limited_manufacturer_notice_card(notice, target):
     day = notice_date_label(notice["announced_at"])
+    if package_reference_only(target):
+        lines = "".join(f'<li>{esc(p["package"])}　{esc(p["supply"]["note"])}</li>'
+                        for p in target["packages"])
+        return (f'<article><h3>包装の補足（{esc(day)}の資料）</h3><ul>{lines}</ul>'
+                f'<a class="source-link" href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                f'{esc(notice["maker"])}の案内原文</a></article>')
     reason = notice.get("reason")
     reason_html = f'<p><strong>メーカーが示した理由</strong>　{esc(reason)}</p>' if reason else ""
     is_supply_snapshot = notice["event_type"] == "supply"
@@ -2093,7 +2107,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append('<p><strong>原典の再確認状況を取得できませんでした。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
         elif manufacturer_notice_needs_review(notice, bulletins):
             parts.append('<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
-        reason_label = "案内の要点" if notice.get("event_type") == "transitional_measure" else "メーカー説明の理由"
+        reason_label = ("案内の要点" if notice.get("event_type") == "transitional_measure"
+                        or package_reference_only(target) else "メーカー説明の理由")
         for label, value in (("案内の要点", notice.get("summary")), ("対象品目の案内", target.get("summary")),
                              (reason_label, notice.get("reason"))):
             if value:

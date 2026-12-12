@@ -409,6 +409,35 @@ def validate(document, rows):
             else:
                 for package in packages:
                     validate_package_supply(package, label, errors, n.get('summary'))
+                    supply = package.get('supply')
+                    if not isinstance(supply, dict):
+                        continue
+                    if 'sales_end_confirmed' in supply and not (
+                            supply['sales_end_confirmed'] is True and n.get('event_type') == 'discontinued'
+                            and supply.get('status') == 'stopped' and supply.get('plans') == []
+                            and package.get('unified_product_code')):
+                        errors.append(label + ': invalid confirmed end of sales')
+                    if 'reference_only' in supply and not (
+                            supply['reference_only'] is True and supply.get('status') == 'unconfirmed'
+                            and supply.get('plans') == [] and supply.get('note') and not supply.get('include_notice_summary')
+                            and package.get('unified_product_code')):
+                        errors.append(label + ': invalid package reference')
+                if 'reference_packages' in t:
+                    refs = t['reference_packages']
+                    codes = {str(p.get('unified_product_code', '')).replace('-', '') for p in packages}
+                    if n.get('event_type') != 'discontinued' or not isinstance(refs, list) or not refs:
+                        errors.append(label + ': invalid continuation table')
+                    else:
+                        for ref in refs:
+                            if (not isinstance(ref, dict) or 'supply' in ref
+                                    or not all(isinstance(ref.get(k), str) and ref[k].strip()
+                                               for k in ('package', 'unified_product_code', 'note'))):
+                                errors.append(label + ': missing continuation fields')
+                                continue
+                            code = ref['unified_product_code'].replace('-', '')
+                            if code in codes or not re.fullmatch(r'[0-9]{9}', code):
+                                errors.append(label + ': ambiguous continuation code')
+                            codes.add(code)
             if t.get('scope') == 'seller_route_and_package' and not t.get('seller'): errors.append(label + ': missing sales route')
         alternatives = n.get('alternatives')
         if not isinstance(alternatives, list): errors.append(label + ': invalid alternatives'); continue

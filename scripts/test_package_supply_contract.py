@@ -35,6 +35,29 @@ class PackageSupplyContractTests(unittest.TestCase):
         document, rows = self.fixture()
         self.assertEqual(validate(document, rows), [])
 
+    def test_context_cannot_be_used_as_a_shipment_decision(self):
+        doc, rows = self.fixture()
+        package = self.package(doc)
+        package.update(unified_product_code="080132776", supply=self.supply())
+        package["supply"]["reference_only"] = True
+        self.assertTrue(validate(doc, rows))
+        package["supply"] = {"status": "unconfirmed", "plans": [], "reference_only": True,
+                             "note": "販売元変更。現在の出荷は未確認。"}
+        self.assertEqual(validate(doc, rows), [])
+        package["supply"]["sales_end_confirmed"] = True
+        self.assertTrue(validate(doc, rows))
+
+    def test_continuation_codes_cannot_duplicate_discontinued_codes(self):
+        doc, rows = self.fixture()
+        notice = doc["notices"][0]
+        notice["event_type"] = "discontinued"
+        self.package(doc).update(package="PTP140錠", unified_product_code="080132776")
+        ref = {"package": "PTP100錠", "unified_product_code": "080132714", "note": "販売継続包装"}
+        notice["targets"][0]["reference_packages"] = [ref]
+        self.assertEqual(validate(doc, rows), [])
+        ref["unified_product_code"] = "080-13277-6"
+        self.assertTrue(validate(doc, rows))
+
     def test_each_known_status_requires_its_source_text(self):
         document, rows = self.fixture()
         for status, text in [('normal', '通常出荷'), ('limited', '限定出荷'), ('stopped', '供給停止')]:
