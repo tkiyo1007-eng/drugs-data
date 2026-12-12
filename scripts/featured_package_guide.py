@@ -14,7 +14,7 @@ from generate_item_pages import (
     MOVICOL_LD_KEY, PACKAGE_PLAN_LABELS, manufacturer_notice_needs_review,
     matching_manufacturer_notices, teramuro_strength, valid_package_supply,
 )
-from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS
+from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS, INVEGA_1000_JANS, INSERT_V6, MAKER as INVEGA_MAKER
 
 MOVICOL = {MOVICOL_LD_KEY, "2359110B2025"}
 PRODUCTS = {
@@ -225,6 +225,37 @@ def match_jans(key, item, packages, index_record):
     return {jan: ix[0] for jan, ix in candidates.items() if len(ix) == 1 and reverse_counts[ix[0]] == 1}
 
 
+def add_insert_reference(key, item, matches, packages, index_record):
+    """同じ包装の供給案内がないときだけ、旧添付文書の記載の変化を補足する。"""
+    jan = INVEGA_1000_JANS.get(key)
+    if not jan:
+        return
+    strength = INVEGA_STRENGTHS[key]
+    if item != dict(name="インヴェガ錠" + strength, spec=strength + "1錠",
+                    maker=INVEGA_MAKER, seller=INVEGA_MAKER):
+        return
+    label = "PTP1000錠"
+    # 既存JANを照合キーに使う。文書からの発番や、数量だけによるひも付けはしない。
+    code = jan[4:]
+    for match in matches:
+        target = match["target"]
+        for raw in target.get("packages", []) + target.get("reference_packages", []):
+            p = raw if isinstance(raw, dict) else {"package": raw}
+            if (compact(p.get("package")).replace(",", "") in {"ptp1000錠", "1000錠(ptp)", "1000錠"}
+                    or text(p.get("unified_product_code")).replace("-", "") == code):
+                return  # 新しい案内が要再確認の場合も旧資料で上書きしない。
+    reference = {
+        "label": label, "seller": "", "date": "2017-11", "url": INSERT_V6,
+        "sourceKind": "archived-insert", "notice": "インヴェガ錠　旧添付文書の包装欄",
+        "referenceOnly": True, "shipmentStopped": False, "plans": [], "status": "", "change": "",
+        "note": "2013年11月の添付文書には1,000錠の記載があり、2017年11月版は100錠のみです。"
+                "1,000錠の販売終了時期と現在の出荷状況は未確認です。",
+    }
+    candidate = (code, reference)
+    if match_jans(key, item, packages + [candidate], index_record).get(jan) == len(packages):
+        packages.append(candidate)
+
+
 def read_boxes(site, keys):
     directory = site / "barcode-index"
     if not (directory / "manifest.json").is_file():
@@ -260,6 +291,7 @@ def write_guide(site: Path, rows, notice_index, bulletins, source_date):
         item = {k: text(row.get(field)) for k, field in IDENTITY.items()}
         matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
         packages = applicable_packages(row, matches, bulletins)
+        add_insert_reference(key, item, matches, packages, boxes.get(key))
         items[key] = dict(slug=slug, **item, packages=[p for _, p in packages],
                           jans=match_jans(key, item, packages, boxes.get(key)))
     document = {"schema": 1, "sourceDate": source_date, "items": items}

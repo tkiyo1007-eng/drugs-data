@@ -47,6 +47,7 @@
   }
   function sourceLabel(pack) {
     const issuer = pack.sourceIssuer;
+    if (pack.sourceKind === 'archived-insert') return '旧添付文書（転載）';
     if (pack.sourceKind === 'rolling-list') return (issuer || 'メーカー') + 'の供給一覧（随時更新）';
     return issuer ? issuer + 'の案内原文' : '案内原文';
   }

@@ -11,6 +11,14 @@ from unicodedata import normalize
 
 INVEGA_STRENGTHS = {"1179053G1023": "3mg", "1179053G2020": "6mg", "1179053G3026": "9mg"}
 MAKER = "ヤンセンファーマ"
+# 旧添付文書（MEDLEY掲載のメーカー作成PDF）。各版の1頁で承認番号、5頁で包装欄を照合。
+# 改訂年月は資料の履歴。販売終了・出荷停止の日付や、その根拠として使用しない。
+_INSERT_BASE = "https://s3-ap-northeast-1.amazonaws.com/medley-medicine/prescriptionpdf/800155_1179053G1023_1_"
+INSERT_V5 = _INSERT_BASE + "10.pdf#page=5"
+INSERT_V6 = _INSERT_BASE + "11.pdf#page=5"
+# 旧添付文書にはJANの記載がない。既存索引で個別に確認したPTP1000錠だけに補足を出す。
+INVEGA_1000_JANS = {"1179053G1023": "4987672105751", "1179053G2020": "4987672105775",
+                    "1179053G3026": "4987672105799"}
 SUPPLY_EVENTS = {"supply", "limited", "stopped", "resumed", "resumption_planned", "discontinued"}
 EVENT_STATUS = {"limited": "限定出荷", "stopped": "出荷停止", "resumed": "出荷再開"}
 FIELDS = (("stock_depletion", "在庫消尽見込み"), ("shipment_resumption", "出荷再開見込み"),
