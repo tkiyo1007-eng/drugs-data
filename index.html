@@ -514,6 +514,112 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
 .invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .invega-notice .invega-field{color:var(--sub)}
+
+.featured-result-comparison{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--winter-edge,var(--stroke));border-radius:18px;background:var(--card-strong);color:var(--ink)}
+.featured-result-heading{padding:14px 18px;background:var(--bg-soft,var(--bg));border-radius:inherit;border-end-start-radius:0;border-end-end-radius:0}
+.featured-result-heading h3{margin:0;font-size:1.05rem;color:var(--ink)}
+.featured-result-title,.featured-result-actions{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.featured-result-comparison a,.featured-result-comparison summary{color:var(--blue-deep);font-weight:700}
+.featured-result-heading p,.featured-package-facts p{margin:2px 0;font-size:.85rem;line-height:1.55}
+.featured-result-heading .drug-compare-link{min-height:38px}
+#demo .featured-result-comparison .drug-card.featured-result-row{min-width:0;margin:0;border:0;border-top:1px solid var(--winter-edge,var(--stroke));border-radius:0;box-shadow:none;animation:none;transform:none;padding:12px 18px;background:transparent}
+.featured-result-comparison .featured-result-row::before,.featured-result-comparison .featured-result-row::after{display:none}
+.featured-result-row .drug-head{align-items:center;margin:0}
+.featured-result-row .drug-name{font-size:1rem;margin:0}
+.featured-result-row .drug-open,.featured-result-row .fav-btn{min-height:44px}
+/* 比較欄ではボタン本文が星。狭い画面の通常カードにある文字の非表示を引き継がない。 */
+#demo .featured-result-row .fav-btn{min-width:44px;font-size:1.1rem;display:inline-grid;place-items:center;padding:0 8px}
+.featured-result-row .fav-btn::before{display:none}
+.featured-package-facts{font-size:.875rem;line-height:1.55}
+.featured-package-facts ul{margin:0;padding:0}
+.featured-package-facts li{list-style:none;margin:3px 0}
+.featured-package-facts li+li{border-top:1px dotted var(--stroke);padding-top:4px}
+.featured-package-facts strong{margin-inline-end:.5em}
+.featured-package-facts .featured-change-sources{display:flex;flex-wrap:wrap;gap:0 1em;align-items:center}
+.featured-result-comparison .featured-source-line{display:flex;gap:0 .55em;align-items:center;flex-wrap:wrap;color:var(--sub);font-size:.8rem;line-height:1.45}
+.featured-result-comparison .featured-source{display:inline-flex;align-items:center;max-width:100%;min-height:44px;text-underline-offset:.18em}
+.featured-result-comparison .featured-source:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
+.featured-package-facts small,.featured-result-authority{display:block;color:var(--sub);font-size:.78rem;line-height:1.5}
+.featured-package-facts summary,.featured-result-extras summary{cursor:pointer;min-height:44px;align-content:center;width:fit-content}
+.featured-result-authority{margin-top:5px}
+.featured-result-authority b{color:var(--ink)}
+.featured-result-actions{justify-content:flex-start}
+.featured-result-extras{font-size:.82rem}
+.featured-result-extras[open]{flex-basis:100%}
+.featured-result-extras .drug-tags:empty{display:none}
+.featured-result-row > dsn-package-jans[data-quick-copy]:not(:empty){
+  display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;grid-column:1/-1;
+  min-width:0;margin:2px 0;padding:0;border:0;font-size:.85rem;overflow-wrap:anywhere
+}
+.featured-result-row [data-quick-copy] .package-jan-controls{gap:4px 8px}
+.featured-result-row .featured-unverified{margin:.25rem 0;color:var(--sub)}
+.featured-result-row .jan-pack-line,.featured-result-row .jan-copy-line{
+  display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;max-width:100%
+}
+.featured-result-row .jan-copy-line{flex-wrap:nowrap}
+.featured-result-row .jan-pack-name{font-weight:700}
+.featured-result-row .jan-picker{
+  display:inline-flex;align-items:center;position:relative;min-height:44px;color:var(--blue-deep)
+}
+.featured-result-row .jan-picker span{
+  padding:4px 10px;font-size:.8125rem;font-weight:700;border-radius:999px;
+  border:1px solid color-mix(in srgb,currentColor 30%,transparent);
+  background:color-mix(in srgb,var(--blue-deep) 7%,transparent)
+}
+.featured-result-row .jan-picker span::after{
+  content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 9px;
+  border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)
+}
+.featured-result-row .jan-picker select{
+  position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;box-sizing:border-box;cursor:pointer;font-size:16px;
+  -webkit-appearance:none;appearance:none;padding:0;border:none
+}
+.featured-result-row .jan-picker:focus-within span{outline:2px solid currentColor;outline-offset:2px}
+.featured-result-row .featured-result-actions .drug-compare-link{min-height:44px}
+.featured-result-row [data-switch-pack] .package-jan-controls code{font-size:.94rem;font-variant-numeric:tabular-nums}
+.featured-result-row [data-switch-pack] .package-jan-controls button{padding:.3em .7em}
+@media(max-width:799px){
+  .featured-result-row > dsn-package-jans[data-switch-pack]:not(:empty){
+    justify-content:space-between;gap:0 8px;border-top:1px solid var(--stroke);padding-top:3px
+  }
+  .featured-result-row [data-switch-pack]:not([data-same-label]) .jan-pack-line:has(select){flex-basis:100%;justify-content:space-between}
+  .featured-result-row [data-same-label] .jan-pack-name{display:none}
+  .featured-result-row [data-same-label] .jan-pack-line{order:1}
+  .featured-result-row [data-same-label] .jan-pack-line:not(:has(select)){display:none}
+}
+.featured-result-row > dsn-package-jans .package-jan-controls button{color:var(--blue-deep);font-weight:700}
+@media(min-width:800px){
+  #demo .featured-result-comparison .drug-card.featured-result-row{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr) minmax(235px,1fr);column-gap:18px;align-items:start}
+  .featured-result-row > dsn-package-jans[data-quick-copy]:not(:empty){grid-column:3;grid-row:1;align-self:end}
+  .featured-result-row .drug-head{grid-column:1;grid-row:1}
+  .featured-result-row .featured-result-authority{grid-column:1;grid-row:2}
+  .featured-result-row :is(.featured-package-facts,.featured-no-package){grid-column:2;grid-row:1/3;align-self:center}
+  .featured-result-row .featured-result-actions{grid-column:3;grid-row:2;align-self:start}
+}
+@media(max-width:640px){
+  .featured-result-heading{padding:8px 12px}
+  #demo .featured-result-comparison .drug-card.featured-result-row{display:flex;flex-flow:row wrap;align-items:center;column-gap:10px;padding:4px 12px}
+  .featured-result-row :is(.drug-head,.featured-package-facts,.featured-no-package,[data-quick-copy]){flex-basis:100%;min-width:0}
+  .featured-result-row .featured-result-authority{margin:0;min-width:0;font-size:.78rem}
+  .featured-result-row .featured-result-authority:has(.drug-outlook){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em;flex-basis:100%}
+  .featured-result-authority:has(.drug-outlook) br{display:none}
+  .featured-result-authority .drug-outlook{margin:0;font-size:inherit}
+  .featured-result-authority .drug-outlook strong{display:inline-block}
+  .featured-result-heading h3{font-size:1rem}
+  .featured-result-row .featured-result-actions{min-width:0;max-width:100%;margin-inline-start:auto;gap:0 12px}
+  .featured-result-row .featured-result-actions:has(.featured-result-extras[open]){flex-basis:100%}
+  .featured-result-heading .drug-compare-link{font-size:.75rem;min-height:32px}
+}
+
+@media(max-height:660px) and (max-width:799px){
+  .featured-result-heading{padding:4px 12px}
+  .featured-result-title{gap:0 4px}
+  .featured-result-heading h3{font-size:.9rem}
+  .featured-result-title .drug-compare-link{padding-inline:0}
+  .featured-result-row .drug-head{order:-2}
+  .featured-result-row .featured-result-authority{order:-1;display:flex;gap:0 .5em;flex-basis:100%;flex-wrap:wrap;align-items:baseline}
+  .featured-result-row .featured-result-authority br{display:none}
+}
 .modal-badges:has(#mTag[hidden]):not(:has(.delist-badge:not([hidden]),.discontinued-badge)){display:none}
 .status-tag{
   font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px;
@@ -873,6 +979,10 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   display:grid;place-items:center;transition:.2s;
 }
 .modal-close:hover{background:#fff;color:var(--ink);transform:rotate(90deg)}
+#mSearchedPackage:not([hidden]){display:grid;gap:.35rem;padding:.75rem 1rem;margin:.6rem 0 1rem;border:1px solid var(--stroke);border-radius:12px;background:var(--card-strong);overflow-wrap:anywhere}
+#mSearchedPackage h4,#mItemScopeHeading{margin:0;font-size:1rem}
+#mSearchedPackage .searched-package-code{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem}
+#mPackageJan>details>summary{min-height:44px;align-content:center;color:var(--blue-deep);font-weight:700;cursor:pointer}
 .modal-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #mDiscontinuation{display:contents}
 .modal .status-tag{display:inline-block}
@@ -959,6 +1069,9 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .search-results-jump{display:block;margin-top:10px;min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:#2250cf;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 #demo.jan-search #pills,#demo.jan-search .result-bar,#demo.jan-search #list{display:none}
 .jan-result{margin-block:12px;padding:16px;border:1px solid var(--stroke);border-radius:14px;background:var(--card-strong);color:var(--ink);overflow-wrap:anywhere}
+.jan-result:has(dsn-box-notice) .searched-package-code{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem}
+:is(.jan-result,#mSearchedPackage) .searched-package-code dsn-copy-jan{min-width:0;flex:1 1 12rem}
+.jan-result .searched-package-code button{margin-inline-end:0}
 .jan-result p{margin:.4em 0}.jan-result strong{display:block;font-size:1.12em}
 .jan-result button,.jan-result a{display:inline-flex;align-items:center;min-height:44px;margin-inline-end:12px;color:inherit;font:inherit}
 .jan-result button{cursor:pointer;border:1px solid currentColor;border-radius:10px;padding:0 12px;background:transparent}
@@ -2194,13 +2307,13 @@ html.season-autumn .autumn-sky{display:none}
       </article>
       <article id="kenacortResearchReference" hidden data-reference-title="ケナコルト-A注：製造の事情と投与経路別の参考情報">
         <div class="supply-reference-copy featured-research-copy">
-          <p class="topic-lede">メーカー文書：2026年10月。公式一覧掲載：10月19日。当サイトの資料整理（AIを使用）・照合日：2026年10月20日。メーカー補足は厚生労働省の現在の供給区分とは別情報です。</p>
-          <p><strong>出荷調整の理由と現状：</strong>新製造ラインの適格性評価の長期化により、2025年4月から限定出荷を継続しています。メーカーは既存製造ラインでの製造を再開し、一定量の在庫を積み増せる見通しが立ったと案内しました。</p>
-          <p><strong>2026年12月からの予定：</strong>出荷量を通常出荷時の10～15％程度から30％程度へ引き上げます。限定出荷は継続し、通常出荷の再開時期は未定です。30％増量や通常出荷再開を意味しません。</p>
-          <p>対象はケナコルト-A筋注用関節腔内用水懸注40mg/1mL（10バイアル、統一商品コード279-11523-8）と、ケナコルト-A皮内用関節腔内用水懸注50mg/5mL（5バイアル、同279-11503-0）。文書の区分はB.出荷量減少／②限定出荷（自社の事情）、在庫消尽時期は未定です。<a href="https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2610.pdf" target="_blank" rel="noopener">メーカー公式：今後の供給予定（2026年10月PDF）</a></p>
+          <p class="topic-lede">ブリストル・マイヤーズ スクイブの2026年12月7日付の案内を当サイトで整理しました（AIを使用）。厚労省の現在の供給区分とは別情報です。</p>
+          <p><strong>出荷調整の理由と現状：</strong>新製造ラインの適格性評価の長期化により、2025年4月から限定出荷を継続しています。既存ラインで製造を再開しましたが、通常出荷に必要な在庫量には達していません。</p>
+          <p><strong>12月の出荷量：</strong>通常時の10～15％程度から約30％へ引き上げました。限定出荷は続いており、通常出荷の再開時期は未定です。</p>
+          <p>対象はケナコルト-A筋注用関節腔内用水懸注40mg/1mL（10バイアル、統一商品コード279-11523-8）と、ケナコルト-A皮内用関節腔内用水懸注50mg/5mL（5バイアル、同279-11503-0）。文書の区分はB.出荷量減少／②限定出荷（自社の事情）、在庫消尽時期は未定です。<a href="https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2612.pdf" target="_blank" rel="noopener">12月7日のメーカー原文</a> ／ <a href="https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2610.pdf" target="_blank" rel="noopener">10月の予告</a></p>
           <details class="zictor-reference-options">
             <summary>代替案の参考情報（処方変更・適応確認が必要）</summary>
-            <p>以下の参考候補は2026年9月12日に整理した資料です。今回の10月のメーカー文書が代替品を推奨したという意味ではありません。</p>
+            <p>以下の参考候補は2026年9月12日に整理した資料です。12月7日のメーカー案内には代替品の記載はありません。</p>
             <p><strong>関節腔内投与での別成分の参考候補：</strong>デポ・メドロール水懸注（メチルプレドニゾロン酢酸エステル）には関節腔内投与の適応があります。ただし、対象疾患や投与部位を処方医が確認する必要があり、皮内用・筋注用を含むケナコルト-A全用途の同等代替ではありません。<a href="https://www.info.pmda.go.jp/downfiles/guide/ph/672212_2456402C1044_3_01G.pdf" target="_blank" rel="noopener">PMDA：デポ・メドロール患者向医薬品ガイド</a></p><p>懸濁注射剤は製品ごとに投与経路が異なります。眼科用の同成分製剤などを流用せず、注射部位の感染などの禁忌を確認してください。学会も実質的な代替の難しさを指摘しており、候補が確保できるとの保証ではありません。<a href="https://www.ryumachi-jp.com/publish/iyaku/news260313/" target="_blank" rel="noopener">日本リウマチ学会：メーカー照会結果（2026年3月13日）</a></p>
             <p>参考候補の現在の供給状況・在庫・新規受注可否は未確認です。同じ成分でも無条件に置き換えられるものではありません。処方医・薬剤師が最新の電子添文、適応・用量・禁忌・患者状態を確認してください。自己判断で中止・切替・併用しないでください。</p>
           </details>
@@ -2361,17 +2474,20 @@ html.season-autumn .autumn-sky{display:none}
         </div>
         <p class="topic-src featured-research-sources">出典・参考資料：<a href="https://med.daiichisankyo-ep.co.jp/information/files/2253/gentei_20260326_E1_G.pdf" target="_blank" rel="noopener">第一三共エスファ：限定出荷（本文2026年4月）</a> ／ <a href="https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uVtfvIAC" target="_blank" rel="noopener">ニプロ：供給のお知らせ（2025年8月）</a> ／ <a href="https://www.nichiiko.co.jp/medicine/file/00820/information/HJ01042-01.pdf" target="_blank" rel="noopener">日医工：販売中止（2025年10月）</a> ／ <a href="https://www.nichiiko.co.jp/medicine/file/90830/information/20250514cI6.pdf" target="_blank" rel="noopener">日医工：EE限定出荷（2025年5月）</a> ／ <a href="https://www.nichiiko.co.jp/medicine/file/78450/information/20250514cG7.pdf" target="_blank" rel="noopener">日医工：NIG限定出荷（2025年5月）</a> ／ <a href="https://iyakuhin-kyokyu.mhlw.go.jp/public/supply-status-list" target="_blank" rel="noopener">厚労省：医療用医薬品供給状況（現在の登録を確認）</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530169_2149117F1084_1_08" target="_blank" rel="noopener">PMDA：テラムロ配合錠「日医工」電子添文（2025年9月改訂）</a></p>
       </article>
-      <article id="movicolSupplyReference" hidden data-reference-title="モビコール：包装別の供給予定と代替候補" data-inquiry-summary="EAファーマ2026年10月案内。海外製造所の是正対応で、HDは12月から一時出荷停止予定。小児と成人で案内が異なります。">
+      <article id="movicolSupplyReference" hidden data-reference-title="モビコールの供給経緯と代替候補">
         <div class="supply-reference-copy">
-          <p class="topic-lede">EAファーマの2026年10月改訂の供給案内、4月の販売提携終了案内、11月の包装表示変更案内に基づく情報です。現在の供給区分とは別で、予定の実施や最新在庫は未確認です。</p>
+          <p class="topic-lede"><a href="products/movicol.html#packageSnapshotTitle">LD・HDの包装別案内を比較する</a></p>
+          <details class="reference-history" data-notice-history="movicol-reference"><summary>過去の案内を読む（2026年4月〜11月）</summary>
+          <p>EAファーマの2026年10月改訂の供給案内、4月の販売提携終了案内、11月の包装表示変更案内に基づく情報です。現在の供給区分とは別で、予定の実施や最新在庫は未確認です。</p>
           <ul class="topic-points">
             <li><strong>理由：</strong>海外製造所への規制当局の査察で品質システムに関する指摘があり、是正対応に伴い製造・出荷を一時停止と説明されています。</li>
             <li><strong>LD 100包（EAファーマ品、699-059402）：</strong>2027年6月頃まで限定出荷の予定。メーカーは小児患者への供給継続を優先するよう案内しています。</li>
-            <li><strong>HD 100包（EAファーマ品、699-059426）：</strong>2026年11月まで限定出荷、2026年12月から2027年6月頃まで一時出荷停止の予定です。実際の停止や再開を確認したものではありません。</li>
+            <li><strong>HD 100包（EAファーマ品、699-059426）：</strong>2026年11月まで限定出荷、2026年10月の第2版では、2026年12月から2027年6月頃までの一時出荷停止を見込んでいました。</li>
             <li><strong>販売経路に注意：</strong>持田製薬が販売する各100包包装は2026年4月の別案内で販売終了予定とされました。EAファーマの販売継続包装と商品コードが異なります。最新の受注・包装別在庫はメーカー・卸に確認してください。</li>
             <li><strong>包装の表示変更（2026年11月案内）：</strong>EAファーマ販売のLD・HD各100包は、分包袋と箱に服薬指導箋への二次元コードを追加し、変更品では紙の服薬指導箋の封入を中止します。LDの変更品は2026年12月出荷予定、HDは出荷時期未定です。変更品の予定であり、現在の出荷状況や在庫を示すものではありません。<a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-1-PM-05669.pdf" target="_blank" rel="noopener">EAファーマ：包装表示変更の原文</a></li>
           </ul>
           <details class="zictor-reference-options"><summary>代替候補（EAファーマの2026年10月資料）</summary><p class="reference-safety-note"><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener">代替候補の原典を確認</a></p><p>2026年10月案内では、小児患者にはLDの継続使用、成人患者にはグーフィス錠5mgを挙げています。グーフィスは異なる成分の薬です。</p><p>適応・用法・年齢・禁忌や患者状態を確認し、処方医・薬剤師が判断してください。自己判断で中止・切替・併用しないでください。</p></details>
+          </details>
         </div>
         <p class="topic-src">出典：<a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener">EAファーマ：供給案内（2026年10月改訂）</a> ／ <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-1-PM-05483.pdf" target="_blank" rel="noopener">EAファーマ：持田製薬との販売提携終了（2026年4月）</a></p>
       </article>
@@ -2500,6 +2616,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.12</div>
+      <div class="news-body"><span class="news-tag">包装別の検索</span>問い合わせの多い6製品は、品名で検索すると規格ごとにJANをコピーできます。「他の包装」で箱を選ぶと、JANとメーカー案内が一緒に切り替わります。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.12</div>
       <div class="news-body"><span class="news-tag">画面の見やすさ</span>ダークモードで規格表や入荷情報を読みやすくしました。「更新」から品目の詳細を開いて閉じると、元の品目に戻れます。</div>
@@ -2829,6 +2949,8 @@ html.season-autumn .autumn-sky{display:none}
     <p class="data-load-error" id="mStorageSaveError" role="alert" hidden></p>
     <h3 id="mTitle">品目詳細</h3>
     <p class="modal-maker" id="mMaker"></p>
+    <div id="mSearchedPackage" hidden></div>
+    <h4 id="mItemScopeHeading" hidden>品目全体・各包装の情報</h4>
     <div id="mOfficialPackages"></div>
     <div id="mPackageJan"></div>
     <div id="mWinterOverview" class="snowlight-only"></div>
@@ -3115,8 +3237,17 @@ function searchIndexMatchesTerm(searchIndex, term, dosage = isDosageSearchTerm(t
 }
 function splitSupplySearch(query){
   const supplyTerms = [];
+  let search = query.normalize("NFKC");
+  const compactQuery = norm(search).replace(/\s+/g, "");
+  if(Object.values(featuredComparisonTitles).some(name=>compactQuery.includes(norm(name)))){
+    // 停止予定は現在の停止と分ける。包装別案内を照合する6製品の検索に限る。
+    search = search.replace(/(?:一時\s*)?(?:供給|出荷)\s*(?:一時\s*)?停止(?:中)?(?=\s|$)/g, ()=>{
+      supplyTerms.push("供給停止");
+      return " ";
+    });
+  }
   // 品名に続けて入力された供給用語も認識する。「理由」は末尾にある場合だけ扱う。
-  const names = query.normalize("NFKC").replace(
+  const names = search.replace(
     /(出荷\s*調整|限定\s*出荷|販売\s*中止(?:\s*予定)?)(?:\s*理由(?=\s*$))?(?=\s|$)/g,
     (_, status)=>{
       supplyTerms.push(status.replace(/\s+/g, ""));
@@ -3375,6 +3506,21 @@ function syncSearchPriority(){
   }
   document.getElementById("demo").classList.toggle("has-search-term", searching);
 }
+// 商品ページの「包装別のJAN」に限って、結果へ一度だけ移動する。
+let packageLandingQuery = "";
+function queuePackageLanding(params){
+  packageLandingQuery = params.get("view") === "packages" ? (params.get("q") || "").trim() : "";
+}
+function revealPackageLanding(){
+  const query = packageLandingQuery;
+  if(!query || query !== $q.value.trim()) return;
+  requestAnimationFrame(()=>{
+    if(packageLandingQuery !== query || $q.value.trim() !== query || !LIVE || $mBack.classList.contains("open")) return;
+    packageLandingQuery = "";
+    $meta.scrollIntoView({behavior:"instant",block:"start"});
+    focusSearchResultSummary();
+  });
+}
 function focusSearchResultSummary(){
   $meta.setAttribute("tabindex", "-1");
   $meta.focus({preventScroll:true});
@@ -3437,9 +3583,13 @@ function restorePendingPageAnchor(){
   }, delay));
 }
 for(const eventName of ["pointerdown", "wheel", "touchstart"]){
-  window.addEventListener(eventName, ()=>cancelPendingPageAnchorRestore(), {passive:true});
+  window.addEventListener(eventName, ()=>{
+    packageLandingQuery = "";
+    cancelPendingPageAnchorRestore();
+  }, {passive:true});
 }
 window.addEventListener("keydown", e=>{
+  packageLandingQuery = "";
   if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(e.key)){
     cancelPendingPageAnchorRestore();
   }
@@ -3449,10 +3599,11 @@ const janResult = document.getElementById("janResult");
 let janRun = null;
 let janManifest = null;
 let janShard = null;
-function itemJanHtml(d, detail=false){
+function itemJanHtml(d, view="list"){
   if(!d.yj || !d.row) return "";
   const field = key=>esc(d.row[CSV_HEAD.indexOf(key)] || "");
-  return `<dsn-package-jans data-yj="${esc(d.yj)}" data-name="${field("商品名")}" data-maker="${field("製造メーカー")}" data-seller="${field("販売メーカー")}" data-spec="${field("規格")}"${detail ? " data-detail" : ""}></dsn-package-jans>`;
+  const mode = view === "detail" ? " data-detail" : view === "quick-copy" ? " data-quick-copy data-switch-pack" : "";
+  return `<dsn-package-jans data-yj="${esc(d.yj)}" data-name="${field("商品名")}" data-maker="${field("製造メーカー")}" data-seller="${field("販売メーカー")}" data-spec="${field("規格")}" data-source-date="${esc(SOURCE_DATE)}"${mode}></dsn-package-jans>`;
 }
 function janQuery(raw){
   const value = raw.trim().replace(/[０-９]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0));
@@ -3494,11 +3645,31 @@ function clearJanResult(){
   janResult.hidden = true;
   document.getElementById("demo").classList.remove("jan-search");
 }
+function janMatchesItem(record, item){
+  if(!item || !record || record.yj !== item.yj || !record.package || !item.row) return false;
+  const field = key=>String(item.row[CSV_HEAD.indexOf(key)] || "").normalize("NFKC").trim();
+  return field("商品名") === record.name && field("規格") === record.spec
+    && field("製造メーカー") === record.maker && field("販売メーカー") === record.seller;
+}
+function janPackageForDetail(search, item){
+  if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
+      || !window.featuredPackageGuide?.slugFor(search.record.name)) return null;
+  return search;
+}
+function janNoticeHtml(record, value, sourceDate){
+  if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
+  return `<dsn-box-notice data-expanded data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
+    data-name="${esc(record.name)}" data-maker="${esc(record.maker)}" data-seller="${esc(record.seller)}"
+    data-spec="${esc(record.spec)}" data-source-date="${esc(sourceDate)}"></dsn-box-notice>`;
+}
+function janCopyHtml(value, pack, name){
+  return '<dsn-copy-jan data-name="'+esc(name)+'" data-jan="'+esc(value)+'" data-pack="'+esc(pack)+'">'+esc(value)+'</dsn-copy-jan>';
+}
 function showJan(query){
   document.getElementById("demo").classList.add("jan-search");
   janResult.hidden = false;
-  if(janRun?.value===query.value && janRun.items===ITEMS) return;
-  const run = {value:query.value, items:ITEMS};
+  if(janRun?.value===query.value && janRun.items===ITEMS && janRun.sourceDate===SOURCE_DATE) return;
+  const run = {value:query.value, items:ITEMS, sourceDate:SOURCE_DATE};
   janRun = run;
   if(!query.valid){
     janResult.textContent = "包装を特定できません。13桁のJANを確認してください。";
@@ -3508,19 +3679,18 @@ function showJan(query){
   lookupJan(query.value).then(record=>{
     if(janRun!==run) return;
     const item = record && findByKey(record.yj);
-    const normal = s=>String(s || "").normalize("NFKC").trim();
-    const field = key=>normal(item?.row?.[CSV_HEAD.indexOf(key)]);
-    if(!item || !record.package || field("商品名")!==record.name || field("規格")!==record.spec
-      || field("製造メーカー")!==record.maker || field("販売メーカー")!==record.seller){
+    if(!janMatchesItem(record,item)){
       janResult.textContent = "包装を特定できません。掲載済みのJANのみ検索できます。";
       return;
     }
     const url = record.source === "" ? null : new URL(record.source);
     if((url ? url.protocol!=="https:" : !record.version?.startsWith("医薬品商品マスター（"))
       || !record.checked || !record.version) throw Error("JAN source format");
+    run.record = record;
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 販売 "+esc(record.seller) : "")+'</p>'
-      + '<p>JAN <dsn-copy-jan data-jan="'+esc(query.value)+'" data-pack="'+esc(record.package)+'">'+esc(query.value)+'</dsn-copy-jan></p>'
+      + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
+      + janNoticeHtml(record,query.value,run.sourceDate)
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>';
   }).catch(()=>{
     if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
@@ -3535,8 +3705,196 @@ janResult.addEventListener("click", e=>{
     return;
   }
   const button = e.target.closest("[data-item]");
-  if(button) openDetail(findByKey(button.dataset.item));
+  if(button && janRun?.record?.yj === button.dataset.item && janQuery($q.value)?.value === janRun.value){
+    openDetail(findByKey(button.dataset.item), {packageSearch:janRun, opener:button});
+  }
 });
+
+const featuredComparisonTitles = {
+  invega:"インヴェガ", movicol:"モビコール", "juvela-ointment":"ユベラ軟膏",
+  hilnamin:"ヒルナミン", teramuro:"テラムロ", "kenacort-a-injection":"ケナコルト",
+};
+let featuredSearchEvidence = null;
+let featuredSearchLoadedAt = 0;
+let featuredSearchRequest = null;
+let featuredSearchRetryAfter = 0;
+
+function sharedFeaturedSource(packages){
+  const first = packages[0];
+  return first && packages.every(pack=>pack.url === first.url && pack.date === first.date
+    && pack.sourceIssuer === first.sourceIssuer
+    && pack.sourceKind === first.sourceKind) ? first : null;
+}
+function featuredComparisonFor(hits){
+  const api = window.featuredPackageGuide;
+  if(!LIVE || !SOURCE_DATE || !api || !hits.length) return null;
+  const slug = api.slugFor(hits[0].n);
+  if(!Object.hasOwn(featuredComparisonTitles, slug) || !hits.every(d=>api.slugFor(d.n) === slug)) return null;
+  if(!featuredSearchEvidence || Date.now() - featuredSearchLoadedAt >= 300000){
+    if(!featuredSearchRequest && Date.now() >= featuredSearchRetryAfter){
+      featuredSearchRequest = api.load().then(data=>{
+        featuredSearchEvidence = data;
+        featuredSearchLoadedAt = Date.now();
+        renderTrending();
+        if($q.value.trim() && !janRun && (SHOWN.some(d=>api.slugFor(d.n)) || splitSupplySearch($q.value).supplyTerms.includes("供給停止"))){
+          renderSupplementalSearchResults(false);
+        }
+      }).catch(()=>{ featuredSearchRetryAfter = Date.now() + 30000; })
+        .finally(()=>{ featuredSearchRequest = null; });
+    }
+    return null;
+  }
+  if(featuredSearchEvidence.sourceDate !== SOURCE_DATE) return null;
+  const records = new Map();
+  for(const d of hits){
+    const field = name=>d.row?.[CSV_HEAD.indexOf(name)] || "";
+    const record = api.item(featuredSearchEvidence, d.yj, {
+      name:d.n, maker:field("製造メーカー"), seller:field("販売メーカー"), spec:d.spec,
+    });
+    if(!record || record.slug !== slug || !record.packages.every(p=>
+      p && typeof p.label === "string" && p.label && /^https:\/\//.test(p.url) && p.date && p.notice
+      && Array.isArray(p.plans) && p.plans.every(plan=>plan && plan.label && plan.timing))) return null;
+    records.set(d.yj, record);
+  }
+  const packages = [...records.values()].flatMap(record=>record.packages);
+  const first = packages[0];
+  const coversAll = first && [...records.values()].every(record=>record.packages.length);
+  // 一覧の同じ版を複数の規格が参照する場合も、各規格の状況は個別に表示する。
+  const source = coversAll ? sharedFeaturedSource(packages) : null;
+  const common = coversAll && packages.every(pack=>pack.url === first.url && pack.date === first.date
+    && pack.notice === first.notice) ? first : null;
+  const plans = common && packages.length > 1 ? common.plans.filter(plan=>packages.every(p=>p.plans.some(other=>
+    other.label === plan.label && other.timing === plan.timing))) : [];
+  const note = common && packages.every(p=>p.note === first.note) ? first.note : "";
+  const summary = common && packages.every(p=>p.summary === first.summary) ? first.summary : "";
+  return {slug, records, common, source, plans, note, summary};
+}
+function searchedStoppedPackages(group, nameWords){
+  if(!group) return null;
+  const byItem = new Map();
+  for(const [yj,record] of group.records){
+    // 前の版など、検索判定用の包装区分がないガイドは不完全として扱う。
+    if(!record.packages.every(pack=>typeof pack.shipmentStopped === "boolean")) return null;
+    const routes = record.seller.split(/[・、,／/]/).map(norm);
+    const selectedRoutes = routes.length > 1 ? routes.filter(route=>nameWords.some(word=>route.includes(norm(word)))) : [];
+    const stopped = record.packages.filter(pack=>pack.shipmentStopped
+      && (!selectedRoutes.length || selectedRoutes.includes(norm(pack.seller))));
+    byItem.set(yj, stopped);
+  }
+  return byItem;
+}
+function hasInvegaStopPlan(group){
+  // 確認済みの12月案内が現行である場合だけ掲載する。他の原文の在庫消尽予定には流用しない。
+  return group?.slug === "invega" && group.records.size > 0 && [...group.records.values()].every(record=>
+    record.packages.some(pack=>pack.label === "PTP100錠" && pack.url === INVEGA_NOTICE_URL
+      && pack.shipmentStopped === false && pack.plans.some(plan=>plan.label === "在庫消尽予定")));
+}
+function featuredSourceLine(pack, dateLabel = "資料日"){
+  const api = window.featuredPackageGuide;
+  const url = api.sourceHref ? api.sourceHref(pack) : (/^https:\/\//.test(pack.url) ? pack.url : "");
+  if(!url) return "";
+  const label = api.sourceLabel?.(pack) || "案内原文";
+  return '<span class="featured-source-line"><span>'+esc(dateLabel)+' '+esc(pack.date)+'</span>'
+    +'<a class="featured-source" href="'+esc(url)+'" target="_blank" rel="noopener" data-dsn-event="official-source-open"'
+    +' aria-label="'+esc(label+' '+dateLabel+' '+pack.date+'（新しいタブで開く）')+'">'+esc(label)+'</a></span>';
+}
+function featuredSupplyNote(note){
+  // 数字だけのコード注記は省き、同じ注記に含まれる出荷条件は省かない。
+  const codesOnly = /^(?:(?:統一商品コード|販売包装単位コード)\s*[0-9()（）-]+(?:[、。]\s*)?)+$/u;
+  return note && !codesOnly.test(note) ? note : "";
+}
+function featuredHeadingHtml(group){
+  const {slug, common, source, plans} = group;
+  const title = featuredComparisonTitles[slug];
+  const note = featuredSupplyNote(group.note);
+  const labels = new Set([...group.records.values()].flatMap(item=>item.packages.map(p=>p.label)));
+  const scope = common && labels.size === 1 ? '<strong>'+esc(common.label)+'の案内</strong>　' : '';
+  return '<div class="featured-result-heading"><div class="featured-result-title"><h3>'+esc(title)+'の規格・包装</h3>'
+    +'<a class="drug-compare-link" href="products/'+slug+'.html" data-dsn-event="related-item-open">'+(slug === 'invega' ? '比較・現場情報' : '比較ページへ')+' ›</a></div>'
+    +(common && (group.summary || note) ? '<p>'+scope+esc(group.summary || note)+'</p>' : '')
+    +(source ? featuredSourceLine(source) : '')
+    +(common && group.summary && note ? '<p>'+esc(note)+'</p>' : '')
+    +plans.map(plan=>'<p>'+esc(plan.label)+'　'+esc(plan.timing)+'</p>').join('')
+    +(slug === "invega" ? '<p class="featured-field-report"><strong>現場からの入荷情報</strong>　'+esc(INVEGA_FIELD_REPORT)+'</p>' : '')
+    +'<small class="featured-result-authority">厚労省の品目区分　'+esc(SOURCE_DATE)+'基準</small></div>';
+}
+function featuredChangeSources(pack, sharedCurrent){
+  const previous = pack.previous;
+  const links = [];
+  if(!sharedCurrent) links.push(featuredSourceLine(pack, '今回の資料日'));
+  if(previous && /^https:\/\//.test(previous.url) && /^\d{4}-\d{2}(?:-\d{2})?$/.test(previous.date)){
+    // A rolling list can use one URL for several editions. Never present it as an archived copy.
+    links.push(previous.url === pack.url ? '前回の資料日 '+esc(previous.date)+'（同じURLで更新）'
+      : featuredSourceLine(previous, '前回の資料日'));
+  }
+  return links.length ? '<small class="featured-change-sources">'+links.join(' ')+'</small>' : '';
+}
+function featuredPackageFactsHtml(record, group, matchedStops, choice){
+  // 同じ包装名でも移管や販売経路で別JANになる。原文を照合済みのキーのみ使う。
+  const index = choice && record.jans[choice.value];
+  const selected = Number.isInteger(index) && index >= 0 ? record.packages[index] : null;
+  const visible = choice ? (selected ? [selected] : []) : (matchedStops ?? record.packages.slice(0,2));
+  const rowSource = !group.source && record.packages.length > 1 && visible.length ? sharedFeaturedSource(record.packages) : null;
+  const sharedSource = group.source || rowSource;
+  const renderPack = pack=>{
+    const plans = pack.plans.filter(plan=>!group.plans.some(shared=>shared.label === plan.label && shared.timing === plan.timing));
+    const facts = [pack.status,...plans.map(p=>p.label+' '+p.timing)].filter(Boolean).map(esc);
+    const route = pack.seller && !pack.label.includes(pack.seller) ? '（'+esc(pack.seller)+'販売分）' : '';
+    const source = sharedSource || pack.change ? '' : featuredSourceLine(pack);
+    const note = pack.note !== group.note && featuredSupplyNote(pack.note) ? '<small>'+esc(pack.note)+'</small>' : '';
+    const summary = pack.summary && pack.summary !== group.summary ? '<small>'+esc(pack.summary)+'</small>' : '';
+    return '<li><strong>'+esc(pack.label)+route+'</strong>'+facts.join(' ／ ')+source+summary+note
+      +(pack.change ? '<p>案内の変更　'+esc(pack.change)+'</p>'+featuredChangeSources(pack, sharedSource) : '')
+      +'</li>';
+  };
+  // 停止の条件に品目全体の区分だけが合う場合は、ほかの案内を包装の停止根拠にしない。
+  const mapped = new Set(Object.values(record.jans || {}));
+  const others = record.packages.filter((pack,i)=>!visible.includes(pack)
+    && (!choice || !mapped.has(i) || matchedStops?.includes(pack)));
+  const rest = others.length ? '<details><summary>'+(choice ? '別の包装・旧包装の案内' : 'ほかの包装別案内')+'（'+others.length+'件）</summary><ul>'+others.map(renderPack).join('')+'</ul></details>' : '';
+  const label = !matchedStops ? '' : !matchedStops.length
+    ? '<small>厚労省の品目全体の区分が「供給停止」に該当</small>'
+    : choice && !matchedStops.includes(selected) ? '<small>出荷停止の案内は別の包装です</small>'
+    : '<small>メーカー案内で出荷停止の包装</small>';
+  const list = visible.length ? '<ul>'+visible.map(renderPack).join('')+'</ul>'
+    : choice ? '<p class="featured-unverified">この包装を対象とするメーカー案内は未確認です。</p>'
+    : !record.packages.length ? '包装別の出荷状況は未確認です。' : '';
+  return '<div class="featured-package-facts" aria-live="polite" aria-atomic="true">'+label+list+(rowSource ? featuredSourceLine(rowSource) : '')+rest+'</div>';
+}
+
+// 包装一覧を読んでいるとき、補足データの到着で内容の同じ行まで作り直さない。
+const comparisonViews = new WeakMap();
+function showComparisonRows(group, cards, stoppedByItem, saved){
+  const heading = featuredHeadingHtml(group);
+  const query = $q.value.trim();
+  let panel = $list.firstElementChild;
+  const previous = comparisonViews.get(panel);
+  if(previous && previous.query === query && previous.filter === filter && previous.guide === featuredSearchEvidence){
+    if(heading !== previous.heading) panel.firstElementChild.outerHTML = heading;
+    cards.forEach((html, index)=>{
+      if(html === previous.cards[index]) return;
+      const existing = panel.children[index + 1];
+      if(existing) existing.outerHTML = html;
+      else panel.insertAdjacentHTML("beforeend", html);
+    });
+    while(panel.childElementCount > cards.length + 1) panel.lastElementChild.remove();
+  }else{
+    $list.innerHTML = `<div class="featured-result-comparison" role="region" aria-label="規格と包装の比較">${heading}${cards.join("")}</div>`;
+    panel = $list.firstElementChild;
+  }
+  // 再描画で監視の星が変わっても、別の包装のJANに戻さない。
+  const choices = panel === previous?.panel ? previous.choices : new Map();
+  comparisonViews.set(panel, {panel, query, filter, guide:featuredSearchEvidence, heading, cards, group, stoppedByItem, choices});
+  // 個別URLから戻った場合だけ、同じ検索条件・原表の選択を復元する。
+  // 保存した番号は表示に使わず、現在のYJの検証済み包装から選び直す。
+  const restored = saved?.query === query && saved.filter === filter && saved.sourceDate === SOURCE_DATE
+    ? saved.packages : null;
+  for(const target of panel.querySelectorAll('[data-switch-pack]')){
+    const yj = target.dataset.yj;
+    target.preferredJan = choices.get(yj) || restored?.[yj];
+  }
+}
+
 // #faq等を直リンクで開いた初期描画や、そこにいる間のデータ再読込ではアンカーを守る。
 // 入力・絞り込みの明示操作は呼び出し側から true を渡して検索URLへ切り替える。
 function render(shouldSyncHash = !isOrdinaryPageAnchor()){
@@ -3594,12 +3952,21 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   // ただし常に照合すると「200」で検索したときにYJコードの一部に当たった無関係な
   // 品目が混ざるので、コードとして書かれた語（数字始まりの7文字以上）のときだけ見る
   const {supplyTerms, nameWords} = splitSupplySearch($q.value);
-  const matchesSupply = d=>supplyTerms.every(t=>matchesSupplySearchTerm(d,t));
-  const noticeAvailability = supplyTerms.some(t=>t.startsWith("販売中止")) ? saleSearchAvailability() : "";
   const terms = nameWords.map(norm)
     .map(t => ({t, dosage:isDosageSearchTerm(t), code:/^[0-9][0-9a-z]{6,}$/.test(t)}));
   const nameMatch = d => terms.every(x => searchIndexMatchesTerm(d.q, x.t, x.dosage)
     || (x.code && d.yj && d.yj.toLowerCase().includes(x.t)));
+  const stopSearch = supplyTerms.includes("供給停止");
+  const stopCandidates = stopSearch ? ITEMS.filter(nameMatch) : [];
+  const stopGroup = stopCandidates.length ? featuredComparisonFor(stopCandidates) : null;
+  const stoppedByItem = searchedStoppedPackages(stopGroup, nameWords);
+  const matchesSupply = d=>supplyTerms.every(term=>term === "供給停止"
+    ? d.s === "stopped" || Boolean(stoppedByItem?.get(d.yj)?.length)
+    : matchesSupplySearchTerm(d,term));
+  let noticeAvailability = supplyTerms.some(t=>t.startsWith("販売中止")) ? saleSearchAvailability() : "";
+  if(stopCandidates.length && !stoppedByItem){
+    noticeAvailability = "メーカーの包装別案内を確認できていません。厚労省の品目区分で照合しています。";
+  }
   const strictMatch = d => nameMatch(d) && matchesSupply(d);
   const normalizedNames = terms.map(x=>x.t);
   let plan;
@@ -3674,6 +4041,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   SHOWN = shown;
   LAST_HITS = hits;
   renderedSearchState = {key:norm($q.value.trim()), filter, incomplete:!!noticeAvailability};
+  revealPackageLanding();
   resumePendingSearchTracking();
   resetSearchShareFeedback();
   $meta.removeAttribute("aria-busy");
@@ -3708,16 +4076,20 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ? `<br><button type="button" class="empty-reset" id="emptySupplyQuery"
                   data-query="${esc(nameWords.join(" "))}">供給状況の条件を外して検索</button>` : "";
     const activeFilterLabel = document.querySelector("#pills .pill.active")?.textContent.trim() || "すべて";
+    const plannedStopLink = filter === "all" && !noticeAvailability && stopSearch
+      && supplyTerms.every(term=>term === "供給停止") && hasInvegaStopPlan(stopGroup)
+      ? '<p><a class="drug-compare-link" href="products/invega.html" data-dsn-event="related-item-open">インヴェガの出荷一時停止予定を見る ›</a></p>' : "";
     const conditionNote = isFavEmpty ? "" : `<p class="search-help">現在の絞り込み：${esc(activeFilterLabel)}${terms.length > 1
       ? `<br>空白で区切った${terms.length}語をすべて含む品目に絞り込んでいます。` : ""}</p>`;
-    $list.innerHTML = `<div class="empty"><div class="empty-icon">${icon}</div>${msg}${conditionNote}${allFilterButton}${nameSearchButton}${canReset ? `<br><button type="button" class="empty-reset" id="emptyReset">検索条件をクリア</button>` : ""}</div>`;
+    $list.innerHTML = `<div class="empty"><div class="empty-icon">${icon}</div>${msg}${conditionNote}${plannedStopLink}${allFilterButton}${nameSearchButton}${canReset ? `<br><button type="button" class="empty-reset" id="emptyReset">検索条件をクリア</button>` : ""}</div>`;
     $loadMore.hidden = true;
     if(shouldSyncHash) syncHashSoon(); // 0件でも検索語をURLに残す（リロード・共有で同じ状態を再現できる）
     else restorePendingPageAnchor();
     return;
   }
   const showComparisons = LIVE && nameWords.length > 0;
-  $list.innerHTML = shown.map((d,i)=>{
+  const comparison = showComparisons ? featuredComparisonFor(hits) : null;
+  const resultCards = shown.map((d,i)=>{
     const st = STATUS[d.s];
     const days = daysAgo(d.d);
     const ago = days!=null ? `<span class="drug-ago num">（${days.toLocaleString()}日前）</span>` : "";
@@ -3750,6 +4122,28 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ? `<a class="drug-compare-link" href="${TERAMURO_PRODUCT_PAGE}#comparison-${d.yj}"
           aria-label="規格・販売元を比較（${esc(d.n)}）" data-dsn-event="related-item-open">規格・販売元を比較</a>`
       : "";
+
+    if(comparison){
+      const record = comparison.records.get(d.yj);
+      const label = favorite ? "★" : "☆";
+      return `<article class="drug-card featured-result-row" data-i="${i}" style="--sc:${st.color}">
+        <div class="drug-head"><div class="drug-name"><button type="button" class="drug-open" aria-haspopup="dialog">${esc(d.n)}</button></div>
+          <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}" title="${favoriteAction}">${label}</button></div>
+        ${featuredPackageFactsHtml(record, comparison, stoppedByItem?.get(d.yj))}
+        ${itemJanHtml(d, "quick-copy")}
+        <div class="featured-result-authority">厚労省・品目全体<br><b>${esc(st.label)}</b>${supplyOutlookHtml(d, true)}</div>
+        <div class="featured-result-actions">
+          <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細 ›</a>
+          ${comparisonLink}
+          <details class="featured-result-extras"><summary>包装一覧・品目情報</summary>
+            <div class="drug-maker">${esc(d.m)}${spec}</div>
+            ${itemJanHtml(d, "detail")}
+            <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${volumeBadge}${delistBadge}</div>
+            ${d.d ? `<small>公表行更新 ${esc(d.d)}</small>` : ""}
+          </details>
+        </div>
+      </article>`;
+    }
     return `<article class="drug-card" data-i="${i}" style="--sc:${invegaNotice ? "var(--blue-mid)" : st.color};animation-delay:${Math.min(i*35,350)}ms">
       <div class="drug-head">
         <div class="drug-name"><button type="button" class="drug-open" aria-haspopup="dialog">${esc(d.n)}</button></div>
@@ -3772,9 +4166,12 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         ${comparisonLink}
       </div>
     </article>`;
-  }).join("");
+  });
+  if(comparison) showComparisonRows(comparison, resultCards, stoppedByItem, pendingFeaturedReturn);
+  else $list.innerHTML = resultCards.join("");
   if(ITEM_PAGES.size) refreshSearchItemLinks();
   else if(showComparisons || filter !== "all") loadItemPages();
+  if(comparison) restoreFeaturedDetailLink();
   const remaining = hits.length - shown.length;
   if(remaining > 0){
     $loadMore.hidden = false;
@@ -3827,6 +4224,7 @@ function applyHashState(){
     }catch{}
   }
   const p = new URLSearchParams(search);
+  queuePackageLanding(p);
   const q = p.get("q"), f = p.get("f");
   if(q) $q.value = q;
   const resolved = resolveFilter(location.hash === "#daily-update" ? "changed" : f);
@@ -3842,6 +4240,7 @@ function applyHashState(){
 // もう走らない。自前のURL更新は replaceState（syncHash）と pushState（品目詳細）で
 // どちらも hashchange を発火させないので、ここで自分の更新を拾い直す心配はない
 window.addEventListener("hashchange", (event={})=>{
+  packageLandingQuery = "";
   // FAQなど通常のページ内リンクへ移動した場合は、直前の検索描画が予約した
   // URL更新でアンカーを上書きしない。
   if(isOrdinaryPageAnchor()){
@@ -3876,6 +4275,7 @@ window.addEventListener("hashchange", (event={})=>{
       && renderedSearchState?.key === norm($q.value.trim()) && renderedSearchState.filter === filter) return;
   // 詳細を閉じたpopstateで戻した焦点を、続くhashchangeの再描画でも引き継ぐ。
   const resultFocus = captureSearchResultFocus(document.activeElement);
+  queuePackageLanding(p);
   $q.value = p.get("q") || "";
   visibleCount = PAGE_SIZE;
   setFilter(resolveFilter(p.get("f")));
@@ -3929,6 +4329,7 @@ function resumePendingSearchTracking(){
   trackCurrentSearch();
 }
 $q.addEventListener("input", ()=>{
+  packageLandingQuery = "";
   cancelPendingPageAnchorRestore();
   clearTimeout(searchTimer);
   syncSearchPriority();
@@ -4105,8 +4506,13 @@ function refreshReleaseOutlookPill(enabled = true, count){
   }
   return ready;
 }
-function supplyOutlookHtml(item){
-  const outlook = releaseOutlookFor(item);
+function supplyOutlookHtml(item, showReportedUnknown = false){
+  let outlook = releaseOutlookFor(item);
+  if(!outlook && showReportedUnknown && LIVE && SOURCE_DATE && ["limited","stopped"].includes(item.s)){
+    const field = item.row?.[CSV_HEAD.indexOf("代替候補")] || "";
+    const reported = displayDetailFields("代替候補", field).find(([key])=>key === "解除・解消見込み");
+    if(reported && /^ウ[.．]\s*未定$/u.test(reported[1])) outlook = "未定";
+  }
   if(!outlook) return "";
   const label = item.s === "limited" ? "解除見込み" : "解消見込み";
   return `<p class="drug-outlook">品目全体の${label}　<strong>${esc(outlook)}</strong></p>`;
@@ -5437,6 +5843,7 @@ $watchFirstAddOpen.addEventListener("click", ()=>{
 $watchFirstAddClose.addEventListener("click", ()=>{ $watchFirstAdd.hidden = true; });
 let currentDetailName = null;
 let currentDetailKey = null;
+let currentDetailPackage = null;
 // 絞り込みピルの選択状態。見た目(.active)だけでなく aria-pressed も必ず同時に更新する
 // （クラスだけだとスクリーンリーダーにどれが選択中か伝わらない）
 function setActivePill(f){
@@ -5470,9 +5877,57 @@ function updateFavPill(){
     $pf.textContent = `★ 監視中 ${FAVS.size}`;
     $pf.style.display = "";
   }else{
+    // 最後の登録を解除した後に「追加しました」を残さない。別タブでの解除も同じ処理を通る。
+    if($watchFirstAdd) $watchFirstAdd.hidden = true;
     $pf.style.display = "none";
     if(filter === "fav") setFilter("all", {historyOrder:false,updateHash:location.hash !== "#watchDashboard"});
   }
+}
+// 個別ページを同じタブで開いたときだけ、この履歴項目に検索結果の戻り先を記録する。
+let pendingFeaturedReturn = globalThis.performance?.getEntriesByType?.("navigation")[0]?.type === "back_forward"
+  ? history.state?.featuredReturn : null;
+function rememberFeaturedDetailLink(link){
+  const view = comparisonViews.get(link.closest(".featured-result-comparison"));
+  const saved = {query:$q.value.trim(), filter, yj:link.dataset.yj, count:SHOWN.length,
+    pageSize:PAGE_SIZE, top:link.getBoundingClientRect().top,
+    sourceDate:SOURCE_DATE, packages:Object.fromEntries(view?.choices || [])};
+  try{ history.replaceState({...history.state, featuredReturn:saved}, ""); }
+  catch{} // 履歴への書き込みが制限された場合も通常どおりリンクを開ける。
+}
+function restoreFeaturedListSize(){
+  const saved = pendingFeaturedReturn;
+  if(!saved) return;
+  if(saved.query !== $q.value.trim() || saved.filter !== filter || !Number.isSafeInteger(saved.count)
+      || ![...$pageSize.options].some(option=>Number(option.value) === saved.pageSize)){
+    pendingFeaturedReturn = null;
+    return;
+  }
+  $pageSize.value = String(saved.pageSize);
+  PAGE_SIZE = saved.pageSize;
+  visibleCount = Math.max(PAGE_SIZE, Math.min(saved.count, ITEMS.length));
+  packageLandingQuery = "";
+}
+function restoreFeaturedDetailLink(){
+  const saved = pendingFeaturedReturn;
+  if(!saved) return;
+  const target = [...$list.querySelectorAll(".featured-result-row .drug-detail-link")].find(link=>link.dataset.yj === saved.yj);
+  if(!target) return;
+  requestAnimationFrame(()=>{
+    if(pendingFeaturedReturn !== saved || !target.isConnected || $q.value.trim() !== saved.query || filter !== saved.filter) return;
+    pendingFeaturedReturn = null;
+    target.focus({preventScroll:true});
+    const top = Math.max(0, Math.min(saved.top, innerHeight - target.offsetHeight));
+    window.scrollBy({top:target.getBoundingClientRect().top - top, behavior:"instant"});
+  });
+}
+window.addEventListener("pageshow", event=>{
+  if(event.persisted){
+    pendingFeaturedReturn = history.state?.featuredReturn;
+    restoreFeaturedDetailLink();
+  }
+});
+for(const name of ["pointerdown", "keydown", "wheel", "touchstart"]){
+  window.addEventListener(name, ()=>{ pendingFeaturedReturn = null; }, {capture:true,passive:true});
 }
 function captureSearchResultFocus(element){
   if(!element || !$list.contains(element)) return null;
@@ -6256,6 +6711,7 @@ function renderSupplyReference(d){
   if(!pilot) target.append(citation);
   else if(!target.querySelector('details')) target.querySelector('.reference-safety-note').after(citation);
   target.querySelectorAll('details').forEach(details => {
+    if(details.classList.contains('reference-history')) return;
     details.open = true;
     if(pilot){
       const sourceCaution=details.querySelector('.reference-safety-note');
@@ -6305,7 +6761,10 @@ function updateDetailDataProvenance(d){
 function refreshOpenDetail(d){
   const modal = $mBack.querySelector(".modal");
   // 固定の報告欄は自身の開閉を保ち、遅着で増える説明欄の位置対応へ混ぜない。
-  const detailsOpen = [...modal.querySelectorAll("details")].filter(details=>details.id !== "mReport").map(details=>details.open);
+  const positions = "details:not(#mReport):not([data-notice-history])";
+  const detailsOpen = [...modal.querySelectorAll(positions)].map(details=>details.open);
+  const historyOpen = new Map([...modal.querySelectorAll("details[data-notice-history]")]
+    .map(details=>[details.dataset.noticeHistory, details.open]));
   const active = modal.contains(document.activeElement) ? document.activeElement : null;
   const bounds = modal.getBoundingClientRect();
   const activeRect = active?.getBoundingClientRect();
@@ -6315,8 +6774,11 @@ function refreshOpenDetail(d){
     tag:active.tagName, text:active.textContent.trim(), top:activeRect.top,
     visible:activeRect.bottom > bounds.top && activeRect.top < bounds.bottom};
   const scrollTop = modal.scrollTop;
-  openDetail(d, {route:false, track:false, preserveView:true});
-  [...modal.querySelectorAll("details")].filter(details=>details.id !== "mReport").forEach((details,index)=>{
+  openDetail(d, {route:false, track:false, preserveView:true, packageSearch:currentDetailPackage});
+  modal.querySelectorAll("details[data-notice-history]").forEach(details=>{
+    if(historyOpen.has(details.dataset.noticeHistory)) details.open = historyOpen.get(details.dataset.noticeHistory);
+  });
+  modal.querySelectorAll(positions).forEach((details,index)=>{
     if(index < detailsOpen.length) details.open = detailsOpen[index];
   });
   modal.scrollTop = scrollTop;
@@ -6342,6 +6804,14 @@ function refreshOpenDetail(d){
     if(saved.visible) modal.scrollTop += target.getBoundingClientRect().top - saved.top;
   }else modal.focus({preventScroll:true});
 }
+// 補助情報の遅着時に、同じ包装の読み込み済み行や操作中のボタンを破棄しない。
+// 描画後のHTMLにはJANと案内が追加されるため、投入したマークアップ同士を比較する。
+const detailPackageInputs = new WeakMap();
+function renderDetailPackage(panel, html, preserve){
+  if(preserve && detailPackageInputs.get(panel) === html) return;
+  panel.innerHTML = html;
+  detailPackageInputs.set(panel, html);
+}
 function openDetail(d, opts={}){
   if(!d) return;
   if(currentDetailKey !== itemKey(d) || !$mBack.classList.contains("open")){
@@ -6351,11 +6821,23 @@ function openDetail(d, opts={}){
   if(opts.track !== false) dsnTrack("detail-open");
   const st = STATUS[d.s];
   const invegaNotice = invegaShipmentNoticeHtml(d);
+  currentDetailPackage = janPackageForDetail(opts.packageSearch,d);
+  const packagePanel = document.getElementById("mSearchedPackage");
+  packagePanel.hidden = !currentDetailPackage;
+  document.getElementById("mItemScopeHeading").hidden = !currentDetailPackage;
+  let chosenPackageHtml = '';
+  if(currentDetailPackage){
+    const {record, value} = currentDetailPackage;
+    chosenPackageHtml = '<small>'+(currentDetailPackage.fromPicker ? '選択した包装' : 'JANで検索した包装')+'</small><h4>'+esc(record.package)+'</h4>'
+      + '<div class="searched-package-code">JAN '+janCopyHtml(value,record.package,record.name)+'</div>'
+      + janNoticeHtml(record,value,SOURCE_DATE);
+  }
+  renderDetailPackage(packagePanel, chosenPackageHtml, opts.preserveView);
   const tag = document.getElementById("mTag");
-  tag.hidden = Boolean(invegaNotice);
+  tag.hidden = Boolean(invegaNotice || currentDetailPackage);
   const secondaryStatus = document.getElementById("mSecondaryMhlw");
-  secondaryStatus.hidden = !invegaNotice;
-  secondaryStatus.textContent = invegaNotice ? `厚労省の品目別供給区分　${st.label}` : "";
+  secondaryStatus.hidden = !invegaNotice && !currentDetailPackage;
+  secondaryStatus.textContent = !secondaryStatus.hidden ? `厚労省の品目別供給区分　${st.label}` : "";
   tag.textContent = st.label;
   tag.style.setProperty("--sc", st.color);
   document.getElementById("mDiscontinuation").innerHTML = discontinuationBadgesHtml(d);
@@ -6372,7 +6854,10 @@ function openDetail(d, opts={}){
   renderDetailExactTopics(d);
   syncModalFavorite(d);
   const pairs = detailPairs(d);
-  document.getElementById("mPackageJan").innerHTML = itemJanHtml(d, true);
+  const fullJanList = itemJanHtml(d, "detail");
+  const allPackagesHtml = currentDetailPackage
+    ? '<details><summary>全包装のJANを見る</summary>'+fullJanList+'</details>' : fullJanList;
+  renderDetailPackage(document.getElementById("mPackageJan"), allPackagesHtml, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
   officialPackages.innerHTML = invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
@@ -6627,8 +7112,22 @@ function openDetail(d, opts={}){
     ? "メーカー資料を取得できませんでした。資料がないことを意味しません。原典をご確認ください。"
     : MANUFACTURER_NOTICES_STATE === "loaded" && MANUFACTURER_NOTICES_CACHED
       ? "メーカー資料は前回取得分です。最新の案内かは原典をご確認ください。" : "";
+  // A revised edition only supersedes the earlier notice for this exact product and sales route.
+  const priorMovicolIds = new Set();
+  if(supplyReferenceId(d) === "movicolSupplyReference" && MANUFACTURER_NOTICES_STATE === "loaded"
+      && !MANUFACTURER_NOTICES_CACHED && MANUFACTURER_BULLETINS_STATE === "loaded"
+      && !MANUFACTURER_BULLETINS_CACHED && MANUFACTURER_BULLETINS?.status !== "failed"){
+    for(const {notice,target} of verifiedNotices){
+      if(target.previous_notice_id && !manufacturerNoticeNeedsReview(notice)) priorMovicolIds.add(target.previous_notice_id);
+    }
+    verifiedNotices.sort((a,b)=>Number(priorMovicolIds.has(a.notice.id))-Number(priorMovicolIds.has(b.notice.id)));
+  }
   manufacturerNotes.innerHTML = (noticesAvailability ? `<p>${esc(noticesAvailability)}</p>` : "")
-    + verifiedNotices.map(({notice,target})=>manufacturerNoticeHTML(notice, target, d.yj)).join("") + pendingNotices;
+    + verifiedNotices.map(({notice,target})=>{
+      const card = manufacturerNoticeHTML(notice, target, d.yj);
+      return priorMovicolIds.has(notice.id)
+        ? `<details data-notice-history="${esc(notice.id)}"><summary>過去の案内（${esc(notice.announced_at)}）　${esc(notice.title)}</summary>${card}</details>` : card;
+    }).join("") + pendingNotices;
   manufacturerNotes.hidden = !noticesAvailability && !verifiedNotices.length && !updatedNotices.length;
   const packageJump = document.getElementById("mPackageJump");
   const referenceJump = document.getElementById("mReferenceJump");
@@ -6650,16 +7149,18 @@ function openDetail(d, opts={}){
   const wasOpen = $mBack.classList.contains("open");
   if(opts.route !== false){
     const route = "#item="+encodeURIComponent(itemKey(d));
+    const state = {item:itemKey(d), modal:true};
+    if(currentDetailPackage) state.packageJan = currentDetailPackage.value;
     // 関連品目をモーダル内で切り替えるたびに履歴を積むと、閉じたあと「戻る」で
     // モーダルが何度も再表示される。開いている間の切り替えは同じ履歴項目を置換する
     if(wasOpen && (location.hash.startsWith("#item=") || location.hash.startsWith("#drug=")))
-      history.replaceState({item:itemKey(d), modal:true}, "", route);
+      history.replaceState(state, "", route);
     else{
       // 検索直後（URL更新の400ms遅延中）に開くと、遅延分は #item= の間に捨てられ、閉じて戻った
       // 履歴に以前の検索語が残り、hashchange がその語を検索欄へ書き戻していた。開く前に反映する。
       // 予約中のときだけ反映し、#faq などページ内リンク上で開いた場合のURLは変えない。
       if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
-      history.pushState({item:itemKey(d), modal:true}, "", route);
+      history.pushState(state, "", route);
     }
   }
   if(!wasOpen){
@@ -6691,6 +7192,7 @@ function closeDetail(opts={}){
   document.body.style.overflow = "";
   currentDetailName = null;
   currentDetailKey = null;
+  currentDetailPackage = null;
   let returnFocus = lastFocus !== document.body && canRestoreHistoryFocus(lastFocus) ? lastFocus : null;
   if(!returnFocus && lastFocus?.matches(".fav-chg")){
     returnFocus = [...$favNotice.querySelectorAll(".fav-chg")].find(row=>row.dataset.key === lastFocus.dataset.key)
@@ -6728,7 +7230,12 @@ function closeDetail(opts={}){
 }
 window.addEventListener("popstate", ()=>{
   const found = detailItemFromHash();
-  if(found) openDetail(found, {route:false});
+  if(found){
+    const picked = [...$list.querySelectorAll("[data-switch-pack]")].find(el=>el.dataset.yj===found.yj)?.selectedPackage;
+    const packageSearch = janRun && history.state?.packageJan === janRun.value ? janRun
+      : picked && history.state?.packageJan === picked.value ? {...picked, items:ITEMS, fromPicker:true} : null;
+    openDetail(found, {route:false,packageSearch});
+  }
   else if($mBack.classList.contains("open")){
     // 通常アンカーの履歴移動では、検索欄へ焦点を戻さない。
     detailCloseSearchSnapshot = {query:$q.value, hash:location.hash};
@@ -6800,8 +7307,25 @@ function sparkAt(el){
   document.body.appendChild(burst);
   setTimeout(()=>burst.remove(), 700);
 }
+$list.addEventListener("dsn-package-change", e=>{
+  const target = e.target;
+  const row = target.closest(".featured-result-row");
+  const view = comparisonViews.get(row?.parentElement);
+  const yj = target.dataset.yj;
+  const record = view?.group.records.get(yj);
+  const choice = target.selectedPackage;
+  if(!record || !choice || !janMatchesItem(choice.record, SHOWN[+row.dataset.i])
+      || target.dataset.sourceDate !== SOURCE_DATE || view.guide.sourceDate !== SOURCE_DATE) return;
+  view.choices.set(yj,choice.value);
+  const pack = record.packages[record.jans[choice.value]];
+  target.toggleAttribute("data-same-label",pack?.label === choice.record.package);
+  const facts = row.querySelector(".featured-package-facts");
+  const template = document.createElement("template");
+  template.innerHTML = featuredPackageFactsHtml(record, view.group, view.stoppedByItem?.get(yj), choice);
+  facts.replaceChildren(...template.content.firstElementChild.childNodes);
+});
 $list.addEventListener("click", e=>{
-  if(e.target.closest("dsn-package-jans")) return;
+  if(e.target.closest("dsn-package-jans,.featured-result-comparison summary,.featured-source")) return;
   const detailLink = e.target.closest(".drug-detail-link");
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -6810,6 +7334,9 @@ $list.addEventListener("click", e=>{
     if(detailLink) dsnTrack("detail-open");
     // 比較へ移動して戻ったとき、直前に入力した検索条件を復元できるようにする。
     if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
+    if(detailLink?.closest(".featured-result-row") && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+      rememberFeaturedDetailLink(detailLink);
+    }
     return;
   }
   // 0件の復帰ボタンは再描画で消えるため、次に操作する場所へ焦点を渡す。
@@ -6842,7 +7369,9 @@ $list.addEventListener("click", e=>{
   if(card){
     // Safariではタップしたボタンに焦点が移らないことがある。
     const opener = detailLink || card.querySelector(".drug-open");
-    openDetail(SHOWN[+card.dataset.i], {opener});
+    const picked = card.querySelector("[data-switch-pack]")?.selectedPackage;
+    const packageSearch = picked ? {...picked, items:ITEMS, fromPicker:true} : null;
+    openDetail(SHOWN[+card.dataset.i], {opener, packageSearch});
   }
 });
 // 生成済みの正式YJコードは、品目固有のタイトル・説明を持つ静的ページで共有する。
@@ -7078,6 +7607,18 @@ function inquirySummary(rows){
   if(!rows.length) return "";
   const sourceId = supplyReferenceId(rows[0]);
   if(sourceId && rows.every(item=>supplyReferenceId(item) === sourceId)){
+    if(sourceId === "movicolSupplyReference"){
+      const group = featuredComparisonFor(rows);
+      if(group?.common && rows.length === 2){
+        const packs = [...group.records.values()].map(record=>record.packages);
+        if(packs.every(list=>list.length === 1 && list[0].status)){
+          const labels = packs.map(([pack])=>pack.label + "：" + pack.status);
+          const [year,month,day] = group.common.date.split("-");
+          return `${year}年${Number(month)}月${day ? Number(day)+"日" : ""}の案内　` + labels.join(" ／ ");
+        }
+      }
+      return "LD・HDの販売元と包装別の供給状況を確認";
+    }
     const summary = document.getElementById(sourceId)?.dataset.inquirySummary;
     if(summary) return summary;
     if(sourceId === "hilnaminSupplyReference"){
@@ -8090,7 +8631,13 @@ function setSourceDate(date){
   const previous = SOURCE_DATE;
   SOURCE_DATE = validSourceDate(date, DATASET_DATE) ? date : "";
   renderSourceFreshness();
-  if(LIVE && SOURCE_DATE !== previous) renderTrending();
+  if(LIVE && SOURCE_DATE !== previous){
+    renderTrending();
+    if(janRun){
+      const query = janQuery($q.value);
+      if(query) showJan(query);
+    }
+  }
   if(currentDetailKey && document.getElementById("mBack")?.classList?.contains("open")){
     const current = findByKey(currentDetailKey);
     if(current) refreshOpenDetail(current);
@@ -8211,6 +8758,7 @@ function failDataLoad(message){
   migrateLegacyFavorites(items);
   $watchImportBtn.disabled = false;
   visibleCount = PAGE_SIZE;
+  restoreFeaturedListSize();
   loadSupplementalData();
 
   renderHistoryNotice();
