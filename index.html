@@ -1199,7 +1199,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 #trending{margin:20px 0 18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(79,128,244,.045)}
 #trending h3{margin:0;font-size:16px;color:var(--ink)}
 .trending-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start;gap:10px}
-.trending-list:not(.show-all) .trending-entry:nth-child(n+7){display:none}
+.trending-list:not(.show-all) .trending-entry:nth-child(n+10){display:none}
 .trending-toggle{min-height:44px;margin-top:8px;padding:8px 2px;border:0;background:transparent;color:var(--blue-deep);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .trending-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 #trending > .topic-note{display:none}
@@ -1253,11 +1253,14 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .trending-hint{padding:0 10px 8px}
   .trending-names summary,.trending-reference{padding:10px;font-size:12px}
 }
-/* 先頭の6品目は、品目名と詳細へのリンクを表示する。 */
+/* 先頭の9品目は、品目名と詳細へのリンクを表示する。 */
 .trending-list:not(.show-all){grid-template-columns:repeat(3,minmax(0,1fr))}
 .trending-list:not(.show-all) .trending-hint{display:none}
 #trendingList:not(.show-all) [data-trending-slug="invega"] .trending-hint{display:block;color:var(--sub);font-size:.75rem;min-height:0}
-@media(max-width:800px){.trending-list:not(.show-all){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .trending-list:not(.show-all){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trending-list:not(.show-all) .trending-entry:nth-child(9){grid-column:1/-1}
+}
 @media(max-width:360px){.trending-list.show-all{grid-template-columns:1fr}}
 .has-search-term .pills{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px;gap:6px;margin:6px 0}
 .has-search-term .pill{flex:none;white-space:nowrap;transition-property:color,background-color,border-color,box-shadow,transform}
@@ -3302,6 +3305,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.13</div>
+      <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」を9品目に増やしました。ルジオミールを選ぶと、10mg錠と25mg錠の供給状況をまとめて確認できます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.13</div>
       <div class="news-body"><span class="news-tag">監視と比較</span>「監視」で、通常出荷に戻った薬の問い合わせ状況と次回確認日を残せます。メーカー資料の掲載ページ、解除・解消見込みの変更、販売中止や経過措置の期限も確認できます。検索結果で「比較に追加」を押すと、選んだ薬を4品目まで並べて、包装ごとのJANをコピーできます。</div>
@@ -8854,6 +8861,7 @@ function renderTrending(){
   // Webの入口だけを製品群へまとめる。共通データや規格別の既存URLは変更しない。
   const webEntries = [
     {slug:"invega",label:"インヴェガ錠",q:"インヴェガ"},
+    {slug:"ludiomil",label:"ルジオミール",q:"ルジオミール"},
     {slug:"kenacort-a-injection",label:"ケナコルト－Ａ注",q:"ケナコルト"},
     {slug:"zictor-tape-75mg",label:"ジクトルテープ７５ｍｇ",q:"ジクトルテープ"},
     {slug:"juvela-ointment",label:"ユベラ軟膏",q:"ユベラ軟膏"},
@@ -8875,7 +8883,7 @@ function renderTrending(){
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
   const featuredFirst = ["invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
-    "zictor-tape-75mg", "daiphen", "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
+    "ludiomil", "zictor-tape-75mg", "daiphen", "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
     "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
     const aIndex=featuredFirst.indexOf(a.slug), bIndex=featuredFirst.indexOf(b.slug);
@@ -8883,6 +8891,7 @@ function renderTrending(){
   });
   const groups = {
     invega:/^インヴェガ錠(?:3|6|9)mg$/,
+    ludiomil:/^ルジオミール錠(?:10|25)mg$/,
     micardis:/^ミカルディス錠(?:20|40|80)mg$/,
     movicol:/^モビコール配合内用剤(?:LD|HD)$/,
     hilnamin:/^ヒルナミン(?:錠|細粒|散)/,
