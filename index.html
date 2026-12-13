@@ -511,8 +511,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-compare-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px;border-radius:4px}
 .drug-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
 .invega-mhlw{margin:8px 0;color:var(--sub);font-size:.85rem;line-height:1.6}
-.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
-.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
+.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
+.sawai-pack-notice a,.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .invega-notice .invega-field{color:var(--sub)}
 
 .featured-result-comparison{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--winter-edge,var(--stroke));border-radius:18px;background:var(--card-strong);color:var(--ink)}
@@ -4505,12 +4505,28 @@ const keneiMagnesium = (() => {
   return {matchesRecord,summary,notice};
 })();
 
+// 沢井製薬の2020年11月案内は、この販売包装だけが対象。品目全体の供給区分とは別に表示する。
+function isSawaiAlendronateDiscontinuedPackage(record, jan){
+  return jan === "4987080231035" && record.yj === "3999018F2141"
+    && record.name === "アレンドロン酸錠35mg「サワイ」" && record.spec === "35mg1錠"
+    && record.maker === "沢井製薬" && record.seller === "沢井製薬"
+    && String(record.package ?? "").normalize("NFKC").replace(/\s/g,"") === "PTP50錠";
+}
+
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
-      || !(keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
+      || !(isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
+        || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true){
+  if(isSawaiAlendronateDiscontinuedPackage(record,value)){
+    return `<div class="drug-packages sawai-pack-notice">
+      <strong>この50錠包装は販売中止</strong>
+      <p>沢井製薬は在庫がなくなり次第、この包装の販売を中止すると案内しました。</p>
+      <p><a href="https://med.sawai.co.jp/file/pr28_134_1.pdf#page=1" target="_blank" rel="noopener" data-dsn-event="official-source-open">沢井製薬の案内（2020年11月・PDF）</a></p>
+    </div>`;
+  }
   if(keneiMagnesium.matchesRecord(record)) return keneiMagnesium.notice(record,value);
   if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
   return `<dsn-box-notice${expanded ? " data-expanded" : ""} data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
