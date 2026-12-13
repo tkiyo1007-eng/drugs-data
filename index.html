@@ -511,8 +511,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-compare-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px;border-radius:4px}
 .drug-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
 .invega-mhlw{margin:8px 0;color:var(--sub);font-size:.85rem;line-height:1.6}
-.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
-.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
+.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
+.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .invega-notice .invega-field{color:var(--sub)}
 
 .featured-result-comparison{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--winter-edge,var(--stroke));border-radius:18px;background:var(--card-strong);color:var(--ink)}
@@ -1769,7 +1769,7 @@ footer a:hover{color:var(--blue)}
 @media(min-width:960px){
  #demo #list .drug-card:not(.featured-result-row)>dsn-package-jans:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
  #demo .drug-card:not(.featured-result-row) .package-jan-more[open]{width:100%}
- #demo .drug-card:not(.featured-result-row) .drug-packages:not(.invega-notice,.official-packages,.invega-alternatives){display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;padding-top:6px;margin-top:6px}
+ #demo .drug-card:not(.featured-result-row) .drug-packages:not(.kenei-notice,.invega-notice,.official-packages,.invega-alternatives){display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;padding-top:6px;margin-top:6px}
  #demo .drug-card:not(.featured-result-row) .drug-head .drug-name{margin-bottom:0}
 }
 @media(max-width:640px){
@@ -3307,6 +3307,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.13</div>
+      <div class="news-body"><span class="news-tag">包装別の案内</span>重質酸化マグネシウム「ケンエー」の限定出荷と販売中止の対象包装を、品名やJANコードで確認できます。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.13</div>
       <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」を9品目に増やしました。ルジオミールを選ぶと、10mg錠と25mg錠の供給状況をまとめて確認できます。</div>
     </div>
     <div class="news-item">
@@ -4457,12 +4461,57 @@ function janMatchesItem(record, item){
   return field("商品名") === record.name && field("規格") === record.spec
     && field("製造メーカー") === record.maker && field("販売メーカー") === record.seller;
 }
+// 品目全体の区分には触れず、健栄製薬の製品コード表と出荷状況一覧表で照合した包装だけを案内する。
+const keneiMagnesium = (() => {
+  const product = "https://www.kenei-pharm.com/medical/products/2581/";
+  const supply = "https://www.kenei-pharm.com/cms/wp-content/uploads/2023/11/369487ace79390fb8ff99633a320ebea.pdf";
+  const limited = new Map([
+    ["4987286101620","0.2g×1050"],["4987286101637","0.33g×1050"],
+    ["4987286101651","0.4g×1050"],["4987286101675","0.5g×1050"],
+    ["4987286101682","0.5g×4250"],["4987286101699","0.67g×1050"],
+    ["4987286101712","1g×1050"]
+  ]);
+  const ended = new Map([
+    ["4987286101644","0.33g×5000"],["4987286101705","0.67g×3750"],
+    ["4987286101729","1g×3250"],["4987286103068","15kg(1kg×15)"]
+  ]);
+  function matches(yj,name,maker,seller){
+    return yj === "2344002X1055" && name === "重質酸化マグネシウム「ケンエー」"
+      && maker === "健栄製薬" && seller === maker;
+  }
+  function matchesRecord(record){
+    return matches(record.yj,record.name,record.maker,record.seller);
+  }
+  const link = (url,label)=>`<a href="${url}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${label}</a>`;
+  const list = boxes=>Array.from(boxes.values(),label=>label.endsWith(")") ? label : label+"包").join("、");
+  const source = link(supply,"健栄製薬の出荷状況一覧（2026年10月15日時点・PDF）");
+  const codes = link(product,"健栄製薬の包装一覧");
+  const wrap = (title,body)=>`<div class="drug-packages kenei-notice"><strong>${title}</strong>${body}</div>`;
+  function summary(item){
+    if(item.yj !== "2344002X1055" || !item.row) return "";
+    const field = key=>String(item.row[CSV_HEAD.indexOf(key)] || "").normalize("NFKC").trim();
+    if(!matches(item.yj,field("商品名"),field("製造メーカー"),field("販売メーカー"))) return "";
+    return wrap("一部包装は限定出荷（他社品の影響）",
+      `<p>${list(limited)}</p><p>${source}</p>
+       <p><b>販売中止</b>　${list(ended)}</p>
+       <p>500g・5kgの出荷状況は未確認です。各包装の販売状況は${codes}をご確認ください。</p>`);
+  }
+  function notice(record,jan){
+    const pack = record.package.normalize("NFKC").replace(/[\s,]/g,"").replace(/包$/,"");
+    if(limited.get(jan) === pack) return wrap("この包装は限定出荷（他社品の影響）",`<p>${source}</p>`);
+    if(ended.get(jan) === pack) return wrap("この包装は販売中止",`<p>${codes}</p>`);
+    return wrap("この包装の出荷状況は未確認です",`<p>${codes}</p>`);
+  }
+  return {matchesRecord,summary,notice};
+})();
+
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
-      || !window.featuredPackageGuide?.slugFor(search.record.name)) return null;
+      || !(keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true){
+  if(keneiMagnesium.matchesRecord(record)) return keneiMagnesium.notice(record,value);
   if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
   return `<dsn-box-notice${expanded ? " data-expanded" : ""} data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
     data-name="${esc(record.name)}" data-maker="${esc(record.maker)}" data-seller="${esc(record.seller)}"
@@ -4971,6 +5020,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         <span class="drug-source">厚労省・品目全体 <span>${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}</span></span>
       </div>`}
       <div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>
+      ${keneiMagnesium.summary(d)}
       ${officialPackageSupplyHtml(d)}
       ${supplyOutlookHtml(d)}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${delistBadge}</div>
@@ -8087,7 +8137,7 @@ function openDetail(d, opts={}){
   detailInquiry ??= createDetailInquiry();
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
-  officialPackages.innerHTML = invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
+  officialPackages.innerHTML = keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
