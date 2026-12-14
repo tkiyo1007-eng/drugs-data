@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13",
+  "generated_at": "2026-12-14",
   "source": {
     "mhlw_version": 202612141400,
     "mhlw_note": "2026年12月14日厚労省データ反映",
-    "manufacturer_checked_through": "2026-12-13"
+    "manufacturer_checked_through": "2026-12-14"
   },
   "counts": {
     "high": 1,
-    "review": 6,
-    "total": 7
+    "review": 7,
+    "total": 8
   },
   "products": {
     "2325003F4163": {
@@ -189,12 +189,12 @@
         "updated_at": "2026-05-25"
       },
       "manufacturer": {
-        "status": "stopped",
-        "label": "供給停止",
-        "announced_at": "2026-07-16",
+        "status": "ok",
+        "label": "限定出荷解除・通常出荷",
+        "announced_at": "2026-12-14",
         "maker": "第一三共エスファ",
-        "title": "2026.07.16 供給関連情報 ボリコナゾール錠 50mg/200mg「DSEP」供給停止・欠品のお知らせ",
-        "url": "https://med.daiichisankyo-ep.co.jp/information/files/2245/keppin_20260716_E1_K.pdf",
+        "title": "2026.12.14 供給関連情報 バラシクロビル錠 500mg「DSEP」PTP42錠、ボリコナゾール錠 200mg「DSEP」PTP50錠 限定出荷解除のお知らせ",
+        "url": "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf",
         "scope": "ambiguous"
       },
       "confidence": "review",
@@ -202,7 +202,35 @@
       "badge": "メーカー案内あり・原文確認",
       "evidence": {
         "maker_match": true,
-        "exact_product_in_title": false,
+        "exact_product_in_title": true,
+        "manufacturer_notice_is_newer": true,
+        "verified_target_source": "",
+        "verified_target_scope": ""
+      }
+    },
+    "6250019F1055": {
+      "product_name": "バラシクロビル錠５００ｍｇ「ＤＳＥＰ」",
+      "maker": "第一三共エスファ",
+      "official": {
+        "status": "limited",
+        "label": "限定出荷（自社の事情）",
+        "updated_at": "2026-05-20"
+      },
+      "manufacturer": {
+        "status": "ok",
+        "label": "限定出荷解除・通常出荷",
+        "announced_at": "2026-12-14",
+        "maker": "第一三共エスファ",
+        "title": "2026.12.14 供給関連情報 バラシクロビル錠 500mg「DSEP」PTP42錠、ボリコナゾール錠 200mg「DSEP」PTP50錠 限定出荷解除のお知らせ",
+        "url": "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf",
+        "scope": "ambiguous"
+      },
+      "confidence": "review",
+      "reason": "関連製品の案内ですが、本品の対象規格を機械判定できません",
+      "badge": "メーカー案内あり・原文確認",
+      "evidence": {
+        "maker_match": true,
+        "exact_product_in_title": true,
         "manufacturer_notice_is_newer": true,
         "verified_target_source": "",
         "verified_target_scope": ""
