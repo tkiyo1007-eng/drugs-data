@@ -3308,7 +3308,7 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.14</div>
-      <div class="news-body"><span class="news-tag">包装別の案内</span>日本ジェネリック・LTLファーマ販売分の25品目に、包装ごとの限定出荷や供給停止、出荷終了などの案内を追加しました。JAN検索では該当する包装の情報を確認できます。</div>
+      <div class="news-body"><span class="news-tag">包装別の案内</span>日本ジェネリック・LTLファーマ・大正製薬販売分の26品目に、包装ごとの限定出荷や供給停止、出荷終了などの案内を追加しました。JAN検索では該当する包装の情報を確認できます。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.13</div>
@@ -4470,10 +4470,12 @@ function janMatchesItem(record, item){
 // 各行は [販売包装JAN, 包装, 案内内容]。旧包装のJANが未登録なら品名検索だけに掲載。
 const reviewedPackNotices = (() => {
   const sources = {
+    "大正製薬":"https://data-medical.taisho.co.jp/wp-content/uploads/2025/02/202501px.pdf",
     "日本ジェネリック":"https://medical.nihon-generic.co.jp/uploadfiles/news/JG_product_list.pdf",
     "LTLファーマ":"https://www.ltl-pharma.com/wp-content/uploads/resource/distribution_info/distribution_info.pdf"
   };
   const records = {
+    "2190406G2038": {"name": "パルクス注ディスポ10μg", "maker": "大正製薬", "seller": "大正製薬", "spec": "10μg2mL1筒", "issuer": "大正製薬", "page": 1, "date": "2025年1月", "boxes": [["", "2mL×1シリンジ", "供給停止（出荷停止）"], ["4987306048072", "2mL×5シリンジ(脱酸素剤入り)", "供給停止（出荷停止）"], ["4987306048089", "2mL×10シリンジ(脱酸素剤入り)", "通常出荷"]]},
     "1161001F1174": {"name": "アマンタジン塩酸塩錠50mg「ツルハラ」", "maker": "鶴原製薬", "seller": "鶴原製薬・日本ジェネリック", "spec": "50mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792101596", "PTP100錠(10錠×10)", "通常出荷"], ["4987792101602", "PTP500錠", "包装中止（供給停止）"]]},
     "2171022F3277": {"name": "アムロジピンOD錠2.5mg「CH」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "2.5mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792275716", "PTP100錠", "通常出荷"], ["4987792275747", "PTP140錠", "包装中止（供給停止）"], ["4987792275709", "PTP1000錠", "通常出荷"], ["4987792275785", "バラ500錠", "通常出荷"]]},
     "2171022F4273": {"name": "アムロジピンOD錠5mg「CH」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "5mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792275815", "PTP100錠", "通常出荷"], ["4987792275846", "PTP140錠", "包装中止（供給停止）"], ["4987792275808", "PTP1000錠", "通常出荷"], ["4987792275884", "バラ500錠", "通常出荷"]]},
@@ -4508,7 +4510,7 @@ const reviewedPackNotices = (() => {
   function panel(entry,body){
     const url = sources[entry.issuer] + "#page=" + entry.page;
     return `<div class="drug-packages pack-review">
-      <strong>${esc(entry.issuer)}販売分・2026年12月7日時点</strong>
+      <strong>${esc(entry.issuer)}販売分・${esc(entry.date || "2026年12月7日")}時点</strong>
       ${body}
       <p><a href="${url}" target="_blank" rel="noopener" data-dsn-event="official-source-open">包装別の供給一覧（PDF・${entry.page}ページ）</a></p>
     </div>`;
@@ -4529,7 +4531,7 @@ const reviewedPackNotices = (() => {
     return panel(entry,lines.join("") + "<p>記載のない包装は未確認です。</p>");
   }
   function notice(entry,record,jan){
-    const box = entry.boxes.find(([code,pack])=>code && code === jan && pack === normalize(record.package));
+    const box = entry.boxes.find(([code,pack])=>code && code === jan && pack === normalize(record.package).replace(/\s/g,""));
     return panel(entry,box ? `<p>この包装は<b>${esc(box[2])}</b></p>` : "<p>この包装の出荷状況は未確認です。</p>");
   }
   return {matched,summary,notice};
