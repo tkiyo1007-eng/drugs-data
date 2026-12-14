@@ -89,6 +89,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import openpyxl, csv, json
+          from scripts.reviewed_sales_makers import reviewed_seller
           from scripts.check_supply_source_identity import require_unique_codes
           from scripts.mhlw_supply_source import extract_package_supply_notes, extract_release_outlooks, format_supply_row_date
 
@@ -232,7 +233,9 @@ jobs:
           for yj, x in xl.items():
               if yj in seen: continue
               reviewed_name, reviewed_maker = reviewed_new_sales_makers.get(yj, ("", ""))
-              sales_maker = reviewed_maker if x["name"] == reviewed_name else ""
+              sales_maker = reviewed_seller(yj, x["name"], x["seizou"])
+              if not sales_maker and x["name"] == reviewed_name:
+                  sales_maker = reviewed_maker
               out.append([x["name"], x["ippan"], x["seizou"], sales_maker, x["jokyo"], x["riyu"],
                           x["daitai"], x["date"], x["new"], yj, x["yakkou"], x["kikaku"], "", "", x["stdate"]])
 
