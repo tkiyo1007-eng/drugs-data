@@ -511,8 +511,9 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-compare-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px;border-radius:4px}
 .drug-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
 .invega-mhlw{margin:8px 0;color:var(--sub);font-size:.85rem;line-height:1.6}
-.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
-.sawai-pack-notice a,.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
+.pack-review p span{display:inline-block;max-width:100%}
+.pack-review,.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
+.pack-review a,.sawai-pack-notice a,.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .invega-notice .invega-field{color:var(--sub)}
 
 .featured-result-comparison{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--winter-edge,var(--stroke));border-radius:18px;background:var(--card-strong);color:var(--ink)}
@@ -1769,7 +1770,7 @@ footer a:hover{color:var(--blue)}
 @media(min-width:960px){
  #demo #list .drug-card:not(.featured-result-row)>dsn-package-jans:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
  #demo .drug-card:not(.featured-result-row) .package-jan-more[open]{width:100%}
- #demo .drug-card:not(.featured-result-row) .drug-packages:not(.kenei-notice,.invega-notice,.official-packages,.invega-alternatives){display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;padding-top:6px;margin-top:6px}
+ #demo .drug-card:not(.featured-result-row) .drug-packages:not(.pack-review,.kenei-notice,.invega-notice,.official-packages,.invega-alternatives){display:flex;align-items:baseline;gap:0 14px;flex-wrap:wrap;padding-top:6px;margin-top:6px}
  #demo .drug-card:not(.featured-result-row) .drug-head .drug-name{margin-bottom:0}
 }
 @media(max-width:640px){
@@ -3306,6 +3307,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.14</div>
+      <div class="news-body"><span class="news-tag">包装別の案内</span>日本ジェネリック・LTLファーマ販売分の25品目に、包装ごとの限定出荷や供給停止、出荷終了などの案内を追加しました。JAN検索では該当する包装の情報を確認できます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.13</div>
       <div class="news-body"><span class="news-tag">包装別の案内</span>重質酸化マグネシウム「ケンエー」の限定出荷と販売中止の対象包装を、品名やJANコードで確認できます。</div>
     </div>
@@ -4461,6 +4466,75 @@ function janMatchesItem(record, item){
   return field("商品名") === record.name && field("規格") === record.spec
     && field("製造メーカー") === record.maker && field("販売メーカー") === record.seller;
 }
+// メーカー一覧の確認時点の記録。厚労省の集計・絞り込みには使わない。
+// 各行は [販売包装JAN, 包装, 案内内容]。旧包装のJANが未登録なら品名検索だけに掲載。
+const reviewedPackNotices = (() => {
+  const sources = {
+    "日本ジェネリック":"https://medical.nihon-generic.co.jp/uploadfiles/news/JG_product_list.pdf",
+    "LTLファーマ":"https://www.ltl-pharma.com/wp-content/uploads/resource/distribution_info/distribution_info.pdf"
+  };
+  const records = {
+    "1161001F1174": {"name": "アマンタジン塩酸塩錠50mg「ツルハラ」", "maker": "鶴原製薬", "seller": "鶴原製薬・日本ジェネリック", "spec": "50mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792101596", "PTP100錠(10錠×10)", "通常出荷"], ["4987792101602", "PTP500錠", "包装中止（供給停止）"]]},
+    "2171022F3277": {"name": "アムロジピンOD錠2.5mg「CH」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "2.5mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792275716", "PTP100錠", "通常出荷"], ["4987792275747", "PTP140錠", "包装中止（供給停止）"], ["4987792275709", "PTP1000錠", "通常出荷"], ["4987792275785", "バラ500錠", "通常出荷"]]},
+    "2171022F4273": {"name": "アムロジピンOD錠5mg「CH」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "5mg1錠", "issuer": "日本ジェネリック", "page": 1, "boxes": [["4987792275815", "PTP100錠", "通常出荷"], ["4987792275846", "PTP140錠", "包装中止（供給停止）"], ["4987792275808", "PTP1000錠", "通常出荷"], ["4987792275884", "バラ500錠", "通常出荷"]]},
+    "2239001F1777": {"name": "アンブロキソール塩酸塩錠15mg「JG」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "15mg1錠", "issuer": "日本ジェネリック", "page": 2, "boxes": [["4987792285012", "PTP100錠", "通常出荷"], ["4987792285005", "PTP1000錠", "通常出荷"], ["4987792285081", "バラ1000錠", "包装中止（供給停止）"]]},
+    "1179054F1030": {"name": "エスシタロプラム錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 2, "boxes": [["4987792103378", "PTP100錠", "通常出荷"], ["4987792103385", "バラ200錠", "供給停止（出荷停止）"]]},
+    "4223005F1073": {"name": "カペシタビン錠300mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "300mg1錠", "issuer": "日本ジェネリック", "page": 3, "boxes": [["4987792101107", "PTP56錠", "包装中止（供給停止）"], ["4987792101114", "PTP140錠", "通常出荷"]]},
+    "3399008F2072": {"name": "クロピドグレル錠75mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "75mg1錠", "issuer": "日本ジェネリック", "page": 4, "boxes": [["4987792313111", "PTP100錠", "通常出荷"], ["4987792313173", "PTP140錠", "通常出荷"], ["4987792313159", "PTP500錠", "通常出荷"], ["4987792313142", "PTP700錠", "包装中止（供給停止）"], ["4987792313180", "バラ500錠", "限定出荷（自社の事情）"]]},
+    "2171010F1433": {"name": "ジピリダモール錠12.5mg「JG」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "12.5mg1錠", "issuer": "日本ジェネリック", "page": 4, "boxes": [["4987792294212", "PTP100錠", "通常出荷"], ["4987792294205", "PTP1000錠", "包装中止（供給停止）"], ["4987792294281", "バラ1000錠", "包装中止（供給停止）"]]},
+    "2171014C2032": {"name": "セパミット-R細粒2%", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "2%1g", "issuer": "日本ジェネリック", "page": 5, "boxes": [["4987792102937", "0.5g×300", "通常出荷"], ["4987792102951", "1.0g×300包", "包装中止（供給停止）"], ["4987792222284", "300g×1瓶", "通常出荷"]]},
+    "1190004F1170": {"name": "チアプリド錠25mg「JG」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "25mg1錠", "issuer": "日本ジェネリック", "page": 5, "boxes": [["4987792169213", "PTP100錠", "通常出荷"], ["4987792169282", "バラ1000錠", "包装中止（供給停止）"]]},
+    "1249010F1271": {"name": "チザニジン錠1mg「JG」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "1mg1錠", "issuer": "日本ジェネリック", "page": 5, "boxes": [["4987792168612", "PTP100錠", "通常出荷"], ["4987792168605", "PTP1000錠", "包装中止（供給停止）"]]},
+    "1179052M2045": {"name": "デュロキセチンカプセル30mg「JG」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "30mg1カプセル", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792102739", "PTP100カプセル", "通常出荷"], ["4987792102746", "バラ300カプセル", "包装中止（供給停止）"]]},
+    "1124007F2247": {"name": "トリアゾラム錠0.25mg「CH」", "maker": "長生堂製薬", "seller": "日本ジェネリック", "spec": "0.25mg1錠", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792168810", "PTP100錠", "通常出荷"], ["4987792168988", "バラ1000錠", "包装中止（供給停止）"]]},
+    "1124003F2265": {"name": "ニトラゼパム錠5mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "5mg1錠", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792112714", "PTP100錠", "通常出荷"], ["4987792112752", "PTP500錠", "包装中止（供給停止）"]]},
+    "1124003F3156": {"name": "ニトラゼパム錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792112813", "PTP100錠", "通常出荷"], ["4987792112851", "PTP500錠", "包装中止（供給停止）"]]},
+    "2325003F4163": {"name": "ファモチジンOD錠20mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "20mg1錠", "issuer": "日本ジェネリック", "page": 7, "boxes": [["4987792211004", "PTP1000錠", "包装中止（供給停止）"], ["4987792211080", "バラ500錠", "包装中止（供給停止）"], ["4987792104467", "PTP100錠", "通常出荷"], ["4987792104474", "PTP500錠", "供給停止（出荷停止）"]]},
+    "1190018F5045": {"name": "メマンチン塩酸塩OD錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792102227", "PTP14錠", "通常出荷"], ["4987792102234", "バラ100錠", "限定出荷（自社の事情）"]]},
+    "1139015F2031": {"name": "ラコサミド錠100mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "100mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792104054", "PTP100錠", "通常出荷"], ["4987792104061", "PTP500錠", "限定出荷（自社の事情）"], ["4987792104078", "バラ200錠", "通常出荷"]]},
+    "3339003F3035": {"name": "リバーロキサバンOD錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792103750", "PTP100錠", "通常出荷"], ["4987792103767", "PTP500錠", "包装中止（供給停止）"], ["4987792103774", "バラ200錠", "通常出荷"]]},
+    "3339003F4031": {"name": "リバーロキサバンOD錠15mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "15mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792103781", "PTP100錠", "通常出荷"], ["4987792103798", "PTP500錠", "包装中止（供給停止）"], ["4987792103804", "バラ200錠", "通常出荷"]]},
+    "6131001C1210": {"name": "サワシリン細粒10%", "maker": "LTLファーマ", "seller": "LTLファーマ", "spec": "100mg1g", "issuer": "LTLファーマ", "page": 1, "boxes": [["", "1g×100包", "出荷終了（2025年10月）"]]},
+    "6132013C1031": {"name": "セフゾン細粒小児用10%", "maker": "LTLファーマ", "seller": "LTLファーマ", "spec": "100mg1g", "issuer": "LTLファーマ", "page": 1, "boxes": [["", "0.5g×120包", "出荷終了（2025年3月）"], ["4987919100839", "バラ200g", "出荷終了（2025年1月）"]]},
+    "6132013M2025": {"name": "セフゾンカプセル100mg", "maker": "LTLファーマ", "seller": "LTLファーマ", "spec": "100mg1カプセル", "issuer": "LTLファーマ", "page": 1, "boxes": [["4987919100792", "PTP500カプセル", "出荷終了（2024年12月）"]]},
+    "2325003F3035": {"name": "ガスターD錠10mg", "maker": "LTLファーマ", "seller": "LTLファーマ", "spec": "10mg1錠", "issuer": "LTLファーマ", "page": 1, "boxes": [["4987919100372", "PTP560錠", "出荷終了（2026年8月26日）"], ["4987919100341", "PTP140錠", "出荷終了予定（2027年4月）"], ["4987919100327", "PTP1000錠", "出荷終了予定（2027年2月）"]]},
+    "2325003F4031": {"name": "ガスターD錠20mg", "maker": "LTLファーマ", "seller": "LTLファーマ", "spec": "20mg1錠", "issuer": "LTLファーマ", "page": 1, "boxes": [["4987919100402", "PTP140錠", "出荷終了（2026年8月3日）"], ["4987919100389", "PTP1000錠", "出荷終了（2026年9月17日）"], ["4987919100433", "PTP560錠", "出荷終了予定（2027年4月）"]]}
+  };
+  const normalize = value=>String(value ?? "").normalize("NFKC").trim();
+  function matched(record){
+    const entry = records[record.yj];
+    return entry && ["name","maker","seller","spec"].every(key=>normalize(record[key]) === entry[key]) ? entry : null;
+  }
+  function panel(entry,body){
+    const url = sources[entry.issuer] + "#page=" + entry.page;
+    return `<div class="drug-packages pack-review">
+      <strong>${esc(entry.issuer)}販売分・2026年12月7日時点</strong>
+      ${body}
+      <p><a href="${url}" target="_blank" rel="noopener" data-dsn-event="official-source-open">包装別の供給一覧（PDF・${entry.page}ページ）</a></p>
+    </div>`;
+  }
+  function summary(item){
+    if(!records[item.yj] || !item.row) return "";
+    const field = key=>item.row[CSV_HEAD.indexOf(key)];
+    const entry = matched({yj:item.yj,name:field("商品名"),maker:field("製造メーカー"),seller:field("販売メーカー"),spec:field("規格")});
+    if(!entry) return "";
+    const groups = new Map();
+    for(const [,pack,status] of entry.boxes){
+      if(!groups.has(status)) groups.set(status,[]);
+      groups.get(status).push(pack);
+    }
+    const priority = status=>status === "通常出荷" ? 2 : /^(限定出荷|供給停止)/.test(status) ? 0 : 1;
+    const lines = [...groups].sort(([a],[b])=>priority(a)-priority(b)).map(([status,packs])=>
+      `<p><b>${esc(status)}</b>　${packs.map(pack=>`<span>${esc(pack)}</span>`).join("、")}</p>`);
+    return panel(entry,lines.join("") + "<p>記載のない包装は未確認です。</p>");
+  }
+  function notice(entry,record,jan){
+    const box = entry.boxes.find(([code,pack])=>code && code === jan && pack === normalize(record.package));
+    return panel(entry,box ? `<p>この包装は<b>${esc(box[2])}</b></p>` : "<p>この包装の出荷状況は未確認です。</p>");
+  }
+  return {matched,summary,notice};
+})();
+
 // 品目全体の区分には触れず、健栄製薬の製品コード表と出荷状況一覧表で照合した包装だけを案内する。
 const keneiMagnesium = (() => {
   const product = "https://www.kenei-pharm.com/medical/products/2581/";
@@ -4516,7 +4590,7 @@ function isSawaiAlendronateDiscontinuedPackage(record, jan){
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
       || !(isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
-        || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
+        || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true){
@@ -4527,6 +4601,8 @@ function janNoticeHtml(record, value, sourceDate, expanded = true){
       <p><a href="https://med.sawai.co.jp/file/pr28_134_1.pdf#page=1" target="_blank" rel="noopener" data-dsn-event="official-source-open">沢井製薬の案内（2020年11月・PDF）</a></p>
     </div>`;
   }
+  const reviewed = reviewedPackNotices.matched(record);
+  if(reviewed) return reviewedPackNotices.notice(reviewed,record,value);
   if(keneiMagnesium.matchesRecord(record)) return keneiMagnesium.notice(record,value);
   if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
   return `<dsn-box-notice${expanded ? " data-expanded" : ""} data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
@@ -5036,6 +5112,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         <span class="drug-source">厚労省・品目全体 <span>${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}</span></span>
       </div>`}
       <div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>
+      ${reviewedPackNotices.summary(d)}
       ${keneiMagnesium.summary(d)}
       ${officialPackageSupplyHtml(d)}
       ${supplyOutlookHtml(d)}
@@ -8153,7 +8230,7 @@ function openDetail(d, opts={}){
   detailInquiry ??= createDetailInquiry();
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
-  officialPackages.innerHTML = keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
+  officialPackages.innerHTML = reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
