@@ -4637,7 +4637,7 @@ function showJan(query){
       || !record.checked || !record.version) throw Error("JAN source format");
     run.record = record;
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
-      + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 販売 "+esc(record.seller) : "")+'</p>'
+      + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
       + janNoticeHtml(record,query.value,run.sourceDate)
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
