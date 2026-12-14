@@ -1062,6 +1062,13 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
             snapshot_before_items, package_snapshot = package_snapshot, ""
     limited_link = ("" if slug in SUPPLY_COMPARISONS
                     else '<a href="../items/limited.html">限定出荷の品目一覧</a>')
+    # 包装の補足を見送った日も、確認先は品目詳細と厚労省原典のままにする。
+    if (slug == "zictor-tape-75mg" and not package_html and len(rows) == 1
+            and item_key(rows[0]) == "1147700S1028" and item_key(rows[0]) in generated_keys):
+        href = esc(product_row_link(product, rows[0], generated_keys))
+        primary_link = f'<a href="{href}" data-dsn-event="related-item-open">品目の詳細を見る</a>'
+        items_heading += limited_link
+        limited_link = ""
     public_source_url = MHLW_SUPPLY_URL
     summary = f'<div class="summary">{summary}</div>'
     if slug == "hilnamin":

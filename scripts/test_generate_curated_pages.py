@@ -878,6 +878,14 @@ class CuratedPageGenerationTests(unittest.TestCase):
         self.assertNotIn(section, fallback)
         self.assertNotIn("原文の要約", fallback)
         self.assertIn("厚労省の原典で確認", fallback)
+        nav = fallback.split('<nav class="product-entry"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(2, nav.count("<a "))
+        self.assertIn('href="../items/1147700S1028.html"', nav)
+        self.assertIn('href="https://iyakuhin-kyokyu.mhlw.go.jp/public/supply-status-list"', nav)
+        self.assertIn('href="../items/limited.html"', fallback)
+        no_item, _ = product_page(product, [row], set(), {}, source_date="2026-11-23")
+        self.assertNotIn('href="../items/1147700S1028.html"', no_item)
+        self.assertIn("この製品をWeb版で検索", no_item)
         self.assertIn('<h2>該当品目</h2>', fallback)
         self.assertGreaterEqual(fallback_lastmod, lastmod)
 
