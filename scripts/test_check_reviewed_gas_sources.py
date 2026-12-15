@@ -22,9 +22,22 @@ class ReviewedGasSourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         reviewed = json.loads((root / 'verified_missing_gas_sellers.json').read_text(encoding='utf-8'))['products']
         self.assertEqual(160, len(reviewed))
-        self.assertEqual(123, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
-        self.assertEqual(37, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
-        verified = {'X00026': 'カネコ商会', 'X00123': '星医療酸器', 'X00172': '星医療酸器'}
+        self.assertEqual(119, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
+        self.assertEqual(41, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
+        verified = {
+            'X00026': 'カネコ商会',
+            'X00045': 'サイサン',
+            'X00060': '静岡酸素',
+            'X00070': '大和酸素',
+            'X00117': 'フジオックス',
+            'X00119': '伏山酸素商会',
+            'X00122': '北良',
+            'X00123': '星医療酸器',
+            'X00172': '星医療酸器',
+            'X00231': '静岡酸素',
+            'X00293': 'フジオックス',
+            'X00376': '静岡酸素',
+        }
         self.assertEqual(verified, {k: v['verified_seller'] for k, v in reviewed.items()
                                     if 'verified_seller' in v})
         for code in verified:

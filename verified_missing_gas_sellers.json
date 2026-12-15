@@ -159,7 +159,10 @@
     "X00045": {
       "name": "液体酸素",
       "manufacturer": "サイサン",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "サイサン",
+      "seller_source": "https://daitoh-mg.jp/standard/medical.html",
+      "seller_verified_on": "2026-12-15"
     },
     "X00046": {
       "name": "液化酸素",
@@ -211,7 +214,10 @@
     "X00060": {
       "name": "液体酸素",
       "manufacturer": "静岡酸素",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "静岡酸素",
+      "seller_source": "https://www.shizuokasanso.co.jp/company/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00061": {
       "name": "液化酸素",
@@ -237,7 +243,10 @@
     "X00070": {
       "name": "液体酸素",
       "manufacturer": "大和酸素",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "大和酸素",
+      "seller_source": "https://www.daiwa-gr.jp/daiwa-sanso/medical_gas.html",
+      "seller_verified_on": "2026-12-15"
     },
     "X00071": {
       "name": "液化酸素",
@@ -388,7 +397,10 @@
     "X00117": {
       "name": "液体酸素",
       "manufacturer": "フジオックス",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "フジオックス",
+      "seller_source": "https://fujiox.jp/service/medical",
+      "seller_verified_on": "2026-12-15"
     },
     "X00118": {
       "name": "液体酸素",
@@ -397,7 +409,11 @@
     },
     "X00119": {
       "name": "液化酸素",
-      "manufacturer": "伏山酸素商会"
+      "manufacturer": "伏山酸素商会",
+      "exclude_from_limit": false,
+      "verified_seller": "伏山酸素商会",
+      "seller_source": "https://www.fushiyama-sanso.com/company",
+      "seller_verified_on": "2026-12-15"
     },
     "X00120": {
       "name": "液体酸素",
@@ -411,7 +427,10 @@
     "X00122": {
       "name": "液体酸素",
       "manufacturer": "北良",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "北良",
+      "seller_source": "https://www.hokuryo.biz/medical_care/workers/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00123": {
       "name": "液化酸素",
@@ -640,7 +659,11 @@
     },
     "X00231": {
       "name": "酸素",
-      "manufacturer": "静岡酸素"
+      "manufacturer": "静岡酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "静岡酸素",
+      "seller_source": "https://www.shizuokasanso.co.jp/company/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00253": {
       "name": "酸素",
@@ -656,7 +679,11 @@
     },
     "X00293": {
       "name": "酸素",
-      "manufacturer": "フジオックス"
+      "manufacturer": "フジオックス",
+      "exclude_from_limit": false,
+      "verified_seller": "フジオックス",
+      "seller_source": "https://fujiox.jp/service/medical",
+      "seller_verified_on": "2026-12-15"
     },
     "X00302": {
       "name": "酸素",
@@ -684,7 +711,11 @@
     },
     "X00376": {
       "name": "二酸化炭素",
-      "manufacturer": "静岡酸素"
+      "manufacturer": "静岡酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "静岡酸素",
+      "seller_source": "https://www.shizuokasanso.co.jp/company/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00402": {
       "name": "二酸化炭素",
