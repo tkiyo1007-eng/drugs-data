@@ -1,16 +1,12 @@
 {
- "date": "2026/12/14",
+ "date": "2026/12/15",
  "score": 92,
  "level": "厳重警戒",
- "delta": null,
- "limited": 948,
- "stopped": 1044,
- "total": 16484,
+ "delta": 0,
+ "limited": 940,
+ "stopped": 1049,
+ "total": 16501,
  "history": [
-  {
-   "date": "2026/11/14",
-   "score": 91
-  },
   {
    "date": "2026/11/15",
    "score": 91
@@ -125,6 +121,10 @@
   },
   {
    "date": "2026/12/14",
+   "score": 92
+  },
+  {
+   "date": "2026/12/15",
    "score": 92
   }
  ]

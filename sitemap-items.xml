@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kyokyu-navi.jp/items/index.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/limited.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/recent-restrictions.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/resumed.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/stopped.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/supplemental.html</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/index.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/limited.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/recent-restrictions.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/resumed.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/stopped.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/supplemental.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1115400X1027.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1115400X2023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1115403D3043.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -47,7 +47,7 @@
   <url><loc>https://kyokyu-navi.jp/items/1129007F2073.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1129008F1039.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1129008F1047.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/1129008F1055.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1129008F1055.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1129008F1063.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1129008F3023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1129009F1181.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -70,7 +70,7 @@
   <url><loc>https://kyokyu-navi.jp/items/1139009F4063.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1139010F1121.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1139010F2047.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/1139010F2071.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1139010F2071.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1139010F2098.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1139010F2128.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1139015F2031.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -359,9 +359,9 @@
   <url><loc>https://kyokyu-navi.jp/items/1179052M2096.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1179052M2100.html</loc><lastmod>2026-11-25</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1179052M2177.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/1179053G1023.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/1179053G2020.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/1179053G3026.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1179053G1023.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1179053G2020.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1179053G3026.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1179403A1050.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1180101D1037.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1180105D1035.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -434,6 +434,7 @@
   <url><loc>https://kyokyu-navi.jp/items/1190019F4094.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1190019S1026.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1190401A1112.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/1190401A1155.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1190401G1042.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1190401G1050.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/1190401G1131.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -906,11 +907,11 @@
   <url><loc>https://kyokyu-navi.jp/items/2149112F2100.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F1027.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F1035.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2149113F1043.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2149113F1043.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F1060.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F2023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F2031.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2149113F2040.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2149113F2040.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F2066.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149113F2074.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2149114F1056.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1080,13 +1081,13 @@
   <url><loc>https://kyokyu-navi.jp/items/2189017F2304.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F2312.html</loc><lastmod>2026-11-27</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F3033.html</loc><lastmod>2026-11-25</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2189017F3149.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2189017F3149.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F3173.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F3181.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F3190.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F4030.html</loc><lastmod>2026-11-25</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F4056.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2189017F4145.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2189017F4145.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F4170.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F4188.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2189017F4196.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1208,7 +1209,7 @@
   <url><loc>https://kyokyu-navi.jp/items/2259002R1118.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2259004R1036.html</loc><lastmod>2026-11-25</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2259701G1063.html</loc><lastmod>2026-12-03</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2259701G1071.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2259701G1071.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2259703G9020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2259703Y1025.html</loc><lastmod>2026-11-25</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2259704G8037.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1346,7 +1347,7 @@
   <url><loc>https://kyokyu-navi.jp/items/2344004X1119.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2344004X1216.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2344004X1364.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2344004X1470.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2344004X1470.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2344005F1061.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2344009C1047.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2349101D1237.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1395,6 +1396,7 @@
   <url><loc>https://kyokyu-navi.jp/items/2399009F3044.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2399010B1034.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2399010F1176.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2399010F2172.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2399011C1050.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2399011C1069.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2399011F1030.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq></url>
@@ -1418,6 +1420,8 @@
   <url><loc>https://kyokyu-navi.jp/items/2413402X4153.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2413404G4020.html</loc><lastmod>2026-12-10</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2413406G1020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2431003F1035.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2431003F2031.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2432400A1034.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2452402A1095.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2452402A5112.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1497,7 +1501,7 @@
   <url><loc>https://kyokyu-navi.jp/items/2499011M1035.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2499011M1051.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2499011M1086.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2499011M1094.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2499011M1094.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2499011M1108.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2499011M1124.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2499011M1132.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1585,7 +1589,7 @@
   <url><loc>https://kyokyu-navi.jp/items/2615705Q1110.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2615705Q1145.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/261570AX3020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2616700Q1735.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2616700Q1735.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2616700Q1751.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2616700Q4092.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2616700Q5099.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1766,13 +1770,13 @@
   <url><loc>https://kyokyu-navi.jp/items/2699715M1023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699715M2020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699801V1050.html</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2699801V1068.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2699801V1068.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699801V1114.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699801V1130.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699801V1157.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2699801V1173.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2710803U1044.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/2710803U2032.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/2710803U2032.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2710806U1021.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2710806U1030.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/2710806U1056.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1831,7 +1835,7 @@
   <url><loc>https://kyokyu-navi.jp/items/3122402A5162.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3122404A1034.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3131002F1276.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/3131002F1322.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/3131002F1322.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3131002F1330.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3131401A2044.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3131401A3032.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -1850,7 +1854,7 @@
   <url><loc>https://kyokyu-navi.jp/items/3134003F1205.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3134003F1388.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3134003F2147.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/3134003F3143.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/3134003F3143.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3134003F3330.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3134400A1061.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3134400A3056.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2033,7 +2037,7 @@
   <url><loc>https://kyokyu-navi.jp/items/3399002F2288.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3399002F2369.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3399002F3101.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/3399002F3128.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/3399002F3128.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3399002F4108.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3399002Q1037.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3399002Q2033.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2181,7 +2185,7 @@
   <url><loc>https://kyokyu-navi.jp/items/3999023F1022.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3999023F2029.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3999023F3025.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/3999027F1039.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/3999027F1039.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3999043S1028.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3999401A1226.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/3999401A2290.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2370,7 +2374,7 @@
   <url><loc>https://kyokyu-navi.jp/items/4490020F4020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490020R1027.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490022F1097.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/4490022F2093.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/4490022F2093.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490022F3022.html</loc><lastmod>2026-11-30</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490023F1105.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490023F1202.html</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq></url>
@@ -2381,14 +2385,14 @@
   <url><loc>https://kyokyu-navi.jp/items/4490023F2284.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490023F3051.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025D1030.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/4490025F1023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/4490025F1023.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F1210.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/4490025F2020.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/4490025F2020.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F2216.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F3026.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F3050.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F3140.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/4490025F4022.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/4490025F4022.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F4057.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F4146.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/4490025F4154.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2744,7 +2748,7 @@
   <url><loc>https://kyokyu-navi.jp/items/6313400A1023.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/631340AD1040.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/631340AD1075.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/631340DD1036.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/631340DD1036.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/631340FA1128.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/631340FA2043.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/631340FG1090.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2824,7 +2828,7 @@
   <url><loc>https://kyokyu-navi.jp/items/7111001X1086.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7111001X1302.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7111001X1345.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/7111001X1370.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/7111001X1370.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7121702X1041.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7121703X1186.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7121703X1410.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
@@ -2877,7 +2881,9 @@
   <url><loc>https://kyokyu-navi.jp/items/722970AT1022.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7290005F1029.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7290413A1029.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
-  <url><loc>https://kyokyu-navi.jp/items/7290416G1025.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/7290416G1025.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/7290416G2021.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
+  <url><loc>https://kyokyu-navi.jp/items/7290416G3028.html</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7290708G1033.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7319002X1039.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>
   <url><loc>https://kyokyu-navi.jp/items/7990103A1029.html</loc><lastmod>2026-11-24</lastmod><changefreq>daily</changefreq></url>

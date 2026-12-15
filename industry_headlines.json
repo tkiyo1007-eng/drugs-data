@@ -3,43 +3,31 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-14T23:47:25+09:00",
-  "last_success_at": "2026-12-14T23:47:25+09:00",
+  "checked_at": "2026-12-15T20:24:21+09:00",
+  "last_success_at": "2026-12-15T20:24:21+09:00",
   "items": [
     {
-      "title": "【自民党勉強会】8.5％薬価引き上げを要望‐欧米並みの水準求める",
-      "url": "https://www.yakuji.co.jp/entry142977.html",
-      "date": "2026-12-14",
+      "title": "【武田薬品】32年までの戦略発表‐六つ以上の新薬上市目指す",
+      "url": "https://www.yakuji.co.jp/entry142981.html",
+      "date": "2026-12-15",
       "tag": "業界ニュース"
     },
     {
-      "title": "【医療保険部会】バイオ後続品使用促進明記‐医療費適正化へ議論整理案",
-      "url": "https://www.yakuji.co.jp/entry142975.html",
-      "date": "2026-12-14",
+      "title": "【厚労省】MRSA、高水準で推移‐27年目標値から大きく乖離",
+      "url": "https://www.yakuji.co.jp/entry142980.html",
+      "date": "2026-12-15",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省】ドラッグロス毎年調査へ‐欧米承認薬の開発把握",
-      "url": "https://www.yakuji.co.jp/entry142974.html",
-      "date": "2026-12-14",
+      "title": "【JACDS】ベア評価料の補填不十分‐26年度調剤報酬改定で影響",
+      "url": "https://www.yakuji.co.jp/entry142976.html",
+      "date": "2026-12-15",
       "tag": "業界ニュース"
     },
     {
-      "title": "【機器・体診部会】穿刺血検査薬OTC化へ‐血糖自己測定検査薬から",
-      "url": "https://www.yakuji.co.jp/entry142972.html",
-      "date": "2026-12-14",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【ツムラなど】丸池が自然共生サイト認定‐生物多様性保全を推進",
-      "url": "https://www.yakuji.co.jp/entry142872.html",
-      "date": "2026-12-14",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【エスエス製薬 元島社長】セルフケア普及へ啓発注力‐薬剤師と協働し情報提供",
-      "url": "https://www.yakuji.co.jp/entry142870.html",
-      "date": "2026-12-14",
+      "title": "【26年度薬価調査】最小乖離率に評価割れる‐薬剤師会「現場が持たない」",
+      "url": "https://www.yakuji.co.jp/entry142973.html",
+      "date": "2026-12-15",
       "tag": "業界ニュース"
     }
   ]
