@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-14",
+      "last_success_date": "2026-12-16",
       "items": [
         {
           "id": "1-2517",
@@ -96,7 +96,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-14",
+      "last_success_date": "2026-12-16",
       "items": [
         {
           "id": "2-13061",
@@ -121,20 +121,12 @@
           "maker": "日本製薬工業株式会社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13047",
           "ended": false
-        },
-        {
-          "id": "2-13042",
-          "date": "2026-11-16",
-          "title": "ビタジェクト注キット",
-          "maker": "テルモ株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13042",
-          "ended": false
         }
       ]
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-14",
+      "last_success_date": "2026-12-16",
       "items": []
     }
   }
