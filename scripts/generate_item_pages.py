@@ -915,6 +915,154 @@ REVOTOMIN_VARIANTS = frozenset({"1172014F1043", "1172014F2120", "1172014F3070",
                               "1172014B1033", "1172014B2048", "1172014D1077"})
 
 
+MOVICOL_STRENGTHS = {MOVICOL_LD_KEY: "LD", "2359110B2025": "HD"}
+
+
+# 単位、剤形、引用符内の屋号などを残し、規格を表す部分だけを切り出す。
+STRENGTH_NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
+STRENGTH_TOKEN = re.compile(
+    rf"(?<![0-9.,])({STRENGTH_NUMBER})(mg|μg|mcg|ng|g|mL|L|w/v%|%|mEq|IU|万単位|千単位|単位|国際単位|μL|kBq|MBq)"
+)
+STRENGTH_CODES = {"LD": "LD/HD", "HD": "LD/HD", "AP": "AP/BP", "BP": "AP/BP",
+                  "MD": "MD/EX", "EX": "MD/EX"}
+STRENGTH_STATUS = {
+    "①通常出荷": "ok", "②限定出荷（自社の事情）": "limited",
+    "③限定出荷（他社品の影響）": "limited", "④限定出荷（その他）": "limited",
+    "⑤供給停止": "stopped",
+}
+
+
+def strength_identity(row):
+    """同じ製品の規格違いを探すキーと、原表から表示する規格名。"""
+    code = row.get("YJコード", "")
+    fields = tuple(normalized_text(row.get(k)) for k in ("一般名", "製造メーカー", "販売メーカー"))
+    name = unicodedata.normalize("NFKC", row.get("商品名") or "").strip()
+    spec = unicodedata.normalize("NFKC", row.get("規格") or "").strip()
+    if not (re.fullmatch(r"[0-9]{6}[A-Z0-9][A-Z][0-9]{4}", code) and name and spec and all(fields)):
+        return None
+    if any(v in {"不明", "未確認", "未収載", "-", "ー"} for v in fields):
+        return None
+    # 屋号そのものは比較条件として残す。屋号の後に容量・噴霧回数が続く販売名にも対応。
+    tail = re.fullmatch(r"(.+「[^」]+」-?)(" + STRENGTH_NUMBER + r")(mg|mL|噴霧用)", name)
+    if tail:
+        return (code[:8], fields, "tail", tail[1], tail[3]), tail[2] + tail[3]
+    base, sep, seller = name.partition("「")
+    key = (code[:8], fields, sep + seller)
+    tokens = list(STRENGTH_TOKEN.finditer(base))
+    if tokens:
+        pattern = STRENGTH_TOKEN.sub(r"#\2", base)
+        # 分母や濃度を省略しない（例 200単位/mLシリンジ20mL）。
+        label = base[tokens[0].start():tokens[-1].end()]
+        denominator = re.match(r"/(?:mL|L|g|時間|日)", base[tokens[-1].end():])
+        if denominator:
+            label += denominator.group()
+        return (key, "dose", pattern), label
+    special = re.fullmatch(r"(オーグメンチン配合錠)(125SS|250RS)|(フリウェル配合錠)(ULD|LD)|"
+                           r"(エスエーワン配合カプセル)(T20|T25)|(メネシット配合錠)(100|250)|"
+                           r"(トロンビン経口・外用剤)(5千|1万)", base)
+    if special:
+        family, strength = [part for part in special.groups() if part]
+        return (key, "code", family), strength
+    suffix = base[-2:]
+    if suffix in STRENGTH_CODES and base[:-2].endswith(("配合錠", "配合内用剤", "配合OD錠", "配合カプセル")):
+        return (key, "code", base[:-2], STRENGTH_CODES[suffix]), suffix
+    # 単位なしの販売名は規格欄の先頭の数値とも一致する場合だけ扱う。
+    bare = re.search(rf"(錠|カプセル|細粒|静注用|注射用|注射液|坐剤|F)({STRENGTH_NUMBER})(注)?$", base)
+    if bare and re.match(re.escape(bare[2]) + r"(?:mg|μg|g|mL|単位|国際単位|万単位)", spec.lstrip("(").replace(",", "")):
+        return (key, "bare", base[:bare.start(2)], bare[3]), spec
+    # 同じ販売名の輸液など。品名から容量を推定せず規格欄をそのまま使う。
+    return (key, "spec", base), spec
+
+
+def strength_groups(rows, generated_keys):
+    from collections import Counter, defaultdict
+    frequencies = Counter(item_key(row) for row in rows)
+    groups = defaultdict(list)
+    specs = {}
+    for row in rows:
+        code = item_key(row)
+        if code not in generated_keys:
+            continue
+        identity = strength_identity(row)
+        if identity:
+            family, label = identity
+            specs[code] = unicodedata.normalize("NFKC", row["規格"]).strip()
+            groups[family].append((code, label, STRENGTH_STATUS.get(row.get("供給状況"))))
+    result = {}
+    for choices in groups.values():
+        if len(choices) < 2 or any(frequencies[k] != 1 or not st for k, _, st in choices):
+            continue
+        if len({normalized_text(label) for _, label, _ in choices}) != len(choices):
+            if not all("mL" in specs[k] for k, _, _ in choices):
+                continue
+            # 注射液など同じ濃度でも容量が異なる場合は、全規格を原表の規格欄で表示。
+            if len({normalized_text(specs[k]) for k, _, _ in choices}) != len(choices):
+                continue
+            choices = [(k, specs[k], st) for k, _, st in choices]
+        def order(choice):
+            numbers = re.findall(STRENGTH_NUMBER, choice[1])
+            return tuple(float(n.replace(",", "")) for n in numbers), choice[0]
+        ordered = sorted(choices, key=order)
+        for key, _, _ in ordered:
+            result[key] = ordered
+    return result
+
+
+def strength_switch(current, choices, excel_date):
+    if not choices or not excel_date:
+        return ""
+    buttons = []
+    for key, dose, status in choices:
+        selected = key == current
+        tag = "div" if selected else "a"
+        attrs = 'aria-current="page"' if selected else f'href="{key}.html" data-dsn-event="related-item-open"'
+        marker = '<small>表示中</small>' if selected else '<span aria-hidden="true">›</span>'
+        info = STATUSES[status]
+        dose = re.sub(r"(%|mL|mg|単位|\))(?=[0-9])", r"\1 ", dose)
+        buttons.append(f'<{tag} {attrs}><b>{esc(dose)}</b>{marker}'
+                       f'<strong style="color:{info["color"]};background:{info["bg"]}">{info["label"]}</strong></{tag}>')
+    compare = ('<a class="strength-compare" href="../products/movicol.html" '
+               'data-dsn-event="related-item-open">モビコールLD・HDの供給状況を比較</a>'
+               if current in MOVICOL_STRENGTHS else "")
+    size = "three" if len(choices) == 3 else ("many" if len(choices) > 3 else "two")
+    return (f'<nav class="strength-switch" data-layout="{size}" aria-label="公開中の規格を切り替える">'
+            f'<p>厚労省の品目区分<span>{esc(excel_date)} 基準</span></p>'
+            '<small>個別ページのある規格のみ表示</small>'
+            + "".join(buttons) + compare + '</nav>')
+
+
+STRENGTH_SWITCH_CSS = """<style>
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+.strength-switch[data-layout=three]{gap:5px}
+.strength-switch[data-layout=three]>:is(div,a:not(.strength-compare)){display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 2px;text-align:center}
+.strength-switch[data-layout=three] a span{display:none}
+.strength-switch[data-layout=three] a b{text-decoration:underline;text-underline-offset:3px}
+.strength-switch[data-layout=three] strong{font-size:.81rem;padding:3px 4px}
+.strength-switch[data-layout=three] b{font-size:1rem}
+.strength-switch>:is(div,a:not(.strength-compare)) b{line-height:1.22}
+}
+.strength-switch[data-layout=many]>:is(div,a),.strength-switch[data-layout=two]>:is(div,a:not(.strength-compare)){display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between}
+.strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
+.strength-switch b{max-width:100%}
+.strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
+.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
+.strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
+.strength-switch b{font-size:1.125rem}
+.strength-switch small{font-size:.8rem;font-weight:700}
+.strength-switch strong{grid-column:1/-1;justify-self:start;font-size:.9rem;padding:3px 8px;border-radius:6px}
+.strength-switch a span{font-size:1.45rem;line-height:1}
+.strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
+.strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
+.strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
+</style>"""
+
+
 def bonzol_strength_selector(row, candidates, generated_keys):
     current = row.get("YJコード")
     if current not in BONZOL_KEYS or not BONZOL_KEYS.issubset(generated_keys):
@@ -2840,7 +2988,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               ingredient_slugs=None, manufacturer_notices=(), catalog_yj_codes=None,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
-              mhlw_source=None, has_package_jan=False):
+              mhlw_source=None, has_package_jan=False, strength_choices=()):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -3255,10 +3403,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
                                f'<a href="../products/{slug}.html" data-dsn-event="related-item-open">{text}</a></nav>')
     # 限定出荷のページでは長いメーカー案内より前に規格比較を案内する。
+    switch = strength_switch(key, strength_choices, excel_date)
     overview_link = teramuro_comparison
-    if limited_layout and key in {MOVICOL_LD_KEY, "2359110B2025"}:
+    if switch and key in MOVICOL_STRENGTHS:
+        product_supply_link = ""
+    elif limited_layout and key in MOVICOL_STRENGTHS:
         overview_link, product_supply_link = product_supply_link, ""
-    strength_selector = bonzol_strength_selector(row, product_variants, generated_keys)
+    strength_selector = "" if switch else bonzol_strength_selector(row, product_variants, generated_keys)
 
     topic_box = related_topics_html(related_topics)
     main_attr = ""
@@ -3299,7 +3450,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
                      official_row_date(row), delist, matched_notices,
                      shortcuts, spec_difference_html + gas_spec_note, headline_labels, package_overview,
-                     strength_selector, product_supply_link=overview_link,
+                     strength_selector or switch, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} else "",
@@ -3408,12 +3559,14 @@ footer a{{color:var(--sub)}}
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
         intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
-    {maker_line}{maker_lead}{teramuro_comparison}
+    {maker_line}{switch}{maker_lead}{teramuro_comparison}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if switch:
+        styles += STRENGTH_SWITCH_CSS
     if official_package_section:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
@@ -4385,6 +4538,7 @@ def main():
         targets = dict(list(problem.items())[:args.max_pages])
 
     generated_keys = set(targets)
+    switches = strength_groups(rows, generated_keys)
     catalog_yj_codes = set(by_key)
     identities = build_item_identities(targets, by_key)
     display_names = {
@@ -4458,6 +4612,7 @@ def main():
                 manufacturer_bulletins=manufacturer_bulletins,
                 version_metadata=version_doc,
                 product_variants=by_gen.get(g, []),
+                strength_choices=switches.get(k, ()),
                 related_topics=topic_index.get(k, []),
                 specification_comparison=specification_comparison,
                 share_card=share_cards.get(k, item_share_cards.DEFAULT),
