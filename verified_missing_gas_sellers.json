@@ -28,7 +28,11 @@
     },
     "X00008": {
       "name": "液化酸素",
-      "manufacturer": "イワサワ"
+      "manufacturer": "イワサワ",
+      "exclude_from_limit": false,
+      "verified_seller": "イワサワ",
+      "seller_source": "https://www.iwasawa-grp.co.jp/about/quality_policy/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00010": {
       "name": "液化酸素",
@@ -85,7 +89,11 @@
     },
     "X00023": {
       "name": "液化酸素",
-      "manufacturer": "鹿児島酸素"
+      "manufacturer": "鹿児島酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "鹿児島酸素",
+      "seller_source": "https://www.kasanso.co.jp/about/outline/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00024": {
       "name": "液化酸素",
@@ -110,7 +118,11 @@
     },
     "X00030": {
       "name": "液化酸素",
-      "manufacturer": "Ｋｉｓｔ"
+      "manufacturer": "Ｋｉｓｔ",
+      "exclude_from_limit": false,
+      "verified_seller": "Ｋｉｓｔ",
+      "seller_source": "https://kigyo.city.kyoto.lg.jp/kyomachi/company/single/4274.php",
+      "seller_verified_on": "2026-12-15"
     },
     "X00031": {
       "name": "液化酸素",
@@ -146,7 +158,11 @@
     },
     "X00040": {
       "name": "液化酸素",
-      "manufacturer": "京葉帝酸"
+      "manufacturer": "京葉帝酸",
+      "exclude_from_limit": false,
+      "verified_seller": "京葉帝酸",
+      "seller_source": "https://keiyoteisan.com/business/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00041": {
       "name": "液化酸素",
@@ -192,7 +208,11 @@
     },
     "X00054": {
       "name": "液化酸素",
-      "manufacturer": "山陰酸素工業"
+      "manufacturer": "山陰酸素工業",
+      "exclude_from_limit": false,
+      "verified_seller": "山陰酸素工業",
+      "seller_source": "https://www.sanin-sanso.co.jp/business/medical-gas/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00055": {
       "name": "液化酸素",
@@ -258,7 +278,11 @@
     },
     "X00073": {
       "name": "液化酸素",
-      "manufacturer": "高浜酸素"
+      "manufacturer": "高浜酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "高浜酸素",
+      "seller_source": "https://i-sanso.jp/pages/2/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00075": {
       "name": "液化酸素",
@@ -281,7 +305,10 @@
     "X00079": {
       "name": "液体酸素",
       "manufacturer": "千代田",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "千代田",
+      "seller_source": "https://www.chiyodasanso.co.jp/company/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00080": {
       "name": "液体酸素",
@@ -313,7 +340,10 @@
     "X00088": {
       "name": "液体酸素",
       "manufacturer": "東邦酸素工業",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "東邦酸素工業",
+      "seller_source": "https://www.toho-ox.co.jp/corporate-profile/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00089": {
       "name": "液化酸素",
@@ -351,7 +381,11 @@
     },
     "X00102": {
       "name": "液化酸素",
-      "manufacturer": "ババ"
+      "manufacturer": "ババ",
+      "exclude_from_limit": false,
+      "verified_seller": "ババ",
+      "seller_source": "https://www.baba-net.jp/about.html",
+      "seller_verified_on": "2026-12-15"
     },
     "X00104": {
       "name": "液化酸素",
@@ -446,7 +480,11 @@
     },
     "X00125": {
       "name": "液化酸素",
-      "manufacturer": "松山酸素"
+      "manufacturer": "松山酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "松山酸素",
+      "seller_source": "https://mazsan1957.com/history/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00126": {
       "name": "液化酸素",
@@ -472,7 +510,11 @@
     },
     "X00131": {
       "name": "液化酸素",
-      "manufacturer": "大和サンソ"
+      "manufacturer": "大和サンソ",
+      "exclude_from_limit": false,
+      "verified_seller": "大和サンソ",
+      "seller_source": "https://www.yamato-oxygen.co.jp/recruit/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00132": {
       "name": "液化酸素",
@@ -490,7 +532,10 @@
     "X00135": {
       "name": "液体酸素",
       "manufacturer": "和歌山酸素",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "和歌山酸素",
+      "seller_source": "https://wakayamasanso.co.jp/works/hospital.html",
+      "seller_verified_on": "2026-12-15"
     },
     "X00136": {
       "name": "液体酸素",
@@ -523,7 +568,11 @@
     },
     "X00144": {
       "name": "液化窒素",
-      "manufacturer": "鹿児島酸素"
+      "manufacturer": "鹿児島酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "鹿児島酸素",
+      "seller_source": "https://www.kasanso.co.jp/about/outline/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00145": {
       "name": "液化窒素",
@@ -531,7 +580,11 @@
     },
     "X00148": {
       "name": "液化窒素",
-      "manufacturer": "Ｋｉｓｔ"
+      "manufacturer": "Ｋｉｓｔ",
+      "exclude_from_limit": false,
+      "verified_seller": "Ｋｉｓｔ",
+      "seller_source": "https://kigyo.city.kyoto.lg.jp/kyomachi/company/single/4274.php",
+      "seller_verified_on": "2026-12-15"
     },
     "X00149": {
       "name": "液化窒素",
@@ -573,7 +626,11 @@
     },
     "X00160": {
       "name": "液化窒素",
-      "manufacturer": "大和酸素工業"
+      "manufacturer": "大和酸素工業",
+      "exclude_from_limit": false,
+      "verified_seller": "大和酸素工業",
+      "seller_source": "https://www.daiwaox.jp/medical/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00161": {
       "name": "液体窒素",
@@ -594,7 +651,11 @@
     },
     "X00166": {
       "name": "液化窒素",
-      "manufacturer": "東邦酸素工業"
+      "manufacturer": "東邦酸素工業",
+      "exclude_from_limit": false,
+      "verified_seller": "東邦酸素工業",
+      "seller_source": "https://www.toho-ox.co.jp/corporate-profile/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00167": {
       "name": "液化窒素",
@@ -719,7 +780,11 @@
     },
     "X00402": {
       "name": "二酸化炭素",
-      "manufacturer": "松山酸素"
+      "manufacturer": "松山酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "松山酸素",
+      "seller_source": "https://mazsan1957.com/history/",
+      "seller_verified_on": "2026-12-15"
     }
   },
   "additional_association_references": [
