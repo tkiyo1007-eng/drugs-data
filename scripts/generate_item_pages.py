@@ -121,6 +121,8 @@ BONZOL_KEYS = frozenset(BONZOL_STRENGTHS)
 BOXED_PACKAGE_BRIEF_KEYS = BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS | PACKAGE_UPDATE_EVENTS.keys()
 ZICTOR_KEY = "1147700S1028"
 PRODUCT_SUPPLY_LINKS = {
+    **dict.fromkeys((MOVICOL_LD_KEY, "2359110B2025"),
+                    ("movicol", "モビコールLD・HDの供給状況を比較")),
     JUVELA_KEY: ("juvela-ointment", "ユベラ軟膏の包装別案内"),
     ZICTOR_KEY: ("zictor-tape-75mg", "ジクトルテープの1枚・7枚包装を比較"),
     **dict.fromkeys(KENACORT_KEYS, ("kenacort-a-injection", "ケナコルトの40mg・50mgを比較")),
@@ -3252,6 +3254,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         slug, text = PRODUCT_SUPPLY_LINKS[key]
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
                                f'<a href="../products/{slug}.html" data-dsn-event="related-item-open">{text}</a></nav>')
+    # 限定出荷のページでは長いメーカー案内より前に規格比較を案内する。
+    overview_link = teramuro_comparison
+    if limited_layout and key in {MOVICOL_LD_KEY, "2359110B2025"}:
+        overview_link, product_supply_link = product_supply_link, ""
     strength_selector = bonzol_strength_selector(row, product_variants, generated_keys)
 
     topic_box = related_topics_html(related_topics)
@@ -3293,7 +3299,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
                      official_row_date(row), delist, matched_notices,
                      shortcuts, spec_difference_html + gas_spec_note, headline_labels, package_overview,
-                     strength_selector, product_supply_link=teramuro_comparison,
+                     strength_selector, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} else "",

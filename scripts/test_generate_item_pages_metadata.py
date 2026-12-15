@@ -50,6 +50,18 @@ from generate_item_pages import (
 
 
 class ItemPageMetadataTests(unittest.TestCase):
+    def test_movicol_comparison_is_reachable_once_for_each_strength(self):
+        for key, strength, status, label in [
+                ("2359110B1037", "LD", "limited", "②限定出荷（自社の事情）"),
+                ("2359110B2025", "HD", "stopped", "⑤供給停止")]:
+            row = {"商品名": "モビコール配合内用剤" + strength, "供給状況": label,
+                   "製造メーカー": "EAファーマ", "販売メーカー": "EAファーマ",
+                   "規格": "1包", "個別医薬品コード": key}
+            result = page_html(row, key, status, "2026-12-14", [], {key})
+            href = 'href="../products/movicol.html"'
+            self.assertEqual(result.count(href), 1)
+            self.assertLess(result.index(href), result.index('id="itemFreshnessTitle"'))
+
     def test_invega_pages_show_each_verified_package_forecast_and_source(self):
         root = Path(__file__).resolve().parent.parent
         notice = next(n for n in load_manufacturer_notices(root / "manufacturer_notices.json")
