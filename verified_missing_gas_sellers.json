@@ -195,7 +195,11 @@
     },
     "X00050": {
       "name": "液化酸素",
-      "manufacturer": "サツマ酸素工業"
+      "manufacturer": "サツマ酸素工業",
+      "exclude_from_limit": false,
+      "verified_seller": "サツマ酸素工業",
+      "seller_source": "https://chiiki-kenin-kigyou.meti.go.jp/pdf/460066.pdf",
+      "seller_verified_on": "2026-12-15"
     },
     "X00052": {
       "name": "液体酸素",
@@ -300,7 +304,10 @@
     "X00078": {
       "name": "液体酸素",
       "manufacturer": "中国アセチレン",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "中国アセチレン",
+      "seller_source": "https://chuase.net/about/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00079": {
       "name": "液体酸素",
@@ -452,7 +459,10 @@
     "X00120": {
       "name": "液体酸素",
       "manufacturer": "宝山産業",
-      "exclude_from_limit": false
+      "exclude_from_limit": false,
+      "verified_seller": "宝山産業",
+      "seller_source": "https://www.houyama-sangyo.com/%E4%BC%9A%E7%A4%BE%E6%A1%88%E5%86%85",
+      "seller_verified_on": "2026-12-15"
     },
     "X00121": {
       "name": "液化酸素",
@@ -518,7 +528,11 @@
     },
     "X00132": {
       "name": "液化酸素",
-      "manufacturer": "吉住酸素工業"
+      "manufacturer": "吉住酸素工業",
+      "exclude_from_limit": false,
+      "verified_seller": "吉住酸素工業",
+      "seller_source": "https://yoshizumi02.jp/about",
+      "seller_verified_on": "2026-12-15"
     },
     "X00133": {
       "name": "液体酸素",
