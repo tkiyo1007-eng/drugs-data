@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026/12/15",
+  "title": "［MID-NET］MID-NETの利活用状況を更新しました",
+  "url": "https://www.pmda.go.jp/safety/mid-net/0010.html",
+  "tag": "安全対策"
+ },
+ {
   "date": "2026/12/14",
   "title": "「セルトラリン製剤におけるニトロソアミン化合物検出のお知らせ」を掲載しました",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/0371.html",
@@ -51,12 +57,6 @@
   "date": "2026/12/07",
   "title": "プログラム医療機器のページを更新（対面助言調整可能時期の更新）しました。",
   "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/devices/0048.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/07",
-  "title": "2026年度 新再生医療等製品の承認品目一覧（2026年11月16日承認分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/ctp/0018.html",
   "tag": "承認審査"
  }
 ]
