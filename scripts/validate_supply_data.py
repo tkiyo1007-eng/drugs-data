@@ -388,10 +388,10 @@ def main(argv=None):
         if any(not isinstance(v, dict) or not isinstance(v.get('exclude_from_limit', True), bool)
                for v in reviewed.values()):
             raise ValueError('確認済み販売元未記載の設定が不正です')
-        if sum(v.get('exclude_from_limit', True) for v in reviewed.values()) != 119:
+        if sum(v.get('exclude_from_limit', True) for v in reviewed.values()) != 105:
             raise ValueError('販売元未記載率の除外対象数が不正です')
         confirmed = [v for v in reviewed.values() if 'verified_seller' in v]
-        if len(confirmed) != 12 or any(
+        if len(confirmed) != 29 or any(
                 v.get('exclude_from_limit', True) or not v['verified_seller']
                 or not v.get('seller_source', '').startswith('https://')
                 or not v.get('seller_verified_on') for v in confirmed):
