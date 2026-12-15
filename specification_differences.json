@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source_date": "2026-12-14",
   "source_sha256": "3a8b5e45b1971a8ff5fc2d4427fa3c9987f5e59441005de3d102d9cd415472d1",
-  "csv_sha256": "f732c2844aa3bd3e945d5d3080dcc093f5c5e68cb501d902278354f291e1fd33",
+  "csv_sha256": "63179caaae76c85cf0ad63c3d77333caa9075a20c2eef8a58476b4be056df255",
   "differences": {
     "X00110": {
       "retained": "１Ｌ",

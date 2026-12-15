@@ -278,6 +278,9 @@ def validate_csv(path, *, today=None, min_rows=10000, max_rows=30000, max_age_da
             continue
         if row.get('商品名') != reviewed['name'] or row.get('製造メーカー') != reviewed['manufacturer']:
             errors.append(f"確認済み医療用ガスの識別情報が変わりました: {row.get('YJコード')}")
+        elif 'verified_seller' in reviewed:
+            if row.get('販売メーカー') != reviewed['verified_seller']:
+                errors.append(f"医療用ガスの確認済み販売元が一致しません: {row.get('YJコード')}")
         elif reviewed.get('exclude_from_limit', True) and not (row.get('販売メーカー') or '').strip():
             approved_missing += 1
     guarded_missing = missing_sales_maker - approved_missing
@@ -385,8 +388,14 @@ def main(argv=None):
         if any(not isinstance(v, dict) or not isinstance(v.get('exclude_from_limit', True), bool)
                for v in reviewed.values()):
             raise ValueError('確認済み販売元未記載の設定が不正です')
-        if sum(v.get('exclude_from_limit', True) for v in reviewed.values()) != 126:
+        if sum(v.get('exclude_from_limit', True) for v in reviewed.values()) != 123:
             raise ValueError('販売元未記載率の除外対象数が不正です')
+        confirmed = [v for v in reviewed.values() if 'verified_seller' in v]
+        if len(confirmed) != 3 or any(
+                v.get('exclude_from_limit', True) or not v['verified_seller']
+                or not v.get('seller_source', '').startswith('https://')
+                or not v.get('seller_verified_on') for v in confirmed):
+            raise ValueError('医療用ガスの販売元確認記録が不正です')
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f'確認済み販売元未記載データを検証できません: {error}', file=sys.stderr)
         return 1

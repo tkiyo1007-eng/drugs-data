@@ -22,8 +22,15 @@ class ReviewedGasSourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         reviewed = json.loads((root / 'verified_missing_gas_sellers.json').read_text(encoding='utf-8'))['products']
         self.assertEqual(160, len(reviewed))
-        self.assertEqual(126, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
-        self.assertEqual(34, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
+        self.assertEqual(123, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
+        self.assertEqual(37, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
+        verified = {'X00026': 'カネコ商会', 'X00123': '星医療酸器', 'X00172': '星医療酸器'}
+        self.assertEqual(verified, {k: v['verified_seller'] for k, v in reviewed.items()
+                                    if 'verified_seller' in v})
+        for code in verified:
+            self.assertFalse(reviewed[code]['exclude_from_limit'])
+            self.assertEqual('2026-12-15', reviewed[code]['seller_verified_on'])
+            self.assertTrue(reviewed[code]['seller_source'].startswith('https://'))
         with (root / 'drugs_app_ready.csv').open(encoding='utf-8-sig', newline='') as f:
             rows = {r['YJコード']: r for r in csv.DictReader(f)}
         for code, expected in reviewed.items():
@@ -31,7 +38,7 @@ class ReviewedGasSourceTests(unittest.TestCase):
                 continue
             self.assertEqual(rows[code]['商品名'], expected['name'], code)
             self.assertEqual(rows[code]['製造メーカー'], expected['manufacturer'], code)
-            self.assertEqual(rows[code]['販売メーカー'], '', code)
+            self.assertEqual(rows[code]['販売メーカー'], verified.get(code, ''), code)
 
     def test_review_evidence_records_source_dates_and_hashes(self):
         root = Path(__file__).resolve().parent.parent

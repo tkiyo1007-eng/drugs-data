@@ -2,7 +2,7 @@
   "source": "https://www.mhlw.go.jp/content/10800000/261106iyakuhinkyoukyu.xlsx",
   "source_date": "2026-11-06",
   "association_reference": "https://www.jimga.or.jp/files/page/business/tenpubunsho/4_es_ekitaisanso.pdf",
-  "note": "個別販売元は未確認。原表の製造販売元と識別子を照合し、販売元の欠欄を保全する。",
+  "note": "医療用ガスは原表の識別子・品名・製造販売元を照合する。企業資料で販売を確認した行は販売元を記録し、空欄の除外対象から外す。未確認の販売元は補わない。",
   "products": {
     "X00003": {
       "name": "液体酸素",
@@ -97,7 +97,11 @@
     },
     "X00026": {
       "name": "液化酸素",
-      "manufacturer": "カネコ商会"
+      "manufacturer": "カネコ商会",
+      "exclude_from_limit": false,
+      "verified_seller": "カネコ商会",
+      "seller_source": "https://www.kaneko-s.co.jp/healthcare02/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00027": {
       "name": "液体酸素",
@@ -411,7 +415,11 @@
     },
     "X00123": {
       "name": "液化酸素",
-      "manufacturer": "星医療酸器"
+      "manufacturer": "星医療酸器",
+      "exclude_from_limit": false,
+      "verified_seller": "星医療酸器",
+      "seller_source": "https://www.hosi.co.jp/wp/wp-content/uploads/2026/06/report_52.pdf#page=9",
+      "seller_verified_on": "2026-12-15"
     },
     "X00124": {
       "name": "液化酸素",
@@ -588,7 +596,11 @@
     },
     "X00172": {
       "name": "液化窒素",
-      "manufacturer": "星医療酸器"
+      "manufacturer": "星医療酸器",
+      "exclude_from_limit": false,
+      "verified_seller": "星医療酸器",
+      "seller_source": "https://www.hosi.co.jp/wp/wp-content/uploads/2026/06/report_52.pdf#page=9",
+      "seller_verified_on": "2026-12-15"
     },
     "X00173": {
       "name": "液化窒素",

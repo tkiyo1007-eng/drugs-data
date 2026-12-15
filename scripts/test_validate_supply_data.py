@@ -241,6 +241,21 @@ class ValidateSupplyDataTests(unittest.TestCase):
         self.write(rows)
         self.assertTrue(any('識別情報が変わりました' in e for e in validate_csv(self.path, **kwargs)[0]))
 
+    def test_verified_gas_seller_must_match_and_cannot_be_exempted(self):
+        reviewed = {'X00026': {'name': '液化酸素', 'manufacturer': '会社A',
+                               'verified_seller': '会社B', 'exclude_from_limit': False}}
+        for seller in ('会社B', '', '会社A'):
+            with self.subTest(seller=seller):
+                self.write([self.row(商品名='液化酸素', YJコード='X00026', 製造メーカー='会社A',
+                                     販売メーカー=seller, 薬価='10')])
+                errors, summary = validate_csv(self.path, today=dt.date(2026, 8, 3), min_rows=1,
+                                               reviewed_missing_sales=reviewed)
+                self.assertEqual(0, summary['reviewed_missing_sales'])
+                if seller == '会社B':
+                    self.assertEqual([], errors)
+                else:
+                    self.assertTrue(any('確認済み販売元が一致しません: X00026' in e for e in errors))
+
     def test_reviewed_missing_sales_still_has_an_overall_cap(self):
         rows = [self.row(商品名=f"薬{i}", YJコード=f"1234567{i:05d}", 薬価="10",
                          販売メーカー="" if i < 36 else "販売元") for i in range(990)]
