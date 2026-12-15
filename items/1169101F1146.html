@@ -111,7 +111,36 @@ h2{font-size:16.5px;margin-bottom:12px}
 footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
-<link rel="stylesheet" href="../top-navigation.css"><link rel="stylesheet" href="../package-jans.css">
+<link rel="stylesheet" href="../top-navigation.css"><style>
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+.strength-switch[data-layout=three]{gap:5px}
+.strength-switch[data-layout=three]>:is(div,a:not(.strength-compare)){display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 2px;text-align:center}
+.strength-switch[data-layout=three] a span{display:none}
+.strength-switch[data-layout=three] a b{text-decoration:underline;text-underline-offset:3px}
+.strength-switch[data-layout=three] strong{font-size:.81rem;padding:3px 4px}
+.strength-switch[data-layout=three] b{font-size:1rem}
+.strength-switch>:is(div,a:not(.strength-compare)) b{line-height:1.22}
+}
+.strength-switch[data-layout=many]>:is(div,a),.strength-switch[data-layout=two]>:is(div,a:not(.strength-compare)){display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between}
+.strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
+.strength-switch b{max-width:100%}
+.strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
+.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
+.strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
+.strength-switch b{font-size:1.125rem}
+.strength-switch small{font-size:.8rem;font-weight:700}
+.strength-switch strong{grid-column:1/-1;justify-self:start;font-size:.9rem;padding:3px 8px;border-radius:6px}
+.strength-switch a span{font-size:1.45rem;line-height:1}
+.strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
+.strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
+.strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
+</style><link rel="stylesheet" href="../package-jans.css">
 <script defer src="../package-jans.js"></script>
 </head>
 <body>
@@ -121,7 +150,7 @@ footer a{color:var(--sub)}
   <main>
   <div class="card">
     <h1>メネシット配合錠１００<span class="tag status-stopped">厚労省：供給停止</span><span class="tag delist">薬価削除予定</span></h1>
-    <p class="maker">オルガノン｜１錠</p>
+    <p class="maker">オルガノン｜１錠</p><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-15 基準</span></p><small>個別ページのある規格のみ表示</small><div aria-current="page"><b>100</b><small>表示中</small><strong style="color:#B03434;background:#FBE7E7">供給停止</strong></div><a href="1169101F2053.html" data-dsn-event="related-item-open"><b>250</b><span aria-hidden="true">›</span><strong style="color:#B03434;background:#FBE7E7">供給停止</strong></a></nav>
 <dsn-package-jans data-yj="1169101F1146" data-name="メネシット配合錠１００" data-maker="オルガノン" data-seller="オルガノン" data-spec="１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-15</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>６．薬価削除</strong>」です。品目行の更新日：2026-07-21。</p><p><strong>解消見込み（厚労省の公表区分）</strong>　エ. －</p>
     </div>
