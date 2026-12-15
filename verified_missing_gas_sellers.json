@@ -65,7 +65,11 @@
     },
     "X00017": {
       "name": "液化酸素",
-      "manufacturer": "江藤酸素"
+      "manufacturer": "江藤酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "江藤酸素",
+      "seller_source": "https://medical-valley.jp/member/%E6%B1%9F%E8%97%A4%E9%85%B8%E7%B4%A0%E6%A0%AA%E5%BC%8F%E4%BC%9A%E7%A4%BE/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00018": {
       "name": "液化酸素",
@@ -170,7 +174,11 @@
     },
     "X00042": {
       "name": "液化酸素",
-      "manufacturer": "コイケ酸商"
+      "manufacturer": "コイケ酸商",
+      "exclude_from_limit": false,
+      "verified_seller": "コイケ酸商",
+      "seller_source": "https://www.chiba-u.jp/about/files/pdf/SR2024.pdf#page=21",
+      "seller_verified_on": "2026-12-15"
     },
     "X00045": {
       "name": "液体酸素",
@@ -420,15 +428,27 @@
     },
     "X00112": {
       "name": "液化酸素",
-      "manufacturer": "福岡酸素"
+      "manufacturer": "福岡酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "福岡酸素",
+      "seller_source": "https://net.kitakyushucci.or.jp/mono-db/Companys/index/301118",
+      "seller_verified_on": "2026-12-15"
     },
     "X00114": {
       "name": "液化酸素",
-      "manufacturer": "福豊帝酸"
+      "manufacturer": "福豊帝酸",
+      "exclude_from_limit": false,
+      "verified_seller": "福豊帝酸",
+      "seller_source": "https://www.fukuoka-fg.com/data_report/202511/top.pdf#page=1",
+      "seller_verified_on": "2026-12-15"
     },
     "X00115": {
       "name": "液化酸素",
-      "manufacturer": "藤井商事"
+      "manufacturer": "藤井商事",
+      "exclude_from_limit": false,
+      "verified_seller": "藤井商事",
+      "seller_source": "https://fujiishoji.co.jp/company/",
+      "seller_verified_on": "2026-12-15"
     },
     "X00116": {
       "name": "液体酸素",
@@ -682,7 +702,11 @@
     },
     "X00170": {
       "name": "液化窒素",
-      "manufacturer": "福岡酸素"
+      "manufacturer": "福岡酸素",
+      "exclude_from_limit": false,
+      "verified_seller": "福岡酸素",
+      "seller_source": "https://net.kitakyushucci.or.jp/mono-db/Companys/index/301118",
+      "seller_verified_on": "2026-12-15"
     },
     "X00171": {
       "name": "液化窒素",
