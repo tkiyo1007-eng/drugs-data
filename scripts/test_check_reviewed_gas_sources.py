@@ -22,8 +22,8 @@ class ReviewedGasSourceTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         reviewed = json.loads((root / 'verified_missing_gas_sellers.json').read_text(encoding='utf-8'))['products']
         self.assertEqual(160, len(reviewed))
-        self.assertEqual(105, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
-        self.assertEqual(55, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
+        self.assertEqual(103, sum(v.get('exclude_from_limit', True) is True for v in reviewed.values()))
+        self.assertEqual(57, sum(v.get('exclude_from_limit', True) is False for v in reviewed.values()))
         verified = {
             'X00008': 'イワサワ',
             'X00023': '鹿児島酸素',
@@ -31,19 +31,23 @@ class ReviewedGasSourceTests(unittest.TestCase):
             'X00030': 'Ｋｉｓｔ',
             'X00040': '京葉帝酸',
             'X00045': 'サイサン',
+            'X00050': 'サツマ酸素工業',
             'X00054': '山陰酸素工業',
             'X00060': '静岡酸素',
             'X00070': '大和酸素',
             'X00073': '高浜酸素',
+            'X00078': '中国アセチレン',
             'X00079': '千代田',
             'X00088': '東邦酸素工業',
             'X00102': 'ババ',
             'X00117': 'フジオックス',
             'X00119': '伏山酸素商会',
+            'X00120': '宝山産業',
             'X00122': '北良',
             'X00123': '星医療酸器',
             'X00125': '松山酸素',
             'X00131': '大和サンソ',
+            'X00132': '吉住酸素工業',
             'X00135': '和歌山酸素',
             'X00144': '鹿児島酸素',
             'X00148': 'Ｋｉｓｔ',
