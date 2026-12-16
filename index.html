@@ -2084,6 +2084,20 @@ footer a:hover{color:var(--blue)}
 </style>
 
 <style id="pulse-detail">
+#mDoseSwitch{margin:12px 0 16px;color:var(--ink);font-size:.92rem}
+#mDoseSwitch small{display:inline-block;color:var(--detail-sub);font-size:.8rem}
+.dose-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6rem),1fr));gap:6px;margin-top:7px}
+#mDoseSwitch button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:7px;min-width:0;font:inherit;color:inherit;line-height:1.35;cursor:pointer;border:1px solid var(--detail-line);background:var(--mix);border-radius:10px;text-align:left;overflow-wrap:anywhere}
+#mDoseSwitch button[aria-current]{cursor:default;border-color:#4f80f4;box-shadow:inset 0 0 0 1px #4f80f4;background:color-mix(in srgb,#4f80f4 13%,var(--mix))}
+#mDoseSwitch button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#mDoseSwitch strong{grid-column:1/-1;font-size:.8rem;text-align:center;border-radius:5px;padding:3px}
+#mDoseSwitch .dose-ok{color:#115935;background:#dcf6e9}
+#mDoseSwitch .dose-limited{color:#804000;background:#ffefda}
+#mDoseSwitch .dose-stopped{color:#962431;background:#ffe6ea}
+@media(max-width:480px){.dose-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mDoseSwitch button{display:flex;flex-direction:column;justify-content:space-between;padding:6px 2px;gap:1px}
+#mDoseSwitch strong{align-self:stretch}}
+
 #mBack .modal{
   --detail-line:color-mix(in srgb,var(--ink) 17%,var(--mix));
   --detail-sub:color-mix(in srgb,var(--ink) 42%,var(--sub));
@@ -3345,6 +3359,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.16</div>
+      <div class="news-body"><span class="news-tag">規格切替</span>検索結果から開いた品目詳細で、同じ製品の別規格に切り替えられます。切り替えると、包装とJANも選んだ規格のものに変わります。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.15</div>
       <div class="news-body"><span class="news-tag">検索と更新</span>2文字から候補を選んで品目詳細を開けます。品名に規格やメーカーを加えて検索し、該当がなければ条件を一つ外して再検索できます。「更新」にはメーカー案内を追加しました。データ基準日の欄では、表示中のデータを公開版と照合できます。</div>
     </div>
@@ -3707,6 +3725,7 @@ html.season-autumn .autumn-sky{display:none}
     <p class="data-load-error" id="mStorageSaveError" role="alert" hidden></p>
     <h3 id="mTitle">品目詳細</h3>
     <p class="modal-maker" id="mMaker"></p>
+    <div id="mDoseSwitch" role="group" aria-label="同じ製品の規格" hidden></div>
     <div id="mSearchedPackage" hidden></div>
     <h4 id="mItemScopeHeading" hidden>品目全体・各包装の情報</h4>
     <div id="mOfficialPackages"></div>
@@ -5253,7 +5272,13 @@ let pageAnchorGeneration = 0;
 function syncHashSoon(){
   clearTimeout(hashTimer);
   // 予約中かどうかを openDetail() が判定できるよう、実行・取消時は null に戻す
-  hashTimer = setTimeout(()=>{ hashTimer = null; syncHash(); }, 400);
+  const scheduledHash = location.hash;
+  hashTimer = setTimeout(()=>{
+    hashTimer = null;
+    // 高負荷時はアンカー移動後、hashchange の取消処理より先にタイマーが動くことがある。
+    if(location.hash !== scheduledHash && isOrdinaryPageAnchor()) return;
+    syncHash();
+  }, 400);
 }
 // 「★お気に入り」ピルは登録が1件以上あるときだけ表示している。
 // お気に入りが空のまま #f=fav で開くと、押されているピルが画面上に無いのに
@@ -8254,6 +8279,94 @@ function relatedSupplyHtml(d){
     + group("規格の表記・記号が一致",matched)
     + group("別規格・一致未確認",other);
 }
+// 公開側 generate_item_pages.py の strength_identity と同条件。検索では個別URLの有無を問わない。
+const doseNumber = String.raw`(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?`;
+const doseToken = new RegExp("("+doseNumber+")(mg|μg|mcg|ng|g|mL|L|w/v%|%|mEq|IU|万単位|千単位|単位|国際単位|μL|kBq|MBq)", "g");
+const doseText = value => (value || "").normalize("NFKC").trim();
+const doseKey = value => doseText(value).replace(/\s+/g,"").toLowerCase();
+function doseIdentity(d){
+  const fields = [d.g,d.manufacturer,d.salesMaker].map(doseKey);
+  const name = doseText(d.n), spec = doseText(d.spec);
+  if(!/^[0-9]{6}[A-Z0-9][A-Z][0-9]{4}$/.test(d.yj) || !name || !spec ||
+     fields.some(s=>["","不明","未確認","未収載","-","ー"].includes(s))) return null;
+  const base = name.split("「",1)[0];
+  const choice = (type,pattern,label)=>({
+    d,spec,label, family:JSON.stringify([d.yj.slice(0,8),fields,name.slice(base.length),type,pattern])
+  });
+  const tail = name.match(new RegExp("^(.+「[^」]+」-?)("+doseNumber+")(mg|mL|噴霧用)$"));
+  if(tail) return {d,spec,label:tail[2]+tail[3],family:JSON.stringify([d.yj.slice(0,8),fields,"tail",tail[1],tail[3]])};
+  let start, end;
+  const pattern = base.replace(doseToken,(token,num,unit,i)=>{
+    if(i && /[0-9.,]/.test(base[i-1])) return token;
+    start ??= i;
+    end = i + token.length;
+    return "#"+unit;
+  });
+  if(end){
+    const denominator = base.slice(end).match(/^\/(?:mL|L|g|時間|日)/);
+    return choice("dose",pattern,base.slice(start,end)+(denominator?.[0] || ""));
+  }
+  const special = base.match(/^(?:(オーグメンチン配合錠)(125SS|250RS)|(フリウェル配合錠)(ULD|LD)|(エスエーワン配合カプセル)(T20|T25)|(メネシット配合錠)(100|250)|(トロンビン経口・外用剤)(5千|1万))$/);
+  if(special) return choice("special",...special.slice(1).filter(Boolean));
+  const suffix = base.slice(-2), stem = base.slice(0,-2);
+  const pair = [["LD","HD"],["AP","BP"],["MD","EX"]].find(p=>p.includes(suffix));
+  if(pair && /配合(錠|内用剤|OD錠|カプセル)$/.test(stem)) return choice("code",[stem,pair],suffix);
+  const bare = base.match(new RegExp("(錠|カプセル|細粒|静注用|注射用|注射液|坐剤|F)("+doseNumber+")(注)?$"));
+  if(bare){
+    const clean = spec.replace(/^\(+/,"").replace(/,/g,"");
+    if(clean.startsWith(bare[2]) && /^(mg|μg|g|mL|単位|国際単位|万単位)/.test(clean.slice(bare[2].length)))
+      return choice("bare",[base.slice(0,bare.index+bare[1].length),bare[3]],spec);
+  }
+  return choice("spec",base,spec);
+}
+function doseChoices(item,rows){
+  const current = doseIdentity(item);
+  if(!current) return [];
+  const choices = [], seen = new Set(), duplicates = new Set();
+  for(const d of rows){
+    if(!d.yj?.startsWith(item.yj.slice(0,8))) continue;
+    if(seen.has(d.yj)) duplicates.add(d.yj);
+    seen.add(d.yj);
+    const entry = doseIdentity(d);
+    if(entry?.family===current.family) choices.push(entry);
+  }
+  if(choices.length<2 || !choices.some(c=>c.d===item) ||
+     choices.some(({d})=>duplicates.has(d.yj) || !["ok","limited","stopped"].includes(d.s))) return [];
+  const unique = field=>new Set(choices.map(c=>doseKey(c[field]))).size===choices.length;
+  if(!unique("label")){
+    if(!unique("spec") || !choices.every(c=>c.spec.includes("mL"))) return [];
+    for(const c of choices) c.label = c.spec;
+  }
+  for(const c of choices) c.numbers = (c.label.match(new RegExp(doseNumber,"g")) || []).map(n=>Number(n.replace(/,/g,"")));
+  return choices.sort((a,b)=>{
+    for(let i=0;i<Math.min(a.numbers.length,b.numbers.length);i++){
+      if(a.numbers[i]!==b.numbers[i]) return a.numbers[i]-b.numbers[i];
+    }
+    return a.numbers.length-b.numbers.length || a.d.yj.localeCompare(b.d.yj);
+  });
+}
+function renderDoseSwitch(item){
+  const panel = document.getElementById("mDoseSwitch");
+  const choices = LIVE && SOURCE_DATE ? doseChoices(item,ITEMS) : [];
+  const html = choices.length ? '<div><b>規格を切り替える</b> <small>厚労省・品目全体　'+esc(SOURCE_DATE)+'基準</small></div><div class="dose-options">'+choices.map(({d,label})=>{
+    const active = d===item;
+    const title = label.replace(/(%|mL|mg|単位|\))(?=[0-9])/g,"$1 ");
+    return '<button type="button" data-dose="'+d.yj+'"'+(active?' aria-current="true" aria-disabled="true" tabindex="-1"':'')+'><b>'+esc(title)+'</b>'+(active?'<small>表示中</small>':'<span aria-hidden="true">›</span>')+'<strong class="dose-'+d.s+'">'+STATUS[d.s].label+'</strong></button>';
+  }).join("")+'</div>' : "";
+  if(panel.doseContent!==html){
+    panel.innerHTML = html;
+    panel.doseContent = html;
+  }
+  panel.hidden = !html;
+  panel.onclick = event=>{
+    const id = event.target.closest("[data-dose]")?.dataset.dose;
+    const target = choices.find(c=>c.d.yj===id)?.d;
+    if(!target || target===item || !LIVE || !ITEMS.includes(target)) return;
+    openDetail(target,{packageSearch:null});
+    panel.querySelector("[aria-current]")?.focus({preventScroll:true});
+  };
+}
+
 function openDetail(d, opts={}){
   if(!d) return;
   if(currentDetailKey !== itemKey(d) || !$mBack.classList.contains("open")){
@@ -8291,6 +8404,7 @@ function openDetail(d, opts={}){
   const winterOverview = LIVE && document.documentElement.classList.contains("season-winter");
   const spec = winterOverview && String(d.spec || "").trim();
   document.getElementById("mMaker").textContent = spec ? [d.m, "規格単位 " + spec].filter(Boolean).join("　／　") : d.m;
+  renderDoseSwitch(d);
   renderLuliconAlternatives(d);
   const referenceNoticeId = renderSupplyReference(d);
   currentDetailName = d.n;
