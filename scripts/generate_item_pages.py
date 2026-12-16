@@ -1020,7 +1020,7 @@ def strength_switch(current, choices, excel_date):
         info = STATUSES[status]
         dose = re.sub(r"(%|mL|mg|単位|\))(?=[0-9])", r"\1 ", dose)
         buttons.append(f'<{tag} {attrs}><b>{esc(dose)}</b>{marker}'
-                       f'<strong style="color:{info["color"]};background:{info["bg"]}">{info["label"]}</strong></{tag}>')
+                       f'<strong class="strength-{status}">{info["label"]}</strong></{tag}>')
     compare = ('<a class="strength-compare" href="../products/movicol.html" '
                'data-dsn-event="related-item-open">モビコールLD・HDの供給状況を比較</a>'
                if current in MOVICOL_STRENGTHS else "")
@@ -1031,7 +1031,10 @@ def strength_switch(current, choices, excel_date):
             + "".join(buttons) + compare + '</nav>')
 
 
-STRENGTH_SWITCH_CSS = """<style>
+STRENGTH_SWITCH_CSS = "<style>" + "".join(
+    f'.strength-switch .strength-{key}{{color:{info["color"]};background:{info["bg"]}}}'
+    for key, info in STATUSES.items()
+) + """
 .strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
 .strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
 .strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
