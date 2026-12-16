@@ -59,6 +59,9 @@ class ItemPageMetadataTests(unittest.TestCase):
         def render(*rows, keys=frozenset((ld, hd)), date="2026-12-15"):
             return strength_switch(ld, strength_groups(rows, keys).get(ld), date)
         result = render(second, first)
+        self.assertNotIn(" style=", result)
+        self.assertIn('class="strength-limited"', result)
+        self.assertIn('class="strength-stopped"', result)
         self.assertIn('aria-current="page"><b>LD</b>', result)
         self.assertIn('href="2359110B2025.html"', result)
         self.assertIn("2026-12-15 基準", result)
