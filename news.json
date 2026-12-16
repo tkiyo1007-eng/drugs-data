@@ -1,5 +1,23 @@
 [
  {
+  "date": "2026/12/16",
+  "title": "添付文書改訂相談に基づく添付文書改訂（医薬品）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-based-on-the-consultation/0001.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/16",
+  "title": "2026年度　医療機器の承認品目を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/devices/0018.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/16",
+  "title": "[Webアンケート調査]薬・ワクチンのガイド（必須版）一覧ページを掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/items-information/guide-for-patients/0010.html",
+  "tag": "安全対策"
+ },
+ {
   "date": "2026/12/15",
   "title": "［MID-NET］MID-NETの利活用状況を更新しました",
   "url": "https://www.pmda.go.jp/safety/mid-net/0010.html",
@@ -39,24 +57,6 @@
   "date": "2026/12/08",
   "title": "外国製造業者認定・登録番号を掲載しました",
   "url": "https://www.pmda.go.jp/review-services/drug-reviews/foreign-mfr/0003.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/07",
-  "title": "使用上の注意の改訂指示通知（医薬品）2026年12月7日付（厚生労働省より発出）を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-of-precautions/0375.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/07",
-  "title": "「医薬品に関する評価中のリスク等の情報について」を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/risk-communications/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/07",
-  "title": "プログラム医療機器のページを更新（対面助言調整可能時期の更新）しました。",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/devices/0048.html",
   "tag": "承認審査"
  }
 ]
