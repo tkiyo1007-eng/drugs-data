@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-16",
+      "last_success_date": "2026-12-17",
       "items": [
         {
           "id": "1-2517",
@@ -96,7 +96,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-16",
+      "last_success_date": "2026-12-17",
       "items": [
         {
           "id": "2-13061",
@@ -126,7 +126,7 @@
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-16",
+      "last_success_date": "2026-12-17",
       "items": []
     }
   }
