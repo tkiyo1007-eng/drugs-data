@@ -2,14 +2,14 @@
   "schema_version": 1,
   "generated_at": "2026-12-16",
   "source": {
-    "mhlw_version": 202612161558,
-    "mhlw_note": "2026年12月16日厚労省データ反映",
+    "mhlw_version": 202612170037,
+    "mhlw_note": "2026年12月17日厚労省データ反映",
     "manufacturer_checked_through": "2026-12-16"
   },
   "counts": {
-    "high": 2,
-    "review": 7,
-    "total": 9
+    "high": 1,
+    "review": 5,
+    "total": 6
   },
   "products": {
     "2325003F4163": {
@@ -172,90 +172,6 @@
       "confidence": "high",
       "reason": "メーカー・製品規格・公表日の一致を確認",
       "badge": "情報差異あり",
-      "evidence": {
-        "maker_match": true,
-        "exact_product_in_title": true,
-        "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
-      }
-    },
-    "2399009F2064": {
-      "product_name": "メサラジン錠５００ｍｇ「ケミファ」",
-      "maker": "日本ケミファ・日本薬品工業",
-      "official": {
-        "status": "limited",
-        "label": "限定出荷（自社の事情）",
-        "updated_at": "2026-07-27"
-      },
-      "manufacturer": {
-        "status": "stopped",
-        "label": "供給停止",
-        "announced_at": "2026-12-15",
-        "maker": "日本ケミファ",
-        "title": "2026年12月15日 メサラジン錠500mg「ケミファ」 出荷停止のお知らせ",
-        "url": "https://www.nc-medical.com/product_topics/bfk4so00000006um-att/bfk4so00000006va.pdf",
-        "scope": "product"
-      },
-      "confidence": "high",
-      "reason": "メーカー・製品規格・公表日の一致を確認",
-      "badge": "情報差異あり",
-      "evidence": {
-        "maker_match": true,
-        "exact_product_in_title": true,
-        "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
-      }
-    },
-    "6179001F2038": {
-      "product_name": "ボリコナゾール錠２００ｍｇ「ＤＳＥＰ」",
-      "maker": "第一三共エスファ",
-      "official": {
-        "status": "limited",
-        "label": "限定出荷（自社の事情）",
-        "updated_at": "2026-05-25"
-      },
-      "manufacturer": {
-        "status": "ok",
-        "label": "限定出荷解除・通常出荷",
-        "announced_at": "2026-12-14",
-        "maker": "第一三共エスファ",
-        "title": "2026.12.14 供給関連情報 バラシクロビル錠 500mg「DSEP」PTP42錠、ボリコナゾール錠 200mg「DSEP」PTP50錠 限定出荷解除のお知らせ",
-        "url": "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf",
-        "scope": "ambiguous"
-      },
-      "confidence": "review",
-      "reason": "関連製品の案内ですが、本品の対象規格を機械判定できません",
-      "badge": "メーカー案内あり・原文確認",
-      "evidence": {
-        "maker_match": true,
-        "exact_product_in_title": true,
-        "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
-      }
-    },
-    "6250019F1055": {
-      "product_name": "バラシクロビル錠５００ｍｇ「ＤＳＥＰ」",
-      "maker": "第一三共エスファ",
-      "official": {
-        "status": "limited",
-        "label": "限定出荷（自社の事情）",
-        "updated_at": "2026-05-20"
-      },
-      "manufacturer": {
-        "status": "ok",
-        "label": "限定出荷解除・通常出荷",
-        "announced_at": "2026-12-14",
-        "maker": "第一三共エスファ",
-        "title": "2026.12.14 供給関連情報 バラシクロビル錠 500mg「DSEP」PTP42錠、ボリコナゾール錠 200mg「DSEP」PTP50錠 限定出荷解除のお知らせ",
-        "url": "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf",
-        "scope": "ambiguous"
-      },
-      "confidence": "review",
-      "reason": "関連製品の案内ですが、本品の対象規格を機械判定できません",
-      "badge": "メーカー案内あり・原文確認",
       "evidence": {
         "maker_match": true,
         "exact_product_in_title": true,
