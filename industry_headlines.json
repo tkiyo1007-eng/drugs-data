@@ -3,19 +3,31 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-15T20:24:21+09:00",
-  "last_success_at": "2026-12-15T20:24:21+09:00",
+  "checked_at": "2026-12-16T15:57:51+09:00",
+  "last_success_at": "2026-12-16T15:57:51+09:00",
   "items": [
     {
-      "title": "【武田薬品】32年までの戦略発表‐六つ以上の新薬上市目指す",
-      "url": "https://www.yakuji.co.jp/entry142981.html",
-      "date": "2026-12-15",
+      "title": "【厚労省検討会議】4件の公知申請が妥当‐膵癌の術後補助療法など",
+      "url": "https://www.yakuji.co.jp/entry143111.html",
+      "date": "2026-12-16",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省】MRSA、高水準で推移‐27年目標値から大きく乖離",
-      "url": "https://www.yakuji.co.jp/entry142980.html",
-      "date": "2026-12-15",
+      "title": "【介護給付費分科会】訪問看護でも服薬状況確認‐薬剤師など医療者に周知",
+      "url": "https://www.yakuji.co.jp/entry143110.html",
+      "date": "2026-12-16",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【NPhA】コロナ薬が廃棄リスクに‐1薬局当たり平均12.5万円",
+      "url": "https://www.yakuji.co.jp/entry143107.html",
+      "date": "2026-12-16",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "MFN実効性に疑問の声‐薬価引き上げは検証必要",
+      "url": "https://www.yakuji.co.jp/entry143106.html",
+      "date": "2026-12-16",
       "tag": "業界ニュース"
     },
     {
