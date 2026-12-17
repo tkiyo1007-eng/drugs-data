@@ -11202,5 +11202,53 @@
   }
  ],
  "https://www.nc-medical.com/product_topics/bfk4so00000006um-att/bfk4so00000006va.pdf": [],
- "https://www.nc-medical.com/product_topics/doc/S-3086_bilastine_od_t20.pdf": []
+ "https://www.nc-medical.com/product_topics/doc/S-3086_bilastine_od_t20.pdf": [],
+ "https://medical.nihon-generic.co.jp/a.php?id=1896": [
+  {
+   "pkg": "PTP100錠",
+   "until": ""
+  },
+  {
+   "pkg": "PTP500錠",
+   "until": ""
+  },
+  {
+   "pkg": "バラ500錠",
+   "until": ""
+  }
+ ],
+ "https://medical.nihon-generic.co.jp/a.php?id=1895": [
+  {
+   "pkg": "PTP100錠",
+   "until": ""
+  }
+ ],
+ "https://medical.nihon-generic.co.jp/a.php?id=1894": [
+  {
+   "pkg": "PTP100錠",
+   "until": ""
+  },
+  {
+   "pkg": "PTP500錠",
+   "until": ""
+  },
+  {
+   "pkg": "バラ500錠",
+   "until": ""
+  }
+ ],
+ "https://medical.nihon-generic.co.jp/a.php?id=1893": [
+  {
+   "pkg": "PTP14錠",
+   "until": ""
+  },
+  {
+   "pkg": "PTP56錠",
+   "until": ""
+  },
+  {
+   "pkg": "バラ100錠",
+   "until": ""
+  }
+ ]
 }
