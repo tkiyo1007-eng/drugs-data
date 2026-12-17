@@ -3,18 +3,36 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-17T07:10:55+09:00",
-  "last_success_at": "2026-12-17T07:10:55+09:00",
+  "checked_at": "2026-12-18T00:16:50+09:00",
+  "last_success_at": "2026-12-18T00:16:50+09:00",
   "items": [
     {
-      "title": "【厚労省検討会議】4件の公知申請が妥当‐膵癌の術後補助療法など",
-      "url": "https://www.yakuji.co.jp/entry143111.html",
-      "date": "2026-12-16",
+      "title": "【キッセイ薬品】膀胱癌再発リスク68％減‐腫瘍溶解性免疫療法の第III相",
+      "url": "https://www.yakuji.co.jp/entry143114.html",
+      "date": "2026-12-17",
       "tag": "業界ニュース"
     },
     {
-      "title": "【介護給付費分科会】訪問看護でも服薬状況確認‐薬剤師など医療者に周知",
-      "url": "https://www.yakuji.co.jp/entry143110.html",
+      "title": "【JACDS】地域貢献の必要性強調‐持続可能なサプライチェーンに",
+      "url": "https://www.yakuji.co.jp/entry143112.html",
+      "date": "2026-12-17",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【PMDA】抗癌剤の日本人試験求めず‐海外データから予測可能で",
+      "url": "https://www.yakuji.co.jp/entry143109.html",
+      "date": "2026-12-17",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【PMDA】副作用報告サイト停止‐不正アクセスで再開未定",
+      "url": "https://www.yakuji.co.jp/entry143108.html",
+      "date": "2026-12-17",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省検討会議】4件の公知申請が妥当‐膵癌の術後補助療法など",
+      "url": "https://www.yakuji.co.jp/entry143111.html",
       "date": "2026-12-16",
       "tag": "業界ニュース"
     },

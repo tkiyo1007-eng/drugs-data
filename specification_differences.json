@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_date": "2026-12-16",
-  "source_sha256": "52044f2129edd37cf43d4b7770c4bb36553a7e6693917e74d061a28ee526d8fd",
-  "csv_sha256": "bb7765af391021ba713f169a57cada99a6e0d688d9e904ed43d77ccdc6e4c42c",
+  "source_date": "2026-12-17",
+  "source_sha256": "3fc731911dffe7cfee211034efac00d45fedaec4ceaf9dcf2e450b8d25a56447",
+  "csv_sha256": "7d962c3c69c18271c0a943db8ebe92c04a550991427448dee6db9733bc525623",
   "differences": {
     "X00110": {
       "retained": "１Ｌ",
