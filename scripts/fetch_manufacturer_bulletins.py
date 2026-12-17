@@ -233,7 +233,7 @@ class Reader:
         self.transport = transport
         self.robots = {}
 
-    def get(self, url, source, document=False):
+    def get(self, url, source, document=False, *, require_robots=False):
         url = normalized_url(url)
         scopes = source["document_scope" if document else "index_scope"]
         if not in_scope(url, scopes):
@@ -248,6 +248,8 @@ class Reader:
             else:
                 raise CollectionError(f"robots取得失敗 HTTP {status}。許可未確認")
         robots_status, text = self.robots[origin]
+        if require_robots and robots_status != "ok":
+            raise CollectionError("robots.txtの取得を確認できないため手動登録PDFは取得しない")
         if text and not robots_allowed(text, url):
             raise CollectionError("robots.txtが対象URLを拒否。取得しない")
         status, raw, location = self.transport(url, MAX_PDF_BYTES if document else MAX_INDEX_BYTES)
@@ -394,6 +396,18 @@ def iso_day(value):
         return None
 
 
+def recent_listing(value, today):
+    return valid_date(value) and 0 <= (today - dt.date.fromisoformat(value)).days <= 3
+
+
+def manual_pdf_allowed(notice, source):
+    """The manual registry alone never grants permission to crawl a new path."""
+    return bool(source and notice.get("collection_mode") == "manual"
+                and notice["maker"] == source["maker"]
+                and in_scope(notice["url"], source["document_scope"])
+                and is_official_maker_source(notice["maker"], urllib.parse.urlsplit(normalized_url(notice["url"]))))
+
+
 def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_http, now=None):
     config = validate_config(config); validate_registry(registry, config["sources"])
     previous = validate_previous(previous)
@@ -458,10 +472,20 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
             state["last_success_at"] = old.get("last_success_at")
         sources.append(state)
     registered = {}
+    # X can use a same-day PDF check without promoting a manual record to a
+    # confirmed bulletin or creating public drafts for historical documents.
+    recent = set()
+    today = dt.date.fromisoformat(day)
     for notice in registry["notices"]:
-        if notice.get("collection_mode") == "manual":
-            continue  # 手動確認の履歴を自動取得・当日confirmed・速報下書きにしない。
         key = (notice["maker"], normalized_url(notice["url"]))
+        manual = notice.get("collection_mode") == "manual"
+        if (recent_listing(notice.get("listed_at"), today)
+                and not any(t.get("archived_from_csv_at") for t in notice.get("targets", []))
+                and notice.get("observed_source_sha256", notice["sha256"]) == notice["sha256"]
+                and (not manual or manual_pdf_allowed(notice, maker_sources.get(key[0])))):
+            recent.add(key)
+        if manual:
+            continue
         registered.setdefault(key, []).append(notice)
         if key not in items:
             merge_row(maker_sources[key[0]], {"title": notice["title"], "url": key[1], "posted_at": notice.get("listed_at")}, "verified_registry")
@@ -469,6 +493,7 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
     checks = [copy.deepcopy(c) for c in previous.get("document_checks", []) if isinstance(c, dict) and iso_day(c.get("checked_at")) == day]
     checked_urls = {c.get("url"): c for c in checks}
     limit = config.get("max_document_checks_per_day", 8)
+    previous_attempt = {c["url"]: c["checked_at"] for c in previous.get("document_checks", [])}
     def check_priority(entry):
         key, notices = entry
         prior = prior_items.get(key, {})
@@ -476,18 +501,22 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         # Pending records rotate by last attempt too, so inaccessible PDFs cannot
         # permanently consume all slots when the registry grows beyond eight.
         age = (prior.get("last_document_attempt_at") or prior.get("document_checked_at") or "") if pending else (prior.get("last_hash_success_at") or "")
-        return (0 if pending else 1, age, key[1])
-    for key, notices in sorted(registered.items(), key=check_priority):
-        item = items[key]; check = checked_urls.get(key[1])
+        return (key not in recent, 0 if pending else 1, age or previous_attempt.get(key[1], ""), key)
+    queue = {**dict.fromkeys(recent, ()), **registered}
+    for key, notices in sorted(queue.items(), key=check_priority):
+        check = checked_urls.get(key[1])
         if check is None and len(checks) < limit:
             check = {"url": key[1], "maker": key[0], "checked_at": stamp, "status": "failed"}
             try:
-                raw, robots_status = reader.get(key[1], maker_sources[key[0]], document=True)
+                raw, robots_status = reader.get(key[1], maker_sources[key[0]], document=True, require_robots=not notices)
                 check.update(status="ok", sha256=digest(raw), robots_status=robots_status)
             except (CollectionError, OSError, ValueError) as e:
                 check["error"] = str(e)[:300]
             check["checked_at"] = checked_stamp()
             checks.append(check); checked_urls[key[1]] = check
+        if not notices:
+            continue
+        item = items[key]
         item["document_checked_at"] = check.get("checked_at") if check else None
         if check:
             item["last_document_attempt_at"] = check["checked_at"]
