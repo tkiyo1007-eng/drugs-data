@@ -91,6 +91,8 @@ jobs:
           import json, sys
           for post in json.load(open(sys.argv[1]))["posts"]:
               print(f"\n### {post.get('kind')}")
+              for line in post.get("diagnostics", []):
+                  print("- " + line)
               if post["action"] == "post":
                   print("```\n" + post["text"] + "\n```")
               else:
