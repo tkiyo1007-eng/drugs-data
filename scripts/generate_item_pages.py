@@ -1066,6 +1066,120 @@ STRENGTH_SWITCH_CSS = "<style>" + "".join(
 </style>"""
 
 
+# Only the reviewed third edition covers these two packs. Later notices must
+# be reviewed before the compact presentation is enabled again.
+MOVICOL_PDF_SHA = "65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624"
+
+
+def movicol_pack(row, matches, bulletins):
+    key = row.get("YJコード")
+    dose = MOVICOL_STRENGTHS.get(key)
+    if not dose or bulletins is None or not matches:
+        return None
+    ld = dose == "LD"
+    expected = "limited" if ld else "stopped"
+    if (strict_status(row.get("供給状況")) != expected
+            or row.get("販売メーカー") != "EAファーマ"
+            or row.get("製造メーカー") != "EAファーマ"
+            or normalized_text(row.get("規格")) != ("6.8523g1包" if ld else "13.7046g1包")
+            or normalized_text(row.get("商品名")) != normalized_text("モビコール配合内用剤" + dose)):
+        return None
+    candidates = [m for m in matches if m["notice"].get("id") != "eapharma-movicol-ld-hd-supply-second-202610"]
+    if len(candidates) != 1:
+        return None
+    match, = candidates
+    notice, target = match["notice"], match["target"]
+    if (match["source_changed"] or manufacturer_notice_needs_review(notice, bulletins)
+            or notice.get("id") != f"eapharma-movicol-{dose.lower()}-supply-third-202612"
+            or notice.get("sha256") != MOVICOL_PDF_SHA
+            or notice.get("url") != "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf"
+            or notice.get("announced_at") != "2026-12" or notice.get("source_issuer") != "EAファーマ"
+            or target.get("seller") != "EAファーマ" or target.get("yj_code") != key
+            or len(target.get("packages", [])) != 1):
+        return None
+    pack = target["packages"][0]
+    if (pack.get("package") != dose + " 100包（EAファーマ販売）"
+            or pack.get("unified_product_code") != ("699059402" if ld else "699059426")
+            or pack.get("supply", {}).get("status") != expected):
+        return None
+    return notice, pack
+
+
+def movicol_intro(row, dose, switch, jan, reviewed, official):
+    notice, pack = reviewed
+    supply = pack["supply"]
+    label = "小児患者に限定して出荷を継続" if dose == "LD" else supply["status_text"]
+    volume = "B（出荷量減少）" if dose == "LD" else "C（出荷停止）"
+    spec = unicodedata.normalize("NFKC", row["規格"])
+    return f'''<div class="mvc">
+<div class="mvc-hero"><p>EAファーマ</p><h1>モビコール配合内用剤 <span>{dose}</span></h1>
+<p class="spec"><b>{esc(spec)}</b>　YJ {esc(row["YJコード"])}</p></div>
+{switch}
+<section class="mvc-pack"><div><h2>{dose}　100包</h2><small>EAファーマ ｜ 2026年12月の案内</small>
+<p>{esc(label)}</p></div>{jan}</section>
+<div class="mvc-pair"><section class="mvc-maker"><h2>メーカーの説明・対象包装</h2>
+<p>{esc(notice["reason"])}</p><p><b>{esc(supply["note"])}</b></p>
+<p>案内時点の出荷量　{volume}</p>
+<a href="{esc(notice["url"])}" data-dsn-event="official-source-open">EAファーマの原文（第3版・PDF）↗</a></section>
+{official}</div></div>'''
+
+
+MOVICOL_STYLE = """<style>
+body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-repeat 0 0/100% 720px,#f4f8ff}
+.wrap:has(.mvc) .site{padding:12px 0}
+.wrap:has(.mvc) .site a:first-child{font-size:17px;color:#132f5a}
+.wrap:has(.mvc):has(.site){max-width:992px;margin:auto;padding:0 16px 36px}
+.card:has(>.mvc){background:transparent;border:0;box-shadow:none;padding:0}
+.mvc{font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif;color:#142e55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mvc .mvc-hero{background:linear-gradient(90deg,#f6fbff 18%,#eef6ffed 45%,transparent 72%),url(../winter/crystal-corridor-wide.webp) right 52%/70% auto no-repeat;border:1px solid white;border-radius:16px;padding:20px 24px;margin:12px 0}
+.mvc h1{font-size:clamp(18px,4.8vw,32px);line-height:1.45;letter-spacing:-.035em;margin:2px 0}
+.mvc h1 span,.mvc a{color:#174db6}
+.mvc .mvc-hero p,.mvc small{font-size:14px;color:#455b7b;margin:0}
+.mvc .strength-switch{max-width:none;margin:14px 0 0}
+.mvc .strength-switch[data-layout=two] strong{margin:0 0 0 auto}
+.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:10px;min-height:48px}
+.mvc .strength-switch .strength-compare{font-size:14px;min-height:40px}
+.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{background:#fff;border:1px solid #cad9f1;border-radius:14px;padding:18px;color:#142e55;margin:0;min-width:0}
+.mvc .mvc-pack{border-top:3px solid #2f63e8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mvc h2{font-size:17px;margin:0 0 8px;color:inherit}
+.mvc-pack h2{display:inline-block;margin:0 14px 0 0}
+.mvc-pack p{font-size:18px;font-weight:700;margin:5px 0 0}
+.mvc .mvc-pack dsn-package-jans:not(:empty){margin:0;padding:0;border:none;min-width:0}
+.mvc .package-jan-controls{gap:8px;font-size:16px}
+.mvc .package-jan-controls button{background:#2155cb;color:white;padding:5px 14px;font-weight:700}
+.mvc .package-jan-line{display:flex;flex-wrap:wrap;gap:0 12px}
+.mvc .mvc-pack dsn-box-notice summary{color:#184ebd}
+.mvc .mvc-pack dsn-package-jans:not(:empty){max-width:100%;border-bottom:0}
+.mvc-logo{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(150deg,#5396fa,#285fd9);color:white}
+@media(min-width:960px){.mvc .mvc-pack dsn-package-jans:not(:empty){width:44%;border:0;border-left:1px solid #cad9f1;padding:0 0 0 22px;margin:0}}
+.mvc .package-jan-line>span:first-child{font-size:14px}
+.mvc .mvc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.mvc .mvc-pair h2{border-left:4px solid #4f80f4;padding-left:9px}
+.mvc .mvc-pair p{margin:6px 0;font-size:15px}
+.mvc .mvc-pair a{font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.mvc .mvc-pair .facts{grid-template-columns:1fr;margin:8px 0;gap:6px}
+.mvc .mvc-pair :is(dt,small,.statusline span){color:#455b7b}
+@media(max-width:740px){
+.mvc .mvc-pair{grid-template-columns:1fr}
+.mvc .mvc-hero{padding:12px 9px;background-size:100% 100%,auto 100%;background-image:linear-gradient(90deg,#f4f9ff 32%,#edf6ffef 65%,transparent 86%),url(../winter/crystal-corridor-wide.webp)}
+.mvc .mvc-hero p{font-size:12px}
+.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{padding:13px}
+.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:7px 6px}
+.mvc .strength-switch strong{font-size:13px;padding:3px 5px}
+.mvc .mvc-pack dsn-package-jans:not(:empty){width:100%;border-top:1px solid #dbe6f7;padding-top:8px}
+.mvc .package-jan-controls{flex:1;justify-content:space-between}
+.mvc .package-jan-controls button{font-size:14px;padding:5px 9px}
+.mvc .mvc-pack p{font-size:16px}
+.mvc .mvc-pack small{font-size:12px}
+}
+@media(prefers-color-scheme:dark){
+body:has(.mvc):has(.summary){background:var(--ground)}
+.mvc .strength-switch>p,.mvc .strength-switch>small,.mvc .strength-switch>p span,.mvc .strength-switch .strength-compare{color:var(--ink)}
+.mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
+}
+</style>"""
+
+
 def bonzol_strength_selector(row, candidates, generated_keys):
     current = row.get("YJコード")
     if current not in BONZOL_KEYS or not BONZOL_KEYS.issubset(generated_keys):
@@ -3589,6 +3703,31 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
+    status_panel = f"""    <div class="stbox status-{status}">
+      {supply_answer}{package_jump}
+    </div>"""
+    if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
+            and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
+        reviewed = movicol_pack(row, matching_manufacturer_notices(
+            row, manufacturer_notices, manufacturer_bulletins), manufacturer_bulletins)
+        if reviewed and (not limited_layout or (
+                '<div class="intro">' in intro and '<section class="summary"' in intro
+                and '</section>' in intro.partition('<section class="summary"')[2])):
+            if limited_layout:
+                # Reuse the original summary and its freshness/share hooks.
+                summary_start = intro.index('<section class="summary"')
+                summary_end = intro.index('</section>', summary_start) + len('</section>')
+                official = intro[summary_start:summary_end]
+                tail = intro[summary_end:].removeprefix(package_overview)
+                intro = intro[:intro.index('<div class="intro">')]
+            else:
+                official = '<section><h2>厚労省の供給状況</h2>' + supply_answer + package_jump + '</section>'
+                status_panel = intro = tail = ""
+                header = header.replace("💊", '<span class="mvc-logo" aria-hidden="true">✚</span>')
+            intro += movicol_intro(row, MOVICOL_STRENGTHS[key], switch, jan_component, reviewed, official) + tail
+            jan_component = ""
+            styles += MOVICOL_STYLE
+
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3621,9 +3760,7 @@ footer a{{color:var(--sub)}}
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
-      {supply_answer}{package_jump}
-    </div>{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
+{intro}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
