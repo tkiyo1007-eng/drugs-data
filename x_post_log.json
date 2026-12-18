@@ -3,9 +3,11 @@
     {
       "key": "manufacturer:2026-12-19:sandoz-azilsartan10-package-20261216",
       "kind": "manufacturer",
+      "post_id": "2133971549694599290",
+      "posted_at": "2026-12-18T17:03:59+00:00",
       "post_day": "2026-12-19",
       "document_key": "sandoz-azilsartan10-package-20261216:2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
-      "state": "pending",
+      "state": "posted",
       "companion_sha256": "ca616ba72a3ca83175e7441f2998ce314cbb133f4a999b3696f47a366ec6ee26"
     },
     {
