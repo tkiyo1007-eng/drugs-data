@@ -19,13 +19,14 @@
       "id": "sandoz",
       "maker": "サンド",
       "parser": "sandoz_next",
-      "index_url": "https://www.sandoz.jp/medical/product-notice/?tab=tab2",
-      "index_scope": [{"host": "www.sandoz.jp", "path": "/medical/product-notice/", "exact": true}],
+      "index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "index_scope": [{"host": "www.sandoz.com", "path": "/jp-ja/medical/product-notice/", "exact": true}],
       "document_scope": [{"host": "sandoz-jp.cms.sandoz.com", "path": "/sites/default/files/Media%20Documents/", "exact": false}],
-      "link_base": "https://www.sandoz.jp/",
+      "link_base": "https://www.sandoz.com/jp-ja/",
+      "terms_url": "https://www.sandoz.com/jp-ja/terms-of-use/",
       "access_note": "公開JP一覧の埋込Nextデータを読む。CMSはrobotsのAllow:/sites/*.pdfに合うPDFだけ取得し、CMS HTMLは巡回しない",
-      "terms_reviewed_at": "2026-10-14",
-      "terms_note": "見出し・掲載日・原典リンクのみ。本文・画像の転載なし"
+      "terms_reviewed_at": "2026-12-18",
+      "terms_note": "新着は未登録PDFの件数と最新掲載日だけを記録。未確認の新しい見出し・本文・画像は転載しない"
     },
     {
       "id": "sanwa",
@@ -41,6 +42,7 @@
     },
     {
       "id": "npi",
+      "monitor_pdf_url": "https://www.npi-inc.co.jp/medical/info/file/973",
       "maker": "日本薬品工業",
       "parser": "html",
       "index_url": "https://www.npi-inc.co.jp/medical/products",

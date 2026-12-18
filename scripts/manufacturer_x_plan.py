@@ -18,16 +18,10 @@ def sources_by_maker(base):
     return {s['maker']: s for s in config['sources']}
 
 
-def failure_type(error):
-    # Report categories only. Do not render network responses in Actions markdown.
-    if 'robots' in error: return 'robots許可未確認・拒否'
-    if '移動' in error: return '転送・ログイン等'
-    if 'PDF' in error: return 'PDF形式不一致'
-    return '取得失敗'
-
-
 def document_blocker(n, bulletins, sources, day):
     manual = n.get('collection_mode') == 'manual'
+    if feeds.normalized_url(n['url']) == sources.get(n['maker'], {}).get('monitor_pdf_url'):
+        return '改訂監視専用のPDF'
     if 'collection_mode' in n and not manual:
         return '不明な登録区分'
     if manual and not feeds.manual_pdf_allowed(n, sources.get(n['maker'])):
@@ -40,8 +34,10 @@ def document_blocker(n, bulletins, sources, day):
         return '照合記録の重複'
     if checks:
         check = checks[0]
+        if check.get('purpose') == 'revision_only':
+            return '改訂監視専用のPDF'
         if check.get('status') != 'ok':
-            return failure_type(check.get('error', ''))
+            return feeds.failure_type(check.get('error', ''))
         if check.get('sha256') != n['sha256']:
             return '原文変更・再確認待ち'
     if manual:
@@ -102,13 +98,12 @@ def build(base, log, today, finalize):
     recent = [n for n in notices if feeds.recent_listing(n.get('listed_at'), today)]
     latest = max((n['listed_at'] for n in notices if feeds.valid_date(n.get('listed_at'))
                   and n['listed_at'] <= day), default='不明')
-    unreviewed = sum(feeds.recent_listing(i.get('posted_at'), today)
-                     and i.get('review_status') == 'needs_review' for i in bulletins['items'])
-    diagnostics = [f'登録済み {len(notices)}件、最新掲載日 {latest}、掲載から3日以内 {len(recent)}件',
-                   f'同期間の一覧で要確認 {unreviewed}件（未確認の見出しは投稿しません）']
-    for source in bulletins.get('sources', []):
-        if source.get('status') == 'failed' and source.get('maker') in sources:
-            diagnostics.append(f"一覧取得失敗 {source['maker']}（{failure_type(source.get('error') or '')}）")
+    diagnostics = [f'原文確認済みの登録 {len(notices)}件、登録分の最新掲載日 {latest}、掲載から3日以内 {len(recent)}件']
+    diagnostics.extend(feeds.source_diagnostics(bulletins, notices, sources, day))
+    # The Sandoz index publishes counts only, never double count its archived items.
+    other = sum(feeds.recent_listing(i.get('posted_at'), today) and i.get('source_id') != 'sandoz'
+                and i.get('review_status') == 'needs_review' for i in bulletins['items'])
+    diagnostics.append(f'サンド以外の保存候補で同期間に要確認 {other}件（未確認の見出しは投稿しません）')
     for n in sorted(recent, key=lambda n: (priority.get(n.get('event_type'), 9), str(n.get('id')))):
         if not n.get('targets') or any(t.get('archived_from_csv_at') for t in n['targets']):
             reasons['対象品目の再確認待ち'] += 1
