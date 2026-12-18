@@ -2,8 +2,16 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-18",
+      "last_success_date": "2026-12-19",
       "items": [
+        {
+          "id": "1-2518",
+          "date": "2026-12-18",
+          "title": "照射濃厚血小板‐ＬＲＢＳ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2518",
+          "ended": false
+        },
         {
           "id": "1-2517",
           "date": "2026-12-10",
@@ -80,7 +88,7 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-18",
+      "last_success_date": "2026-12-19",
       "items": [
         {
           "id": "2-13061",
@@ -110,7 +118,7 @@
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-18",
+      "last_success_date": "2026-12-19",
       "items": []
     }
   }
