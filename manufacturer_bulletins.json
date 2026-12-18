@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial",
-  "checked_at": "2026-12-18T04:04:13.368066+09:00",
+  "checked_at": "2026-12-18T21:23:26.917335+09:00",
   "last_success_at": null,
   "sources": [
     {
@@ -23,17 +23,18 @@
     {
       "id": "sandoz",
       "maker": "サンド",
-      "index_url": "https://www.sandoz.jp/medical/product-notice/?tab=tab2",
-      "last_success_at": "2026-11-26T08:08:15.354071+09:00",
-      "status": "failed",
-      "checked_at": "2026-12-18T00:21:39.832055+09:00",
-      "last_attempt_at": "2026-12-18T00:21:39.832055+09:00",
-      "index_sha256": "b8881ce7243b2ede2a32c33ea50bcfab767697f1ebf54f3166c8a34bf9a114d7",
+      "index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "last_success_at": "2026-12-18T21:23:26.917335+09:00",
+      "status": "ok",
+      "checked_at": "2026-12-18T21:23:26.917335+09:00",
+      "last_attempt_at": "2026-12-18T21:23:26.917335+09:00",
+      "index_sha256": "d3655102f082d41ff21bc1b074acc8ed0239865d1dc91956fc782f6ed12a4e51",
+      "coverage": "official_index",
+      "count": 282,
+      "error": null,
       "robots_status": "ok",
-      "coverage": "index_unavailable",
-      "count": 276,
-      "error": "robots取得失敗 HTTP 301。許可未確認",
-      "skipped": "daily_index_limit"
+      "latest_listing_date": "2026-12-16",
+      "recent_unregistered_links": 2
     },
     {
       "id": "sanwa",
