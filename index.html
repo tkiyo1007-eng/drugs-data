@@ -3359,6 +3359,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.19</div>
+      <div class="news-body"><span class="news-tag">メーカー案内</span>サンドのアジルサルタン錠について、販売中止予定の包装と供給が続く包装をJANから確認できます。ニュースと品目詳細では、医療関係者向けと特約店向けの原文をそれぞれ開けます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.16</div>
       <div class="news-body"><span class="news-tag">規格切替</span>検索結果から開いた品目詳細で、同じ製品の別規格に切り替えられます。切り替えると、包装とJANも選んだ規格のものに変わります。</div>
     </div>
@@ -4090,8 +4094,8 @@ function matchesSupplySearchTerm(item, term){
   if(lifecycle?.verificationRecent && /販売中止|販売終了/.test(lifecycle.title)
       && (!planned || lifecycle.lifecycle_state === "discontinuation_announced")) return true;
   if(MANUFACTURER_NOTICES_STATE !== "loaded" || MANUFACTURER_NOTICES_CACHED) return false;
-  return manufacturerNoticesFor(item).some(({notice})=>{
-    const kind = manufacturerDiscontinuationKind(notice);
+  return manufacturerNoticesFor(item).some(({notice,target})=>{
+    const {kind} = discontinuationForTarget(notice,target);
     return kind && /販売/.test(kind[1]) && (!planned || Boolean(kind[2])) && !manufacturerNoticeNeedsReview(notice);
   });
 }
@@ -4661,10 +4665,33 @@ function isSawaiAlendronateDiscontinuedPackage(record, jan){
     && String(record.package ?? "").normalize("NFKC").replace(/\s/g,"") === "PTP50錠";
 }
 
+// JANは登録済みの値のみを使い、原文の統一商品コードと包装表記の両方を照合する。
+function pairedPackageNotice(record,jan){
+  if(record?.maker!=="サンド" || !/^4987\d{9}$/.test(jan)
+      || MANUFACTURER_NOTICES_STATE!=="loaded" || MANUFACTURER_BULLETINS_STATE!=="loaded"
+      || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
+      || MANUFACTURER_BULLETINS?.status==="failed") return "";
+  const item = findByKey(record.yj);
+  if(!janMatchesItem(record,item)) return "";
+  const hits = [];
+  for(const {notice,target} of manufacturerNoticesFor(item)){
+    if(!notice.companion_document || !pairedNoticeURL(notice.maker,notice.url,notice.companion_document.url)
+        || manufacturerNoticeNeedsReview(notice)) continue;
+    for(const pack of target.packages){
+      if(pack.package === record.package && pack.unified_product_code === jan.slice(4)
+          && validManufacturerPackageSupply(pack.supply) && pack.supply.note) hits.push({notice,pack});
+    }
+  }
+  if(hits.length !== 1) return "";
+  const {notice,pack} = hits[0];
+  const plans = pack.supply.plans.map(p=>`<p>${esc(MANUFACTURER_PACKAGE_PLAN_LABELS[p.event])}：${esc(p.timing)}</p>`).join("");
+  return `<div class="drug-packages"><strong>${esc(pack.package)}のメーカー案内</strong><p>${esc(pack.supply.note)}</p>${plans}`
+    + `<a href="${esc(notice.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}（${esc(notice.listed_at)}掲載）</a></div>`;
+}
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
       || !(isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
-        || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
+        || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true){
@@ -4675,6 +4702,8 @@ function janNoticeHtml(record, value, sourceDate, expanded = true){
       <p><a href="https://med.sawai.co.jp/file/pr28_134_1.pdf#page=1" target="_blank" rel="noopener" data-dsn-event="official-source-open">沢井製薬の案内（2020年11月・PDF）</a></p>
     </div>`;
   }
+  const paired = pairedPackageNotice(record,value);
+  if(paired) return paired;
   const reviewed = reviewedPackNotices.matched(record);
   if(reviewed) return reviewedPackNotices.notice(reviewed,record,value);
   if(keneiMagnesium.matchesRecord(record)) return keneiMagnesium.notice(record,value);
@@ -4711,7 +4740,7 @@ function showJan(query){
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
-      + janNoticeHtml(record,query.value,run.sourceDate)
+      + (record.maker==="サンド" ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
       + window.comparisonPins.button(item,query.value);
   }).catch(()=>{
@@ -5825,7 +5854,7 @@ function lifecycleAnnouncement(d){
 }
 function isSalesEnding(d){
   return d.s === "ended" || d.delist || !!lifecycleFor(d)
-    || manufacturerNoticesFor(d,true).some(({notice})=>manufacturerDiscontinuationKind(notice));
+    || manufacturerNoticesFor(d,true).some(({notice,target})=>discontinuationForTarget(notice,target).kind);
 }
 function lifecycleEndDetails(item){
   if(!item) return "";
@@ -6034,6 +6063,12 @@ let MANUFACTURER_NOTICES_CACHED = false;
 let MANUFACTURER_BULLETINS = null;
 let MANUFACTURER_BULLETINS_STATE = "loading";
 let MANUFACTURER_BULLETINS_CACHED = false;
+// 宛先別の原文は照合済みのサンド公式PDFの組だけ表示する。
+function pairedNoticeURL(maker,primary,other){
+  const pdf = /^https:\/\/sandoz-jp\.cms\.sandoz\.com\/sites\/default\/files\/Media%20Documents\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.pdf$/;
+  return maker === "サンド" && typeof primary === "string" && typeof other === "string"
+    && pdf.test(primary) && pdf.test(other) && primary !== other ? other : "";
+}
 function manufacturerSourceURL(value){
   try{
     const url = new URL(value);
@@ -6071,6 +6106,9 @@ function validManufacturerNotice(n){
     && Array.isArray(n.cautions) && n.cautions.every(s=>typeof s === "string");
 }
 function manufacturerNoticeChanged(n){
+  if(n.companion_document && Array.isArray(MANUFACTURER_BULLETINS?.document_checks)
+      && MANUFACTURER_BULLETINS.document_checks.some(c=>c?.url===n.companion_document.url
+        && c.status==="ok" && c.sha256!==n.companion_document.sha256)) return true;
   return Boolean(MANUFACTURER_BULLETINS && MANUFACTURER_BULLETINS.items.some(item=>
     item.url === n.url && item.sha256 && item.sha256 !== n.sha256));
 }
@@ -6132,6 +6170,14 @@ function manufacturerDiscontinuationKind(notice){
   return String(notice.title || "").normalize("NFKC")
     .match(/(製造販売中止|製造中止|販売中止|販売終了|包装中止|取扱い?中止)(?:の)?(予定)?/);
 }
+function discontinuationForTarget(notice,target){
+  // 供給継続包装も併記する文書では、規格ごとの中止予定だけを絞り込みに使う。
+  if(notice.event_type==="supply" && notice.companion_document){
+    const packages = target.packages.filter(p=>p.supply?.plans?.some(plan=>plan.event==="discontinuation"));
+    return {kind:packages.length ? manufacturerDiscontinuationKind({event_type:"discontinued",title:target.display_title}) : null,packages};
+  }
+  return {kind:manufacturerDiscontinuationKind(notice),packages:target?.packages};
+}
 function lifecycleDiscontinuationLabel(lifecycle){
   const kind = String(lifecycle.title || "").normalize("NFKC").match(/製造販売中止|製造中止/)?.[0] || "販売中止";
   return lifecycle.verificationRecent ? `${kind}の案内あり` : `${kind}案内あり（要原文確認）`;
@@ -6139,13 +6185,13 @@ function lifecycleDiscontinuationLabel(lifecycle){
 function discontinuationBadgesHtml(d){
   const labels = new Set();
   for(const {notice,target} of manufacturerNoticesFor(d,true)){
-    const kind = manufacturerDiscontinuationKind(notice);
+    const {kind,packages} = discontinuationForTarget(notice,target);
     if(!kind) continue;
     if(manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice) || MANUFACTURER_NOTICES_CACHED){
       labels.add("メーカー：中止案内（要原文確認）");
       continue;
     }
-    const scope = [...new Set(target.packages.map(p=>p.package.trim()).filter(Boolean))];
+    const scope = [...new Set(packages.map(p=>p.package.trim()).filter(Boolean))];
     if(target.scope?.startsWith("seller_route")) scope.unshift(target.seller || "販売経路限定");
     const action = kind[1] + (kind[2] ? "予定" : "の案内");
     labels.add(`メーカー：${action}${scope.length ? `（${scope.join("・")}）` : ""}`);
@@ -6210,6 +6256,9 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
     const footnote = hilnamin || zictorFourth ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
     return heading + byline + `<dl class="package-brief-lines">${rows}</dl>${footnote}${sourceLink}</div>`;
   }
+  if(notice.companion_document && typeof target.display_title === "string" && target.display_title.trim()){
+    return heading + byline + `<p>${esc(target.display_title)}</p>${others}${sourceLink}</div>`;
+  }
   return heading + byline + `<p>対象包装　${packages.map(esc).join("・")}</p>${others}${sourceLink}</div>`;
 }
 function manufacturerPackageSupplyHTML(notice, target){
@@ -6237,7 +6286,9 @@ function manufacturerNoticeHTML(notice, target=null, yj=""){
   const timing = notice.resumption && (typeof notice.resumption === "string" ? notice.resumption : notice.resumption.text)
     || notice.expected_resumption && notice.expected_resumption.display || "";
   const lots = Array.isArray(notice.lots) ? notice.lots.filter(l=>!target || norm(target.product_name).includes(norm(l.strength || ""))) : [];
-  return `<section class="manufacturer-note"><h4>${esc(notice.title)}</h4><p class="manufacturer-note-dates">${dates.map(([label,value])=>`<span>${esc(label)}：${esc(value)}</span>`).join(" ")}</p>`
+  const companion = notice.companion_document && pairedNoticeURL(notice.maker,notice.url,notice.companion_document.url);
+  const title = companion && typeof target?.display_title === "string" && target.display_title.trim() || notice.title;
+  return `<section class="manufacturer-note"><h4>${esc(title)}</h4><p class="manufacturer-note-dates">${dates.map(([label,value])=>`<span>${esc(label)}：${esc(value)}</span>`).join(" ")}</p>`
     + (manufacturerAutoCheckText(notice) ? `<p>${esc(manufacturerAutoCheckText(notice))}</p>` : "")
     + (manufacturerReviewAvailability() ? `<p><strong>${esc(manufacturerReviewAvailability())}</strong></p>` : "")
     + (manufacturerNoticeNeedsReview(notice) ? `<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>` : "")
@@ -6262,7 +6313,9 @@ function manufacturerNoticeHTML(notice, target=null, yj=""){
     + (!groups.length ? `<p>参考候補の記載・適用条件は原典でご確認ください。</p>` : "")
     + `<ul>${notice.cautions.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`
     + `<p>候補の入手可否や変更の適否を保証するものではありません。電子添文を確認し、医師・薬剤師等が判断してください。</p>`
-    + `<a class="maker-link" href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}の原典を確認</a></section>`;
+    + `<a class="maker-link" href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}の原典を確認${companion ? "（医療関係者向け）" : ""}</a>`
+    + (companion ? `<br><a class="maker-link" href="${esc(companion)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}の原典を確認（特約店向け）</a>` : "")
+    + "</section>";
 }
 function findAnnouncement(d){
   const lifecycle = lifecycleAnnouncement(d);
@@ -6492,6 +6545,11 @@ function loadSupplementalData(){
         }
       }).catch(()=>{}),
   ]).then(()=>{
+    // 先にJANを表示した場合も、コピーや検索欄のフォーカスを動かさず補足を反映。
+    if(janRun?.record?.maker === "サンド" && janRun.items === ITEMS){
+      const panel = janResult.querySelector("[data-paired-package]");
+      if(panel) panel.innerHTML = janNoticeHtml(janRun.record,janRun.value,janRun.sourceDate);
+    }
     // 自動収集された案内にもカードの「販売中止予定」バッジを反映する。
     // 検索語・絞り込み・表示件数は現在値を保ったまま再描画される。
     if(LIVE){
@@ -9460,7 +9518,9 @@ function renderOfficialNewsItem(item){
   const reprint = item.kind === "maker" && item.reprint_url !== item.url && safeNewsUrl(item.reprint_url)
     ? `<a href="${esc(item.reprint_url)}" target="_blank" rel="noopener noreferrer">転載された文書</a>` : "";
   const summary = item.summary ? `<p class="official-news-summary">${esc(item.summary)}</p>` : "";
-  const sourceLabel = item.kind === "recall" ? "回収概要" : item.kind === "maker" ? "メーカーの原文" : "厚労省の公表資料";
+  const companion = item.kind === "maker" && item.companion_url && pairedNoticeURL(item.source,item.url,item.companion_url);
+  const secondSource = companion ? `<a href="${esc(companion)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">原文（特約店向け）</a>` : "";
+  const sourceLabel = companion ? "原文（医療関係者向け）" : item.kind === "recall" ? "回収概要" : item.kind === "maker" ? "メーカーの原文" : "厚労省の公表資料";
   return `<li>
     <div class="official-news-meta"><strong>${esc(item.tag)}</strong>
       <span>${esc(item.source)}</span>
@@ -9468,7 +9528,7 @@ function renderOfficialNewsItem(item){
     </div>
     <h3 class="official-news-title">${esc(item.title)}</h3>${summary}
     <div class="official-news-links">${detail}${product}${recallArticle}
-      <a href="${esc(item.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${sourceLabel}</a>${reprint}
+      <a href="${esc(item.url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${sourceLabel}</a>${secondSource}${reprint}
     </div>
   </li>`;
 }
