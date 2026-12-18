@@ -1,6 +1,14 @@
 {
   "posted": [
     {
+      "key": "manufacturer:2026-12-19:sandoz-azilsartan10-package-20261216",
+      "kind": "manufacturer",
+      "post_day": "2026-12-19",
+      "document_key": "sandoz-azilsartan10-package-20261216:2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
+      "state": "pending",
+      "companion_sha256": "ca616ba72a3ca83175e7441f2998ce314cbb133f4a999b3696f47a366ec6ee26"
+    },
+    {
       "key": "manufacturer:2026-10-16:towa-amaluet-1-stopped-202610",
       "kind": "manufacturer",
       "post_id": "2110759955460481062",
