@@ -3,13 +3,43 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-18T03:59:14+09:00",
-  "last_success_at": "2026-12-18T03:59:14+09:00",
+  "checked_at": "2026-12-18T21:32:36+09:00",
+  "last_success_at": "2026-12-18T21:32:36+09:00",
   "items": [
     {
-      "title": "【キッセイ薬品】膀胱癌再発リスク68％減‐腫瘍溶解性免疫療法の第III相",
-      "url": "https://www.yakuji.co.jp/entry143114.html",
-      "date": "2026-12-17",
+      "title": "【中医協総会】追加引き上げは両論併記‐診療報酬加減算で意見書",
+      "url": "https://www.yakuji.co.jp/entry143247.html",
+      "date": "2026-12-18",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【くすり未来塾】MCM薬価も原価方式を‐健康安全保障上の観点で",
+      "url": "https://www.yakuji.co.jp/entry143245.html",
+      "date": "2026-12-18",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省】「正当な理由」確認義務付け‐零売の関係省令を公布",
+      "url": "https://www.yakuji.co.jp/entry143244.html",
+      "date": "2026-12-18",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【上野厚労相ら】薬効群の表現法再検討‐一般薬遠隔販売で合意",
+      "url": "https://www.yakuji.co.jp/entry143242.html",
+      "date": "2026-12-18",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【エーザイ】新CEOに内藤景介COO‐39年ぶり、晴夫氏の長男",
+      "url": "https://www.yakuji.co.jp/entry143240.html",
+      "date": "2026-12-18",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【薬価部会】外国価格調整は特例的対応‐MFN政策受け厚労省提案",
+      "url": "https://www.yakuji.co.jp/entry143238.html",
+      "date": "2026-12-18",
       "tag": "業界ニュース"
     },
     {
@@ -22,30 +52,6 @@
       "title": "【PMDA】抗癌剤の日本人試験求めず‐海外データから予測可能で",
       "url": "https://www.yakuji.co.jp/entry143109.html",
       "date": "2026-12-17",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【PMDA】副作用報告サイト停止‐不正アクセスで再開未定",
-      "url": "https://www.yakuji.co.jp/entry143108.html",
-      "date": "2026-12-17",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【厚労省検討会議】4件の公知申請が妥当‐膵癌の術後補助療法など",
-      "url": "https://www.yakuji.co.jp/entry143111.html",
-      "date": "2026-12-16",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【NPhA】コロナ薬が廃棄リスクに‐1薬局当たり平均12.5万円",
-      "url": "https://www.yakuji.co.jp/entry143107.html",
-      "date": "2026-12-16",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "MFN実効性に疑問の声‐薬価引き上げは検証必要",
-      "url": "https://www.yakuji.co.jp/entry143106.html",
-      "date": "2026-12-16",
       "tag": "業界ニュース"
     }
   ]
