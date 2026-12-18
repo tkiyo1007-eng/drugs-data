@@ -363,12 +363,15 @@ def main(argv: list[str] | None = None) -> int:
             # Persist before sending: an uncertain network result must not be retried.
             pending = {'key': item['key'], 'kind': 'manufacturer', 'post_day': item['post_day'],
                        'document_key': item['document_key'], 'state': 'pending'}
+            if 'companion_document' in item:
+                pending['companion_sha256'] = item['companion_document']['sha256']
             log['posted'].insert(0, pending)
             (args.log or LOG_PATH).write_text(json.dumps(log, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             manufacturer_x_plan.reserve_remote(args.log or LOG_PATH)
             log = load_log(args.log)
             reserved = next((r for r in log['posted'] if r.get('key') == item['key']
-                             and r.get('state') == 'pending' and r.get('document_key') == item['document_key']), None)
+                             and r.get('state') == 'pending' and r.get('document_key') == item['document_key']
+                             and r.get('companion_sha256') == pending.get('companion_sha256')), None)
             without_reservation = {'posted': [r for r in log['posted'] if r.get('key') != item['key']]}
             refreshed = manufacturer_x_plan.build(Path('.'), without_reservation, jst_today(), finalize)
             if reserved is None or refreshed != item:
@@ -382,6 +385,8 @@ def main(argv: list[str] | None = None) -> int:
         if item['kind'] == 'manufacturer':
             log['posted'] = [r for r in log['posted'] if r.get('key') != item['key']]
             record.update(post_day=item['post_day'], document_key=item['document_key'], state='posted')
+            if 'companion_document' in item:
+                record['companion_sha256'] = item['companion_document']['sha256']
         log["posted"].insert(0, record)
         # Uncertain manufacturer sends and document dedup keys are never discarded.
         maker_records = [r for r in log['posted'] if r.get('kind') == 'manufacturer']

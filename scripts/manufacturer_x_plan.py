@@ -8,6 +8,7 @@ import subprocess
 import re
 from collections import Counter
 import fetch_manufacturer_bulletins as feeds
+from validate_manufacturer_notices import companion_document_errors
 import urllib.request
 from pathlib import Path
 
@@ -20,30 +21,27 @@ def sources_by_maker(base):
 
 def document_blocker(n, bulletins, sources, day):
     manual = n.get('collection_mode') == 'manual'
-    if feeds.normalized_url(n['url']) == sources.get(n['maker'], {}).get('monitor_pdf_url'):
-        return '改訂監視専用のPDF'
     if 'collection_mode' in n and not manual:
         return '不明な登録区分'
     if manual and not feeds.manual_pdf_allowed(n, sources.get(n['maker'])):
         return '手動登録の自動取得許可なし'
-    url = feeds.normalized_url(n['url'])
-    checks = [c for c in bulletins.get('document_checks', [])
-              if c.get('maker') == n['maker'] and c.get('url') == url
-              and feeds.iso_day(c.get('checked_at')) == day]
-    if len(checks) > 1:
-        return '照合記録の重複'
-    if checks:
-        check = checks[0]
-        if check.get('purpose') == 'revision_only':
+    definition = sources.get(n['maker'], {})
+    paired = 'companion_document' in n
+    documents = [n]
+    if paired:
+        companion = n['companion_document']
+        if not all(feeds.in_scope(doc['url'], definition.get('document_scope', [])) for doc in (n, companion)):
+            return '併記する原典の登録内容を要確認'
+        documents.append(companion)
+    for doc in documents:
+        if feeds.normalized_url(doc['url']) == definition.get('monitor_pdf_url'):
             return '改訂監視専用のPDF'
-        if check.get('status') != 'ok':
-            return feeds.failure_type(check.get('error', ''))
-        if check.get('sha256') != n['sha256']:
-            return '原文変更・再確認待ち'
+        reason = check_blocker(doc, n['maker'], bulletins, day, strict=manual or paired)
+        if reason:
+            return reason
     if manual:
-        if not checks: return '当日PDF未照合（日次枠・登録時刻等）'
-        if checks[0].get('robots_status') != 'ok': return 'robots許可未確認・拒否'
         return None
+    url = feeds.normalized_url(n['url'])
     for item in bulletins['items']:
         if item.get('url') != url or item.get('maker', n['maker']) != n['maker']:
             continue
@@ -53,6 +51,27 @@ def document_blocker(n, bulletins, sources, day):
                 and feeds.iso_day(item.get('document_checked_at')) == day):
             return None
     return '当日の登録原文との一致を確認できず'
+
+
+def check_blocker(doc, maker, bulletins, day, *, strict):
+    url = feeds.normalized_url(doc['url'])
+    checks = [c for c in bulletins.get('document_checks', [])
+              if c.get('maker') == maker and c.get('url') == url
+              and feeds.iso_day(c.get('checked_at')) == day]
+    if len(checks) > 1:
+        return '照合記録の重複'
+    if checks:
+        check = checks[0]
+        if check.get('purpose') == 'revision_only':
+            return '改訂監視専用のPDF'
+        if check.get('status') != 'ok':
+            return feeds.failure_type(check.get('error', ''))
+        if check.get('sha256') != doc['sha256']:
+            return '原文変更・再確認待ち'
+    if strict:
+        if not checks: return '当日PDF未照合（日次枠・登録時刻等）'
+        if checks[0].get('robots_status') != 'ok': return 'robots許可未確認・拒否'
+    return None
 
 
 def notice_text(n):
@@ -92,7 +111,10 @@ def build(base, log, today, finalize):
         sources = sources_by_maker(base)
     except (OSError, ValueError, TypeError, KeyError):
         sources = {}
+    if companion_document_errors(notices):
+        return skip('併記する原典の重複または登録内容を要確認')
     already = {str(p.get('document_key', '')).split(':')[-1] for p in history}
+    already.update(p['companion_sha256'] for p in history if p.get('companion_sha256'))
     priority = {'recall': 0, 'stopped': 1, 'limited': 2, 'resumption_planned': 3, 'resumed': 4, 'discontinued': 5}
     reasons = Counter()
     recent = [n for n in notices if feeds.recent_listing(n.get('listed_at'), today)]
@@ -114,7 +136,8 @@ def build(base, log, today, finalize):
         if n.get('observed_source_sha256', n['sha256']) != n['sha256']:
             reasons['原文変更・再確認待ち'] += 1
             continue
-        if n['sha256'] in already:
+        companion = n.get('companion_document')
+        if n['sha256'] in already or (companion and companion['sha256'] in already):
             reasons['同じ原文を配信済み'] += 1
             continue
         blocker = document_blocker(n, bulletins, sources, day)
@@ -132,6 +155,8 @@ def build(base, log, today, finalize):
                          'manual': n.get('collection_mode') == 'manual',
                          'url': page_url, 'text': text + '\nサイトの補足▶ ' + page_url})
         if plan['action'] == 'post':
+            if companion:
+                plan['companion_document'] = companion
             return {**plan, 'diagnostics': diagnostics}
         reasons[plan['reason']] += 1
     reason = '、'.join(f'{k} {v}件' for k, v in reasons.items()) or '掲載から3日以内の登録済み案内がありません'
@@ -156,15 +181,24 @@ def verify_published(item, fetch=None):
         if hashlib.sha256(body).hexdigest() != entry['sha256'] or len(body) != entry['bytes']:
             raise ValueError('公開artifactと投稿計画のメーカー情報が一致しません')
     page = fetch(item['url'])
-    if item['source_sha256'].encode() not in page: raise ValueError('公開品目ページに今回の原典確認情報がありません')
+    documents = [(item['source_url'], item['source_sha256'])]
+    paired = 'companion_document' in item
+    if paired:
+        companion = item['companion_document']
+        documents.append((companion['url'], companion['sha256']))
+    if any(sha.encode() not in page for _, sha in documents):
+        raise ValueError('公開品目ページに今回の原典確認情報がありません')
     if live:
         definition = sources_by_maker(Path('.')).get(item['maker'])
         if definition is None: raise ValueError('原典の自動取得許可を確認できません')
-        source, _ = feeds.Reader().get(item['source_url'], definition, document=True,
-                                       require_robots=item['manual'])
-    else:
-        source = fetch(item['source_url'])
-    if hashlib.sha256(source).hexdigest() != item['source_sha256']: raise ValueError('原典が変更されたため再確認が必要です')
+        reader = feeds.Reader()
+    for url, sha in documents:
+        if live:
+            source, _ = reader.get(url, definition, document=True, require_robots=paired or item['manual'])
+        else:
+            source = fetch(url)
+        if hashlib.sha256(source).hexdigest() != sha:
+            raise ValueError('原典が変更されたため再確認が必要です')
     if fetch(manifest_url) != before: raise ValueError('検査中に公開artifactが切り替わりました')
 
 def reserve_remote(log_path):

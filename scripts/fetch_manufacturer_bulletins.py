@@ -20,7 +20,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from validate_manufacturer_notices import is_official_maker_source, valid_date
+from validate_manufacturer_notices import companion_document_errors, is_official_maker_source, valid_date
 
 JST = dt.timezone(dt.timedelta(hours=9))
 UA = "DrugSupplyNavi/1.0 (+https://kyokyu-navi.jp/)"
@@ -129,6 +129,9 @@ def validate_config(data):
 def validate_registry(registry, sources):
     if not isinstance(registry, dict) or type(registry.get("schema_version")) is not int or registry.get("schema_version") != 1 or not isinstance(registry.get("notices"), list):
         raise CollectionError("検証済み案内JSONの型が不正")
+    errors = companion_document_errors(registry["notices"])
+    if errors:
+        raise CollectionError("; ".join(errors))
     by_maker = {s["maker"]: s for s in sources}
     seen = set()
     for n in registry["notices"]:
@@ -152,6 +155,9 @@ def validate_registry(registry, sources):
             continue
         if n["maker"] not in by_maker or not in_scope(n["url"], by_maker[n["maker"]]["document_scope"]):
             raise CollectionError("案内URLが登録メーカーscope外")
+        if ("companion_document" in n and
+                not in_scope(n["companion_document"]["url"], by_maker[n["maker"]]["document_scope"])):
+            raise CollectionError("特約店向けPDFが登録メーカーscope外")
         if n.get("listed_at") is not None and real_date(n["listed_at"]) != n["listed_at"]:
             raise CollectionError("掲載日が不正")
     return registry
@@ -252,7 +258,7 @@ class Reader:
                 raise CollectionError(f"robots取得失敗 HTTP {status}。許可未確認")
         robots_status, text = self.robots[origin]
         if require_robots and robots_status != "ok":
-            raise CollectionError("robots.txtの取得を確認できないため手動登録PDFは取得しない")
+            raise CollectionError("robots.txtの取得を確認できないためPDFは取得しない")
         if text and not robots_allowed(text, url):
             raise CollectionError("robots.txtが対象URLを拒否。取得しない")
         status, raw, location = self.transport(url, MAX_PDF_BYTES if document else MAX_INDEX_BYTES)
@@ -439,6 +445,9 @@ def source_diagnostics(document, notices, sources, day):
         if sources.get(n["maker"], {}).get("id") in {"sandoz", "npi", "daiichi"}:
             key = (n["maker"], normalized_url(n["url"]))
             hashes.setdefault(key, set()).add(n["sha256"])
+            companion = n.get("companion_document")
+            if companion:
+                hashes.setdefault((n["maker"], companion["url"]), set()).add(companion["sha256"])
     for state in document.get("sources", []):
         maker = state["maker"]
         definition = sources.get(maker)
@@ -463,6 +472,10 @@ def source_diagnostics(document, notices, sources, day):
         # Count active automatic documents once per URL plus the monitored summary.
         expected = {normalized_url(n["url"]) for n in notices
                     if n["maker"] == maker and "collection_mode" not in n}
+        paired_urls = {d["url"] for n in notices if n["maker"] == maker and n.get("companion_document")
+                       and recent_listing(n.get("listed_at"), dt.date.fromisoformat(day))
+                       for d in (n, n["companion_document"])}
+        expected.update(paired_urls)
         monitor = definition.get("monitor_pdf_url")
         if monitor and (maker, monitor) in hashes:
             expected.add(monitor)
@@ -473,6 +486,8 @@ def source_diagnostics(document, notices, sources, day):
                 label = "当日未照合（日次上限）" if len(document.get("document_checks", [])) >= 8 else "当日未照合"
             elif check["status"] != "ok":
                 label = failure_type(check.get("error") or "")
+            elif url in paired_urls and check.get("robots_status") != "ok":
+                label = "robots許可未確認・拒否"
             elif check.get("sha256") not in hashes.get((maker, url), set()):
                 label = "原文差し替え・要確認"
             else:
@@ -495,6 +510,8 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
     old_sources = {s["id"]: s for s in previous["sources"]}
     today = dt.date.fromisoformat(day)
     registry_keys = {(n["maker"], normalized_url(n["url"])) for n in registry["notices"]}
+    companions = {(n["maker"], n["companion_document"]["url"]) for n in registry["notices"] if "companion_document" in n}
+    registry_keys.update(companions)
     maker_sources = {s["maker"]: s for s in config["sources"]}
     # Do not silently retain an item whose URL no longer belongs to its maker.
     items = {}
@@ -502,7 +519,9 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         source = maker_sources.get(old["maker"])
         if source is None or not in_scope(old["url"], source["document_scope"]):
             raise CollectionError("前回候補URLが登録scope外。上書きしない")
-        items[(old["maker"], normalized_url(old["url"]))] = copy.deepcopy(old)
+        key = (old["maker"], normalized_url(old["url"]))
+        if key not in companions:
+            items[key] = copy.deepcopy(old)
     prior_items = copy.deepcopy(items)
     sources = []
     def merge_row(source, row, origin):
@@ -602,24 +621,38 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         age = (prior.get("last_document_attempt_at") or prior.get("document_checked_at") or "") if pending else (prior.get("last_hash_success_at") or "")
         tier = 0 if key in recent else 1 if key in monitors else 2
         return (tier, 0 if pending else 1, age or previous_attempt.get(key[1], ""), key)
-    queue = {**dict.fromkeys(recent | monitors, ()), **registered}
-    for key, notices in sorted(queue.items(), key=check_priority):
+    def check_document(key, *, require_robots, revision_only=False):
         check = checked_urls.get(key[1])
         if check is None and len(checks) < limit:
             check = {"url": key[1], "maker": key[0], "checked_at": stamp, "status": "failed"}
-            revision_only = key in monitors and not notices
             if revision_only:
                 check["purpose"] = "revision_only"
             try:
                 raw, robots_status = reader.get(key[1], maker_sources[key[0]], document=True,
-                                                require_robots=not notices and not revision_only)
+                                                require_robots=require_robots)
                 check.update(status="ok", sha256=digest(raw), robots_status=robots_status)
             except (CollectionError, OSError, ValueError) as e:
                 check["error"] = str(e)[:300]
             check["checked_at"] = checked_stamp()
             checks.append(check); checked_urls[key[1]] = check
+        return check
+
+    queue = {**dict.fromkeys(recent | monitors, ()), **registered}
+    for key, notices in sorted(queue.items(), key=check_priority):
+        # Keep the two PDFs adjacent in the same queue and shared daily budget.
+        paired = {n["id"]: n["companion_document"] for n in notices
+                  if n.get("companion_document") and recent_listing(n.get("listed_at"), today)}
+        revision_only = key in monitors and not notices
+        check = check_document(key, require_robots=bool(paired) or (not notices and not revision_only),
+                               revision_only=revision_only)
         if not notices:
             continue
+        verified_pairs = set()
+        for nid, doc in paired.items():
+            other = check_document((key[0], doc["url"]), require_robots=True)
+            if (check and check.get("robots_status") == "ok" and other and other["status"] == "ok"
+                    and other.get("robots_status") == "ok" and other.get("sha256") == doc["sha256"]):
+                verified_pairs.add(nid)
         item = items[key]
         item["document_checked_at"] = check.get("checked_at") if check else None
         if check:
@@ -629,9 +662,11 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
             old_hash = item.get("sha256"); item["sha256"] = check["sha256"]
             item["last_hash_success_at"] = check["checked_at"]
             if old_hash != check["sha256"]: item["last_changed_at"] = stamp
-            matched = [n["id"] for n in notices if n["sha256"] == check["sha256"]]
+            main_matches = [n["id"] for n in notices if n["sha256"] == check["sha256"]]
+            matched = [nid for nid in main_matches if nid not in paired or nid in verified_pairs]
             item["notice_ids"] = matched; item["review_status"] = "confirmed" if matched else "needs_review"
-            item["review_reason"] = None if matched else "登録済み原典の現在hashが異なるため再確認が必要"
+            item["review_reason"] = None if matched else ("原典hashの今回確認が未完了。前回内容は保持"
+                                                          if main_matches else "登録済み原典の現在hashが異なるため再確認が必要")
         else:
             item["review_status"] = "needs_review"; item["notice_ids"] = []
             item["review_reason"] = "原典hashの今回確認が未完了。前回内容は保持"
