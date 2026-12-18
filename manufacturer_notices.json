@@ -2,6 +2,118 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sandoz-azilsartan10-package-20261216",
+      "x_text": "【メーカー公式案内】サンド株式会社\nアジルサルタン錠10mg「サンド」PTP500錠の販売中止予定\n公式掲載日 2026-12-16\n原文▶ https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf",
+      "source_issuer": "サンド株式会社",
+      "maker": "サンド",
+      "title": "アジルサルタン錠「サンド」10mgのPTP500錠は販売中止予定、10・20・40mgのPTP100錠は供給継続",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-16",
+      "verified_at": "2026-12-19",
+      "sha256": "2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
+      "companion_document": {
+        "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_002.pdf",
+        "sha256": "ca616ba72a3ca83175e7441f2998ce314cbb133f4a999b3696f47a366ec6ee26",
+        "audience": "特約店向け"
+      },
+      "event_type": "supply",
+      "reason": "サンドは安定供給と生産効率の改善のため、10mgの包装を集約します。",
+      "targets": [
+        {
+          "yj_code": "2149048F3050",
+          "product_name": "アジルサルタン錠１０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "614440315",
+              "gs1_sales": "14987614440312",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "メーカー在庫がなくなり次第"
+                  },
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（在庫状況により前後します）"
+                  }
+                ],
+                "note": "包装集約による販売中止の対象は10mgのPTP500錠です。"
+              }
+            },
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440308",
+              "gs1_sales": "14987614440305",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠10mg「サンド」のPTP500錠は販売中止予定、PTP100錠は供給継続"
+        },
+        {
+          "yj_code": "2149048F1057",
+          "product_name": "アジルサルタン錠２０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440407",
+              "gs1_sales": "14987614440404",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠20mg「サンド」のPTP100錠は供給継続"
+        },
+        {
+          "yj_code": "2149048F2053",
+          "product_name": "アジルサルタン錠４０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440506",
+              "gs1_sales": "14987614440503",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠40mg「サンド」のPTP100錠は供給継続"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "販売中止の対象は10mgのPTP500錠のみです。10mg・20mg・40mgのPTP100錠は供給継続と案内されています。",
+        "2027年2月頃は10mgのPTP500錠の在庫消尽見込みです。時期は前後する場合があります。"
+      ]
+    },
+    {
       "id": "janssen-invega-temporary-stop-202612",
       "source_issuer": "ヤンセンファーマ",
       "maker": "ヤンセンファーマ",

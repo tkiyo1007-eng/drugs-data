@@ -7,7 +7,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from maker_identity import maker_is_listed_in_row
 
 MAKER_HOSTS = {
@@ -341,10 +341,43 @@ def validate_package_supply(package, label, errors, notice_summary=None):
     if 'note' in supply and (not isinstance(supply['note'], str) or not supply['note'].strip()):
         errors.append(label + ': invalid package supply note')
 
+def companion_document_errors(notices):
+    """A wholesaler PDF is evidence for one notice, never a second notice."""
+    pairs = [n for n in notices if isinstance(n, dict) and 'companion_document' in n]
+    if not pairs:
+        return []
+    main = [n for n in notices if isinstance(n, dict)]
+    # Compare decoded paths too, so fragment/query aliases cannot register a second copy.
+    def identity(url):
+        return unquote(url.split('#')[0].split('?')[0]).lower()
+    urls = {identity(n['url']) for n in main if isinstance(n.get('url'), str)}
+    hashes = {n['sha256'] for n in main if isinstance(n.get('sha256'), str)}
+    pdf = re.compile(r'https://sandoz-jp\.cms\.sandoz\.com/sites/default/files/Media%20Documents/[A-Za-z0-9][A-Za-z0-9._-]*\.pdf')
+    errors = []
+    for n in pairs:
+        doc = n['companion_document']
+        label = str(n.get('id', '?'))
+        if (not isinstance(doc, dict) or set(doc) != {'audience', 'url', 'sha256'}
+                or doc['audience'] != '特約店向け' or n.get('maker') != 'サンド'
+                or 'collection_mode' in n
+                or any(not isinstance(d.get('url'), str) or not pdf.fullmatch(d['url'])
+                       or not isinstance(d.get('sha256'), str)
+                       or not re.fullmatch(r'[a-f0-9]{64}', d['sha256']) for d in (n, doc))):
+            errors.append(label + ': invalid companion document')
+            continue
+        url = identity(doc['url'])
+        if url in urls or doc['sha256'] in hashes:
+            errors.append(label + ': duplicate companion document')
+        urls.add(url)
+        hashes.add(doc['sha256'])
+    return errors
+
+
 def validate(document, rows):
     errors = []
     if not isinstance(document, dict) or type(document.get('schema_version')) is not int or document['schema_version'] != 1 or not isinstance(document.get('notices'), list):
         return ['manufacturer_notices: invalid schema']
+    errors.extend(companion_document_errors(document['notices']))
     by_yj = {r['YJコード']: r for r in rows}
     ids = set()
     for n in document['notices']:

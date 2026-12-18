@@ -1,4 +1,11 @@
 {
+  "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf": {
+    "sha256": "2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
+    "posted_at": "2026-12-16",
+    "event_type": "package_discontinued",
+    "title": "アジルサルタン錠10mg「サンド」PTP500錠は在庫消尽後に販売中止",
+    "summary": "サンドは包装を集約し、10mgのPTP500錠を在庫がなくなり次第、販売中止とします。在庫消尽は2027年2月頃の見込みで、前後する場合があります。10mg・20mg・40mgのPTP100錠は供給を継続します。"
+  },
   "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1": {
     "sha256": "f7f9605b9807b0e9662b8f7b98568c12390f07452ce23b1822520e1cb4bdcc65",
     "posted_at": "2026-12-07",

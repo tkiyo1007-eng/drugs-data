@@ -1621,6 +1621,20 @@ def load_manufacturer_notices(path: Path) -> list:
         if (not notice["url"].startswith("https://")
                 or not re.fullmatch(r"[0-9a-f]{64}", notice["sha256"])):
             raise ValueError("確認済みメーカー案内の原典URLまたはSHA256が不正です")
+        if "companion_document" in notice:
+            companion = notice["companion_document"]
+            if (not isinstance(companion, dict) or companion.get("audience") != "特約店向け"
+                    or not isinstance(companion.get("url"), str)
+                    or not isinstance(companion.get("sha256"), str)
+                    or companion["sha256"] == notice["sha256"]
+                    or not re.fullmatch(r"[0-9a-f]{64}", companion["sha256"])):
+                raise ValueError("確認済みメーカー案内の特約店向け原典が不正です")
+            secondary = urlsplit(companion["url"])
+            if (secondary.scheme != "https" or not secondary.hostname
+                    or secondary.netloc != urlsplit(notice["url"]).netloc
+                    or secondary.username is not None or secondary.password is not None
+                    or secondary.fragment or companion["url"] == notice["url"]):
+                raise ValueError("特約店向けの原典URLが不正です")
         if "observed_source_sha256" in notice and not re.fullmatch(
                 r"[0-9a-f]{64}", str(notice["observed_source_sha256"])):
             raise ValueError("再照合したメーカー原典のSHA256が不正です")
@@ -1669,6 +1683,9 @@ def load_manufacturer_notices(path: Path) -> list:
                 raise ValueError("メーカー案内の包装別出荷情報が不正です")
             if target["scope"] in {"seller_route", "seller_route_and_package"} and not target.get("seller"):
                 raise ValueError("販売経路限定のメーカー案内に販売元がありません")
+            if "display_title" in target and (not isinstance(target["display_title"], str)
+                                              or not target["display_title"].strip()):
+                raise ValueError("確認済みメーカー案内の品目別見出しが不正です")
             for field in ("maker", "seller", "summary", "planned_timing"):
                 if target.get(field) is not None and not isinstance(target[field], str):
                     raise ValueError("確認済みメーカー案内の対象範囲説明が不正です")
@@ -1744,6 +1761,12 @@ def load_manufacturer_bulletins(path: Path):
 def manufacturer_notice_changed(notice: dict, bulletins=None) -> bool:
     observed = notice.get("observed_source_sha256")
     if observed and observed != notice.get("sha256"):
+        return True
+    companion = notice.get("companion_document")
+    if companion and bulletins and any(
+            check.get("url") == companion["url"] and check.get("status") == "ok"
+            and check.get("sha256") != companion["sha256"]
+            for check in bulletins.get("document_checks", [])):
         return True
     return bool(bulletins and any(item.get("url") == notice.get("url")
                                 and item.get("sha256") and item["sha256"] != notice.get("sha256")
@@ -2355,9 +2378,10 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     cards = []
     for match in matches:
         notice, target = match["notice"], match["target"]
+        title = target.get("display_title") or notice["title"]
         if match["source_changed"]:
             cards.append(f'<article class="supp supp-notice"><h3>原典更新を検出・再確認待ち</h3>'
-                         f'<p>前回登録の案内：{esc(notice["title"])}（文書年月日 {esc(notice["announced_at"])}）</p>'
+                         f'<p>前回登録の案内：{esc(title)}（文書年月日 {esc(notice["announced_at"])}）</p>'
                          f'<p>前回の原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</p>'
                          '<p>原典PDFの内容変更を検出しました。以前の理由説明・参考候補は現在の案内として表示していません。対象・予定・条件を原文で再確認してください。</p>'
                          f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
@@ -2422,8 +2446,14 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             if str(pmda_source.get("url") or "").startswith("https://"):
                 parts.append(f'<p><a href="{esc(pmda_source["url"])}" target="_blank" rel="noopener" '
                              'data-dsn-event="official-source-open">PMDAの回収情報を確認</a></p>')
+        companion = notice.get("companion_document")
+        audience = "（医療関係者向け）" if companion else ""
         parts.append(f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
-                     'data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p>')
+                     f'data-dsn-event="official-source-open">メーカー公式案内の原文を確認{audience}</a></p>')
+        if companion:
+            parts.append(f'<p><a href="{esc(companion["url"])}" target="_blank" rel="noopener" '
+                         f'data-companion-sha256="{esc(companion["sha256"])}" data-dsn-event="official-source-open">'
+                         f'メーカー公式案内の原文を確認（{esc(companion["audience"])}）</a></p>')
         groups = []
         sourced_groups = []
         for group in notice.get("alternatives", []):
@@ -2486,11 +2516,11 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                 and not manufacturer_notice_needs_review(notice, bulletins)):
             heading_scope = f'<span class="notice-heading-scope">{esc(discontinuation_heading_scope(target))}</span>'
         card = (f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
-                f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(notice["title"])}{heading_scope}</h3>'
+                f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
                 + "".join(parts) + '</article>')
         if notice["id"] in previous_ids:
             card = (f'<details><summary>過去の案内（{esc(notice_date_label(notice["announced_at"]))}）'
-                    f'　{esc(notice["title"])}</summary>{card}</details>')
+                    f'　{esc(title)}</summary>{card}</details>')
         cards.append(card)
     caution = (f'<p class="supp-warning">自動収集の確認注意：{esc(warning)}。原文を再確認してください。</p>'
                if warning else "")
@@ -2658,9 +2688,10 @@ def supplemental_entry_html(entry: dict) -> str:
             parts.append(f'<span>確認注意：{esc(entry["supplemental_warning"])}</span>')
     for match in entry.get("manufacturer_notices", []):
         notice, target = match["notice"], match["target"]
+        title = target.get("display_title") or notice["title"]
         if match.get("source_changed"):
             parts.append('<span class="reason-tag">メーカー原典更新・再確認待ち</span>')
-            parts.append(f'<span>前回登録：{esc(notice["title"])}｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
+            parts.append(f'<span>前回登録：{esc(title)}｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
             parts.append('<span>原典の内容変更を検出しました。以前の理由・参考候補は再確認待ちです。</span>')
             parts.append(f'<span><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></span>')
@@ -2668,7 +2699,7 @@ def supplemental_entry_html(entry: dict) -> str:
         parts.append('<span class="reason-tag">確認済みメーカー案内</span>')
         parts.append(f'<span>{esc(manufacturer_notice_scope_text(target))}</span>')
         parts.append(f'<span><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
-                     f'data-dsn-event="official-source-open">{esc(notice["title"])}（メーカー原文）</a></span>')
+                     f'data-dsn-event="official-source-open">{esc(title)}（メーカー原文）</a></span>')
         parts.append(f'<span>原典の案内年月日：{esc(notice["announced_at"])}｜'
                      f'原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
         if notice.get("event_type") == "resumption_planned":
