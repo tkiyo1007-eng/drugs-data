@@ -1574,7 +1574,7 @@ def valid_package_supply(value) -> bool:
                     for plan in plans))
 
 
-def package_supply_html(target: dict) -> str:
+def package_supply_html(target: dict, *, plan_labels=PACKAGE_PLAN_LABELS) -> str:
     packages = target.get("packages", [])
     if not any(isinstance(p, dict) and valid_package_supply(p.get("supply")) for p in packages):
         return ""
@@ -1586,7 +1586,7 @@ def package_supply_html(target: dict) -> str:
         name = package.get("package", "") if isinstance(package, dict) else package
         status = supply.get("status_text")
         status_html = '<p><strong>案内時点の出荷対応：</strong>' + esc(status or "未確認") + '</p>'
-        plans = [f'<li>{esc(PACKAGE_PLAN_LABELS[p["event"]])}：{esc(p["timing"])}</li>' for p in supply["plans"]]
+        plans = [f'<li>{esc(plan_labels[p["event"]])}：{esc(p["timing"])}</li>' for p in supply["plans"]]
         note = f'<p><strong>案内の補足：</strong>{esc(supply["note"])}</p>' if supply.get("note") else ""
         plan_html = ('<ul>' + "".join(plans) + '</ul>' if plans
                      else '' if note else '<p>この包装の予定情報は未確認です。</p>')
@@ -2422,6 +2422,9 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append(f'<p>{esc(auto_check)}</p>')
         if bulletins is None:
             parts.append('<p><strong>原典の再確認状況を取得できませんでした。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
+        elif (item_key(row) == answers.BETASELEMIN and manufacturer_notice_needs_review(notice, bulletins)
+              and dated_pdf_unchanged_before_daily_limit(notice, bulletins)):
+            parts.append('<p>自動照合は日次上限のため未実施です。上記の原文確認日時点の案内です。</p>')
         elif manufacturer_notice_needs_review(notice, bulletins):
             parts.append('<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
         reason_label = ("案内の要点" if notice.get("event_type") == "transitional_measure"
@@ -2446,7 +2449,13 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append(f'<p>{esc(timing_label)}：{esc(timing)}</p>')
         if notice.get("event_type") == "resumption_planned":
             parts.append('<p>メーカーの再開予定の案内です。再開の実施日は確認できていません。</p>')
-        parts.append(package_supply_html(target))
+        # 在庫限りの販売中止でも、メーカーが日付を明示したのが最終供給だけの場合がある。
+        timing_kind = {
+            (answers.INSIDE, "hisamitsu-topical-discontinued-202604"): "最終供給予定",
+            (answers.BREDININ, "asahi-bredinin-od25-50-discontinuation-202605"): "卸への出荷予定",
+        }.get((item_key(row), notice["id"]))
+        labels = dict(PACKAGE_PLAN_LABELS, stock_depletion=timing_kind) if timing_kind else PACKAGE_PLAN_LABELS
+        parts.append(package_supply_html(target, plan_labels=labels))
         supply = notice.get("maker_supply_status") or {}
         handling = notice.get("manufacturer_status") or supply.get("handling")
         volume = notice.get("manufacturer_volume") or supply.get("volume")
@@ -2528,7 +2537,10 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
         if groups:
             parts.append('<h4>メーカーが示す参考候補</h4>' + "".join(groups)
                          + '<p>候補の在庫・納入可否は未確認です。医薬品の使用・変更は医師・薬剤師が処方元と確認してください。</p>')
-        cautions = "".join(f'<li>{esc(value)}</li>' for value in notice.get("cautions", []))
+        notes = notice.get("cautions", [])
+        if timing_kind:
+            notes = [value.replace("在庫消尽時期は資料発表時点", "記載の時期は資料発表時点") for value in notes]
+        cautions = "".join(f'<li>{esc(value)}</li>' for value in notes)
         if cautions:
             parts.append(f'<ul>{cautions}</ul>')
         if notice.get("collection_mode") == "manual" and notice.get("source_index_url"):
@@ -3412,9 +3424,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     answer = None
     checked = answers.ANSWERS.get(key)
     if (checked and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
-            and status == checked.status and delist == (key != answers.MONILAC)):
+            and status == checked.status and delist == (key not in answers.SUPPLY_FACTS)):
         matches = matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins)
-        answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today)
+        answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today,
+                                         dated_pdf_check=dated_pdf_unchanged_before_daily_limit)
         if answer:
             title, desc, brief = answers.content(answer, st["label"])
             if limited_layout:
@@ -3464,7 +3477,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             if lifecycle_match.get("announced_at"):
                 lifecycle_box += f'（公表 {esc(lifecycle_match.get("announced_at"))}）'
             verified_at = esc(lifecycle_match.get("verified_at") or "確認日不明")
-            lifecycle_box += (f'''</p>{lifecycle_end_details(lifecycle_match)}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
+            end_details = lifecycle_end_details(lifecycle_match)
+            if answer and key == answers.BETASELEMIN:
+                end_details = '<p><a href="#packageBriefTitle">包装ごとの在庫終了予定を確認</a></p>'
+            lifecycle_box += (f'''</p>{end_details}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
 
     discrepancy_box = ""
     if discrepancy_match:
@@ -3697,7 +3713,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 matched_notices, manufacturer_bulletins, supplemental_trusted)
         if manufacturer_box and not package_overview:
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内"))
-        elif package_overview:
+        elif package_overview and manufacturer_box:
             label = "メーカー案内の詳細" if 'id="limitedManufacturerTitle"' in package_overview else "包装別の出荷対応"
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内の詳細" if answer else label))
         if 'id="trialAlternatives"' in manufacturer_box:
@@ -3714,7 +3730,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             headline_labels = [package_headline, *headline_labels]
         if key == focus.ACT and package_overview and 'id="packageBriefTitle"' in package_overview:
             headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
-        if answer and key == answers.MONILAC:
+        if answer and answer.headline:
+            headline_labels = [answer.headline]
+        elif answer and key == answers.MONILAC:
             headline_labels = ["丸石製薬の12月案内　2包装とも出荷停止"]
         elif answer and key == answers.ECLAR:
             headline_labels = ["久光製薬から3包装の販売中止案内"]
@@ -3837,7 +3855,8 @@ footer a{{color:var(--sub)}}
             # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
             heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
                              r'<span class="answer-strength">\g<0></span>', esc(display_name))
-            intro = (f'<h1>{heading}</h1><div class="answer-status">'
+            lead = f'<p class="answer-lead">{esc(answer.headline)}</p>' if answer.headline else ""
+            intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
                      f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
                      f'<div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{comparison_nav}')
@@ -3853,6 +3872,8 @@ footer a{{color:var(--sub)}}
         styles += STRENGTH_SWITCH_CSS
     if answer:
         styles += answers.STYLE
+        if answer.headline:
+            styles += answers.LEAD_STYLE
     if official_package_section or (early_packages and not answer) or 'class="package-status-list"' in package_overview:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
