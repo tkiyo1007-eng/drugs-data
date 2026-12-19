@@ -1,0 +1,57 @@
+name: 包装別の供給情報を確認
+
+on:
+  schedule:
+    - cron: '17 17 * * *' # 日本時間 2:17。日次取込や公開の成否と独立して確認
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: package-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: 原表とPDFを読むライブラリ
+        run: python3 -m pip install openpyxl "pypdf[crypto]==6.14.2"
+      - name: 前回成功時の照合記録を取得
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last=$(gh run list --branch main --workflow package_review.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$last" ]]; then
+            gh run download "$last" --name package-review --dir "$RUNNER_TEMP/previous"
+            test -s "$RUNNER_TEMP/previous/snapshot.json"
+            echo "PREVIOUS_RUN=$last" >> "$GITHUB_ENV"
+          fi
+      - name: 原表・メーカー案内・原文の変更を抽出（公開データは更新しない）
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "${PREVIOUS_RUN:-}" ]]; then
+            args+=(--previous "$RUNNER_TEMP/previous/snapshot.json")
+            echo "[前回の確認記録]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS_RUN)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          python3 scripts/audit_package_watch.py --out "$RUNNER_TEMP/package-review" "${args[@]}"
+      - name: 確認候補と差分を保存
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: package-review
+          path: ${{ runner.temp }}/package-review/
+          if-no-files-found: error
+          retention-days: 45

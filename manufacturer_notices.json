@@ -2,7 +2,347 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "maruishi-monilac-shipment-stop-202612",
+      "maker": "丸石製薬",
+      "title": "モニラック・シロップ65％ 一部変更承認申請の承認遅延による出荷停止のお知らせ",
+      "url": "https://www.maruishi-pharm.co.jp/medical/media/monilac-syrup_syukkateisi_20261216.pdf",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-17",
+      "verified_at": "2026-12-19",
+      "content_updated_at": "2026-12-19",
+      "sha256": "582d94a1715c74364bcc81a563832bde3433a64f7f05e17c4781f3ec0535dc04",
+      "collection_mode": "manual",
+      "event_type": "stopped",
+      "reason": "原薬の一部変更承認申請への対応に時間を要し、安定供給が滞っているためです。",
+      "resumption": "10月の案内では2026年12月下旬に再開を見込んでいましたが、12月の案内では再開の見通しが立たず、時期が確定し次第お知らせするとしています。",
+      "maker_supply_status": {
+        "handling": "⑤ 供給停止",
+        "volume": "C 出荷停止"
+      },
+      "targets": [
+        {
+          "yj_code": "3999001Q2058",
+          "product_name": "モニラック・シロップ６５％",
+          "maker": "丸石製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "300mL（プラスチック容器）",
+              "unified_product_code": "211-128302",
+              "gs1_sales": "14987211128309",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": []
+              }
+            },
+            {
+              "package": "10mL分包×84包（21包×4）",
+              "unified_product_code": "211-128319",
+              "gs1_sales": "14987211128316",
+              "supply": {
+                "status": "stopped",
+                "status_text": "出荷停止",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "12月17日はメーカーの掲載日です。両包装とも出荷を停止した日の記載はありません。"
+      ],
+      "source_index_url": "https://www.maruishi-pharm.co.jp/medical/information/info-category/distribution/"
+    },
+    {
+      "id": "fujinaga-glymesason-transitional-measure-202611",
+      "maker": "藤永製薬",
+      "source_issuer": "第一三共",
+      "title": "グリメサゾン軟膏の販売中止と経過措置期間満了日の案内",
+      "url": "https://fujinaga-pharm.co.jp/medical/pdf/hanbaisyuryo/ntm_gm_01_20261120.PDF",
+      "source_index_url": "https://fujinaga-pharm.co.jp/medical/products.html",
+      "announced_at": "2026-11",
+      "verified_at": "2026-12-19",
+      "content_updated_at": "2026-12-19",
+      "sha256": "8787d9a0034d6997352ed6290418b52ba8684c2ebf865125914ff30259d2efb4",
+      "collection_mode": "manual",
+      "event_type": "transitional_measure",
+      "reason": "第一三共は2026年5月に販売中止を案内したグリメサゾン軟膏について、11月12日付の告示で経過措置品目に移行し、2027年3月末日で経過措置期間が満了すると案内しています。",
+      "targets": [
+        {
+          "yj_code": "2649801M1028",
+          "product_name": "グリメサゾン軟膏",
+          "maker": "藤永製薬",
+          "seller": "第一三共",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "5g×10本（アルミチューブ）",
+              "unified_product_code": "081140213"
+            },
+            {
+              "package": "10g×10本（アルミチューブ）",
+              "unified_product_code": "081140251"
+            },
+            {
+              "package": "100g（瓶）",
+              "unified_product_code": "081140329"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "経過措置の満了日は保険診療で使える期限です。11月の案内には、販売を中止した具体的な理由や実際の販売終了日は記載されていません。"
+      ]
+    },
+    {
+      "id": "fujinaga-glymesason-discontinued-202605",
+      "maker": "藤永製薬",
+      "source_issuer": "第一三共",
+      "title": "グリメサゾン軟膏3包装の販売中止のご案内",
+      "url": "https://fujinaga-pharm.co.jp/medical/pdf/hanbaisyuryo/ds_gm_01_20261109.PDF",
+      "source_index_url": "https://fujinaga-pharm.co.jp/medical/products.html",
+      "announced_at": "2026-05",
+      "verified_at": "2026-12-19",
+      "content_updated_at": "2026-12-19",
+      "sha256": "a87c531dcd0e24df0a5c6f9ce331a3d239cb342927e1bf4899a62a4b4659368f",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "第一三共の販売中止の案内では「諸般の事情」とされ、具体的な理由は記載されていません。",
+      "targets": [
+        {
+          "yj_code": "2649801M1028",
+          "product_name": "グリメサゾン軟膏",
+          "maker": "藤永製薬",
+          "seller": "第一三共",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "5g×10本（アルミチューブ）",
+              "unified_product_code": "081140213",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "2026年10月（在庫状況により前後）"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "10g×10本（アルミチューブ）",
+              "unified_product_code": "081140251",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "2026年10月（在庫状況により前後）"
+                  }
+                ]
+              }
+            },
+            {
+              "package": "100g（瓶）",
+              "unified_product_code": "081140329",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "2026年10月（在庫状況により前後）"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "2026年10月は在庫消尽の見込みで、実際の販売終了日は確認できていません。",
+        "同じ案内に記載されたグリテールは別製品です。"
+      ]
+    },
+    {
+      "id": "viatris-cafcode-ptp-202612",
+      "maker": "ヴィアトリス製薬合同会社",
+      "title": "カフコデN配合錠　PTP100錠は通常出荷再開、PTP1,000錠は供給停止継続",
+      "url": "https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_viatris_261210_2.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-19",
+      "content_updated_at": "2026-12-19",
+      "sha256": "adeeb8714b5ffe39a3137de52a3f6764025c05b3aedfeffea3b08edaa4b07bb1",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "安定供給の見通しが立ち、ヴィアトリス製薬はPTP100錠について特約店からの通常受注を再開しました。",
+      "targets": [
+        {
+          "yj_code": "2229114F2039",
+          "product_name": "カフコデＮ配合錠",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "viatris-matrix-cafcode-20261116",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "901046503",
+              "gs1_sales": "14987901046500",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷再開",
+                "note": "特約店からの通常受注は2026年12月4日から。",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP1,000錠",
+              "supply": {
+                "status": "stopped",
+                "status_text": "供給停止継続",
+                "note": "同じ文書の表の下に記載されています。",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "ヴィアトリス製薬の案内文書（NBZ27Q122A）を日本感染症学会の掲載資料で確認しました。",
+        "バラ1,000錠の状況はこの案内には記載されていません。"
+      ]
+    },
+    {
+      "id": "sandoz-azilsartan10-package-20261216",
+      "x_text": "【メーカー公式案内】サンド株式会社\nアジルサルタン錠10mg「サンド」PTP500錠の販売中止予定\n公式掲載日 2026-12-16\n原文▶ https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf",
+      "source_issuer": "サンド株式会社",
+      "maker": "サンド",
+      "title": "アジルサルタン錠「サンド」10mgのPTP500錠は販売中止予定、10・20・40mgのPTP100錠は供給継続",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf",
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-16",
+      "verified_at": "2026-12-19",
+      "sha256": "2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
+      "companion_document": {
+        "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_002.pdf",
+        "sha256": "ca616ba72a3ca83175e7441f2998ce314cbb133f4a999b3696f47a366ec6ee26",
+        "audience": "特約店向け"
+      },
+      "event_type": "supply",
+      "reason": "サンドは安定供給と生産効率の改善のため、10mgの包装を集約します。",
+      "targets": [
+        {
+          "yj_code": "2149048F3050",
+          "product_name": "アジルサルタン錠１０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "614440315",
+              "gs1_sales": "14987614440312",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "メーカー在庫がなくなり次第"
+                  },
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（在庫状況により前後します）"
+                  }
+                ],
+                "note": "包装集約による販売中止の対象は10mgのPTP500錠です。"
+              }
+            },
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440308",
+              "gs1_sales": "14987614440305",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠10mg「サンド」のPTP500錠は販売中止予定、PTP100錠は供給継続"
+        },
+        {
+          "yj_code": "2149048F1057",
+          "product_name": "アジルサルタン錠２０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440407",
+              "gs1_sales": "14987614440404",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠20mg「サンド」のPTP100錠は供給継続"
+        },
+        {
+          "yj_code": "2149048F2053",
+          "product_name": "アジルサルタン錠４０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "614440506",
+              "gs1_sales": "14987614440503",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "サンドが供給継続と案内した包装です。"
+              }
+            }
+          ],
+          "display_title": "アジルサルタン錠40mg「サンド」のPTP100錠は供給継続"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "販売中止の対象は10mgのPTP500錠のみです。10mg・20mg・40mgのPTP100錠は供給継続と案内されています。",
+        "2027年2月頃は10mgのPTP500錠の在庫消尽見込みです。時期は前後する場合があります。"
+      ]
+    },
+    {
       "id": "janssen-invega-temporary-stop-202612",
+      "source_issuer": "ヤンセンファーマ",
       "maker": "ヤンセンファーマ",
       "title": "インヴェガ錠3mg・6mg・9mg　在庫消尽後に出荷を一時停止",
       "url": "https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1",
@@ -201,6 +541,8 @@
     },
     {
       "id": "amel-hilnamin-tablets-current-packs-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -341,6 +683,8 @@
     },
     {
       "id": "amel-hilnamin-granules-current-pack-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン細粒10％　アルミ袋500gは限定出荷",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -375,6 +719,8 @@
     },
     {
       "id": "amel-hilnamin-powder-current-pack-20261201",
+      "source_issuer": "共和薬品工業",
+      "source_kind": "rolling-list",
       "maker": "共和薬品工業",
       "title": "ヒルナミン散50％　瓶500gは販売中止・在庫消尽",
       "url": "https://www.amel-di.com/medical/di/download/supplystatuslist",
@@ -417,6 +763,7 @@
     },
     {
       "id": "amel-hilnamin-tablets-supply-20261125",
+      "source_issuer": "共和薬品工業",
       "maker": "共和薬品工業",
       "title": "ヒルナミン錠3規格　製造再開と包装別の出荷予定（11月25日付）",
       "url": "https://www.amel-di.com/medical/di/download/news?nid=70052",
@@ -2769,6 +3116,7 @@
     },
     {
       "id": "dsep-teramuro-packaging-discontinuation-202407",
+      "source_issuer": "第一三共エスファ・第一三共",
       "maker": "第一三共エスファ",
       "title": "テラムロ配合錠AP・BP「DSEP」の一部包装の販売終了",
       "url": "https://med.daiichisankyo-ep.co.jp/information/files/1926/EPALL1N36101-1.pdf",
@@ -2837,7 +3185,186 @@
       "cautions": []
     },
     {
+      "id": "nichiiko-teramuro-nig-transfer-202512",
+      "source_issuer": "日医工",
+      "maker": "日医工",
+      "title": "テラムロ配合錠AP・BP「NIG」PTP100錠の販売元変更と発売日",
+      "url": "https://www.nichiiko.co.jp/medicine/file/78450/information/HL1012-03.pdf#page=5",
+      "announced_at": "2025-12",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "54d213d2280efc6b269f8a2e6832b0eb20474e39976af4b25c9abbe1bb9499f4",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "販売元が2026年2月1日に武田薬品工業から日医工に変わりました。AP・BPともに発売区分Aで、日医工の発売日は2月9日です。",
+      "targets": [
+        {
+          "yj_code": "2149117F1114",
+          "product_name": "テラムロ配合錠ＡＰ「ＮＩＧ」",
+          "maker": "日医工岐阜工場",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1,
+            5,
+            8
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376-78452-8",
+              "gs1_sales": "(01)14987376784525",
+              "supply": {
+                "status": "unconfirmed",
+                "reference_only": true,
+                "plans": [],
+                "note": "販売元変更後、日医工から2026年2月9日発売。現在の包装別出荷状況は未確認です。"
+              }
+            }
+          ],
+          "seller": "日医工"
+        },
+        {
+          "yj_code": "2149117F2110",
+          "product_name": "テラムロ配合錠ＢＰ「ＮＩＧ」",
+          "maker": "日医工岐阜工場",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1,
+            5,
+            8
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376-78462-7",
+              "gs1_sales": "(01)14987376784624",
+              "supply": {
+                "status": "unconfirmed",
+                "reference_only": true,
+                "plans": [],
+                "note": "販売元変更後、日医工から2026年2月9日発売。現在の包装別出荷状況は未確認です。"
+              }
+            }
+          ],
+          "seller": "日医工"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "2025年12月付、2026年5月27日更新の案内です。移管前と移管後で統一商品コードが異なります。"
+      ],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/78450"
+    },
+    {
+      "id": "nichiiko-teramuro-bp-ptp140-discontinued-202301",
+      "source_issuer": "日医工",
+      "maker": "日医工",
+      "title": "テラムロ配合錠BP「日医工」PTP140錠の販売中止",
+      "url": "https://www.nichiiko.co.jp/medicine/file/00830/information/o-FA1812-02.pdf#page=2",
+      "announced_at": "2023-01",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "6c469e13898eee1944388609b52b6e41ca7325eeb55f8a238d4479930e9c68b4",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "日医工は在庫消尽をもって一部包装の販売を中止すると案内し、BPのPTP140錠を販売中止規格に挙げました。案内時点で出荷停止済みです。",
+      "targets": [
+        {
+          "yj_code": "2149117F2080",
+          "product_name": "テラムロ配合錠ＢＰ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "376-00831-0",
+              "gs1_sales": "(01)14987376008317",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止の対象・出荷停止済み（2023年1月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "PTP140錠の在庫消尽日の記載はありません。PTP100錠については2025年10月の販売中止案内をご確認ください。"
+      ],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/00830"
+    },
+    {
+      "id": "towa-teramuro-ptp140-discontinued-202505",
+      "source_issuer": "東和薬品",
+      "maker": "東和薬品",
+      "title": "テラムロ配合錠AP・BP「トーワ」PTP140錠の販売中止",
+      "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80613&t=4#page=5",
+      "announced_at": "2025-05",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
+      "sha256": "143d7b228368ed06aa5c26f97e9ef8dd7312611203d25c0e844ef217d839e2c6",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "東和薬品は包装集約で供給を停止していたPTP140錠について、在庫はすでに消尽し、供給を再開せず販売を中止すると案内しました。",
+      "targets": [
+        {
+          "yj_code": "2149117F1076",
+          "product_name": "テラムロ配合錠ＡＰ「トーワ」",
+          "maker": "東和薬品",
+          "scope": "package",
+          "source_pages": [
+            1,
+            5
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "155349023",
+              "gs1_sales": "(01)14987155349020",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止・在庫消尽済み（2025年5月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149117F2072",
+          "product_name": "テラムロ配合錠ＢＰ「トーワ」",
+          "maker": "東和薬品",
+          "scope": "package",
+          "source_pages": [
+            1,
+            5
+          ],
+          "packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "155350067",
+              "gs1_sales": "(01)14987155350064",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止・在庫消尽済み（2025年5月の案内）",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "2025年5月は案内の年月です。表の使用期限は販売終了日ではありません。"
+      ]
+    },
+    {
       "id": "nichiiko-teramuro-ap-bp-discontinuation-202510",
+      "source_issuer": "日医工",
       "maker": "日医工",
       "title": "テラムロ配合錠AP・BP「日医工」の販売中止（成分重複品統合）",
       "url": "https://www.nichiiko.co.jp/medicine/file/00820/information/HJ01042-01.pdf",
@@ -6524,11 +7051,11 @@
       "title": "ビタダン配合錠の販売中止案内",
       "url": "https://med.sawai.co.jp/file/pr28_169_2.pdf",
       "announced_at": "2026-01",
-      "verified_at": "2026-11-22",
+      "verified_at": "2026-12-19",
       "sha256": "fcbdb73cad2d07604759f004c4539f5e396de9b20f7bf5f01542d5026167cb86",
       "collection_mode": "manual",
       "event_type": "discontinued",
-      "reason": "この品目について、販売元が中止を案内した包装を掲載しています。",
+      "reason": "沢井製薬の販売中止案内には「諸般の事情」とあり、具体的な理由は記載されていません。",
       "targets": [
         {
           "yj_code": "3179107F1041",
@@ -6540,7 +7067,12 @@
               "package": "PTP100錠",
               "supply": {
                 "status": "unconfirmed",
-                "plans": []
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月見込み（1月のメーカー資料）"
+                  }
+                ]
               },
               "unified_product_code": "080509011"
             },
@@ -6548,7 +7080,12 @@
               "package": "PTP1000錠",
               "supply": {
                 "status": "unconfirmed",
-                "plans": []
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年12月見込み（1月のメーカー資料）"
+                  }
+                ]
               },
               "unified_product_code": "080509035"
             }
@@ -6560,7 +7097,8 @@
         }
       ],
       "alternatives": [],
-      "cautions": []
+      "cautions": [],
+      "content_updated_at": "2026-12-19"
     },
     {
       "id": "verified-discontinuation-4df4976c4d331a29",
@@ -14222,6 +14760,7 @@
     },
     {
       "id": "dsep-teramlo-ap-bp-supply-november-202611",
+      "source_issuer": "第一三共エスファ",
       "maker": "第一三共エスファ",
       "title": "テラムロ配合錠AP・BP「DSEP」の出荷制限（11月9日案内）",
       "url": "https://med.daiichisankyo-ep.co.jp/information/files/2292/gentei_20261109_E1_G.pdf",
@@ -21036,6 +21575,7 @@
     },
     {
       "id": "nipro-teramuro-ap-bp-package-history-202508",
+      "source_issuer": "ニプロ",
       "maker": "ニプロ",
       "title": "テラムロ配合錠AP・BP「ニプロ」の包装別供給案内（2025年8月）",
       "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uVtfvIAC",
@@ -22163,7 +22703,7 @@
       "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83756&t=4&f=20261029_%E3%83%99%E3%82%BF%E3%82%BB%E3%83%AC%E3%83%9F%E3%83%B3%E9%85%8D%E5%90%88%E9%8C%A0_%E8%B2%A9%E5%A3%B2%E4%B8%AD%E6%AD%A2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
       "announced_at": "2026-10",
       "listed_at": "2026-10-29",
-      "verified_at": "2026-11-22",
+      "verified_at": "2026-12-19",
       "sha256": "3b0ac8739ddb6a7b62468f66f6df553d0cfea522080ff42e1504fc0fcc2313b4",
       "event_type": "discontinued",
       "reason": "原材料価格の調整等を検討したものの、今後の安定供給の見込みが立たないため、在庫限りで販売中止と案内。",
@@ -24165,6 +24705,7 @@
     },
     {
       "id": "eisai-yubera-package-202602",
+      "source_issuer": "アルフレッサファーマ・エーザイ",
       "maker": "エーザイ",
       "title": "ユベラ軟膏 欠品ならびに限定出荷のご案内",
       "url": "https://medical2.eisai.jp/fileviewer/6971e7148cafe/",
@@ -25046,7 +25587,7 @@
       "announced_at": "2026-10",
       "listed_at": "2026-10-19",
       "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "content_updated_at": "2026-12-19",
       "sha256": "fed45ba222d98948a25a9499bd997d4961671b4b0127e49d9667c0d4d5736c9e",
       "collection_mode": "manual",
       "event_type": "limited",
@@ -25129,7 +25670,7 @@
       ],
       "cautions": [
         "消尽・供給停止・出荷再開はメーカー案内時点の予定で、実施を確認したものではありません。",
-        "2026年12月下旬の再開予定は承認時期により前後する見込みです。",
+        "この再開予定は10月時点のものです。12月17日掲載の丸石製薬の案内では、再開の見通しは立っていません。",
         "この案内は自動追跡対象外です。最新の包装別状況や受注可否はメーカー・卸にご確認ください。"
       ]
     },
@@ -28334,6 +28875,7 @@
     },
     {
       "id": "towa-teramuro-resumption-and-restriction-202610",
+      "source_issuer": "東和薬品",
       "maker": "東和薬品",
       "title": "テラムロ配合錠AP・BP「トーワ」の出荷再開と限定出荷の理由",
       "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83764&t=4&f=%E3%83%86%E3%83%A9%E3%83%A0%E3%83%AD%E9%85%8D%E5%90%88%E9%8C%A0APBP%EF%BD%A2%E3%83%88%E3%83%BC%E3%83%AF%EF%BD%A3_%E5%87%BA%E8%8D%B7%E5%86%8D%E9%96%8B%EF%BC%86%E9%99%90%E5%AE%9A%E5%87%BA%E8%8D%B7%E7%B6%99%E7%B6%9A%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
@@ -42071,18 +42613,19 @@
     },
     {
       "id": "nichiiko-gifu-telmisartan-amlodipine-ap-bp-202505",
+      "source_issuer": "日医工",
       "maker": "日医工",
       "title": "テラムロ配合錠AP・BP「NIG」 限定出荷のお知らせ",
       "url": "https://www.nichiiko.co.jp/medicine/file/78450/information/20250514cG7.pdf",
-      "source_index_url": "https://www.nichiiko.co.jp/medicine/significant/data/20261119.pdf",
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/significant/data/20261210.pdf#page=5",
       "announced_at": "2025-05",
-      "verified_at": "2026-11-23",
-      "content_updated_at": "2026-11-23",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "518649b180ae71561426a5dd1eabdf877746c24aa09e2afafa66670bfca39359",
       "collection_mode": "manual",
       "event_type": "limited",
       "reason": "他社製品の出荷制限で注文が増え、供給能力を超えたため、日医工は対象包装を限定出荷と案内しました。",
-      "summary": "2025年5月の案内は販売元の移管前の包装が対象です。日医工販売分については、2026年11月19日版の一覧でAP・BPともに「限定出荷（他社品の影響）」、出荷量は「通常」とされています。解除見込み時期の記載はありません。",
+      "summary": "2025年5月の案内は販売移管前の包装が対象です。日医工の2026年12月10日版の品目別一覧では、AP・BPともに「限定出荷（他社品の影響）」で、出荷量は「通常」、解除見込みは未定です。移管後の包装別の出荷状況は未確認です。",
       "targets": [
         {
           "yj_code": "2149117F1114",
@@ -59456,6 +59999,7 @@
     },
     {
       "id": "nipro-pharma-telamuro-ee-nich-route-202505",
+      "source_issuer": "日医工",
       "maker": "ニプロファーマ",
       "title": "テラムロ配合錠AP・BP「EE」 日医工取扱分の限定出荷",
       "url": "https://www.nichiiko.co.jp/medicine/file/90840/information/20250514cI6.pdf",
@@ -59890,6 +60434,73 @@
                 "plans": [],
                 "status_text": "限定出荷（自社の事情、10月のメーカー資料）",
                 "note": "統一商品コード 279-11503-0。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "資料の日付時点の案内です。現在の品目区分は厚労省公表欄をご確認ください。",
+        "確認したメーカー原文に代替候補名の記載はありません。"
+      ]
+    },
+    {
+      "id": "bms-kenacort-a-supply-20261207",
+      "source_issuer": "ブリストル・マイヤーズ スクイブ",
+      "maker": "ブリストル・マイヤーズ スクイブ",
+      "title": "ケナコルト-A注40mg・50mgの出荷量引き上げと限定出荷継続",
+      "url": "https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2612.pdf",
+      "announced_at": "2026-12-07",
+      "listed_at": "2026-12-07",
+      "verified_at": "2026-12-10",
+      "content_updated_at": "2026-12-10",
+      "sha256": "20e81100dc2e070478603085dd977dbf097b417668249bfbfd09d725391fe780",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "新製造ラインの適格性評価が長引き、2025年4月から限定出荷が続いています。既存ラインで製造を再開しましたが、通常出荷に必要な在庫量には達していません。",
+      "summary": "12月から、出荷量を通常時の10～15％程度から約30％へ引き上げました。限定出荷は続いており、通常出荷の再開時期は未定です。",
+      "targets": [
+        {
+          "yj_code": "2454402A3033",
+          "product_name": "ケナコルト－Ａ筋注用関節腔内用水懸注４０ｍｇ／１ｍＬ",
+          "maker": "ブリストル・マイヤーズ スクイブ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "10バイアル",
+              "unified_product_code": "279-11523-8",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "12月7日のメーカー案内では在庫消尽時期も未定です。",
+                "include_notice_summary": true
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2454402A2037",
+          "product_name": "ケナコルト－Ａ皮内用関節腔内用水懸注５０ｍｇ／５ｍＬ",
+          "maker": "ブリストル・マイヤーズ スクイブ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "5バイアル",
+              "unified_product_code": "279-11503-0",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "12月7日のメーカー案内では在庫消尽時期も未定です。",
+                "include_notice_summary": true
               }
             }
           ]
@@ -62482,6 +63093,7 @@
     },
     {
       "id": "eapharma-movicol-ld-hd-supply-second-202610",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf",
@@ -62595,6 +63207,7 @@
     },
     {
       "id": "eapharma-movicol-ld-supply-third-202612",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
@@ -62628,6 +63241,7 @@
               }
             }
           ],
+          "previous_notice_id": "eapharma-movicol-ld-hd-supply-second-202610",
           "seller": "EAファーマ"
         }
       ],
@@ -62659,6 +63273,7 @@
     },
     {
       "id": "eapharma-movicol-hd-supply-third-202612",
+      "source_issuer": "EAファーマ",
       "maker": "EAファーマ",
       "title": "モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）",
       "url": "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf",
@@ -62692,6 +63307,7 @@
               }
             }
           ],
+          "previous_notice_id": "eapharma-movicol-ld-hd-supply-second-202610",
           "seller": "EAファーマ"
         }
       ],
@@ -70670,8 +71286,8 @@
       "title": "テラムロ配合錠AP「サワイ」PTP140錠の販売中止と当時の別包装",
       "url": "https://med.sawai.co.jp/file/pr28_4577_1.pdf",
       "announced_at": "2023-05",
-      "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "19b0656530a0e59dd0774743cdd4e8c417fef7a4dc146b1380bc14de96900c17",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -70693,12 +71309,33 @@
                 "status": "stopped",
                 "status_text": "販売中止・在庫消尽済み（2023年5月の案内）",
                 "plans": [],
-                "note": "統一商品コード080132776、販売包装単位コード14987080132773。"
+                "note": "統一商品コード080132776、販売包装単位コード14987080132773。",
+                "sales_end_confirmed": true
               }
             }
           ],
           "source_pages": [
             1
+          ],
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080132714",
+              "gs1_sales": "(01)14987080132711",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "080132721",
+              "gs1_sales": "(01)14987080132728",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            },
+            {
+              "package": "バラ100錠",
+              "unified_product_code": "080132745",
+              "gs1_sales": "(01)14987080132742",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            }
           ]
         }
       ],
@@ -70733,7 +71370,8 @@
       ],
       "cautions": [
         "対象はテラムロ配合錠AP「サワイ」のPTP140錠です。現行の限定出荷理由は厚労省公表欄をご確認ください。"
-      ]
+      ],
+      "source_issuer": "沢井製薬"
     },
     {
       "id": "sawai-ambroxol-15-20261109-resumption",
@@ -71043,8 +71681,8 @@
       "title": "テラムロ配合錠BP「サワイ」PTP140錠の販売中止と当時の別包装",
       "url": "https://med.sawai.co.jp/file/pr28_4578_1.pdf",
       "announced_at": "2023-05",
-      "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "verified_at": "2026-12-12",
+      "content_updated_at": "2026-12-12",
       "sha256": "b29ff2fbf5c3c8388270a5c0533b724ef2fb64f282f70b5f2c6f0291db2e467d",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -71066,12 +71704,21 @@
                 "status": "stopped",
                 "status_text": "販売中止・在庫消尽済み（2023年5月の案内）",
                 "plans": [],
-                "note": "統一商品コード080133773、販売包装単位コード14987080133770。"
+                "note": "統一商品コード080133773、販売包装単位コード14987080133770。",
+                "sales_end_confirmed": true
               }
             }
           ],
           "source_pages": [
             1
+          ],
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080133711",
+              "gs1_sales": "(01)14987080133718",
+              "note": "2023年5月の案内では販売継続。現在の包装別出荷状況は未確認です。"
+            }
           ]
         }
       ],
@@ -71096,7 +71743,8 @@
       ],
       "cautions": [
         "対象はテラムロ配合錠BP「サワイ」のPTP140錠です。現行の限定出荷理由は厚労省公表欄をご確認ください。"
-      ]
+      ],
+      "source_issuer": "沢井製薬"
     },
     {
       "id": "sawai-telchia-ap-ptp140-500-discontinuation-202305",

@@ -2,10 +2,18 @@ import tempfile
 import unittest
 from pathlib import Path
 from generate_item_pages import item_key, map_status, page_html, should_generate, strict_status
-from limited_item_page import PILOT_KEYS, prepare_assets, write_pilot_links
+from limited_item_page import PILOT_KEYS, comparison_html, prepare_assets, write_pilot_links
 
 
 class LimitedItemPageTests(unittest.TestCase):
+    def test_comparison_scroll_area_is_a_named_keyboard_accessible_section(self):
+        rows = [("対象錠", "", "5mg", "製薬A", "限定出荷", "需要増", "未定"),
+                ("別社錠", "other.html", "5mg", "製薬B", "通常出荷", "－", "－")]
+        result = comparison_html(rows, "")
+        self.assertIn('<section class="table-scroll" tabindex="0" '
+                      'aria-label="規格別比較表、横にスクロールできます"><table>', result)
+        self.assertTrue(result.endswith("</table></section></section>"))
+
     def test_new_limitation_and_recovery_keep_the_item_url_and_switch_layout(self):
         row = {"YJコード": "1234567F9876", "商品名": "テスト薬０．０５％", "規格": "１ｇ"}
         key = item_key(row)

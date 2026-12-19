@@ -1,62 +1,62 @@
 [
  {
-  "date": "2026/12/10",
-  "title": "クラスI回収 該当回収品目　照射赤血球液-LR「日赤」、他1件",
+  "date": "2026/12/18",
+  "title": "クラスI回収 該当回収品目　照射濃厚血小板-LRBS「日赤」",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html",
   "tag": "回収"
  },
  {
-  "date": "2026/12/10",
-  "title": "「ニトロソアミン化合物検出のお知らせ（ゾーミッグ錠2.5mg、ゾーミッグRM錠2.5mg、リザトリプタンOD錠10mg「VTRS」）」を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/0371.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/10",
-  "title": "IRB登録情報を更新しました",
-  "url": "https://www.pmda.go.jp/review-services/trials/0008.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/09",
-  "title": "新医薬品の承認品目一覧（2026年12月4日承認分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0040.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/08",
-  "title": "外国製造業者認定・登録番号を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/foreign-mfr/0003.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/07",
-  "title": "使用上の注意の改訂指示通知（医薬品）2026年12月7日付（厚生労働省より発出）を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-of-precautions/0375.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/07",
-  "title": "「医薬品に関する評価中のリスク等の情報について」を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/risk-communications/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/07",
-  "title": "プログラム医療機器のページを更新（対面助言調整可能時期の更新）しました。",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/devices/0048.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/07",
-  "title": "2026年度 新再生医療等製品の承認品目一覧（2026年11月16日承認分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/ctp/0018.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/04",
+  "date": "2026/12/18",
   "title": "医薬品の最適使用推進ガイドラインを掲載しました",
   "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0028.html",
   "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/18",
+  "title": "「副作用が疑われる症例報告に関する情報」に2026年8月分の情報を追加しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/adr-info/suspected-adr/0005.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/18",
+  "title": "年末年始の申請電子データシステム（ゲートウェイシステム）の停止のお知らせ",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/p-drugs/0030.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/17",
+  "title": "治験副作用等報告に関するQ&Aを掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/trials/0007.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/17",
+  "title": "自主点検通知（体外診断用医薬品）を掲載いたしました",
+  "url": "https://www.pmda.go.jp/safety/info-services/ivd/0008.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/16",
+  "title": "添付文書改訂相談に基づく添付文書改訂（医薬品）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-based-on-the-consultation/0001.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/16",
+  "title": "2026年度　医療機器の承認品目を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/devices/0018.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/16",
+  "title": "[Webアンケート調査]薬・ワクチンのガイド（必須版）一覧ページを掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/items-information/guide-for-patients/0010.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/15",
+  "title": "［MID-NET］MID-NETの利活用状況を更新しました",
+  "url": "https://www.pmda.go.jp/safety/mid-net/0010.html",
+  "tag": "安全対策"
  }
 ]

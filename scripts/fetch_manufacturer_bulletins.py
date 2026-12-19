@@ -13,13 +13,14 @@ import hashlib
 import html
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from validate_manufacturer_notices import is_official_maker_source, valid_date
+from validate_manufacturer_notices import companion_document_errors, is_official_maker_source, valid_date
 
 JST = dt.timezone(dt.timedelta(hours=9))
 UA = "DrugSupplyNavi/1.0 (+https://kyokyu-navi.jp/)"
@@ -118,6 +119,8 @@ def validate_config(data):
                     raise CollectionError("URL scopeが不正")
         if not in_scope(s["index_url"], s["index_scope"]):
             raise CollectionError("収集URLが登録scope外")
+        if "monitor_pdf_url" in s and not in_scope(s["monitor_pdf_url"], s["document_scope"]):
+            raise CollectionError("改訂監視PDFが登録scope外")
         if "robots_4xx_unavailable" in s and type(s["robots_4xx_unavailable"]) is not bool:
             raise CollectionError("robots設定型が不正")
     return data
@@ -126,6 +129,9 @@ def validate_config(data):
 def validate_registry(registry, sources):
     if not isinstance(registry, dict) or type(registry.get("schema_version")) is not int or registry.get("schema_version") != 1 or not isinstance(registry.get("notices"), list):
         raise CollectionError("検証済み案内JSONの型が不正")
+    errors = companion_document_errors(registry["notices"])
+    if errors:
+        raise CollectionError("; ".join(errors))
     by_maker = {s["maker"]: s for s in sources}
     seen = set()
     for n in registry["notices"]:
@@ -149,6 +155,9 @@ def validate_registry(registry, sources):
             continue
         if n["maker"] not in by_maker or not in_scope(n["url"], by_maker[n["maker"]]["document_scope"]):
             raise CollectionError("案内URLが登録メーカーscope外")
+        if ("companion_document" in n and
+                not in_scope(n["companion_document"]["url"], by_maker[n["maker"]]["document_scope"])):
+            raise CollectionError("特約店向けPDFが登録メーカーscope外")
         if n.get("listed_at") is not None and real_date(n["listed_at"]) != n["listed_at"]:
             raise CollectionError("掲載日が不正")
     return registry
@@ -233,7 +242,7 @@ class Reader:
         self.transport = transport
         self.robots = {}
 
-    def get(self, url, source, document=False):
+    def get(self, url, source, document=False, *, require_robots=False):
         url = normalized_url(url)
         scopes = source["document_scope" if document else "index_scope"]
         if not in_scope(url, scopes):
@@ -248,10 +257,19 @@ class Reader:
             else:
                 raise CollectionError(f"robots取得失敗 HTTP {status}。許可未確認")
         robots_status, text = self.robots[origin]
+        if require_robots and robots_status != "ok":
+            raise CollectionError("robots.txtの取得を確認できないためPDFは取得しない")
         if text and not robots_allowed(text, url):
             raise CollectionError("robots.txtが対象URLを拒否。取得しない")
         status, raw, location = self.transport(url, MAX_PDF_BYTES if document else MAX_INDEX_BYTES)
         if 300 <= status < 400:
+            # Classify the response locally. Never follow it or expose a login URL.
+            gates = {"www.npi-inc.co.jp": "/medical/agree",
+                     "www.medicalcommunity.jp": "/member/certification"}
+            dest = urllib.parse.urlsplit(urllib.parse.urljoin(url, location or ""))
+            if (dest.scheme == "https" and dest.netloc == p.netloc
+                    and dest.path == gates.get(p.hostname)):
+                raise CollectionError(f"医療関係者の確認画面へ移動（HTTP {status}）。自動通過しない")
             raise CollectionError("別URL・職種確認・ログインへの移動。自動通過しない")
         if status != 200:
             raise CollectionError(f"取得失敗 HTTP {status}")
@@ -394,6 +412,94 @@ def iso_day(value):
         return None
 
 
+def recent_listing(value, today):
+    return valid_date(value) and 0 <= (today - dt.date.fromisoformat(value)).days <= 3
+
+
+def manual_pdf_allowed(notice, source):
+    """The manual registry alone never grants permission to crawl a new path."""
+    return bool(source and notice.get("collection_mode") == "manual"
+                and notice["maker"] == source["maker"]
+                and in_scope(notice["url"], source["document_scope"])
+                and is_official_maker_source(notice["maker"], urllib.parse.urlsplit(normalized_url(notice["url"]))))
+
+
+def failure_type(error):
+    """Return fixed phrases only, never include a server response in Markdown."""
+    if "医療関係者の確認画面" in error:
+        return "医療関係者の確認が必要"
+    if "robots" in error:
+        return "robots許可未確認・拒否"
+    if "移動" in error:
+        return "転送・ログイン等"
+    if "PDF" in error:
+        return "PDF形式不一致"
+    return "取得失敗"
+
+
+def source_diagnostics(document, notices, sources, day):
+    """Summarize index coverage and today's actual PDF checks independently."""
+    lines = []
+    hashes = {}
+    for n in notices:
+        if sources.get(n["maker"], {}).get("id") in {"sandoz", "npi", "daiichi"}:
+            key = (n["maker"], normalized_url(n["url"]))
+            hashes.setdefault(key, set()).add(n["sha256"])
+            companion = n.get("companion_document")
+            if companion:
+                hashes.setdefault((n["maker"], companion["url"]), set()).add(companion["sha256"])
+    for state in document.get("sources", []):
+        maker = state["maker"]
+        definition = sources.get(maker)
+        if not definition:
+            continue
+        sid = definition["id"]
+        if state["status"] == "failed":
+            last = iso_day(state.get("last_success_at")) or "記録なし"
+            why = failure_type(state.get("error") or "")
+            lines.append(f"{maker}｜一覧未確認（{why}、最終成功 {last}） [公式一覧を確認]({definition['index_url']})")
+        elif sid == "sandoz":
+            if (iso_day(state.get("last_success_at")) == day
+                    and "recent_unregistered_links" in state):
+                lines.append(f"{maker}｜一覧の最新掲載日 {state['latest_listing_date']}、掲載から3日以内の未登録PDFリンク"
+                             f" {state['recent_unregistered_links']}本（宛先違いを含む） [公式一覧を確認]({definition['index_url']})")
+            else:
+                lines.append(f"{maker}｜当日の新着件数は未確認 [公式一覧を確認]({definition['index_url']})")
+        if sid not in {"sandoz", "npi", "daiichi"}:
+            continue
+        checked = {c["url"]: c for c in document.get("document_checks", [])
+                   if c["maker"] == maker and iso_day(c["checked_at"]) == day}
+        # Count active automatic documents once per URL plus the monitored summary.
+        expected = {normalized_url(n["url"]) for n in notices
+                    if n["maker"] == maker and "collection_mode" not in n}
+        paired_urls = {d["url"] for n in notices if n["maker"] == maker and n.get("companion_document")
+                       and recent_listing(n.get("listed_at"), dt.date.fromisoformat(day))
+                       for d in (n, n["companion_document"])}
+        expected.update(paired_urls)
+        monitor = definition.get("monitor_pdf_url")
+        if monitor and (maker, monitor) in hashes:
+            expected.add(monitor)
+        outcomes = {}
+        for url in sorted(expected | checked.keys()):
+            check = checked.get(url)
+            if not check:
+                label = "当日未照合（日次上限）" if len(document.get("document_checks", [])) >= 8 else "当日未照合"
+            elif check["status"] != "ok":
+                label = failure_type(check.get("error") or "")
+            elif url in paired_urls and check.get("robots_status") != "ok":
+                label = "robots許可未確認・拒否"
+            elif check.get("sha256") not in hashes.get((maker, url), set()):
+                label = "原文差し替え・要確認"
+            else:
+                label = "登録原文と一致"
+            outcomes[label] = outcomes.get(label, 0) + 1
+            if url == monitor:
+                lines.append(f"{maker}｜[供給状況一覧PDF]({monitor}) {label}（改訂監視のみ・投稿対象外）")
+        if outcomes:
+            lines.append(f"{maker}｜登録PDF（{day}） " + "、".join(f"{k} {v}本" for k, v in sorted(outcomes.items())))
+    return lines
+
+
 def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_http, now=None):
     config = validate_config(config); validate_registry(registry, config["sources"])
     previous = validate_previous(previous)
@@ -402,6 +508,10 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
     checked_stamp = lambda: stamp if fixed_now else dt.datetime.now(JST).isoformat()
     reader = Reader(transport)
     old_sources = {s["id"]: s for s in previous["sources"]}
+    today = dt.date.fromisoformat(day)
+    registry_keys = {(n["maker"], normalized_url(n["url"])) for n in registry["notices"]}
+    companions = {(n["maker"], n["companion_document"]["url"]) for n in registry["notices"] if "companion_document" in n}
+    registry_keys.update(companions)
     maker_sources = {s["maker"]: s for s in config["sources"]}
     # Do not silently retain an item whose URL no longer belongs to its maker.
     items = {}
@@ -409,7 +519,9 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         source = maker_sources.get(old["maker"])
         if source is None or not in_scope(old["url"], source["document_scope"]):
             raise CollectionError("前回候補URLが登録scope外。上書きしない")
-        items[(old["maker"], normalized_url(old["url"]))] = copy.deepcopy(old)
+        key = (old["maker"], normalized_url(old["url"]))
+        if key not in companions:
+            items[key] = copy.deepcopy(old)
     prior_items = copy.deepcopy(items)
     sources = []
     def merge_row(source, row, origin):
@@ -427,9 +539,13 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         old = old_sources.get(source["id"], {})
         state = dict(old, id=source["id"], maker=source["maker"], index_url=source["index_url"],
                      last_success_at=old.get("last_success_at"), status="failed")
-        if iso_day(old.get("last_attempt_at")) == day and source["parser"] != "legacy_cache":
+        # A same-day failure on the retired host must not suppress the new index.
+        if (iso_day(old.get("last_attempt_at")) == day and source["parser"] != "legacy_cache"
+                and old.get("index_url") == source["index_url"]):
             state = dict(old, skipped="daily_index_limit")
             sources.append(state); continue
+        for field in ("skipped", "robots_status", "warning", "latest_listing_date", "recent_unregistered_links"):
+            state.pop(field, None)
         state["checked_at"] = stamp; state["last_attempt_at"] = stamp
         try:
             if source["parser"] == "legacy_cache":
@@ -452,16 +568,42 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
             if not rows:
                 raise CollectionError("供給案内を1件も確認できない。該当なしではなく要確認")
             state["count"] = len(rows); state["error"] = None
-            for row in rows: merge_row(source, row, "legacy_cache" if source["parser"] == "legacy_cache" else "official_index")
+            if source["parser"] == "sandoz_next":
+                # A single notice can have separate PDFs for wholesalers and clinicians.
+                # Retain the old public records. Only aggregate new index entries.
+                dates = [r["posted_at"] for r in rows if valid_date(r["posted_at"]) and r["posted_at"] <= day]
+                if not dates:
+                    raise CollectionError("公式一覧の掲載日を確認できない")
+                state["latest_listing_date"] = max(dates)
+                state["recent_unregistered_links"] = sum(
+                    recent_listing(r["posted_at"], today) and (source["maker"], r["url"]) not in registry_keys
+                    for r in rows)
+            else:
+                for row in rows:
+                    merge_row(source, row, "legacy_cache" if source["parser"] == "legacy_cache" else "official_index")
         except (CollectionError, OSError, ValueError, KeyError) as e:
             state.update(status="failed", coverage="index_unavailable", error=str(e)[:300])
             state["last_success_at"] = old.get("last_success_at")
         sources.append(state)
     registered = {}
+    # X can use a same-day PDF check without promoting a manual record to a
+    # confirmed bulletin or creating public drafts for historical documents.
+    recent = set()
+    monitors = set()
     for notice in registry["notices"]:
-        if notice.get("collection_mode") == "manual":
-            continue  # 手動確認の履歴を自動取得・当日confirmed・速報下書きにしない。
         key = (notice["maker"], normalized_url(notice["url"]))
+        manual = notice.get("collection_mode") == "manual"
+        if (recent_listing(notice.get("listed_at"), today)
+                and not any(t.get("archived_from_csv_at") for t in notice.get("targets", []))
+                and notice.get("observed_source_sha256", notice["sha256"]) == notice["sha256"]
+                and (not manual or manual_pdf_allowed(notice, maker_sources.get(key[0])))):
+            recent.add(key)
+        if manual:
+            source = maker_sources.get(key[0])
+            if (source and key[1] == source.get("monitor_pdf_url")
+                    and manual_pdf_allowed(notice, source)):
+                monitors.add(key)
+            continue
         registered.setdefault(key, []).append(notice)
         if key not in items:
             merge_row(maker_sources[key[0]], {"title": notice["title"], "url": key[1], "posted_at": notice.get("listed_at")}, "verified_registry")
@@ -469,6 +611,7 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
     checks = [copy.deepcopy(c) for c in previous.get("document_checks", []) if isinstance(c, dict) and iso_day(c.get("checked_at")) == day]
     checked_urls = {c.get("url"): c for c in checks}
     limit = config.get("max_document_checks_per_day", 8)
+    previous_attempt = {c["url"]: c["checked_at"] for c in previous.get("document_checks", [])}
     def check_priority(entry):
         key, notices = entry
         prior = prior_items.get(key, {})
@@ -476,18 +619,41 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
         # Pending records rotate by last attempt too, so inaccessible PDFs cannot
         # permanently consume all slots when the registry grows beyond eight.
         age = (prior.get("last_document_attempt_at") or prior.get("document_checked_at") or "") if pending else (prior.get("last_hash_success_at") or "")
-        return (0 if pending else 1, age, key[1])
-    for key, notices in sorted(registered.items(), key=check_priority):
-        item = items[key]; check = checked_urls.get(key[1])
+        tier = 0 if key in recent else 1 if key in monitors else 2
+        return (tier, 0 if pending else 1, age or previous_attempt.get(key[1], ""), key)
+    def check_document(key, *, require_robots, revision_only=False):
+        check = checked_urls.get(key[1])
         if check is None and len(checks) < limit:
             check = {"url": key[1], "maker": key[0], "checked_at": stamp, "status": "failed"}
+            if revision_only:
+                check["purpose"] = "revision_only"
             try:
-                raw, robots_status = reader.get(key[1], maker_sources[key[0]], document=True)
+                raw, robots_status = reader.get(key[1], maker_sources[key[0]], document=True,
+                                                require_robots=require_robots)
                 check.update(status="ok", sha256=digest(raw), robots_status=robots_status)
             except (CollectionError, OSError, ValueError) as e:
                 check["error"] = str(e)[:300]
             check["checked_at"] = checked_stamp()
             checks.append(check); checked_urls[key[1]] = check
+        return check
+
+    queue = {**dict.fromkeys(recent | monitors, ()), **registered}
+    for key, notices in sorted(queue.items(), key=check_priority):
+        # Keep the two PDFs adjacent in the same queue and shared daily budget.
+        paired = {n["id"]: n["companion_document"] for n in notices
+                  if n.get("companion_document") and recent_listing(n.get("listed_at"), today)}
+        revision_only = key in monitors and not notices
+        check = check_document(key, require_robots=bool(paired) or (not notices and not revision_only),
+                               revision_only=revision_only)
+        if not notices:
+            continue
+        verified_pairs = set()
+        for nid, doc in paired.items():
+            other = check_document((key[0], doc["url"]), require_robots=True)
+            if (check and check.get("robots_status") == "ok" and other and other["status"] == "ok"
+                    and other.get("robots_status") == "ok" and other.get("sha256") == doc["sha256"]):
+                verified_pairs.add(nid)
+        item = items[key]
         item["document_checked_at"] = check.get("checked_at") if check else None
         if check:
             item["last_document_attempt_at"] = check["checked_at"]
@@ -496,9 +662,11 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
             old_hash = item.get("sha256"); item["sha256"] = check["sha256"]
             item["last_hash_success_at"] = check["checked_at"]
             if old_hash != check["sha256"]: item["last_changed_at"] = stamp
-            matched = [n["id"] for n in notices if n["sha256"] == check["sha256"]]
+            main_matches = [n["id"] for n in notices if n["sha256"] == check["sha256"]]
+            matched = [nid for nid in main_matches if nid not in paired or nid in verified_pairs]
             item["notice_ids"] = matched; item["review_status"] = "confirmed" if matched else "needs_review"
-            item["review_reason"] = None if matched else "登録済み原典の現在hashが異なるため再確認が必要"
+            item["review_reason"] = None if matched else ("原典hashの今回確認が未完了。前回内容は保持"
+                                                          if main_matches else "登録済み原典の現在hashが異なるため再確認が必要")
         else:
             item["review_status"] = "needs_review"; item["notice_ids"] = []
             item["review_reason"] = "原典hashの今回確認が未完了。前回内容は保持"
@@ -564,6 +732,11 @@ def validate_document(document, config=None):
                 raise CollectionError("収集元のメーカー/URLが登録と異なる")
             if "count" in source and (type(source["count"]) is not int or source["count"] < 0):
                 raise CollectionError("収集件数が不正")
+            if "recent_unregistered_links" in source and (
+                    type(source["recent_unregistered_links"]) is not int
+                    or not 0 <= source["recent_unregistered_links"] <= source.get("count", -1)
+                    or not valid_date(source.get("latest_listing_date"))):
+                raise CollectionError("要確認PDFの件数・掲載日が不正")
             if source.get("status") == "ok" and (not source.get("count") or iso_day(source.get("last_success_at")) is None):
                 raise CollectionError("成功源の件数・成功日時が不正")
             for field in ("checked_at", "last_attempt_at", "last_success_at"):
@@ -593,6 +766,9 @@ def validate_document(document, config=None):
             definition = by_maker.get(check.get("maker"))
             if definition is None or not in_scope(check.get("url"), definition["document_scope"]) or check.get("status") not in {"ok", "failed"} or iso_day(check.get("checked_at")) is None:
                 raise CollectionError("PDF検査記録の型/scopeが不正")
+            if "purpose" in check and (check["purpose"] != "revision_only"
+                    or check["url"] != definition.get("monitor_pdf_url")):
+                raise CollectionError("改訂監視PDFの指定が不正")
             if check["status"] == "ok" and (not isinstance(check.get("sha256"), str) or not SHA.fullmatch(check["sha256"])):
                 raise CollectionError("成功PDF検査のhashが不正")
         if not isinstance(document.get("drafts"), list):
@@ -639,6 +815,13 @@ def main(argv=None):
         atomic_json(resolve(args.drafts_output), {"schema_version": 1, "checked_at": result["checked_at"], "drafts": result["drafts"]})
         resolve(args.draft_text).write_text("\n\n".join(d["text"] for d in result["drafts"]) + ("\n" if result["drafts"] else ""), encoding="utf-8")
         print(f"メーカー速報: {result['status']} / {len(result['items'])}候補 / PDF検査{len(result['document_checks'])}件 / 下書き{len(result['drafts'])}件")
+        notes = source_diagnostics(result, registry["notices"], {s["maker"]: s for s in config["sources"]},
+                                   iso_day(result["checked_at"]))
+        summary = "### メーカー公式一覧と原文の照合結果\n" + "".join(f"- {line}\n" for line in notes)
+        print(summary)
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+                output.write(summary)
         return 1 if result["status"] == "failed" else 0
     except (CollectionError, OSError, ValueError) as e:
         print(f"[ERROR] メーカー速報の生成失敗（既存ファイルを保持）: {e}", file=sys.stderr)

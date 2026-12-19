@@ -7,7 +7,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from maker_identity import maker_is_listed_in_row
 
 MAKER_HOSTS = {
@@ -112,6 +112,10 @@ MAKER_MANUAL_SOURCE_HOSTS = {
 }
 # Specific manufacturer and distributor notices hosted outside the primary company domain.
 MAKER_MANUAL_SOURCE_URLS = {
+    'ヴィアトリス製薬合同会社': {
+        # 日本感染症学会掲載のヴィアトリス製薬の原文 NBZ27Q122A のみ。
+        'https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_viatris_261210_2.pdf',
+    },
     '富士製薬工業': {
         'https://www.j-circ.or.jp/cms/wp-content/uploads/2024/07/C01CE02.pdf',
     },
@@ -204,6 +208,7 @@ MAKER_MANUAL_SOURCE_URLS = {
     },
     'ブリストル・マイヤーズ スクイブ': {
         'https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2610.pdf',
+        'https://www.bmshealthcare.jp/assets/buildeasy/apac-commercial/bms-healthcare-jp/ja/documents/products/kenacort/News_KA2612.pdf',
     },
     'テルモ': {'https://jasect.org/wp/wp-content/uploads/2023/02/23PN005.pdf'},
     'ヤンセンファーマ': {
@@ -307,7 +312,7 @@ def archived_identity(record, yj, label, errors):
         return False
     return True
 
-def validate_package_supply(package, label, errors):
+def validate_package_supply(package, label, errors, notice_summary=None):
     """包装の資料時点の状態と予定を分離する。予定日から状態を推測しない。"""
     if 'supply' not in package:
         return  # 既存の包装名・コードのみの案内はそのまま扱う。
@@ -332,13 +337,51 @@ def validate_package_supply(package, label, errors):
                     or plan['event'] not in PACKAGE_PLAN_EVENTS
                     or not isinstance(plan.get('timing'), str) or not plan['timing'].strip()):
                 errors.append(label + ': invalid package plan')
+    if 'include_notice_summary' in supply:
+        if not isinstance(supply['include_notice_summary'], bool):
+            errors.append(label + ': invalid package summary flag')
+        elif supply['include_notice_summary'] and (not isinstance(notice_summary, str) or not notice_summary.strip()):
+            errors.append(label + ': missing notice summary for package')
     if 'note' in supply and (not isinstance(supply['note'], str) or not supply['note'].strip()):
         errors.append(label + ': invalid package supply note')
+
+def companion_document_errors(notices):
+    """A wholesaler PDF is evidence for one notice, never a second notice."""
+    pairs = [n for n in notices if isinstance(n, dict) and 'companion_document' in n]
+    if not pairs:
+        return []
+    main = [n for n in notices if isinstance(n, dict)]
+    # Compare decoded paths too, so fragment/query aliases cannot register a second copy.
+    def identity(url):
+        return unquote(url.split('#')[0].split('?')[0]).lower()
+    urls = {identity(n['url']) for n in main if isinstance(n.get('url'), str)}
+    hashes = {n['sha256'] for n in main if isinstance(n.get('sha256'), str)}
+    pdf = re.compile(r'https://sandoz-jp\.cms\.sandoz\.com/sites/default/files/Media%20Documents/[A-Za-z0-9][A-Za-z0-9._-]*\.pdf')
+    errors = []
+    for n in pairs:
+        doc = n['companion_document']
+        label = str(n.get('id', '?'))
+        if (not isinstance(doc, dict) or set(doc) != {'audience', 'url', 'sha256'}
+                or doc['audience'] != '特約店向け' or n.get('maker') != 'サンド'
+                or 'collection_mode' in n
+                or any(not isinstance(d.get('url'), str) or not pdf.fullmatch(d['url'])
+                       or not isinstance(d.get('sha256'), str)
+                       or not re.fullmatch(r'[a-f0-9]{64}', d['sha256']) for d in (n, doc))):
+            errors.append(label + ': invalid companion document')
+            continue
+        url = identity(doc['url'])
+        if url in urls or doc['sha256'] in hashes:
+            errors.append(label + ': duplicate companion document')
+        urls.add(url)
+        hashes.add(doc['sha256'])
+    return errors
+
 
 def validate(document, rows):
     errors = []
     if not isinstance(document, dict) or type(document.get('schema_version')) is not int or document['schema_version'] != 1 or not isinstance(document.get('notices'), list):
         return ['manufacturer_notices: invalid schema']
+    errors.extend(companion_document_errors(document['notices']))
     by_yj = {r['YJコード']: r for r in rows}
     ids = set()
     for n in document['notices']:
@@ -349,6 +392,10 @@ def validate(document, rows):
         ids.add(label)
         for field in ['maker', 'title', 'reason']:
             if not isinstance(n.get(field), str) or not n[field].strip(): errors.append(label + ': missing ' + field)
+        if 'source_issuer' in n and not (isinstance(n['source_issuer'], str) and n['source_issuer'].strip()):
+            errors.append(label + ': invalid source issuer')
+        if 'source_kind' in n and n['source_kind'] != 'rolling-list':
+            errors.append(label + ': invalid source kind')
         observed = n.get('observed_source_sha256')
         if 'observed_source_sha256' in n and (not isinstance(observed, str) or not re.fullmatch(r'[a-f0-9]{64}', observed)):
             errors.append(label + ': invalid observed source sha256')
@@ -398,7 +445,36 @@ def validate(document, rows):
                 errors.append(label + ': missing package scope')
             else:
                 for package in packages:
-                    validate_package_supply(package, label, errors)
+                    validate_package_supply(package, label, errors, n.get('summary'))
+                    supply = package.get('supply')
+                    if not isinstance(supply, dict):
+                        continue
+                    if 'sales_end_confirmed' in supply and not (
+                            supply['sales_end_confirmed'] is True and n.get('event_type') == 'discontinued'
+                            and supply.get('status') == 'stopped' and supply.get('plans') == []
+                            and package.get('unified_product_code')):
+                        errors.append(label + ': invalid confirmed end of sales')
+                    if 'reference_only' in supply and not (
+                            supply['reference_only'] is True and supply.get('status') == 'unconfirmed'
+                            and supply.get('plans') == [] and supply.get('note') and not supply.get('include_notice_summary')
+                            and package.get('unified_product_code')):
+                        errors.append(label + ': invalid package reference')
+                if 'reference_packages' in t:
+                    refs = t['reference_packages']
+                    codes = {str(p.get('unified_product_code', '')).replace('-', '') for p in packages}
+                    if n.get('event_type') != 'discontinued' or not isinstance(refs, list) or not refs:
+                        errors.append(label + ': invalid continuation table')
+                    else:
+                        for ref in refs:
+                            if (not isinstance(ref, dict) or 'supply' in ref
+                                    or not all(isinstance(ref.get(k), str) and ref[k].strip()
+                                               for k in ('package', 'unified_product_code', 'note'))):
+                                errors.append(label + ': missing continuation fields')
+                                continue
+                            code = ref['unified_product_code'].replace('-', '')
+                            if code in codes or not re.fullmatch(r'[0-9]{9}', code):
+                                errors.append(label + ': ambiguous continuation code')
+                            codes.add(code)
             if t.get('scope') == 'seller_route_and_package' and not t.get('seller'): errors.append(label + ': missing sales route')
         alternatives = n.get('alternatives')
         if not isinstance(alternatives, list): errors.append(label + ': invalid alternatives'); continue

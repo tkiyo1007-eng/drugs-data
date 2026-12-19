@@ -101,6 +101,27 @@ jobs:
           python-version: '3.11'
       - name: 最新の公表情報からニュース欄のデータを生成
         run: python3 scripts/build_official_news.py
+      - name: 保存した原表の前版と出荷量を比較
+        env:
+          SOURCE_COMMIT: ${{ needs.target.outputs.sha }}
+        run: |
+          # 補助データ専用。比較できないときも、検証済みの供給CSVと検索は公開する。
+          if ! (timeout 90s git fetch --no-tags --depth=64 origin "$SOURCE_COMMIT" &&
+                python3 scripts/build_shipment_diff.py --history . --site . --output-dir .); then
+            rm -f shipment-diff.json
+            echo "::warning::出荷量の前版比較を作成できません。差分を除いて公開します。"
+          fi
+      - name: 保存した原表の解除・解消見込みを比較
+        env:
+          SOURCE_COMMIT: ${{ needs.target.outputs.sha }}
+        run: |
+          # 1版につき日次取込以外のコミットも複数ある。出荷量比較の成否と切り離す。
+          rm -f outlook-diff.json
+          if ! (timeout 120s git fetch --no-tags --depth=384 origin "$SOURCE_COMMIT" &&
+                timeout 180s python3 scripts/build_outlook_diff.py --history . --site . --output-dir .); then
+            rm -f outlook-diff.json
+            echo "::warning::解除・解消見込みの変更を照合できません。見込み変更の履歴を除いて公開します。"
+          fi
       - name: 検証したartifactの配信整合性表を作成
         env:
           SOURCE_COMMIT: ${{ needs.target.outputs.sha }}

@@ -34,9 +34,12 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 import item_share_cards
+import item_search_focus as focus
+import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content
+from product_navigation import NAVIGATION_EDIT_DATE, matching_product, navigation_html, product_link
 from source_specification import load_comparison
 
 SITE_ROOT = "https://kyokyu-navi.jp/"
@@ -105,6 +108,7 @@ TAGAMET_INJECTION_KEY = "2325400A1077"
 TAGAMET_KEYS = {TAGAMET_KEY, TAGAMET_INJECTION_KEY}
 MOVICOL_LD_KEY = "2359110B1037"
 PACKAGE_OVERVIEW_SELLERS = {
+    focus.ACT: "マルホ",
     MOVICOL_LD_KEY: "EAファーマ",
     "1214701R1050": "サンド",
     "6290005F1130": "サンド",
@@ -121,6 +125,8 @@ BONZOL_KEYS = frozenset(BONZOL_STRENGTHS)
 BOXED_PACKAGE_BRIEF_KEYS = BONZOL_KEYS | {ZESTAC_KEY} | TAGAMET_KEYS | PACKAGE_UPDATE_EVENTS.keys()
 ZICTOR_KEY = "1147700S1028"
 PRODUCT_SUPPLY_LINKS = {
+    **dict.fromkeys((MOVICOL_LD_KEY, "2359110B2025"),
+                    ("movicol", "モビコールLD・HDの供給状況を比較")),
     JUVELA_KEY: ("juvela-ointment", "ユベラ軟膏の包装別案内"),
     ZICTOR_KEY: ("zictor-tape-75mg", "ジクトルテープの1枚・7枚包装を比較"),
     **dict.fromkeys(KENACORT_KEYS, ("kenacort-a-injection", "ケナコルトの40mg・50mgを比較")),
@@ -872,7 +878,7 @@ def quick_answers_html(row: dict, status: str, display_name: str, *,
     </section>'''
 
 
-def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None):
+def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, *, has_brief=False):
     """現在区分・公表理由とメーカーの説明を分離し、終了理由を推測しない。"""
     reason = str(row.get("理由") or "").strip() or "記載なし"
     parts = [f'<p>厚生労働省公表データ上の供給区分は「<strong>{STATUSES[status]["label"]}</strong>」です。'
@@ -882,7 +888,7 @@ def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None):
         parts.append(f'<p>{esc(STATUS_NOTES[status])}</p>')
     matches = matching_manufacturer_notices(row, notices, bulletins)
     # 包装限定・原典変更検出済みの理由を品目全体の回答へ転用しない。
-    reasons = [m for m in matches if not m["source_changed"]
+    reasons = [m for m in matches if not has_brief and not m["source_changed"]
                and m["target"]["scope"] == "product" and m["notice"].get("reason")]
     for match in reasons:
         notice = match["notice"]
@@ -911,6 +917,271 @@ def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None):
 # ブランドと規格の対応を推測せず、確認対象の正式YJを明示する。
 REVOTOMIN_VARIANTS = frozenset({"1172014F1043", "1172014F2120", "1172014F3070",
                               "1172014B1033", "1172014B2048", "1172014D1077"})
+
+
+MOVICOL_STRENGTHS = {MOVICOL_LD_KEY: "LD", "2359110B2025": "HD"}
+
+
+# 単位、剤形、引用符内の屋号などを残し、規格を表す部分だけを切り出す。
+STRENGTH_NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
+STRENGTH_TOKEN = re.compile(
+    rf"(?<![0-9.,])({STRENGTH_NUMBER})(mg|μg|mcg|ng|g|mL|L|w/v%|%|mEq|IU|万単位|千単位|単位|国際単位|μL|kBq|MBq)"
+)
+STRENGTH_CODES = {"LD": "LD/HD", "HD": "LD/HD", "AP": "AP/BP", "BP": "AP/BP",
+                  "MD": "MD/EX", "EX": "MD/EX"}
+STRENGTH_STATUS = {
+    "①通常出荷": "ok", "②限定出荷（自社の事情）": "limited",
+    "③限定出荷（他社品の影響）": "limited", "④限定出荷（その他）": "limited",
+    "⑤供給停止": "stopped",
+}
+
+
+def strength_identity(row):
+    """同じ製品の規格違いを探すキーと、原表から表示する規格名。"""
+    code = row.get("YJコード", "")
+    fields = tuple(normalized_text(row.get(k)) for k in ("一般名", "製造メーカー", "販売メーカー"))
+    name = unicodedata.normalize("NFKC", row.get("商品名") or "").strip()
+    spec = unicodedata.normalize("NFKC", row.get("規格") or "").strip()
+    if not (re.fullmatch(r"[0-9]{6}[A-Z0-9][A-Z][0-9]{4}", code) and name and spec and all(fields)):
+        return None
+    if any(v in {"不明", "未確認", "未収載", "-", "ー"} for v in fields):
+        return None
+    # 屋号そのものは比較条件として残す。屋号の後に容量・噴霧回数が続く販売名にも対応。
+    tail = re.fullmatch(r"(.+「[^」]+」-?)(" + STRENGTH_NUMBER + r")(mg|mL|噴霧用)", name)
+    if tail:
+        return (code[:8], fields, "tail", tail[1], tail[3]), tail[2] + tail[3]
+    base, sep, seller = name.partition("「")
+    key = (code[:8], fields, sep + seller)
+    tokens = list(STRENGTH_TOKEN.finditer(base))
+    if tokens:
+        pattern = STRENGTH_TOKEN.sub(r"#\2", base)
+        # 分母や濃度を省略しない（例 200単位/mLシリンジ20mL）。
+        label = base[tokens[0].start():tokens[-1].end()]
+        denominator = re.match(r"/(?:mL|L|g|時間|日)", base[tokens[-1].end():])
+        if denominator:
+            label += denominator.group()
+        return (key, "dose", pattern), label
+    special = re.fullmatch(r"(オーグメンチン配合錠)(125SS|250RS)|(フリウェル配合錠)(ULD|LD)|"
+                           r"(エスエーワン配合カプセル)(T20|T25)|(メネシット配合錠)(100|250)|"
+                           r"(トロンビン経口・外用剤)(5千|1万)", base)
+    if special:
+        family, strength = [part for part in special.groups() if part]
+        return (key, "code", family), strength
+    suffix = base[-2:]
+    if suffix in STRENGTH_CODES and base[:-2].endswith(("配合錠", "配合内用剤", "配合OD錠", "配合カプセル")):
+        return (key, "code", base[:-2], STRENGTH_CODES[suffix]), suffix
+    # 単位なしの販売名は規格欄の先頭の数値とも一致する場合だけ扱う。
+    bare = re.search(rf"(錠|カプセル|細粒|静注用|注射用|注射液|坐剤|F)({STRENGTH_NUMBER})(注)?$", base)
+    if bare and re.match(re.escape(bare[2]) + r"(?:mg|μg|g|mL|単位|国際単位|万単位)", spec.lstrip("(").replace(",", "")):
+        return (key, "bare", base[:bare.start(2)], bare[3]), spec
+    # 同じ販売名の輸液など。品名から容量を推定せず規格欄をそのまま使う。
+    return (key, "spec", base), spec
+
+
+def strength_groups(rows, generated_keys):
+    from collections import Counter, defaultdict
+    frequencies = Counter(item_key(row) for row in rows)
+    groups = defaultdict(list)
+    specs = {}
+    for row in rows:
+        code = item_key(row)
+        if code not in generated_keys:
+            continue
+        identity = strength_identity(row)
+        if identity:
+            family, label = identity
+            specs[code] = unicodedata.normalize("NFKC", row["規格"]).strip()
+            groups[family].append((code, label, STRENGTH_STATUS.get(row.get("供給状況"))))
+    result = {}
+    for choices in groups.values():
+        if len(choices) < 2 or any(frequencies[k] != 1 or not st for k, _, st in choices):
+            continue
+        if len({normalized_text(label) for _, label, _ in choices}) != len(choices):
+            if not all("mL" in specs[k] for k, _, _ in choices):
+                continue
+            # 注射液など同じ濃度でも容量が異なる場合は、全規格を原表の規格欄で表示。
+            if len({normalized_text(specs[k]) for k, _, _ in choices}) != len(choices):
+                continue
+            choices = [(k, specs[k], st) for k, _, st in choices]
+        def order(choice):
+            numbers = re.findall(STRENGTH_NUMBER, choice[1])
+            return tuple(float(n.replace(",", "")) for n in numbers), choice[0]
+        ordered = sorted(choices, key=order)
+        for key, _, _ in ordered:
+            result[key] = ordered
+    return result
+
+
+def strength_switch(current, choices, excel_date):
+    if not choices or not excel_date:
+        return ""
+    buttons = []
+    for key, dose, status in choices:
+        selected = key == current
+        tag = "div" if selected else "a"
+        attrs = 'aria-current="page"' if selected else f'href="{key}.html" data-dsn-event="related-item-open"'
+        marker = '<small>表示中</small>' if selected else '<span aria-hidden="true">›</span>'
+        info = STATUSES[status]
+        dose = re.sub(r"(%|mL|mg|単位|\))(?=[0-9])", r"\1 ", dose)
+        buttons.append(f'<{tag} {attrs}><b>{esc(dose)}</b>{marker}'
+                       f'<strong class="strength-{status}">{info["label"]}</strong></{tag}>')
+    compare = ('<a class="strength-compare" href="../products/movicol.html" '
+               'data-dsn-event="related-item-open">モビコールLD・HDの供給状況を比較</a>'
+               if current in MOVICOL_STRENGTHS else "")
+    size = "three" if len(choices) == 3 else ("many" if len(choices) > 3 else "two")
+    return (f'<nav class="strength-switch" data-layout="{size}" aria-label="公開中の規格を切り替える">'
+            f'<p>厚労省の品目区分<span>{esc(excel_date)} 基準</span></p>'
+            '<small>個別ページのある規格のみ表示</small>'
+            + "".join(buttons) + compare + '</nav>')
+
+
+STRENGTH_SWITCH_CSS = "<style>" + "".join(
+    f'.strength-switch .strength-{key}{{color:{info["color"]};background:{info["bg"]}}}'
+    for key, info in STATUSES.items()
+) + """
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+.strength-switch[data-layout=three]{gap:5px}
+.strength-switch[data-layout=three]>:is(div,a:not(.strength-compare)){display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 2px;text-align:center}
+.strength-switch[data-layout=three] a span{display:none}
+.strength-switch[data-layout=three] a b{text-decoration:underline;text-underline-offset:3px}
+.strength-switch[data-layout=three] strong{font-size:.81rem;padding:3px 4px}
+.strength-switch[data-layout=three] b{font-size:1rem}
+.strength-switch>:is(div,a:not(.strength-compare)) b{line-height:1.22}
+}
+.strength-switch[data-layout=many]>:is(div,a),.strength-switch[data-layout=two]>:is(div,a:not(.strength-compare)){display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between}
+.strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
+.strength-switch b{max-width:100%}
+.strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
+.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
+.strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
+.strength-switch b{font-size:1.125rem}
+.strength-switch small{font-size:.8rem;font-weight:700}
+.strength-switch strong{grid-column:1/-1;justify-self:start;font-size:.9rem;padding:3px 8px;border-radius:6px}
+.strength-switch a span{font-size:1.45rem;line-height:1}
+.strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
+.strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
+.strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
+</style>"""
+
+
+# Only the reviewed third edition covers these two packs. Later notices must
+# be reviewed before the compact presentation is enabled again.
+MOVICOL_PDF_SHA = "65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624"
+
+
+def movicol_pack(row, matches, bulletins):
+    key = row.get("YJコード")
+    dose = MOVICOL_STRENGTHS.get(key)
+    if not dose or bulletins is None or not matches:
+        return None
+    ld = dose == "LD"
+    expected = "limited" if ld else "stopped"
+    if (strict_status(row.get("供給状況")) != expected
+            or row.get("販売メーカー") != "EAファーマ"
+            or row.get("製造メーカー") != "EAファーマ"
+            or normalized_text(row.get("規格")) != ("6.8523g1包" if ld else "13.7046g1包")
+            or normalized_text(row.get("商品名")) != normalized_text("モビコール配合内用剤" + dose)):
+        return None
+    candidates = [m for m in matches if m["notice"].get("id") != "eapharma-movicol-ld-hd-supply-second-202610"]
+    if len(candidates) != 1:
+        return None
+    match, = candidates
+    notice, target = match["notice"], match["target"]
+    if (match["source_changed"] or manufacturer_notice_needs_review(notice, bulletins)
+            or notice.get("id") != f"eapharma-movicol-{dose.lower()}-supply-third-202612"
+            or notice.get("sha256") != MOVICOL_PDF_SHA
+            or notice.get("url") != "https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf"
+            or notice.get("announced_at") != "2026-12" or notice.get("source_issuer") != "EAファーマ"
+            or target.get("seller") != "EAファーマ" or target.get("yj_code") != key
+            or len(target.get("packages", [])) != 1):
+        return None
+    pack = target["packages"][0]
+    if (pack.get("package") != dose + " 100包（EAファーマ販売）"
+            or pack.get("unified_product_code") != ("699059402" if ld else "699059426")
+            or pack.get("supply", {}).get("status") != expected):
+        return None
+    return notice, pack
+
+
+def movicol_intro(row, dose, switch, jan, reviewed, official):
+    notice, pack = reviewed
+    supply = pack["supply"]
+    label = "小児患者に限定して出荷を継続" if dose == "LD" else supply["status_text"]
+    volume = "B（出荷量減少）" if dose == "LD" else "C（出荷停止）"
+    spec = unicodedata.normalize("NFKC", row["規格"])
+    return f'''<div class="mvc">
+<div class="mvc-hero"><p>EAファーマ</p><h1>モビコール配合内用剤 <span>{dose}</span></h1>
+<p class="spec"><b>{esc(spec)}</b>　YJ {esc(row["YJコード"])}</p></div>
+{switch}
+<section class="mvc-pack"><div><h2>{dose}　100包</h2><small>EAファーマ ｜ 2026年12月の案内</small>
+<p>{esc(label)}</p></div>{jan}</section>
+<div class="mvc-pair"><section class="mvc-maker"><h2>メーカーの説明・対象包装</h2>
+<p>{esc(notice["reason"])}</p><p><b>{esc(supply["note"])}</b></p>
+<p>案内時点の出荷量　{volume}</p>
+<a href="{esc(notice["url"])}" data-dsn-event="official-source-open">EAファーマの原文（第3版・PDF）↗</a></section>
+{official}</div></div>'''
+
+
+MOVICOL_STYLE = """<style>
+body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-repeat 0 0/100% 720px,#f4f8ff}
+.wrap:has(.mvc) .site{padding:12px 0}
+.wrap:has(.mvc) .site a:first-child{font-size:17px;color:#132f5a}
+.wrap:has(.mvc):has(.site){max-width:992px;margin:auto;padding:0 16px 36px}
+.card:has(>.mvc){background:transparent;border:0;box-shadow:none;padding:0}
+.mvc{font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif;color:#142e55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mvc .mvc-hero{background:linear-gradient(90deg,#f6fbff 18%,#eef6ffed 45%,transparent 72%),url(../winter/crystal-corridor-wide.webp) right 52%/70% auto no-repeat;border:1px solid white;border-radius:16px;padding:20px 24px;margin:12px 0}
+.mvc h1{font-size:clamp(18px,4.8vw,32px);line-height:1.45;letter-spacing:-.035em;margin:2px 0}
+.mvc h1 span,.mvc a{color:#174db6}
+.mvc .mvc-hero p,.mvc small{font-size:14px;color:#455b7b;margin:0}
+.mvc .strength-switch{max-width:none;margin:14px 0 0}
+.mvc .strength-switch[data-layout=two] strong{margin:0 0 0 auto}
+.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:10px;min-height:48px}
+.mvc .strength-switch .strength-compare{font-size:14px;min-height:40px}
+.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{background:#fff;border:1px solid #cad9f1;border-radius:14px;padding:18px;color:#142e55;margin:0;min-width:0}
+.mvc .mvc-pack{border-top:3px solid #2f63e8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mvc h2{font-size:17px;margin:0 0 8px;color:inherit}
+.mvc-pack h2{display:inline-block;margin:0 14px 0 0}
+.mvc-pack p{font-size:18px;font-weight:700;margin:5px 0 0}
+.mvc .mvc-pack dsn-package-jans:not(:empty){margin:0;padding:0;border:none;min-width:0}
+.mvc .package-jan-controls{gap:8px;font-size:16px}
+.mvc .package-jan-controls button{background:#2155cb;color:white;padding:5px 14px;font-weight:700}
+.mvc .package-jan-line{display:flex;flex-wrap:wrap;gap:0 12px}
+.mvc .mvc-pack dsn-box-notice summary{color:#184ebd}
+.mvc .mvc-pack dsn-package-jans:not(:empty){max-width:100%;border-bottom:0}
+.mvc-logo{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(150deg,#5396fa,#285fd9);color:white}
+@media(min-width:960px){.mvc .mvc-pack dsn-package-jans:not(:empty){width:44%;border:0;border-left:1px solid #cad9f1;padding:0 0 0 22px;margin:0}}
+.mvc .package-jan-line>span:first-child{font-size:14px}
+.mvc .mvc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.mvc .mvc-pair h2{border-left:4px solid #4f80f4;padding-left:9px}
+.mvc .mvc-pair p{margin:6px 0;font-size:15px}
+.mvc .mvc-pair a{font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.mvc .mvc-pair .facts{grid-template-columns:1fr;margin:8px 0;gap:6px}
+.mvc .mvc-pair :is(dt,small,.statusline span){color:#455b7b}
+@media(max-width:740px){
+.mvc .mvc-pair{grid-template-columns:1fr}
+.mvc .mvc-hero{padding:12px 9px;background-size:100% 100%,auto 100%;background-image:linear-gradient(90deg,#f4f9ff 32%,#edf6ffef 65%,transparent 86%),url(../winter/crystal-corridor-wide.webp)}
+.mvc .mvc-hero p{font-size:12px}
+.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{padding:13px}
+.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:7px 6px}
+.mvc .strength-switch strong{font-size:13px;padding:3px 5px}
+.mvc .mvc-pack dsn-package-jans:not(:empty){width:100%;border-top:1px solid #dbe6f7;padding-top:8px}
+.mvc .package-jan-controls{flex:1;justify-content:space-between}
+.mvc .package-jan-controls button{font-size:14px;padding:5px 9px}
+.mvc .mvc-pack p{font-size:16px}
+.mvc .mvc-pack small{font-size:12px}
+}
+@media(prefers-color-scheme:dark){
+body:has(.mvc):has(.summary){background:var(--ground)}
+.mvc .strength-switch>p,.mvc .strength-switch>small,.mvc .strength-switch>p span,.mvc .strength-switch .strength-compare{color:var(--ink)}
+.mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
+}
+</style>"""
 
 
 def bonzol_strength_selector(row, candidates, generated_keys):
@@ -1303,7 +1574,7 @@ def valid_package_supply(value) -> bool:
                     for plan in plans))
 
 
-def package_supply_html(target: dict) -> str:
+def package_supply_html(target: dict, *, plan_labels=PACKAGE_PLAN_LABELS) -> str:
     packages = target.get("packages", [])
     if not any(isinstance(p, dict) and valid_package_supply(p.get("supply")) for p in packages):
         return ""
@@ -1315,7 +1586,7 @@ def package_supply_html(target: dict) -> str:
         name = package.get("package", "") if isinstance(package, dict) else package
         status = supply.get("status_text")
         status_html = '<p><strong>案内時点の出荷対応：</strong>' + esc(status or "未確認") + '</p>'
-        plans = [f'<li>{esc(PACKAGE_PLAN_LABELS[p["event"]])}：{esc(p["timing"])}</li>' for p in supply["plans"]]
+        plans = [f'<li>{esc(plan_labels[p["event"]])}：{esc(p["timing"])}</li>' for p in supply["plans"]]
         note = f'<p><strong>案内の補足：</strong>{esc(supply["note"])}</p>' if supply.get("note") else ""
         plan_html = ('<ul>' + "".join(plans) + '</ul>' if plans
                      else '' if note else '<p>この包装の予定情報は未確認です。</p>')
@@ -1354,6 +1625,20 @@ def load_manufacturer_notices(path: Path) -> list:
         if (not notice["url"].startswith("https://")
                 or not re.fullmatch(r"[0-9a-f]{64}", notice["sha256"])):
             raise ValueError("確認済みメーカー案内の原典URLまたはSHA256が不正です")
+        if "companion_document" in notice:
+            companion = notice["companion_document"]
+            if (not isinstance(companion, dict) or companion.get("audience") != "特約店向け"
+                    or not isinstance(companion.get("url"), str)
+                    or not isinstance(companion.get("sha256"), str)
+                    or companion["sha256"] == notice["sha256"]
+                    or not re.fullmatch(r"[0-9a-f]{64}", companion["sha256"])):
+                raise ValueError("確認済みメーカー案内の特約店向け原典が不正です")
+            secondary = urlsplit(companion["url"])
+            if (secondary.scheme != "https" or not secondary.hostname
+                    or secondary.netloc != urlsplit(notice["url"]).netloc
+                    or secondary.username is not None or secondary.password is not None
+                    or secondary.fragment or companion["url"] == notice["url"]):
+                raise ValueError("特約店向けの原典URLが不正です")
         if "observed_source_sha256" in notice and not re.fullmatch(
                 r"[0-9a-f]{64}", str(notice["observed_source_sha256"])):
             raise ValueError("再照合したメーカー原典のSHA256が不正です")
@@ -1402,6 +1687,9 @@ def load_manufacturer_notices(path: Path) -> list:
                 raise ValueError("メーカー案内の包装別出荷情報が不正です")
             if target["scope"] in {"seller_route", "seller_route_and_package"} and not target.get("seller"):
                 raise ValueError("販売経路限定のメーカー案内に販売元がありません")
+            if "display_title" in target and (not isinstance(target["display_title"], str)
+                                              or not target["display_title"].strip()):
+                raise ValueError("確認済みメーカー案内の品目別見出しが不正です")
             for field in ("maker", "seller", "summary", "planned_timing"):
                 if target.get(field) is not None and not isinstance(target[field], str):
                     raise ValueError("確認済みメーカー案内の対象範囲説明が不正です")
@@ -1477,6 +1765,12 @@ def load_manufacturer_bulletins(path: Path):
 def manufacturer_notice_changed(notice: dict, bulletins=None) -> bool:
     observed = notice.get("observed_source_sha256")
     if observed and observed != notice.get("sha256"):
+        return True
+    companion = notice.get("companion_document")
+    if companion and bulletins and any(
+            check.get("url") == companion["url"] and check.get("status") == "ok"
+            and check.get("sha256") != companion["sha256"]
+            for check in bulletins.get("document_checks", [])):
         return True
     return bool(bulletins and any(item.get("url") == notice.get("url")
                                 and item.get("sha256") and item["sha256"] != notice.get("sha256")
@@ -1585,6 +1879,8 @@ def limited_manufacturer_overview(matches, bulletins, trusted):
     supply_kinds = {"limited", "stopped", "supply", "resumed", "resumption_planned"}
     candidates = [match for match in matches if match["notice"]["event_type"] in supply_kinds]
     if not candidates:
+        if any(m["notice"]["event_type"] == "discontinued" for m in matches):
+            return "", "販売中止に関する資料は下のメーカー案内でご確認ください。"
         return "", "確認済みのメーカー供給案内は未掲載です。"
     latest = max(match["notice"]["announced_at"] for match in candidates)
     entries = []
@@ -1603,8 +1899,22 @@ def limited_manufacturer_overview(matches, bulletins, trusted):
             + "".join(entries) + "</section>", "")
 
 
+def package_reference_only(target):
+    packages = target.get("packages", [])
+    return bool(packages) and all(
+        isinstance(p, dict) and valid_package_supply(p.get("supply"))
+        and p["supply"].get("reference_only") is True and p["supply"]["status"] == "unconfirmed"
+        for p in packages)
+
+
 def limited_manufacturer_notice_card(notice, target):
     day = notice_date_label(notice["announced_at"])
+    if package_reference_only(target):
+        lines = "".join(f'<li>{esc(p["package"])}　{esc(p["supply"]["note"])}</li>'
+                        for p in target["packages"])
+        return (f'<article><h3>包装の補足（{esc(day)}の資料）</h3><ul>{lines}</ul>'
+                f'<a class="source-link" href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                f'{esc(notice["maker"])}の案内原文</a></article>')
     reason = notice.get("reason")
     reason_html = f'<p><strong>メーカーが示した理由</strong>　{esc(reason)}</p>' if reason else ""
     is_supply_snapshot = notice["event_type"] == "supply"
@@ -1731,7 +2041,9 @@ def package_overview_notice(key, matches, bulletins):
     if key in BONZOL_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
                          and notice.get("summary")) else None
-    if key in {ZESTAC_KEY} | TAGAMET_KEYS:
+    if key == focus.CAF:
+        return match if notice["event_type"] == "supply" else None
+    if key in {ZESTAC_KEY, focus.ACT} | TAGAMET_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
                          and notice.get("reason")) else None
     if key in HILNAMIN_TABLETS:
@@ -1818,13 +2130,13 @@ def package_overview_content(key, match, display_name, status_label, official_re
                                        if plan["event"] == "stock_depletion"), supply.get("note", ""))
                         if timing:
                             rows.append(f'<li><strong>{esc(package["package"])}</strong>　'
-                                        f'<span style="white-space:nowrap">{esc(timing)}</span></li>')
+                                        f'<span class="package-timing">{esc(timing)}</span></li>')
                     if rows:
                         body += '<ul>' + "".join(rows) + '</ul>'
             if key == MYZER_CREAM_KEY:
                 rows = [
                     f'<li><strong>{esc(p["package"])}</strong>　'
-                    f'<span style="white-space:nowrap">{esc(plan["timing"])}</span></li>'
+                    f'<span class="package-timing">{esc(plan["timing"])}</span></li>'
                     for p in target["packages"] for plan in p["supply"]["plans"]
                     if plan["event"] == "stock_depletion"
                 ]
@@ -1858,23 +2170,12 @@ def package_overview_content(key, match, display_name, status_label, official_re
         description = f'{day}の{notice["maker"]}の案内（{scope}）。{notice["reason"]}'
         body = f'{source}<p><strong>対象包装　{esc(" ／ ".join(packages))}</strong></p>'
         if key in KENACORT_KEYS and notice.get("summary"):
-            heading = "ケナコルトのメーカー供給予定"
-            hint = "メーカーの供給予定"
+            heading = "ケナコルトの出荷量と供給状況"
+            hint = "メーカー発表の出荷量"
             description = f'{day}の{notice["maker"]}の案内（{scope}）。{notice["summary"]}'
             body += f'<p>{esc(notice["summary"])}</p>'
         if key == LAGNOS_NF_KEY:
             heading = "三和化学研究所の包装別案内"
-            codes = [p["unified_product_code"] for p in target["packages"] if p.get("unified_product_code")]
-            if codes:
-                body += f'<p>統一商品コード　{esc("・".join(codes))}</p>'
-            if notice.get("listed_at"):
-                body += f'<p><small>メーカー掲載日 {esc(notice_date_label(notice["listed_at"]))}</small></p>'
-            if notice.get("manufacturer_status"):
-                body += f'<p><strong>出荷対応　{esc(notice["manufacturer_status"])}</strong></p>'
-            if notice.get("manufacturer_volume"):
-                body += f'<p>出荷量　{esc(notice["manufacturer_volume"])}</p>'
-            if notice.get("summary"):
-                body += f'<p><small>{esc(notice["summary"])}</small></p>'
         if key == ANTEBATE_LOTION_KEY:
             heading = "鳥居薬品の限定出荷案内"
             scope_rows = []
@@ -1896,6 +2197,20 @@ def package_overview_content(key, match, display_name, status_label, official_re
         resumption = notice.get("resumption")
         if isinstance(resumption, str) and resumption.strip():
             body += f'<p><strong>案内時点の解除見通し　</strong>{esc(resumption)}</p>'
+        if key == LAGNOS_NF_KEY:
+            body += '<details><summary>出荷量・統一商品コードなど</summary>'
+            codes = [p["unified_product_code"] for p in target["packages"] if p.get("unified_product_code")]
+            if codes:
+                body += f'<p>統一商品コード　{esc("・".join(codes))}</p>'
+            if notice.get("listed_at"):
+                body += f'<p><small>メーカー掲載日 {esc(notice_date_label(notice["listed_at"]))}</small></p>'
+            if notice.get("manufacturer_status"):
+                body += f'<p><strong>出荷対応　{esc(notice["manufacturer_status"])}</strong></p>'
+            if notice.get("manufacturer_volume"):
+                body += f'<p>出荷量　{esc(notice["manufacturer_volume"])}</p>'
+            if notice.get("summary"):
+                body += f'<p><small>{esc(notice["summary"])}</small></p>'
+            body += '</details>'
         if match.get("daily_limit"):
             body += f'<small>原文確認日 {esc(iso_publication_date(notice["verified_at"]))}。直近の自動照合は未実施です。</small>'
         if notice["url"].startswith("https://www.torii.co.jp/iyakuDB/"):
@@ -1974,7 +2289,10 @@ def package_overview_content(key, match, display_name, status_label, official_re
         heading = "メーカーが案内した販売中止の理由"
         hint = "販売中止の理由・対象包装"
         description = f'{day}の{notice["maker"]}の案内。{notice["reason"]}'
-        body = f'<p>{esc(notice["reason"])}</p>{source}'
+        body = f'<p>{esc(notice["reason"])}</p>'
+        if notice.get("cautions") and "経過措置期限" in notice["cautions"][0]:
+            body += f'<p>{esc(notice["cautions"][0])}</p>'
+        body += source
         plans = [
             f'<li><strong>{esc(package["package"])}</strong>　{esc(plan["timing"])}</li>'
             for package in target["packages"] for plan in package["supply"]["plans"]
@@ -2069,18 +2387,33 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
                     and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
+    if item_key(row) == answers.MONILAC:
+        matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
+        if any(m["notice"]["id"] == answers.ANSWERS[answers.MONILAC].notice_id for m in matches):
+            previous_ids.update(answers.MONILAC_HISTORY)
+    if item_key(row) == focus.CAF:
+        matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
+        current = package_overview_notice(focus.CAF, matches, bulletins)
+        if focus.reviewed(focus.CAF, current, row.get("販売メーカー"), strict_status(row.get("供給状況"))):
+            previous_ids.update({"viatris-cafcode-1000-stopped-202508", "viatris-cafcode-100-limited-202401"})
+    if item_key(row) in {MOVICOL_LD_KEY, "2359110B2025"}:
+        matches.sort(key=lambda match: match["notice"]["id"] in previous_ids)
     cards = []
     for match in matches:
         notice, target = match["notice"], match["target"]
+        title = target.get("display_title") or notice["title"]
         if match["source_changed"]:
             cards.append(f'<article class="supp supp-notice"><h3>原典更新を検出・再確認待ち</h3>'
-                         f'<p>前回登録の案内：{esc(notice["title"])}（文書年月日 {esc(notice["announced_at"])}）</p>'
+                         f'<p>前回登録の案内：{esc(title)}（文書年月日 {esc(notice["announced_at"])}）</p>'
                          f'<p>前回の原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</p>'
                          '<p>原典PDFの内容変更を検出しました。以前の理由説明・参考候補は現在の案内として表示していません。対象・予定・条件を原文で再確認してください。</p>'
                          f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></p></article>')
             continue
-        parts = [f'<p>{esc(manufacturer_notice_scope_text(target))}</p>']
+        scope_text = manufacturer_notice_scope_text(target)
+        if item_key(row) in answers.ANSWERS and target["scope"] == "product" and not target["packages"]:
+            scope_text = "対象範囲：品目｜この資料に包装別の記載はありません"
+        parts = [f'<p>{esc(scope_text)}</p>']
         parts.append(f'<p>原典の案内年月日：{esc(notice["announced_at"])}'
                      + (f'｜メーカー一覧掲載日：{esc(notice["listed_at"])}' if notice.get("listed_at") else "")
                      + f'｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</p>')
@@ -2089,9 +2422,13 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append(f'<p>{esc(auto_check)}</p>')
         if bulletins is None:
             parts.append('<p><strong>原典の再確認状況を取得できませんでした。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
+        elif (item_key(row) == answers.BETASELEMIN and manufacturer_notice_needs_review(notice, bulletins)
+              and dated_pdf_unchanged_before_daily_limit(notice, bulletins)):
+            parts.append('<p>自動照合は日次上限のため未実施です。上記の原文確認日時点の案内です。</p>')
         elif manufacturer_notice_needs_review(notice, bulletins):
             parts.append('<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
-        reason_label = "案内の要点" if notice.get("event_type") == "transitional_measure" else "メーカー説明の理由"
+        reason_label = ("案内の要点" if notice.get("event_type") == "transitional_measure"
+                        or package_reference_only(target) else "メーカー説明の理由")
         for label, value in (("案内の要点", notice.get("summary")), ("対象品目の案内", target.get("summary")),
                              (reason_label, notice.get("reason"))):
             if value:
@@ -2112,7 +2449,13 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append(f'<p>{esc(timing_label)}：{esc(timing)}</p>')
         if notice.get("event_type") == "resumption_planned":
             parts.append('<p>メーカーの再開予定の案内です。再開の実施日は確認できていません。</p>')
-        parts.append(package_supply_html(target))
+        # 在庫限りの販売中止でも、メーカーが日付を明示したのが最終供給だけの場合がある。
+        timing_kind = {
+            (answers.INSIDE, "hisamitsu-topical-discontinued-202604"): "最終供給予定",
+            (answers.BREDININ, "asahi-bredinin-od25-50-discontinuation-202605"): "卸への出荷予定",
+        }.get((item_key(row), notice["id"]))
+        labels = dict(PACKAGE_PLAN_LABELS, stock_depletion=timing_kind) if timing_kind else PACKAGE_PLAN_LABELS
+        parts.append(package_supply_html(target, plan_labels=labels))
         supply = notice.get("maker_supply_status") or {}
         handling = notice.get("manufacturer_status") or supply.get("handling")
         volume = notice.get("manufacturer_volume") or supply.get("volume")
@@ -2138,8 +2481,14 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             if str(pmda_source.get("url") or "").startswith("https://"):
                 parts.append(f'<p><a href="{esc(pmda_source["url"])}" target="_blank" rel="noopener" '
                              'data-dsn-event="official-source-open">PMDAの回収情報を確認</a></p>')
+        companion = notice.get("companion_document")
+        audience = "（医療関係者向け）" if companion else ""
         parts.append(f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
-                     'data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p>')
+                     f'data-dsn-event="official-source-open">メーカー公式案内の原文を確認{audience}</a></p>')
+        if companion:
+            parts.append(f'<p><a href="{esc(companion["url"])}" target="_blank" rel="noopener" '
+                         f'data-companion-sha256="{esc(companion["sha256"])}" data-dsn-event="official-source-open">'
+                         f'メーカー公式案内の原文を確認（{esc(companion["audience"])}）</a></p>')
         groups = []
         sourced_groups = []
         for group in notice.get("alternatives", []):
@@ -2188,7 +2537,10 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
         if groups:
             parts.append('<h4>メーカーが示す参考候補</h4>' + "".join(groups)
                          + '<p>候補の在庫・納入可否は未確認です。医薬品の使用・変更は医師・薬剤師が処方元と確認してください。</p>')
-        cautions = "".join(f'<li>{esc(value)}</li>' for value in notice.get("cautions", []))
+        notes = notice.get("cautions", [])
+        if timing_kind:
+            notes = [value.replace("在庫消尽時期は資料発表時点", "記載の時期は資料発表時点") for value in notes]
+        cautions = "".join(f'<li>{esc(value)}</li>' for value in notes)
         if cautions:
             parts.append(f'<ul>{cautions}</ul>')
         if notice.get("collection_mode") == "manual" and notice.get("source_index_url"):
@@ -2202,11 +2554,13 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                 and not manufacturer_notice_needs_review(notice, bulletins)):
             heading_scope = f'<span class="notice-heading-scope">{esc(discontinuation_heading_scope(target))}</span>'
         card = (f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
-                f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(notice["title"])}{heading_scope}</h3>'
+                f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
                 + "".join(parts) + '</article>')
         if notice["id"] in previous_ids:
+            if notice["id"] in answers.MONILAC_HISTORY:
+                card = f'<div data-nosnippet>{card}</div>'
             card = (f'<details><summary>過去の案内（{esc(notice_date_label(notice["announced_at"]))}）'
-                    f'　{esc(notice["title"])}</summary>{card}</details>')
+                    f'　{esc(title)}</summary>{card}</details>')
         cards.append(card)
     caution = (f'<p class="supp-warning">自動収集の確認注意：{esc(warning)}。原文を再確認してください。</p>'
                if warning else "")
@@ -2374,9 +2728,10 @@ def supplemental_entry_html(entry: dict) -> str:
             parts.append(f'<span>確認注意：{esc(entry["supplemental_warning"])}</span>')
     for match in entry.get("manufacturer_notices", []):
         notice, target = match["notice"], match["target"]
+        title = target.get("display_title") or notice["title"]
         if match.get("source_changed"):
             parts.append('<span class="reason-tag">メーカー原典更新・再確認待ち</span>')
-            parts.append(f'<span>前回登録：{esc(notice["title"])}｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
+            parts.append(f'<span>前回登録：{esc(title)}｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
             parts.append('<span>原典の内容変更を検出しました。以前の理由・参考候補は再確認待ちです。</span>')
             parts.append(f'<span><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></span>')
@@ -2384,7 +2739,7 @@ def supplemental_entry_html(entry: dict) -> str:
         parts.append('<span class="reason-tag">確認済みメーカー案内</span>')
         parts.append(f'<span>{esc(manufacturer_notice_scope_text(target))}</span>')
         parts.append(f'<span><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
-                     f'data-dsn-event="official-source-open">{esc(notice["title"])}（メーカー原文）</a></span>')
+                     f'data-dsn-event="official-source-open">{esc(title)}（メーカー原文）</a></span>')
         parts.append(f'<span>原典の案内年月日：{esc(notice["announced_at"])}｜'
                      f'原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
         if notice.get("event_type") == "resumption_planned":
@@ -2456,11 +2811,54 @@ def related_topics_html(topics) -> str:
             f'<ul>{links}</ul></section>')
 
 
-def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=()) -> str:
+def featured_item_links(site, rows, generated_keys):
+    """製品一覧の検索条件を販売名だけで満たす、重複のない公開品目に限る。"""
+    path = site / "featured_products.json"
+    if not path.is_file():
+        return {}
+    products = load_required_json(path, "注目製品").get("products", [])
+    dedicated = {slug for slug, _ in PRODUCT_SUPPLY_LINKS.values()} | {"invega", "teramuro", "caduet"}
+    indexed = [(unicodedata.normalize("NFKC", row["商品名"]).lower(), row) for row in rows]
+    links = {}
+    ambiguous = set()
+    seen = set()
+    for row in rows:
+        key = item_key(row)
+        if key in seen:
+            ambiguous.add(key)
+        seen.add(key)
+    for product in products:
+        slug = product["slug"]
+        if slug in dedicated or not re.fullmatch(r"[a-z0-9-]+", slug):
+            continue
+        terms = unicodedata.normalize("NFKC", product.get("query") or "").lower().split()
+        if not terms or not (site / "products" / f"{slug}.html").is_file():
+            continue
+        matched = [row for name, row in indexed if all(term in name for term in terms)]
+        if not matching_product(product, matched):
+            continue
+        link = product_link(product, matched)
+        for row in matched:
+            key = (row.get("YJコード") or "").strip()
+            if key not in generated_keys or not FORMAL_YJ_RE.fullmatch(key) or key in PRODUCT_SUPPLY_LINKS:
+                continue
+            if key in links:
+                ambiguous.add(key)
+            links[key] = link
+    return {key: link for key, link in links.items() if key not in ambiguous}
+
+
+def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=(), *, comparison_link=None) -> str:
     """品目データまたは静的ページテンプレートの実質改訂日の新しい方。"""
     lifecycle = lifecycle_for_display(lifecycle, manufacturer_notices, manufacturer_bulletins)
     dates = [ITEM_PAGE_TEMPLATE_LASTMOD,
              latest_publication_date(row, lifecycle, discrepancy)]
+    if item_key(row) in focus.REVIEWS:
+        dates.append(focus.EDITED)
+    if item_key(row) in answers.ANSWERS:
+        dates.append(answers.EDITED)
+    if comparison_link:
+        dates.append(NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
         dates.append("2026-11-18")  # 限定出荷の正式ページに供給概要・原文・規格比較を導入
     if related_topics:
@@ -2814,6 +3212,26 @@ def package_jan_markup(row, key):
     return assets, f'<dsn-package-jans{attrs} data-detail></dsn-package-jans>'
 
 
+WATCH_CONTROL = """<div class="watch-quick" hidden>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+</div><p id="watchQuickStatus" role="status"></p>"""
+
+WATCH_STYLE = """<style>
+.watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
+.watch-heading .maker,.watch-heading h2{margin:0}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.watch-quick:not([hidden]){gap:4px 8px}
+#watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
+#watchQuickStatus:empty{position:absolute}
+#watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+:is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style>"""
+
+
 def page_html(row, key, status, jst_today, siblings, generated_keys,
               lifecycle=None, discrepancy=None, dataset_date="", supplemental_checked_date="",
               supplemental_trusted=True, supplemental_warning="", title_qualifier="",
@@ -2821,7 +3239,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               ingredient_slugs=None, manufacturer_notices=(), catalog_yj_codes=None,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
-              mhlw_source=None, has_package_jan=False):
+              mhlw_source=None, has_package_jan=False, strength_choices=(), comparison_link=None):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -2990,6 +3408,32 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     if priority:
         desc = (f"{search_name}。{priority_description}。厚労省の公表区分は「{st['label']}」。"
                 "対象包装・出典と供給状況を確認できます。")
+    # 原文が新しくなった場合・同月の資料が複数ある場合は標準の表示に戻す。
+    early_packages = ""
+    if (key in focus.REVIEWS and supplemental_trusted and not (mhlw_package or title_qualifier)
+            and delist == (key in {focus.ACT, ZESTAC_KEY}) and not (row.get("経過措置期限") or "").strip()):
+        candidate = package_overview_notice(
+            key, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
+            manufacturer_bulletins)
+        if focus.reviewed(key, candidate, row.get("販売メーカー"), status):
+            title, desc = focus.metadata(key, name, st["label"])
+            if key == focus.CAF:
+                early_packages = focus.overview(key, candidate)
+            elif key == focus.ACT:
+                package_overview = focus.overview(key, candidate)
+    answer = None
+    checked = answers.ANSWERS.get(key)
+    if (checked and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
+            and status == checked.status and delist == (key not in answers.SUPPLY_FACTS)):
+        matches = matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins)
+        answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today,
+                                         dated_pdf_check=dated_pdf_unchanged_before_daily_limit)
+        if answer:
+            title, desc, brief = answers.content(answer, st["label"])
+            if limited_layout:
+                package_overview = brief
+            else:
+                early_packages = brief
     maker_lead = invega_history = ""
     invega = invega_item_content(row, manufacturer_notices, manufacturer_bulletins)
     if invega:
@@ -3033,7 +3477,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             if lifecycle_match.get("announced_at"):
                 lifecycle_box += f'（公表 {esc(lifecycle_match.get("announced_at"))}）'
             verified_at = esc(lifecycle_match.get("verified_at") or "確認日不明")
-            lifecycle_box += (f'''</p>{lifecycle_end_details(lifecycle_match)}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
+            end_details = lifecycle_end_details(lifecycle_match)
+            if answer and key == answers.BETASELEMIN:
+                end_details = '<p><a href="#packageBriefTitle">包装ごとの在庫終了予定を確認</a></p>'
+            lifecycle_box += (f'''</p>{end_details}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
 
     discrepancy_box = ""
     if discrepancy_match:
@@ -3176,14 +3623,16 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     webpage_ld = ld_json({
         "@context": "https://schema.org", "@type": "WebPage",
         "name": title, "description": desc, "url": url, "inLanguage": "ja",
-        "dateModified": item_page_lastmod(row, lifecycle_match, discrepancy_match, manufacturer_notices, manufacturer_bulletins, related_topics),
+        "dateModified": item_page_lastmod(row, lifecycle_match, discrepancy_match, manufacturer_notices, manufacturer_bulletins, related_topics,
+                                          comparison_link=comparison_link),
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
     quick_answers = quick_answers_html(row, status, display_name,
                                        has_manufacturer_notices=bool(manufacturer_box))
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
-    supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins)
+    supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
+                                       has_brief=bool(answer))
     if not limited_layout:
         supply_answer = f'<p>厚労省基準日　<time>{esc(excel_date or "確認できません")}</time></p>' + supply_answer
     if status == "stopped" and item_release_outlook:
@@ -3224,18 +3673,27 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             f'{extension}</section>'
         )
     product_supply_link = ""
-    teramuro_comparison = ""
+    comparison_nav = ""
     if teramuro_strength(name):
-        teramuro_comparison = (
+        comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
             f'<a href="../products/teramuro.html#comparison-{esc(key)}" data-dsn-event="related-item-open">'
             'テラムロの供給状況を販売元別に比較</a></nav>'
         )
+    elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega:
+        comparison_nav = navigation_html("products", [comparison_link])
     if key in PRODUCT_SUPPLY_LINKS:
         slug, text = PRODUCT_SUPPLY_LINKS[key]
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
                                f'<a href="../products/{slug}.html" data-dsn-event="related-item-open">{text}</a></nav>')
-    strength_selector = bonzol_strength_selector(row, product_variants, generated_keys)
+    # 限定出荷のページでは長いメーカー案内より前に規格比較を案内する。
+    switch = strength_switch(key, strength_choices, excel_date)
+    overview_link = comparison_nav
+    if switch and key in MOVICOL_STRENGTHS:
+        product_supply_link = ""
+    elif limited_layout and key in MOVICOL_STRENGTHS:
+        overview_link, product_supply_link = product_supply_link, ""
+    strength_selector = "" if switch else bonzol_strength_selector(row, product_variants, generated_keys)
 
     topic_box = related_topics_html(related_topics)
     main_attr = ""
@@ -3255,11 +3713,12 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 matched_notices, manufacturer_bulletins, supplemental_trusted)
         if manufacturer_box and not package_overview:
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内"))
-        elif package_overview:
+        elif package_overview and manufacturer_box:
             label = "メーカー案内の詳細" if 'id="limitedManufacturerTitle"' in package_overview else "包装別の出荷対応"
-            shortcuts.append(("manufacturerNoticesTitle", label))
+            shortcuts.append(("manufacturerNoticesTitle", "メーカー案内の詳細" if answer else label))
         if 'id="trialAlternatives"' in manufacturer_box:
-            shortcuts.append(("trialAlternatives", "原文の代替候補"))
+            label = "10月の案内の代替候補" if answer and key == answers.MONILAC else "原文の代替候補"
+            shortcuts.append(("trialAlternatives", label))
         if topic_box:
             shortcuts.append(("relatedTopicTitle", "過去の記録"))
         if siblings:
@@ -3269,6 +3728,14 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         ]
         if package_headline:
             headline_labels = [package_headline, *headline_labels]
+        if key == focus.ACT and package_overview and 'id="packageBriefTitle"' in package_overview:
+            headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
+        if answer and answer.headline:
+            headline_labels = [answer.headline]
+        elif answer and key == answers.MONILAC:
+            headline_labels = ["丸石製薬の12月案内　2包装とも出荷停止"]
+        elif answer and key == answers.ECLAR:
+            headline_labels = ["久光製薬から3包装の販売中止案内"]
         if key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
         intro = ('<nav class="trail" aria-label="パンくず"><a href="index.html">品目別の供給状況</a> / 品目詳細</nav>'
@@ -3276,12 +3743,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
                      official_row_date(row), delist, matched_notices,
                      shortcuts, spec_difference_html + gas_spec_note, headline_labels, package_overview,
-                     strength_selector, product_supply_link=teramuro_comparison,
+                     strength_selector or switch, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} else "",
                      source_workbook=item_workbook_url(excel_date, mhlw_source),
-                     notice_status=notice_status, maker_lead=maker_lead))
+                     notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL,
+                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE}))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3384,19 +3852,44 @@ footer a{{color:var(--sub)}}
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
-        intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
-    {maker_line}{maker_lead}{teramuro_comparison}
+        if answer:
+            # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
+            heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
+                             r'<span class="answer-strength">\g<0></span>', esc(display_name))
+            lead = f'<p class="answer-lead">{esc(answer.headline)}</p>' if answer.headline else ""
+            intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
+                     f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
+                     f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
+                     f'<div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{comparison_nav}')
+        else:
+            intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
+    <div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
-    if official_package_section:
+    if switch:
+        styles += STRENGTH_SWITCH_CSS
+        if key in {answers.BREDININ, answers.REMICUT}:
+            # 見出し・基準日はページの暗い背景上、「表示中」は明るい規格ボタン上。
+            styles += """<style>@media(prefers-color-scheme:dark){
+.strength-switch>p{color:#eff4ff}
+.strength-switch>p span,.strength-switch>small{color:#c5d7f5}
+.strength-switch>[aria-current="page"] small{color:#264675}
+}</style>"""
+    if answer:
+        styles += answers.STYLE
+        if answer.headline:
+            styles += answers.LEAD_STYLE
+    if official_package_section or (early_packages and not answer) or 'class="package-status-list"' in package_overview:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
-.official-packages a{display:inline-block;padding:.35em 0}.package-status-list{margin:0}
+.official-packages a{display:inline-block;padding:.45em 0;min-height:44px;font-weight:700;color:inherit}.package-status-list{margin:0}
 .package-status-list div{display:flex;flex-wrap:wrap;gap:.2em 1em;padding:.4em 0;border-bottom:1px solid var(--line)}
 .package-status-list dt,.package-status-list dd{margin:0}.package-status-list dd{font-weight:700}
+.package-brief .package-status-list dt{min-width:6.4em;font-variant-numeric:tabular-nums}
+.package-brief .package-status-list dd{border-radius:5px;padding:0 6px}
 </style>"""
     if strength_selector:
         styles += """<style>
@@ -3407,7 +3900,35 @@ footer a{{color:var(--sub)}}
 </style>"""
     if 'class="notice-heading-scope"' in promoted_sections or 'class="notice-heading-scope"' in manufacturer_box:
         styles += '<style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style>'
+    if 'class="package-timing"' in package_overview:
+        styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
+    status_panel = f"""    <div class="stbox status-{status}">
+      {supply_answer}{package_jump}
+    </div>"""
+    if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
+            and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
+        reviewed = movicol_pack(row, matching_manufacturer_notices(
+            row, manufacturer_notices, manufacturer_bulletins), manufacturer_bulletins)
+        if reviewed and (not limited_layout or (
+                '<div class="intro">' in intro and '<section class="summary"' in intro
+                and '</section>' in intro.partition('<section class="summary"')[2])):
+            if limited_layout:
+                # Reuse the original summary and its freshness/share hooks.
+                summary_start = intro.index('<section class="summary"')
+                summary_end = intro.index('</section>', summary_start) + len('</section>')
+                official = intro[summary_start:summary_end]
+                tail = intro[summary_end:].removeprefix(package_overview)
+                intro = intro[:intro.index('<div class="intro">')]
+            else:
+                official = ('<section><div class="watch-heading"><h2>厚労省の供給状況</h2>'
+                            + WATCH_CONTROL + '</div>' + supply_answer + package_jump + '</section>')
+                status_panel = intro = tail = ""
+                header = header.replace("💊", '<span class="mvc-logo" aria-hidden="true">✚</span>')
+            intro += movicol_intro(row, MOVICOL_STRENGTHS[key], switch, jan_component, reviewed, official) + tail
+            jan_component = ""
+            styles += MOVICOL_STYLE
+
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -3434,15 +3955,13 @@ footer a{{color:var(--sub)}}
 <script type="application/ld+json">{breadcrumb_ld}</script>
 <script type="application/ld+json">{webpage_ld}</script>
 <script src="../analytics.js"></script>
-{styles}{jan_assets}
+{styles}{jan_assets}{WATCH_STYLE}
 </head>
 <body>
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}    <div class="stbox status-{status}">
-      {supply_answer}{package_jump}
-    </div>{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
+{intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
@@ -3458,10 +3977,10 @@ footer a{{color:var(--sub)}}
     </section>
 {invega_history}{delist_box}{supplemental_checked}{lifecycle_box}{discrepancy_box}{manufacturer_box}{hospital_box}
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false">☆ この品目を監視リストに追加</button>
-      <p class="watch-note">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
+      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="{SITE_ROOT}#f=fav">監視リストを見る</a>
+      <a href="../#watchDashboard">監視リストを見る</a>
     </div>
     {quick_answers}{topic_box}
     <form class="item-search" id="itemSearchForm" role="search">
@@ -3502,44 +4021,76 @@ footer a{{color:var(--sub)}}
 (function(){{
   const watchButton = document.getElementById("watchButton");
   const watchStatus = document.getElementById("watchStatus");
+  const watchQuick = document.getElementById("watchQuick");
+  const watchQuickStatus = document.getElementById("watchQuickStatus");
+  const watchQuickLink = document.getElementById("watchQuickLink");
   const watchKey = {json.dumps(key, ensure_ascii=True)};
   function readWatchKeys(){{
     try{{
-      const saved = JSON.parse(localStorage.getItem("favDrugKeysV2") || "[]");
-      if(Array.isArray(saved)) return new Set(saved.map(String));
-    }}catch(error){{}}
-    return new Set();
+      const raw = localStorage.getItem("favDrugKeysV2");
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }}catch(error){{ /* 読み込み失敗時は空のリストで上書きしない。 */ }}
+    return null;
   }}
   let watchKeys = readWatchKeys();
-  function syncWatchButton(){{
+  function syncWatchButton(message = "", quick = false){{
     if(!watchButton) return;
-    const watching = watchKeys.has(watchKey);
-    watchButton.classList.toggle("on", watching);
-    watchButton.setAttribute("aria-pressed", String(watching));
-    watchButton.textContent = watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加";
-  }}
-  syncWatchButton();
-  if(watchButton) watchButton.addEventListener("click", function(){{
-    watchKeys = readWatchKeys();
-    const adding = !watchKeys.has(watchKey);
-    adding ? watchKeys.add(watchKey) : watchKeys.delete(watchKey);
-    try{{
-      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(watchKeys)));
-      watchStatus.textContent = adding
-        ? "監視リストに追加しました。次回Web版を開いたときに変化を確認できます。"
-        : "監視リストから解除しました。";
-      if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
-      syncWatchButton();
-    }}catch(error){{
-      if(adding) watchKeys.delete(watchKey); else watchKeys.add(watchKey);
-      watchStatus.textContent = "このブラウザには保存できませんでした。設定をご確認ください。";
-      syncWatchButton();
+    const watching = watchKeys !== null && watchKeys.has(watchKey);
+    for(const control of [watchButton, watchQuick]){{
+      control.classList.toggle("on", watching);
+      if(watchKeys === null){{
+        control.removeAttribute("aria-pressed");
+        control.textContent = "監視状態を再確認";
+      }}else{{
+        control.setAttribute("aria-pressed", String(watching));
+        control.textContent = control === watchQuick
+          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
+          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+      }}
     }}
-  }});
-  addEventListener("storage", function(event){{
-    if(event.key !== "favDrugKeysV2") return;
+    watchQuickLink.hidden = !watching;
+    const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
+    watchStatus.textContent = error || (quick ? "" : message);
+    watchQuickStatus.textContent = error || (quick ? message : "");
+  }}
+  function toggleItemWatch(event){{
+    const quick = event.currentTarget === watchQuick;
+    const previous = watchKeys;
+    watchKeys = readWatchKeys();
+    if(watchKeys === null || previous === null) return syncWatchButton();
+    // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
+    if(previous.has(watchKey) !== watchKeys.has(watchKey)){{
+      return syncWatchButton("別の画面で監視状態が変更されました。", quick);
+    }}
+    const adding = !watchKeys.has(watchKey);
+    const next = new Set(watchKeys);
+    adding ? next.add(watchKey) : next.delete(watchKey);
+    try{{
+      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(next)));
+    }}catch(error){{
+      return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
+    }}
+    watchKeys = next;
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }}
+  if(watchButton && watchQuick){{
+    syncWatchButton();
+    watchQuick.parentElement.hidden = watchButton.hidden = false;
+    watchButton.addEventListener("click", toggleItemWatch);
+    watchQuick.addEventListener("click", toggleItemWatch);
+  }}
+  function refreshWatch(){{
     watchKeys = readWatchKeys();
     syncWatchButton();
+  }}
+  addEventListener("pageshow", function(event){{
+    if(event.persisted) refreshWatch();
+  }});
+  addEventListener("storage", function(event){{
+    if(event.key === "favDrugKeysV2" || event.key === null) refreshWatch();
   }});
   const itemSearchForm = document.getElementById("itemSearchForm");
   const itemSearchInput = document.getElementById("itemSearchInput");
@@ -4360,6 +4911,8 @@ def main():
         targets = dict(list(problem.items())[:args.max_pages])
 
     generated_keys = set(targets)
+    switches = strength_groups(rows, generated_keys)
+    comparison_links = featured_item_links(site, rows, generated_keys)
     catalog_yj_codes = set(by_key)
     identities = build_item_identities(targets, by_key)
     display_names = {
@@ -4433,6 +4986,8 @@ def main():
                 manufacturer_bulletins=manufacturer_bulletins,
                 version_metadata=version_doc,
                 product_variants=by_gen.get(g, []),
+                strength_choices=switches.get(k, ()),
+                comparison_link=comparison_links.get(k),
                 related_topics=topic_index.get(k, []),
                 specification_comparison=specification_comparison,
                 share_card=share_cards.get(k, item_share_cards.DEFAULT),
@@ -4448,7 +5003,8 @@ def main():
         (out / f"{slug}.html").write_text(
             hub_html(slug, entries, dataset_date, version_doc), encoding="utf-8")
     key_dates = {
-        k: item_page_lastmod(r, lifecycle_products.get(k), discrepancy_products.get(k), notice_index.get(k, []), manufacturer_bulletins, topic_index.get(k, []))
+        k: item_page_lastmod(r, lifecycle_products.get(k), discrepancy_products.get(k), notice_index.get(k, []), manufacturer_bulletins, topic_index.get(k, []),
+                             comparison_link=comparison_links.get(k))
         for k, (r, _) in targets.items()
     }
     (site / "sitemap-items.xml").write_text(

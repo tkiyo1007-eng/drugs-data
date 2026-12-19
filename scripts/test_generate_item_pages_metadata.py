@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 from generate_item_pages import (
     ITEM_HUB_SLUGS,
+    strength_groups, strength_switch,
     STATUS_NOTES,
     build_item_identities,
     discrepancy_matches,
@@ -50,6 +51,68 @@ from generate_item_pages import (
 
 
 class ItemPageMetadataTests(unittest.TestCase):
+    def test_movicol_selector_only_for_two_confirmed_rows(self):
+        ld, hd = "2359110B1037", "2359110B2025"
+        common = {"規格": "1包", "製造メーカー": "EAファーマ", "販売メーカー": "EAファーマ", "一般名": "共通成分"}
+        first = dict(common, YJコード=ld, 商品名="モビコール配合内用剤ＬＤ", 供給状況="②限定出荷（自社の事情）")
+        second = dict(common, YJコード=hd, 商品名="モビコール配合内用剤ＨＤ", 供給状況="⑤供給停止")
+        def render(*rows, keys=frozenset((ld, hd)), date="2026-12-15"):
+            return strength_switch(ld, strength_groups(rows, keys).get(ld), date)
+        result = render(second, first)
+        self.assertNotIn(" style=", result)
+        self.assertIn('class="strength-limited"', result)
+        self.assertIn('class="strength-stopped"', result)
+        self.assertIn('aria-current="page"><b>LD</b>', result)
+        self.assertIn('href="2359110B2025.html"', result)
+        self.assertIn("2026-12-15 基準", result)
+        self.assertLess(result.index("限定出荷"), result.index("供給停止"))
+        self.assertIn("通常出荷", render(first, dict(second, 供給状況="①通常出荷")))
+        self.assertFalse(render(first, second, keys={ld}))
+        self.assertFalse(render(first, second, date=""))
+        self.assertFalse(render(first))
+        self.assertFalse(render(first, second, second))
+        for field in ("一般名", "製造メーカー", "販売メーカー", "商品名", "供給状況"):
+            self.assertFalse(render(first, dict(second, **{field: "未確認"})))
+
+    def test_switch_preserves_identity_and_only_links_published_strengths(self):
+        first = dict(商品名="ヒルナミン錠（５ｍｇ）", YJコード="1172014F1027", 規格="５ｍｇ１錠",
+                     一般名="成分", 製造メーカー="製造社", 販売メーカー="販売社", 供給状況="①通常出荷")
+        second = dict(first, 商品名="ヒルナミン錠（２５ｍｇ）", YJコード="1172014F2139", 規格="２５ｍｇ１錠")
+        other = dict(second, 商品名="ヒルナミン錠（５０ｍｇ）", YJコード="1172014F3038")
+        keys = {first["YJコード"], second["YJコード"]}
+        result = strength_groups([second, first, other], keys)
+        self.assertEqual([r[1] for r in result[first["YJコード"]]], ["5mg", "25mg"])
+        for change in (dict(商品名="ヒルナミンOD錠（２５ｍｇ）"), dict(商品名="ヒルナミン錠（５ｍｇ）"),
+                       dict(商品名="ヒルナミン錠（２５ｍｇ）「別社」"), dict(商品名="ヒルナミン徐放錠（２５ｍｇ）"),
+                       dict(一般名="別成分"), dict(規格=""), dict(販売メーカー=""), dict(製造メーカー="他社"),
+                       dict(YJコード="1172014C1055"), dict(供給状況="通常出荷の予定")):
+            self.assertFalse(strength_groups([first, dict(second, **change)], keys | {"1172014C1055"}))
+        pairs = [dict(r, 商品名=f"ヘパリンＮａ透析用２００単位／ｍＬシリンジ{v}ｍＬ") for r,v in [(first,10),(second,20)]]
+        self.assertEqual(strength_groups(pairs, keys)[first["YJコード"]][0][1], "200単位/mLシリンジ10mL")
+
+    def test_duplicate_concentration_requires_unique_volume(self):
+        common = dict(一般名="成分", 製造メーカー="製造社", 販売メーカー="販売社", 供給状況="⑤供給停止",
+                      商品名="テスト注射液０．５％")
+        rows = [dict(common, YJコード=k, 規格=v) for k,v in
+                [("1211401A1023", "０．５％５ｍＬ１管"), ("1211401A2032", "０．５％１０ｍＬ１管")]]
+        keys = {r["YJコード"] for r in rows}
+        choices = strength_groups(rows, keys)["1211401A1023"]
+        self.assertIn("0.5% 10mL 1管", strength_switch("1211401A1023", choices, "2026-12-15"))
+        rows[1]["規格"] = rows[0]["規格"]
+        self.assertFalse(strength_groups(rows, keys))
+
+    def test_movicol_comparison_is_reachable_once_for_each_strength(self):
+        for key, strength, status, label in [
+                ("2359110B1037", "LD", "limited", "②限定出荷（自社の事情）"),
+                ("2359110B2025", "HD", "stopped", "⑤供給停止")]:
+            row = {"商品名": "モビコール配合内用剤" + strength, "供給状況": label,
+                   "製造メーカー": "EAファーマ", "販売メーカー": "EAファーマ",
+                   "規格": "1包", "個別医薬品コード": key}
+            result = page_html(row, key, status, "2026-12-14", [], {key})
+            href = 'href="../products/movicol.html"'
+            self.assertEqual(result.count(href), 1)
+            self.assertLess(result.index(href), result.index('id="itemFreshnessTitle"'))
+
     def test_invega_pages_show_each_verified_package_forecast_and_source(self):
         root = Path(__file__).resolve().parent.parent
         notice = next(n for n in load_manufacturer_notices(root / "manufacturer_notices.json")
@@ -1117,6 +1180,23 @@ class VerifiedManufacturerNoticeTests(unittest.TestCase):
                 self.assertIn("2027年3月31日", pricing)
                 self.assertIn("ymente261112.pdf#page=3", pricing)
                 self.assertNotIn("延長を申請", pricing)
+
+    def test_package_timings_keep_their_order_and_use_a_shared_nowrap_rule(self):
+        timings = ["2027年1月頃", "2027年3月頃"]
+        packages = [{"package": name, "supply": {"status": "unconfirmed",
+                     "plans": [{"event": "stock_depletion", "timing": timing}]}}
+                    for name, timing in zip(("100個", "500個"), timings)]
+        for key in ("1172014F1043", "2646725N1150"):
+            with self.subTest(yj=key):
+                row = dict(self.row(), YJコード=key)
+                notice = dict(self.notice(), event_type="discontinued", title="販売中止のお知らせ")
+                notice["targets"] = [dict(notice["targets"][0], yj_code=key, scope="product",
+                                          seller="", summary="在庫消尽次第、販売中止", packages=packages)]
+                page = page_html(row, key, "ok", "2026-12-12", [], {key},
+                                 manufacturer_notices=[notice], manufacturer_bulletins={"items": []})
+                self.assertEqual(re.findall(r'<span class="package-timing">(.*?)</span>', page), timings)
+                self.assertIn(".package-timing{white-space:nowrap}", page)
+                self.assertNotIn('style="white-space:nowrap"', page)
 
     def test_tagamet_shows_the_verified_pack_and_estimate_before_freshness(self):
         key = "2325001F1211"

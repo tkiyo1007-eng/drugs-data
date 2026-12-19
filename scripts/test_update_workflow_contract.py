@@ -32,6 +32,13 @@ class UpdateWorkflowContractTests(unittest.TestCase):
         self.assertLess(core_publish, direct_publish)
         self.assertLess(direct_publish, optional_refresh)
 
+    def test_preflight_compares_with_same_snapshot_as_change_log(self):
+        snapshot = self.workflow.index("cp drugs_app_ready.csv /tmp/prev_drugs.csv")
+        check = self.workflow.index("validate_supply_data.py --csv drugs_app_ready.csv --previous-csv /tmp/prev_drugs.csv")
+        changes = self.workflow.index("build_status_changes.py diff /tmp/prev_drugs.csv drugs_app_ready.csv")
+        self.assertLess(snapshot, check)
+        self.assertLess(check, changes)
+
     def test_optional_refresh_explicitly_uses_last_known_good_fallback(self):
         self.assertIn("scripts/update_maker_enrichment.py", self.workflow)
         self.assertIn("--fallback-to-previous", self.workflow)

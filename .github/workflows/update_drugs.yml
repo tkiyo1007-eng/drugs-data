@@ -89,6 +89,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import openpyxl, csv, json
+          from scripts.reviewed_sales_makers import reviewed_seller
           from scripts.check_supply_source_identity import require_unique_codes
           from scripts.mhlw_supply_source import extract_package_supply_notes, extract_release_outlooks, format_supply_row_date
 
@@ -210,11 +211,31 @@ jobs:
               "3969010F3070": ("シタグリプチン錠１００ｍｇ「日新」", "高田製薬"),
               "3969010F4076": ("シタグリプチン錠１２．５ｍｇ「日新」", "高田製薬"),
               "3969014F1075": ("リナグリプチン錠５ｍｇ「日新」", "日本ケミファ"),
+              # 厚労省12月10日版の新規品目。12月4日の日本ジェネリック公式発売情報と品名・YJを照合。
+              # https://medical.nihon-generic.co.jp/newproducts/
+              "2329029F1028": ("エソメプラゾール錠１０ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "2329029F2024": ("エソメプラゾール錠２０ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "3969010F1042": ("シタグリプチン錠２５ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "3969010F2049": ("シタグリプチン錠５０ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "3969010F3045": ("シタグリプチン錠１００ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "3969010F4041": ("シタグリプチン錠１２．５ｍｇ「ＪＧ」", "日本ジェネリック"),
+              "3969014F2020": ("リナグリプチンＯＤ錠５ｍｇ「ＪＧ」", "日本ジェネリック"),
+              # 扶桑薬品工業の12月4日公式発売案内：2瓶1組のボトル。既存2袋1組は別コード。
+              # https://www.fuso-pharm.co.jp/med/ph/news/
+              "3410542D2028": ("キンダリー透析剤５Ｅ", "扶桑薬品工業"),
+              # 長生堂製薬のCH 3品目。供給原表の新コードと、同一品名・規格の公式IFの販売元を照合。
+              # https://medical.nihon-generic.co.jp/uploadfiles/medicine/CEFCP_IF.pdf#page=1
+              # https://medical.nihon-generic.co.jp/uploadfiles/medicine/CEFCA00_IF.pdf#page=1
+              "6132016C1167": ("セフカペン　ピボキシル塩酸塩細粒小児用１０％「ＣＨ」", "日本ジェネリック"),
+              "6132016F1155": ("セフカペン　ピボキシル塩酸塩錠７５ｍｇ「ＣＨ」", "日本ジェネリック"),
+              "6132016F2151": ("セフカペン　ピボキシル塩酸塩錠１００ｍｇ「ＣＨ」", "日本ジェネリック"),
           }
           for yj, x in xl.items():
               if yj in seen: continue
               reviewed_name, reviewed_maker = reviewed_new_sales_makers.get(yj, ("", ""))
-              sales_maker = reviewed_maker if x["name"] == reviewed_name else ""
+              sales_maker = reviewed_seller(yj, x["name"], x["seizou"])
+              if not sales_maker and x["name"] == reviewed_name:
+                  sales_maker = reviewed_maker
               out.append([x["name"], x["ippan"], x["seizou"], sales_maker, x["jokyo"], x["riyu"],
                           x["daitai"], x["date"], x["new"], yj, x["yakkou"], x["kikaku"], "", "", x["stdate"]])
 
@@ -254,7 +275,7 @@ jobs:
         continue-on-error: true
 
       - name: 公開前の供給CSV品質検査
-        run: python3 scripts/validate_supply_data.py --csv drugs_app_ready.csv
+        run: python3 scripts/validate_supply_data.py --csv drugs_app_ready.csv --previous-csv /tmp/prev_drugs.csv
 
       - name: 公開中のWebがCSVを読み込めるか検査（形式変更での検索停止を防ぐ）
         run: python3 scripts/check_web_client_csv.py --html index.html --csv drugs_app_ready.csv
@@ -329,7 +350,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add drugs_app_ready.csv version.json status_changes.json resolution_stats.json industry_headlines.json specification_differences.json \
             crisis_index.json items sitemap-items.xml updates sitemap-updates.xml \
-            topics products guides ingredients categories reports sitemap-curated.xml mhlw_source.json maker_announcements.json \
+            featured-package-guide.json topics products guides ingredients categories reports sitemap-curated.xml mhlw_source.json maker_announcements.json \
             maker_announcement_events.json maker_collection_health.json \
             unmatched_maker_announcements.json product_lifecycle.json supply_discrepancies.json manufacturer_notices.json
           git diff --cached --quiet && echo "コアデータ変更なし" && exit 0
@@ -423,7 +444,7 @@ jobs:
           git add maker_announcements.json manual_announcements.json \
             maker_announcement_events.json maker_collection_health.json unmatched_maker_announcements.json \
             product_lifecycle.json announcement_packages.json packages_cache.json news.json \
-            supply_discrepancies.json items sitemap-items.xml topics products guides ingredients categories reports sitemap-curated.xml
+            supply_discrepancies.json items sitemap-items.xml featured-package-guide.json topics products guides ingredients categories reports sitemap-curated.xml
           git add manufacturer_bulletins.json
           git diff --cached --quiet && echo "メーカー補足情報変更なし" && exit 0
           git commit -m "メーカー補足情報自動更新: $(TZ=Asia/Tokyo date +'%Y/%m/%d')"

@@ -1,6 +1,16 @@
 {
   "posted": [
     {
+      "key": "manufacturer:2026-12-19:sandoz-azilsartan10-package-20261216",
+      "kind": "manufacturer",
+      "post_id": "2133971549694599290",
+      "posted_at": "2026-12-18T17:03:59+00:00",
+      "post_day": "2026-12-19",
+      "document_key": "sandoz-azilsartan10-package-20261216:2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
+      "state": "posted",
+      "companion_sha256": "ca616ba72a3ca83175e7441f2998ce314cbb133f4a999b3696f47a366ec6ee26"
+    },
+    {
       "key": "manufacturer:2026-10-16:towa-amaluet-1-stopped-202610",
       "kind": "manufacturer",
       "post_id": "2110759955460481062",
@@ -26,6 +36,54 @@
       "post_day": "2026-10-14",
       "document_key": "sandoz-zonisamide-tre-class-ii-recall-20261013:072f5fe3ed810292ead5b973b06fece71be640da8ca292e3b691c22b5e7ab40b",
       "state": "posted"
+    },
+    {
+      "key": "2026/12/18",
+      "kind": "daily",
+      "post_id": "2133583131940626561",
+      "posted_at": "2026-12-17T15:20:33+00:00",
+      "date": "2026/12/18"
+    },
+    {
+      "key": "2026/12/17",
+      "kind": "daily",
+      "post_id": "2133325959935778942",
+      "posted_at": "2026-12-16T22:18:38+00:00",
+      "date": "2026/12/17"
+    },
+    {
+      "key": "2026/12/15",
+      "kind": "daily",
+      "post_id": "2132799809736347904",
+      "posted_at": "2026-12-15T11:27:54+00:00",
+      "date": "2026/12/15"
+    },
+    {
+      "key": "2026/12/14",
+      "kind": "daily",
+      "post_id": "2132491180185195005",
+      "posted_at": "2026-12-14T15:01:31+00:00",
+      "date": "2026/12/14"
+    },
+    {
+      "key": "weekly:2026-12-07",
+      "kind": "weekly",
+      "post_id": "2132341933292896441",
+      "posted_at": "2026-12-14T05:08:28+00:00"
+    },
+    {
+      "key": "2026/12/12",
+      "kind": "daily",
+      "post_id": "2131646967814185397",
+      "posted_at": "2026-12-12T07:06:55+00:00",
+      "date": "2026/12/12"
+    },
+    {
+      "key": "2026/12/11",
+      "kind": "daily",
+      "post_id": "2131141608368210300",
+      "posted_at": "2026-12-10T21:38:48+00:00",
+      "date": "2026/12/11"
     },
     {
       "key": "2026/12/10",

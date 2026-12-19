@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from fetch_pmda_recalls import CLASSES, JST, PMDA
 from generate_item_pages import load_manufacturer_bulletins, manufacturer_notice_changed, manufacturer_notice_needs_review
 from invega_notices import matching_invega_targets
-from validate_manufacturer_notices import is_official_maker_source, valid_date
+from validate_manufacturer_notices import companion_document_errors, is_official_maker_source, valid_date
 
 SUPPLY_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
 REPRINT_URL = re.compile(
@@ -63,6 +63,11 @@ def maker_news(site, explanations):
     entries = {}
     reviewed = read(site, "manufacturer_notices.json")["notices"]
     bulletins = load_manufacturer_bulletins(site / "manufacturer_bulletins.json")
+    errors = companion_document_errors(reviewed)
+    if errors:
+        raise ValueError("; ".join(errors))
+    paired = {(n["maker"], n["url"]): n for n in reviewed if n.get("companion_document")}
+    companions = {(n["maker"], n["companion_document"]["url"]) for n in paired.values()}
     invega_sources = {}
     for notice in sorted(reviewed, key=lambda item: (item.get("verified_at", ""), item.get("announced_at", ""))):
         if matching_invega_targets(notice):
@@ -74,10 +79,16 @@ def maker_news(site, explanations):
             continue
         if not is_official_maker_source(maker, urlsplit(url)):
             continue
+        # An automated event for either recipient must not shadow the reviewed card.
+        pair = paired.get((maker, url))
+        if (maker, url) in companions or (pair and (
+                row is not pair or manufacturer_notice_changed(row, bulletins)
+                or manufacturer_notice_needs_review(row, bulletins))):
+            continue
         note = explanations.get(url, {})
         invega = invega_sources.get((maker, url))
         # A hash-bound explanation applies only to the corresponding reviewed PDF.
-        if note.get("sha256") and (invega is None or note["sha256"] != invega.get("sha256")):
+        if note.get("sha256") and note["sha256"] != (pair or invega or {}).get("sha256"):
             note = {}
         if invega is not None:
             # A feed event with the same URL is not a second reviewed notice.
@@ -112,6 +123,8 @@ def maker_news(site, explanations):
         entries[url] = dict(date=day, kind="maker", tag=label, source=maker, title=title,
                             url=url, date_label=date_label,
                             summary=note.get("summary"))
+        if pair:
+            entries[url]["companion_url"] = pair["companion_document"]["url"]
         if invega is not None:
             entries[url]["product"] = "invega"
         reprint_url = note.get("reprint_url")

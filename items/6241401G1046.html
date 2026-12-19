@@ -120,8 +120,49 @@ h2{font-size:16.5px;margin-bottom:12px}
 footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
-<link rel="stylesheet" href="../top-navigation.css"><style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../package-jans.css">
-<script defer src="../package-jans.js"></script>
+<link rel="stylesheet" href="../top-navigation.css"><style>.strength-switch .strength-ok{color:#227D4F;background:#E7F6EE}.strength-switch .strength-limited{color:#9F5E11;background:#FCF0DF}.strength-switch .strength-stopped{color:#B03434;background:#FBE7E7}.strength-switch .strength-ended{color:#7A5E49;background:#F2EBE4}
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+.strength-switch[data-layout=three]{gap:5px}
+.strength-switch[data-layout=three]>:is(div,a:not(.strength-compare)){display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 2px;text-align:center}
+.strength-switch[data-layout=three] a span{display:none}
+.strength-switch[data-layout=three] a b{text-decoration:underline;text-underline-offset:3px}
+.strength-switch[data-layout=three] strong{font-size:.81rem;padding:3px 4px}
+.strength-switch[data-layout=three] b{font-size:1rem}
+.strength-switch>:is(div,a:not(.strength-compare)) b{line-height:1.22}
+}
+.strength-switch[data-layout=many]>:is(div,a),.strength-switch[data-layout=two]>:is(div,a:not(.strength-compare)){display:flex;flex-wrap:wrap;align-content:space-between;justify-content:space-between}
+.strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
+.strength-switch b{max-width:100%}
+.strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
+.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
+.strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
+.strength-switch b{font-size:1.125rem}
+.strength-switch small{font-size:.8rem;font-weight:700}
+.strength-switch strong{grid-column:1/-1;justify-self:start;font-size:.9rem;padding:3px 8px;border-radius:6px}
+.strength-switch a span{font-size:1.45rem;line-height:1}
+.strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
+.strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
+.strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
+</style><style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../package-jans.css">
+<script defer src="../package-jans.js"></script><style>
+.watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
+.watch-heading .maker,.watch-heading h2{margin:0}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.watch-quick:not([hidden]){gap:4px 8px}
+#watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
+#watchQuickStatus:empty{position:absolute}
+#watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+:is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -130,14 +171,17 @@ footer a{color:var(--sub)}
   <main>
   <div class="card">
     <h1>パズクロス点滴静注液３００ｍｇ<span class="tag status-ok">厚労省：通常出荷</span><span class="tag supplemental discontinuation">メーカー：販売中止の案内（100mL×10袋（プラスチック容器））</span><span class="tag supplemental discontinuation">メーカー：製造販売中止予定（100mL×10袋）</span><span class="tag delist">薬価削除予定</span></h1>
-    <p class="maker">田辺ファーマ｜３００ｍｇ１００ｍＬ１キット</p>
+    <div class="watch-heading"><p class="maker">田辺ファーマ｜３００ｍｇ１００ｍＬ１キット</p><div class="watch-quick" hidden>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+</div><p id="watchQuickStatus" role="status"></p></div><nav class="strength-switch" data-layout="three" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-18 基準</span></p><small>個別ページのある規格のみ表示</small><div aria-current="page"><b>300mg</b><small>表示中</small><strong class="strength-ok">通常出荷</strong></div><a href="6241401G2042.html" data-dsn-event="related-item-open"><b>500mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><a href="6241401G3030.html" data-dsn-event="related-item-open"><b>1000mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a></nav>
 <dsn-package-jans data-yj="6241401G1046" data-name="パズクロス点滴静注液３００ｍｇ" data-maker="田辺ファーマ" data-seller="田辺ファーマ" data-spec="３００ｍｇ１００ｍＬ１キット" data-detail></dsn-package-jans>    <div class="stbox status-ok">
-      <p>厚労省基準日　<time>2026-12-09</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-07-30。</p><p>メーカー説明の理由（販売中止のご案内（P20629））：田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p>メーカー説明の理由（弊社製品の製造販売中止予定（包装更新版・P20597））：田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p>
+      <p>厚労省基準日　<time>2026-12-18</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-07-30。</p><p>メーカー説明の理由（販売中止のご案内（P20629））：田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p>メーカー説明の理由（弊社製品の製造販売中止予定（包装更新版・P20597））：田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p>
     </div><section class="package-brief stbox supp-notice" aria-labelledby="packageBriefTitle"><h2 id="packageBriefTitle">メーカー案内　販売中止と対象包装</h2><p>田辺ファーマは11月の案内で、100mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。</p><a class="source-link" data-dsn-event="official-source-open" href="https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf">田辺ファーマの販売中止案内（PDF）</a></section>
 
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
-      <p class="dataset-context">厚労省原Excelの基準日：<span class="mhlw-excel-date" aria-live="polite">2026-12-09</span><br>サイト全体の公開データ基準日（サイト取込日）：<span class="dataset-date" aria-live="polite">2026-12-10</span><br><span class="dataset-date-context">HTML生成時の確認情報です。</span>品目行の更新日やメーカー補足の確認日とは別の情報です。</p>
+      <p class="dataset-context">厚労省原Excelの基準日：<span class="mhlw-excel-date" aria-live="polite">2026-12-18</span><br>サイト全体の公開データ基準日（サイト取込日）：<span class="dataset-date" aria-live="polite">2026-12-19</span><br><span class="dataset-date-context">HTML生成時の確認情報です。</span>品目行の更新日やメーカー補足の確認日とは別の情報です。</p>
       <p class="current-dataset-context">現在のサイト全体の確認：<span class="current-dataset-status">取得前・未確認</span><br>
         現在の厚労省原Excel基準日：<span class="current-mhlw-excel-date">確認できません</span><br>
         現在のサイト取込日：<span class="current-dataset-date">確認できません</span>
@@ -147,12 +191,12 @@ footer a{color:var(--sub)}
         <a href="https://kyokyu-navi.jp/#item=6241401G1046" data-dsn-event="item-web-open">Web版で同じ品目の現在の表示を確認</a>
       </div>
     </section>
-<div class="stbox delist-box">この品目は厚生労働省の公表データ上、<strong>薬価削除予定の区分または経過措置期限</strong>が収録されています。販売・製造の終了や終了日とは別の情報です。薬価の扱い・期限は厚生労働省、販売予定はメーカー原文でそれぞれ確認してください。<a href="../guides/how-to-check-discontinuation-and-delisting.html">販売中止・製造中止・薬価削除の確認方法</a></div><p class="supp-checked">メーカー補足情報の確認日：2026-12-10</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="tanabe-sales-discontinuation-p20629-202611" data-source-sha256="ca7e60f6c4b57eae0701c65b0c6e1a086393e33eb2b223563944d60ea006ae91"><h3>販売中止のご案内（P20629）<span class="notice-heading-scope">対象品目全体</span></h3><p>対象範囲：品目｜対象包装：100mL×10袋（プラスチック容器）</p><p>原典の案内年月日：2026-11｜原文確認日：2026-11-30</p><p>原典の自動再確認：対象外</p><p>対象品目の案内：田辺ファーマは11月の案内で、100mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。</p><p>メーカー説明の理由：田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>100mL×10袋（プラスチック容器）</dt><dd><ul><li>在庫消尽予定：2026年12月末頃</li></ul><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>田辺ファーマが原文に記載した代替品</p><ul><li><a href="https://kyokyu-navi.jp/#item=6241401G1020" data-dsn-event="item-web-open">パシル点滴静注液３００ｍｇ</a></li></ul></div><ul><li>経過措置期間の満了予定日は2027年3月31日です。</li></ul><p><a href="https://medical.tanabe-pharma.com/di/info/discontinued/" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article><details><summary>過去の案内（2026年5月）　弊社製品の製造販売中止予定（包装更新版・P20597）</summary><article class="supp supp-notice" data-notice-id="tanabe-manufacture-sales-end-p20597-202605" data-source-sha256="d8a486bf41884255b76a579f4a96ee1c9a076881cde4dd57ca9a7a403d791cf0"><h3>弊社製品の製造販売中止予定（包装更新版・P20597）<span class="notice-heading-scope">対象品目全体</span></h3><p>対象範囲：品目｜対象包装：100mL×10袋</p><p>原典の案内年月日：2026-05｜原文確認日：2026-11-30</p><p>原典の自動再確認：対象外</p><p>対象品目の案内：田辺ファーマは製造販売中止を予定しています。100mL×10袋の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。</p><p>メーカー説明の理由：田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>100mL×10袋</dt><dd><ul><li>在庫消尽予定：2026年12月末頃</li></ul><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>田辺ファーマが案内に記載した代替品</p><ul><li><a href="https://kyokyu-navi.jp/#item=6241401G1020" data-dsn-event="item-web-open">パシル点滴静注液３００ｍｇ</a></li></ul></div><ul><li>在庫消尽見込みと経過措置期間は2026年5月の案内時点のものです。</li></ul><p><a href="https://medical.tanabe-pharma.com/di/info/discontinued/" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article></details></section>
+<div class="stbox delist-box">この品目は厚生労働省の公表データ上、<strong>薬価削除予定の区分または経過措置期限</strong>が収録されています。販売・製造の終了や終了日とは別の情報です。薬価の扱い・期限は厚生労働省、販売予定はメーカー原文でそれぞれ確認してください。<a href="../guides/how-to-check-discontinuation-and-delisting.html">販売中止・製造中止・薬価削除の確認方法</a></div><p class="supp-checked">メーカー補足情報の確認日：2026-12-19</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="tanabe-sales-discontinuation-p20629-202611" data-source-sha256="ca7e60f6c4b57eae0701c65b0c6e1a086393e33eb2b223563944d60ea006ae91"><h3>販売中止のご案内（P20629）<span class="notice-heading-scope">対象品目全体</span></h3><p>対象範囲：品目｜対象包装：100mL×10袋（プラスチック容器）</p><p>原典の案内年月日：2026-11｜原文確認日：2026-11-30</p><p>原典の自動再確認：対象外</p><p>対象品目の案内：田辺ファーマは11月の案内で、100mL×10袋（プラスチック容器）の在庫消尽を2026年12月末頃と見込み、在庫がなくなり次第、販売を中止するとしています。</p><p>メーカー説明の理由：田辺ファーマは諸般の事情により、在庫消尽をもって販売を中止すると案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>100mL×10袋（プラスチック容器）</dt><dd><ul><li>在庫消尽予定：2026年12月末頃</li></ul><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5730_P20629.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>田辺ファーマが原文に記載した代替品</p><ul><li><a href="https://kyokyu-navi.jp/#item=6241401G1020" data-dsn-event="item-web-open">パシル点滴静注液３００ｍｇ</a></li></ul></div><ul><li>経過措置期間の満了予定日は2027年3月31日です。</li></ul><p><a href="https://medical.tanabe-pharma.com/di/info/discontinued/" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article><details><summary>過去の案内（2026年5月）　弊社製品の製造販売中止予定（包装更新版・P20597）</summary><article class="supp supp-notice" data-notice-id="tanabe-manufacture-sales-end-p20597-202605" data-source-sha256="d8a486bf41884255b76a579f4a96ee1c9a076881cde4dd57ca9a7a403d791cf0"><h3>弊社製品の製造販売中止予定（包装更新版・P20597）<span class="notice-heading-scope">対象品目全体</span></h3><p>対象範囲：品目｜対象包装：100mL×10袋</p><p>原典の案内年月日：2026-05｜原文確認日：2026-11-30</p><p>原典の自動再確認：対象外</p><p>対象品目の案内：田辺ファーマは製造販売中止を予定しています。100mL×10袋の在庫消尽は、2026年5月の案内で2026年12月末頃の見込みです。経過措置期間は2026年12月から2027年3月末の予定です。</p><p>メーカー説明の理由：田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>100mL×10袋</dt><dd><ul><li>在庫消尽予定：2026年12月末頃</li></ul><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://medical.tanabe-pharma.com/di/file/info/ifn_5698_P20597.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>田辺ファーマが案内に記載した代替品</p><ul><li><a href="https://kyokyu-navi.jp/#item=6241401G1020" data-dsn-event="item-web-open">パシル点滴静注液３００ｍｇ</a></li></ul></div><ul><li>在庫消尽見込みと経過措置期間は2026年5月の案内時点のものです。</li></ul><p><a href="https://medical.tanabe-pharma.com/di/info/discontinued/" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article></details></section>
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false">☆ この品目を監視リストに追加</button>
-      <p class="watch-note">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
+      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="https://kyokyu-navi.jp/#f=fav">監視リストを見る</a>
+      <a href="../#watchDashboard">監視リストを見る</a>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
@@ -210,7 +254,7 @@ footer a{color:var(--sub)}
   </main>
   <footer>
     <p class="note">本ページは厚生労働省「医療用医薬品供給状況」の公表データをもとに毎日自動生成される非公式の情報であり、厚生労働省および各製薬企業とは関係ありません。公表と実際の流通状況にタイムラグが生じる場合があります。医薬品の使用・変更は必ず医師・薬剤師にご相談ください。</p>
-    <p>サイト全体の公開データ基準日（サイト取込日） <span class="dataset-date" aria-live="polite">2026-12-10</span>｜<a href="https://kyokyu-navi.jp/">医薬品供給ナビ</a></p>
+    <p>サイト全体の公開データ基準日（サイト取込日） <span class="dataset-date" aria-live="polite">2026-12-19</span>｜<a href="https://kyokyu-navi.jp/">医薬品供給ナビ</a></p>
     <p><a href="../guides/how-to-check-drug-supply.html">データの見方・確認手順</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></p>
   </footer>
 </div>
@@ -218,44 +262,76 @@ footer a{color:var(--sub)}
 (function(){
   const watchButton = document.getElementById("watchButton");
   const watchStatus = document.getElementById("watchStatus");
+  const watchQuick = document.getElementById("watchQuick");
+  const watchQuickStatus = document.getElementById("watchQuickStatus");
+  const watchQuickLink = document.getElementById("watchQuickLink");
   const watchKey = "6241401G1046";
   function readWatchKeys(){
     try{
-      const saved = JSON.parse(localStorage.getItem("favDrugKeysV2") || "[]");
-      if(Array.isArray(saved)) return new Set(saved.map(String));
-    }catch(error){}
-    return new Set();
+      const raw = localStorage.getItem("favDrugKeysV2");
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 読み込み失敗時は空のリストで上書きしない。 */ }
+    return null;
   }
   let watchKeys = readWatchKeys();
-  function syncWatchButton(){
+  function syncWatchButton(message = "", quick = false){
     if(!watchButton) return;
-    const watching = watchKeys.has(watchKey);
-    watchButton.classList.toggle("on", watching);
-    watchButton.setAttribute("aria-pressed", String(watching));
-    watchButton.textContent = watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加";
-  }
-  syncWatchButton();
-  if(watchButton) watchButton.addEventListener("click", function(){
-    watchKeys = readWatchKeys();
-    const adding = !watchKeys.has(watchKey);
-    adding ? watchKeys.add(watchKey) : watchKeys.delete(watchKey);
-    try{
-      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(watchKeys)));
-      watchStatus.textContent = adding
-        ? "監視リストに追加しました。次回Web版を開いたときに変化を確認できます。"
-        : "監視リストから解除しました。";
-      if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
-      syncWatchButton();
-    }catch(error){
-      if(adding) watchKeys.delete(watchKey); else watchKeys.add(watchKey);
-      watchStatus.textContent = "このブラウザには保存できませんでした。設定をご確認ください。";
-      syncWatchButton();
+    const watching = watchKeys !== null && watchKeys.has(watchKey);
+    for(const control of [watchButton, watchQuick]){
+      control.classList.toggle("on", watching);
+      if(watchKeys === null){
+        control.removeAttribute("aria-pressed");
+        control.textContent = "監視状態を再確認";
+      }else{
+        control.setAttribute("aria-pressed", String(watching));
+        control.textContent = control === watchQuick
+          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
+          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+      }
     }
-  });
-  addEventListener("storage", function(event){
-    if(event.key !== "favDrugKeysV2") return;
+    watchQuickLink.hidden = !watching;
+    const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
+    watchStatus.textContent = error || (quick ? "" : message);
+    watchQuickStatus.textContent = error || (quick ? message : "");
+  }
+  function toggleItemWatch(event){
+    const quick = event.currentTarget === watchQuick;
+    const previous = watchKeys;
+    watchKeys = readWatchKeys();
+    if(watchKeys === null || previous === null) return syncWatchButton();
+    // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
+    if(previous.has(watchKey) !== watchKeys.has(watchKey)){
+      return syncWatchButton("別の画面で監視状態が変更されました。", quick);
+    }
+    const adding = !watchKeys.has(watchKey);
+    const next = new Set(watchKeys);
+    adding ? next.add(watchKey) : next.delete(watchKey);
+    try{
+      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(next)));
+    }catch(error){
+      return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
+    }
+    watchKeys = next;
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+  if(watchButton && watchQuick){
+    syncWatchButton();
+    watchQuick.parentElement.hidden = watchButton.hidden = false;
+    watchButton.addEventListener("click", toggleItemWatch);
+    watchQuick.addEventListener("click", toggleItemWatch);
+  }
+  function refreshWatch(){
     watchKeys = readWatchKeys();
     syncWatchButton();
+  }
+  addEventListener("pageshow", function(event){
+    if(event.persisted) refreshWatch();
+  });
+  addEventListener("storage", function(event){
+    if(event.key === "favDrugKeysV2" || event.key === null) refreshWatch();
   });
   const itemSearchForm = document.getElementById("itemSearchForm");
   const itemSearchInput = document.getElementById("itemSearchInput");
@@ -291,7 +367,7 @@ footer a{color:var(--sub)}
   });
   const datasetWarning = document.getElementById("datasetWarning");
   const datasetWarningText = document.getElementById("datasetWarningText");
-  const pageDatasetReference = {"version":"202612101808","imported":"2026-12-10","source":"2026-12-09"};
+  const pageDatasetReference = {"version":"202612190351","imported":"2026-12-19","source":"2026-12-18"};
   const datasetController = new AbortController();
   const DATASET_CHECK_TIMEOUT_MS = 30000;
   let datasetTimer;
