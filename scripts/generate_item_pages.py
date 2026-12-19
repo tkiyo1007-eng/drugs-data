@@ -35,6 +35,7 @@ from urllib.parse import quote, urlsplit
 
 import item_share_cards
 import item_search_focus as focus
+import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content
@@ -877,7 +878,7 @@ def quick_answers_html(row: dict, status: str, display_name: str, *,
     </section>'''
 
 
-def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None):
+def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, *, has_brief=False):
     """現在区分・公表理由とメーカーの説明を分離し、終了理由を推測しない。"""
     reason = str(row.get("理由") or "").strip() or "記載なし"
     parts = [f'<p>厚生労働省公表データ上の供給区分は「<strong>{STATUSES[status]["label"]}</strong>」です。'
@@ -887,7 +888,7 @@ def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None):
         parts.append(f'<p>{esc(STATUS_NOTES[status])}</p>')
     matches = matching_manufacturer_notices(row, notices, bulletins)
     # 包装限定・原典変更検出済みの理由を品目全体の回答へ転用しない。
-    reasons = [m for m in matches if not m["source_changed"]
+    reasons = [m for m in matches if not has_brief and not m["source_changed"]
                and m["target"]["scope"] == "product" and m["notice"].get("reason")]
     for match in reasons:
         notice = match["notice"]
@@ -2386,6 +2387,10 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
                     and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
+    if item_key(row) == answers.MONILAC:
+        matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
+        if any(m["notice"]["id"] == answers.ANSWERS[answers.MONILAC].notice_id for m in matches):
+            previous_ids.update(answers.MONILAC_HISTORY)
     if item_key(row) == focus.CAF:
         matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
         current = package_overview_notice(focus.CAF, matches, bulletins)
@@ -2405,7 +2410,10 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                          f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></p></article>')
             continue
-        parts = [f'<p>{esc(manufacturer_notice_scope_text(target))}</p>']
+        scope_text = manufacturer_notice_scope_text(target)
+        if item_key(row) in answers.ANSWERS and target["scope"] == "product" and not target["packages"]:
+            scope_text = "対象範囲：品目｜この資料に包装別の記載はありません"
+        parts = [f'<p>{esc(scope_text)}</p>']
         parts.append(f'<p>原典の案内年月日：{esc(notice["announced_at"])}'
                      + (f'｜メーカー一覧掲載日：{esc(notice["listed_at"])}' if notice.get("listed_at") else "")
                      + f'｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</p>')
@@ -2537,6 +2545,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                 f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
                 + "".join(parts) + '</article>')
         if notice["id"] in previous_ids:
+            if notice["id"] in answers.MONILAC_HISTORY:
+                card = f'<div data-nosnippet>{card}</div>'
             card = (f'<details><summary>過去の案内（{esc(notice_date_label(notice["announced_at"]))}）'
                     f'　{esc(title)}</summary>{card}</details>')
         cards.append(card)
@@ -2833,6 +2843,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
              latest_publication_date(row, lifecycle, discrepancy)]
     if item_key(row) in focus.REVIEWS:
         dates.append(focus.EDITED)
+    if item_key(row) in answers.ANSWERS:
+        dates.append(answers.EDITED)
     if comparison_link:
         dates.append(NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
@@ -3397,6 +3409,18 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 early_packages = focus.overview(key, candidate)
             elif key == focus.ACT:
                 package_overview = focus.overview(key, candidate)
+    answer = None
+    checked = answers.ANSWERS.get(key)
+    if (checked and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
+            and status == checked.status and delist == (key != answers.MONILAC)):
+        matches = matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins)
+        answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today)
+        if answer:
+            title, desc, brief = answers.content(answer, st["label"])
+            if limited_layout:
+                package_overview = brief
+            else:
+                early_packages = brief
     maker_lead = invega_history = ""
     invega = invega_item_content(row, manufacturer_notices, manufacturer_bulletins)
     if invega:
@@ -3591,7 +3615,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                                        has_manufacturer_notices=bool(manufacturer_box))
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
-    supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins)
+    supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
+                                       has_brief=bool(answer))
     if not limited_layout:
         supply_answer = f'<p>厚労省基準日　<time>{esc(excel_date or "確認できません")}</time></p>' + supply_answer
     if status == "stopped" and item_release_outlook:
@@ -3674,9 +3699,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内"))
         elif package_overview:
             label = "メーカー案内の詳細" if 'id="limitedManufacturerTitle"' in package_overview else "包装別の出荷対応"
-            shortcuts.append(("manufacturerNoticesTitle", label))
+            shortcuts.append(("manufacturerNoticesTitle", "メーカー案内の詳細" if answer else label))
         if 'id="trialAlternatives"' in manufacturer_box:
-            shortcuts.append(("trialAlternatives", "原文の代替候補"))
+            label = "10月の案内の代替候補" if answer and key == answers.MONILAC else "原文の代替候補"
+            shortcuts.append(("trialAlternatives", label))
         if topic_box:
             shortcuts.append(("relatedTopicTitle", "過去の記録"))
         if siblings:
@@ -3688,6 +3714,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             headline_labels = [package_headline, *headline_labels]
         if key == focus.ACT and package_overview and 'id="packageBriefTitle"' in package_overview:
             headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
+        if answer and key == answers.MONILAC:
+            headline_labels = ["丸石製薬の12月案内　2包装とも出荷停止"]
+        elif answer and key == answers.ECLAR:
+            headline_labels = ["久光製薬から3包装の販売中止案内"]
         if key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
         intro = ('<nav class="trail" aria-label="パンくず"><a href="index.html">品目別の供給状況</a> / 品目詳細</nav>'
@@ -3803,7 +3833,16 @@ footer a{{color:var(--sub)}}
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
-        intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
+        if answer:
+            # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
+            heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
+                             r'<span class="answer-strength">\g<0></span>', esc(display_name))
+            intro = (f'<h1>{heading}</h1><div class="answer-status">'
+                     f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
+                     f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
+                     f'<div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{comparison_nav}')
+        else:
+            intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
     <div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
@@ -3812,7 +3851,9 @@ footer a{{color:var(--sub)}}
 
     if switch:
         styles += STRENGTH_SWITCH_CSS
-    if official_package_section or early_packages or 'class="package-status-list"' in package_overview:
+    if answer:
+        styles += answers.STYLE
+    if official_package_section or (early_packages and not answer) or 'class="package-status-list"' in package_overview:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
 .official-packages a{display:inline-block;padding:.45em 0;min-height:44px;font-weight:700;color:inherit}.package-status-list{margin:0}
