@@ -32,10 +32,16 @@ def comparison_html(rows, note):
 def overview_html(row, name, maker, release, source_date, imported, version, updated,
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
-                  shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control=""):
+                  shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control="",
+                  group_od_name=False):
     # Keep strength units together even on narrow screens.
-    name = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|[μµ]g)|(?:ＬＤ|ＨＤ|LD|HD)$",
+    microgram = r"[μµ][ｇg]" if group_od_name else r"[μµ]g"
+    name = re.sub(rf"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|{microgram})|(?:ＬＤ|ＨＤ|LD|HD)$",
                   r'<span class="strength">\g<0></span>', escape(name))
+    if group_od_name:
+        # 剤形、規格、屋号がそれぞれ途中で折り返されないようにする。
+        name = re.sub(r"(?:ＯＤ|OD)錠[０-９0-9]*|「[^」]{1,6}」",
+                      r'<span class="strength">\g<0></span>', name)
     source_links = []
     for match in notices:
         notice = match["notice"]
