@@ -3,16 +3,16 @@
 from html import escape
 from unicodedata import normalize
 
-from invega_notices import INVEGA_STRENGTHS, invega_date_label, invega_history_html, reviewed_invega
+from invega_notices import INVEGA_STRENGTHS, MAKER, invega_date_label, invega_history_html, reviewed_invega
 
 
-INVEGA_3MG = "1179053G1023"
-
-
-def is_invega_3mg(row):
-    return (row.get("YJコード") == INVEGA_3MG
+def is_invega_item(row):
+    strength = INVEGA_STRENGTHS.get(row.get("YJコード"))
+    return (strength is not None
             and (row.get("一般名") or "").strip() == "パリペリドン"
-            and normalize("NFKC", row.get("商品名") or "").strip() == "インヴェガ錠3mg")
+            and (row.get("製造メーカー") or "").strip() == MAKER
+            and (row.get("販売メーカー") or "").strip() in {"", MAKER}
+            and normalize("NFKC", row.get("商品名") or "").strip() == "インヴェガ錠" + strength)
 
 
 def invega_item_content(row, notices, bulletins, *, limited_source_date=""):
@@ -72,7 +72,7 @@ def invega_item_content(row, notices, bulletins, *, limited_source_date=""):
 
     # 原表が限定出荷のときだけ、原表の日付と初回案内の対象包装を並べる。
     # 新たな原文が届いたら、初回の停止条件も再開見込みも引き継がない。
-    highlight_pack = original_forecast and limited_source_date and is_invega_3mg(row)
+    highlight_pack = original_forecast and limited_source_date and is_invega_item(row)
     if highlight_pack:
         followup = "と再開見通し" if restart_text else ""
         title = f"{name}は限定出荷｜PTP100錠の出荷停止予定{followup}｜医薬品供給ナビ"

@@ -2,6 +2,7 @@ import html
 import json
 import re
 import unittest
+from pathlib import Path
 
 from generate_item_pages import item_page_lastmod, page_html
 
@@ -90,7 +91,8 @@ class InvegaItemPageTests(unittest.TestCase):
                    理由="３．製造トラブル（製造委託を含む）", 出荷量状況="B．出荷量減少",
                    更新日="2026/12/15")
         row.update(overrides)
-        doc = page_html(row, self.key, "limited", "2026-12-19", [], {self.key},
+        key = row["YJコード"]
+        doc = page_html(row, key, "limited", "2026-12-19", [], {key},
                         dataset_date="2026-12-19", manufacturer_notices=[*later, self.original],
                         version_metadata={"version": 202612190351, "mhlw_excel_date": source_date},
                         ingredient_slugs={"パリペリドン": "1179053"})
@@ -137,3 +139,37 @@ class InvegaItemPageTests(unittest.TestCase):
         head, intro = self.limited_page(pending)
         self.assertIn("再確認", intro)
         self.assertNotIn("2027年1月頃", head + intro)
+
+    def test_6mg_and_9mg_use_only_own_package_forecast(self):
+        root = Path(__file__).resolve().parents[1]
+        notices = json.loads((root / "manufacturer_notices.json").read_text())["notices"]
+        self.original, = (n for n in notices if n["id"] == "janssen-invega-temporary-stop-202612")
+        for key, strength, due, other in (
+                ("1179053G2020", "6mg", "2027年1月頃", "2027年3月頃"),
+                ("1179053G3026", "9mg", "2027年3月頃", "2027年1月頃")):
+            with self.subTest(strength=strength):
+                target = next(t for t in self.original["targets"] if t["yj_code"] == key)
+                row = {"YJコード": key, "商品名": target["product_name"]}
+                head, intro = self.limited_page(**row)
+                title = re.search(r"<title>(.*?)</title>", head)[1]
+                description = re.search(r'<meta name="description" content="([^"]+)">', head)[1]
+                self.assertIn(f"インヴェガ錠{strength}は限定出荷", title)
+                self.assertIn("PTP100錠の出荷停止予定", title)
+                self.assertIn(f'items/{key}.html', head)
+                self.assertEqual(head.count(f'content="{description}"'), 3)
+                for text in ("限定出荷", "PTP100錠", due, "特約店への出荷を一時停止する予定",
+                             "約8か月", "未定", "2026-12-18"):
+                    self.assertIn(text, description)
+                    self.assertIn(text, intro)
+                self.assertNotIn(other, head + intro)
+                self.assertNotIn("1000錠", description + intro)
+                for text in ("②限定出荷（自社の事情）", "B．出荷量減少", html.escape(self.original["url"]),
+                             "../ingredients/1179053.html", "../products/invega.html", "watchQuick"):
+                    self.assertIn(text, intro)
+                # 3mgだけの続報で他規格の検索表示を更新しない。
+                resumed = self.notice("resumed-3mg", "2026-12-17", "resumed", [])
+                self.assertEqual(self.limited_page(resumed, **row), (head, intro))
+                for change in ({"商品名": "インヴェガ錠３ｍｇ"}, {"製造メーカー": "別会社"},
+                               {"一般名": "別成分"}, {"source_date": ""}):
+                    altered, _ = self.limited_page(**{**row, **change})
+                    self.assertNotIn("は限定出荷｜PTP100錠", altered)
