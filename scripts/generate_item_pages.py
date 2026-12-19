@@ -2378,7 +2378,7 @@ def zictor_package_overview(row, notices, bulletins, *, trusted, latest_listing)
 
 
 def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_codes=None, bulletins=None,
-                              *, link_first_alternatives=False) -> str:
+                              *, link_first_alternatives=False, reviewed_history=()) -> str:
     matches = matching_manufacturer_notices(row, notices, bulletins)
     if not matches:
         return ""
@@ -2387,6 +2387,9 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
                     and not m["source_changed"] and not manufacturer_notice_needs_review(m["notice"], bulletins)}
+    if reviewed_history:
+        matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
+        previous_ids.update(reviewed_history)
     if item_key(row) == answers.MONILAC:
         matches.sort(key=lambda m: m["notice"]["announced_at"], reverse=True)
         if any(m["notice"]["id"] == answers.ANSWERS[answers.MONILAC].notice_id for m in matches):
@@ -2451,6 +2454,7 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append('<p>メーカーの再開予定の案内です。再開の実施日は確認できていません。</p>')
         # 在庫限りの販売中止でも、メーカーが日付を明示したのが最終供給だけの場合がある。
         timing_kind = {
+            (answers.NABOAL, "hisamitsu-naboor-sr-discontinued-202607"): "最終供給予定",
             (answers.INSIDE, "hisamitsu-topical-discontinued-202604"): "最終供給予定",
             (answers.BREDININ, "asahi-bredinin-od25-50-discontinuation-202605"): "卸への出荷予定",
         }.get((item_key(row), notice["id"]))
@@ -2557,7 +2561,7 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                 f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
                 + "".join(parts) + '</article>')
         if notice["id"] in previous_ids:
-            if notice["id"] in answers.MONILAC_HISTORY:
+            if notice["id"] in answers.MONILAC_HISTORY or notice["id"] in reviewed_history:
                 card = f'<div data-nosnippet>{card}</div>'
             card = (f'<details><summary>過去の案内（{esc(notice_date_label(notice["announced_at"]))}）'
                     f'　{esc(title)}</summary>{card}</details>')
@@ -3482,7 +3486,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 lifecycle_box += f'（公表 {esc(lifecycle_match.get("announced_at"))}）'
             verified_at = esc(lifecycle_match.get("verified_at") or "確認日不明")
             end_details = lifecycle_end_details(lifecycle_match)
-            if answer and key == answers.BETASELEMIN:
+            if answer and key == answers.NABOAL:
+                end_details = '<p><a href="#packageBriefTitle">最終供給予定と経過措置期限を確認</a></p>'
+            elif answer and key in {answers.BETASELEMIN, answers.MEDROXY, answers.NITRO}:
                 end_details = '<p><a href="#packageBriefTitle">包装ごとの在庫終了予定を確認</a></p>'
             lifecycle_box += (f'''</p>{end_details}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
 
@@ -3505,7 +3511,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 
     manufacturer_box = manufacturer_notices_html(row, manufacturer_notices, supplemental_warning,
                                                 catalog_yj_codes, manufacturer_bulletins,
-                                                link_first_alternatives=limited_layout)
+                                                link_first_alternatives=limited_layout,
+                                                reviewed_history=answers.REVIEWED_HISTORY.get(key, ()) if answer else ())
     hospital_box = ""
     if reference_matches:
         _, discontinuation_note, discontinuation_sources, *reference_heading = discontinuation_reference
@@ -3756,7 +3763,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                                       if ingredient_slug and invega_product else ""),
                      source_workbook=item_workbook_url(excel_date, mhlw_source),
                      notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL,
-                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE}))
+                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX}))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3863,6 +3870,8 @@ footer a{{color:var(--sub)}}
             # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
             heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
                              r'<span class="answer-strength">\g<0></span>', esc(display_name))
+            if key in {answers.MEDROXY, answers.NITRO}:
+                heading = heading.replace("「トーワ」", '<span class="answer-strength">「トーワ」</span>')
             lead = f'<p class="answer-lead">{esc(answer.headline)}</p>' if answer.headline else ""
             intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
@@ -3885,7 +3894,7 @@ footer a{{color:var(--sub)}}
 </style>"""
     if switch:
         styles += STRENGTH_SWITCH_CSS
-        if key in {answers.BREDININ, answers.REMICUT} or invega_product:
+        if key in {answers.BREDININ, answers.REMICUT} or key in answers.REVIEWED_HANDLING or invega_product:
             # 見出し・基準日はページの暗い背景上、「表示中」は明るい規格ボタン上。
             styles += """<style>@media(prefers-color-scheme:dark){
 .strength-switch>p{color:#eff4ff}
@@ -3896,6 +3905,8 @@ footer a{{color:var(--sub)}}
         styles += answers.STYLE
         if answer.headline:
             styles += answers.LEAD_STYLE
+        if key in answers.REVIEWED_HANDLING:
+            styles += answers.PACKAGE_STYLE
     if official_package_section or (early_packages and not answer) or 'class="package-status-list"' in package_overview:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}

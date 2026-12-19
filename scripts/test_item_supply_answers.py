@@ -7,6 +7,7 @@ import re
 import unittest
 
 import generate_item_pages as pages
+import item_supply_answers as answers
 from item_supply_answers import (ANSWERS, BETASELEMIN, BREDININ, CLEARAMIN,
                                  INSIDE, MONILAC, NALFURAFINE, REMICUT)
 
@@ -33,6 +34,12 @@ class ItemSupplyAnswersTest(unittest.TestCase):
             row.update(理由={BREDININ: "８．その他の理由", BETASELEMIN: "３．製造トラブル（製造委託を含む）",
                            NALFURAFINE: "４．品質トラブル（製造委託を含む）"}[key],
                        代替候補="解除/解消見込み: ウ. 未定 / 出荷量状況: A．出荷量通常")
+        if key in answers.REVIEWED_HANDLING:
+            row["供給状況"] = answers.REVIEWED_HANDLING[key]
+            if key in answers.SUPPLY_FACTS:
+                reason, volume = answers.SUPPLY_FACTS[key]
+                outlook = "エ. －" if answer.status == "ok" else "ウ. 未定"
+                row.update(理由=reason, 代替候補=f"解除/解消見込み: {outlook} / 出荷量状況: {volume}")
         row.update(patch or {})
         notices = copy.deepcopy(self.notices)
         if mutate:
@@ -67,7 +74,7 @@ class ItemSupplyAnswersTest(unittest.TestCase):
             with self.subTest(key=key):
                 for args in (dict(supplemental_trusted=False), dict(title_qualifier="別規格"),
                              dict(patch={"販売メーカー": "別の会社"}), dict(patch={"製造メーカー": "別の会社"}),
-                             dict(patch={"供給状況": "⑤供給停止" if key == INSIDE else "①通常出荷"}),
+                             dict(patch={"供給状況": "⑤供給停止" if a.status == "ok" else "①通常出荷"}),
                              dict(patch={"経過措置期限": "R10.3.31まで"}),
                              dict(bulletins={"status": "failed", "items": []}),
                              dict(bulletins={"status": "partial", "items": [
@@ -79,6 +86,59 @@ class ItemSupplyAnswersTest(unittest.TestCase):
                     for change in (lambda ns,n,t: n.update(sha256="0"*64),
                                    lambda ns,n,t: ns.append(dict(n, id="next", announced_at="2027-01"))):
                         self.assertNotIn(a.summary, self.render(key, mutate=change))
+
+    def test_confirmed_scope_and_timing(self):
+        nitro = self.render(answers.NITRO)
+        self.assertIn("140枚", nitro)
+        self.assertNotIn("21枚", nitro)
+        self.assertNotIn("302171701", nitro)
+        record = next(n for n in self.notices if n["id"] == ANSWERS[answers.NITRO].notice_id)
+        package, = record["targets"][0]["packages"]
+        self.assertEqual((package["package"], package["unified_product_code"], package["gs1_sales"]),
+                         ("140枚", "155048087", "14987155048084"))
+        nab = self.render(answers.NABOAL)
+        self.assertIn("最終供給予定：2026年11月", nab)
+        self.assertNotIn("在庫消尽予定：", nab)
+        self.assertIn("②限定出荷", nab)
+        med = self.render(answers.MEDROXY)
+        self.assertIn("延長は確定していません", med)
+        self.assertIn("2027年3月31日", med)
+        self.assertNotIn("2028年3月31日", med)
+        self.assertIn("PTP100錠", med)
+        normal = self.render(answers.RINDERON)
+        self.assertIn("厚労省：通常出荷", normal)
+        self.assertIn("5g×10本と200g瓶は販売継続", normal)
+        self.assertIn("10g×50本は2027年3月、5g×50本は同年6月", normal)
+        for key in (answers.MICAMLO, answers.ASTAT):
+            a = ANSWERS[key]
+            self.assertNotRegex(a.subject + a.summary + a.detail + a.headline, "販売中止|出荷停止")
+
+    def test_older_packages_are_history_only_until_new_evidence(self):
+        for key, history in answers.REVIEWED_HISTORY.items():
+            with self.subTest(key=key):
+                html = self.render(key)
+                self.assertEqual(html.count("<summary>過去の案内"), len(history))
+                self.assertLess(html.index(ANSWERS[key].notice_id), html.index("<summary>過去の案内"))
+                for previous in history:
+                    for field in ("sha256", "url", "package"):
+                        def change(records, notice, target):
+                            older = next(doc for doc in records if doc["id"] == previous)
+                            if field == "package":
+                                t = next(t for t in older["targets"] if t["yj_code"] == key)
+                                t["packages"][0]["package"] = "別包装"
+                            else:
+                                older[field] += "1"
+                        self.assertNotIn(ANSWERS[key].summary, self.render(key, mutate=change))
+
+    def test_recheck_on_updated_status_subtype_or_timing(self):
+        for key, handling in answers.REVIEWED_HANDLING.items():
+            with self.subTest(key=key):
+                for patch in ({"代替候補": "出荷量状況: 未確認"}, {"理由": "公表理由を変更"}):
+                    self.assertNotIn(ANSWERS[key].summary, self.render(key, patch=patch))
+                if "限定出荷" in handling:
+                    other = "③限定出荷（他社品の影響）" if handling.startswith("②") else "②限定出荷（自社の事情）"
+                    self.assertNotIn(ANSWERS[key].summary, self.render(key, patch={"供給状況": other}))
+        self.assertNotIn(ANSWERS[answers.ILUAMIX].summary, self.render(answers.ILUAMIX, day="2027-02-01"))
 
     def test_manufacturer_and_ministry_are_distinct(self):
         inside = self.render(INSIDE)
