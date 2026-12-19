@@ -5644,11 +5644,11 @@
       "title": "ニトログリセリンテープ２７ｍｇ「トーワ」の販売中止案内",
       "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83706&t=4&f=20261015_%E3%83%8B%E3%83%88%E3%83%AD%E3%82%B0%E3%83%AA%E3%82%BB%E3%83%AA%E3%83%B3%E3%83%86%E3%83%BC%E3%83%9727mg%E3%80%8C%E3%83%88%E3%83%BC%E3%83%AF%E3%80%8D_%E8%B2%A9%E5%A3%B2%E4%B8%AD%E6%AD%A2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
       "announced_at": "2026-10",
-      "verified_at": "2026-11-22",
+      "verified_at": "2026-12-19",
       "sha256": "e443ee56dc11728db480f88b98fadcbc06db4e556b4493c6d94cbcfc058a11b5",
       "collection_mode": "manual",
       "event_type": "discontinued",
-      "reason": "この品目について、販売元が中止を案内した包装を掲載しています。",
+      "reason": "東和薬品は需要状況などを理由に、140枚包装を在庫限りで販売中止と案内しました。",
       "targets": [
         {
           "yj_code": "2171701S6040",
@@ -5657,12 +5657,19 @@
           "scope": "package",
           "packages": [
             {
-              "package": "21枚",
+              "package": "140枚",
               "supply": {
                 "status": "unconfirmed",
-                "plans": []
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年10月（同月の案内時点）"
+                  }
+                ],
+                "note": "メーカーの在庫終了予定です。実際の販売終了日は未確認です。"
               },
-              "unified_product_code": "302171701"
+              "unified_product_code": "155048087",
+              "gs1_sales": "14987155048084"
             }
           ],
           "source_pages": [
@@ -6129,18 +6136,34 @@
       "title": "メドロキシプロゲステロン酢酸エステル錠２．５ｍｇ「トーワ」の販売中止案内",
       "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=82493&t=4&f=20260428_%E3%83%A1%E3%83%89%E3%83%AD%E3%82%AD%E3%82%B7%E3%83%97%E3%83%AD%E3%82%B2%E3%82%B9%E3%83%86%E3%83%AD%E3%83%B3%E9%85%A2%E9%85%B8%E3%82%A8%E3%82%B9%E3%83%86%E3%83%AB%E9%8C%A02.5mg%E3%80%8C%E3%83%88%E3%83%BC%E3%83%AF%E3%80%8D_%E8%B2%A9%E5%A3%B2%E4%B8%AD%E6%AD%A2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
       "announced_at": "2026-04",
-      "verified_at": "2026-11-22",
+      "verified_at": "2026-12-19",
       "sha256": "a44171a78df83ad3f92a654f6b08dec3cc608f03ee47972ff0c75e2ec6907387",
       "collection_mode": "manual",
       "event_type": "discontinued",
-      "reason": "この品目はメーカー案内の中止対象です。資料の対象範囲と案内日を原文から確認できます。",
+      "reason": "東和薬品は製造費用の見直しなどを検討したものの、安定供給の見通しが立たず、PTP100錠を在庫限りで販売中止と案内しました。",
       "targets": [
         {
           "yj_code": "2478002F1096",
           "product_name": "メドロキシプロゲステロン酢酸エステル錠２．５ｍｇ「トーワ」",
           "maker": "東和薬品",
-          "scope": "product",
-          "packages": [],
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2026年9月（同年4月の案内時点）"
+                  }
+                ],
+                "note": "メーカーの在庫終了予定です。実際の販売終了日は未確認です。"
+              },
+              "unified_product_code": "155030099",
+              "gs1_sales": "14987155030096"
+            }
+          ],
           "source_pages": [
             1
           ]

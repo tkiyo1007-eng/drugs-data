@@ -19,6 +19,21 @@ REMICUT = "4490013M2034"
 INSIDE = "2649719S1223"
 BETASELEMIN = "2459100F1197"
 NALFURAFINE = "1190015F1038"
+FENLASE = "2339161P1042"
+PASTARON_CREAM = "2669701N2040"
+SENEGA = "2231001Q1109"
+PENTASA = "2399715J1020"
+MENTAX = "2659708N1082"
+PERIACTIN = "4419005F1047"
+ASTAT = "2655710N1030"
+ILUAMIX = "2149118F1119"
+MICAMLO = "2149117F2021"
+MEDROXY = "2478002F1096"
+NABOAL = "1147002N1123"
+RINDERON = "2646703M1094"
+PASTARON_SOFT = "2669701M2100"
+NITRO = "2171701S6040"
+MYCOSPOR = "2655708N1261"
 
 
 class Source(NamedTuple):
@@ -45,6 +60,179 @@ class Answer(NamedTuple):
 
 
 ANSWERS = {
+    FENLASE: Answer(
+        "フェンラーゼ配合カプセル", "日医工ファーマ", "日医工", "stopped", "R9.3.31まで",
+        "販売中止の包装と経過措置期限",
+        "日医工はPTP100カプセルとPTP1,000カプセルを在庫限りで販売中止と案内しました。経過措置期限は2027年3月31日です。",
+        "在庫消尽の見込みはPTP100カプセルが2026年3月、PTP1,000カプセルが同年2月でした。具体的な中止理由と実際の終了日は未確認です。"
+        "バラ1,000カプセルは2024年9月に別途、中止が案内されました。",
+        (Source("日医工の販売中止案内（2025年10月）",
+                "https://www.nichiiko.co.jp/medicine/file/01730/transitional_measure/HJ01152-01.pdf",
+                "3c549291bd4fa17a720a9321e801fcfafc1b8dc8d5c4dbe348c00dfec5da75f3"),
+         Source("バラ包装の中止案内（2024年9月・3ページ）",
+                "https://www.nichiiko.co.jp/medicine/file/01730/information/GI0412-01.pdf#page=3",
+                "a784e953d186bc101500f9a4257f77ab1adbd7425175a6f93b7024bdc9f2eb50")),
+        headline="PTP100・1,000カプセルは販売中止"),
+    PASTARON_CREAM: Answer(
+        "パスタロンクリーム20%", "佐藤製薬", "佐藤製薬", "stopped", "R9.3.31まで",
+        "販売中止の包装と経過措置期限",
+        "佐藤製薬は25g×10本と500gの販売中止を案内しました。両包装とも案内時には出荷停止中でした。クリームの経過措置期限は2027年3月31日です。",
+        "2025年10月の案内を公開転載で確認しました。具体的な中止理由と販売終了日は記載されていません。パスタロンソフト軟膏20%は別品目です。",
+        (Source("厚労省の薬価リスト（2026年12月・20ページ）",
+                "https://www.mhlw.go.jp/topics/2026/04/dl/tp20261204-01_03.pdf#page=20",
+                "1cade625a3f7b834ed0ddc0f6bca11a7d997a5bd2a1f7adccd9c36959d9989fb"),),
+        headline="25g×10本・500gともに販売中止",
+        manual_link=("佐藤製薬の販売中止案内（2025年10月・職種確認あり）",
+                     "https://medinfo-sato.com/update/pdf/251001.pdf")),
+    SENEGA: Answer(
+        "セネガシロップ", "山善製薬", "山善製薬", "stopped", "",
+        "山善製薬の製造販売中止と出荷終了日",
+        "山善製薬はセネガシロップ「ヤマゼン」500mLガラス瓶の製造販売中止を案内しました。在庫がなくなり、2025年11月26日付で出荷を終了しました。",
+        "具体的な中止理由は記載されていません。案内時点の経過措置満了は2027年3月末の見込みです。他社のセネガシロップはこの案内の対象外です。",
+        (Source("山善製薬の製造販売中止のお知らせ（2025年11月26日）",
+                "https://www.yamazen-pharm.co.jp/home/wp-content/uploads/2025/12/" + quote("2511セネガシロップ中止.pdf"),
+                "5f1e21a88218ef8eceae2823820601c00dbbb957148b2289a2512ceeff2ff2b9"),),
+        headline="山善製薬の500mLガラス瓶は製造販売中止"),
+    PENTASA: Answer(
+        "ペンタサ坐剤1g", "フェリング・ファーマ", "杏林製薬", "limited", "",
+        "出荷調整の理由と50個・100個の出荷状況",
+        "杏林製薬はSP100個の特約店向け出荷を2025年10月3日から限定出荷で再開すると案内しました。SP50個は限定出荷を継続。厚労省の解除見込みは未定です。",
+        "2025年7月の案内によると、一部ロットの品質試験で問題が見つかり、その後の出荷時期が定まらず、出荷調整となりました。9月の再開案内では安定供給に必要な在庫が不足していました。",
+        (Source("杏林製薬の限定出荷での再開案内（2025年9月）",
+                "https://www.kyorin-medicalbridge.jp/product/information/files/202509pentasa_spapology.pdf",
+                "028a329926c42ccce1bf71e0aa109b96d2f94c4b5b586fffac8e7ebfce3552c9"),
+         Source("限定出荷の理由（2025年7月）",
+                "https://www.kyorin-medicalbridge.jp/product/information/files/202507pentasa_spapology.pdf",
+                "f2c3c22d4cc88d49d21b3a4ad7fe7e80cbdf1edae17fdcbe05a4e2419a50677f")),
+        "kyorin-ferring-pentasa-suppositories-resumption-202509", ("SP100個",),
+        headline="100個は限定出荷での再開を案内、50個は限定出荷を継続"),
+    MENTAX: Answer(
+        "メンタックスクリーム1%", "科研製薬", "科研製薬", "limited", "",
+        "出荷調整の理由と10g×50本の販売中止予定",
+        "科研製薬は10g×50本を在庫限りで販売中止とし、10g×20本の販売は継続すると案内しました。厚労省の限定出荷の解除見込みは未定です。",
+        "他社品の限定出荷などで注文が急増し、2026年7月に両包装の出荷調整が案内されました。10月の案内に50本包装の中止理由や在庫終了日の記載はありません。",
+        (Source("科研製薬の包装別の販売中止案内（2026年10月）",
+                "https://medical-pro.kaken.co.jp/product/mentax/mentaxcream_chushi_20261019",
+                "e7f8a50a74339abb5472292398f62a3bc6dcfe4606be63eeaeab484096d9fd8a"),
+         Source("限定出荷の案内（2026年7月）",
+                "https://medical-pro.kaken.co.jp/product/mentax/documents/mentax_kyokyu_20260708.pdf",
+                "79530557bf1e9fbaf07371b0e2c49041d6c4c710ab5fdff41ba839f7aee16ba0")),
+        "kaken-mentax-cream-package-discontinuation-202610", ("10g×50本", "10g×20本"),
+        headline="10g×50本は在庫限りで販売中止。10g×20本は販売継続"),
+    PERIACTIN: Answer(
+        "ペリアクチン錠4mg", "日医工", "日医工", "stopped", "",
+        "販売中止の理由と経過措置期限",
+        "日医工は富山工場での製造再開を断念し、PTP100錠の販売中止を案内しました。案内時点で在庫は消尽済みです。経過措置期限は2027年3月31日です。",
+        "PTP500錠は2023年4月の別の中止案内で出荷停止済みと記載されています。散1%とシロップ0.04%は錠剤の中止対象に含まれません。",
+        (Source("日医工の富山工場未再開品の案内（2026年1月）",
+                "https://www.nichiiko.co.jp/medicine/file/10500/information/20260121cI3.pdf",
+                "a5a197501dcb7e09ab7dff803a28e445e7e9b5014c5366aab15162d43838dc42"),
+         Source("錠4mgの販売中止と経過措置（2026年1月）",
+                "https://www.nichiiko.co.jp/medicine/file/10500/transitional_measure/IA21081-01.pdf",
+                "23e578e47fe267c4deac21b7d72c8db6dccaed30345e472611e173600a82d8e4"),
+         Source("PTP500錠の中止案内（2023年4月・2ページ）",
+                "https://www.nichiiko.co.jp/medicine/file/10500/information/FD2512-02.pdf#page=2",
+                "17cacd7f3d38cbe88de6c97afcb16744afd9014fc0af243a787042fea65bebfc")),
+        headline="PTP100錠は販売中止。2026年1月の案内で在庫消尽済み"),
+    ASTAT: Answer(
+        "アスタットクリーム1%", "マルホ", "マルホ", "limited", "",
+        "10g×10の出荷調整開始日と理由",
+        "マルホは他社品の影響で需要が急増したため、2026年2月18日から10g×10を限定出荷としました。厚労省の解除見込みは未定です。",
+        "メーカーがクリームの対象として挙げた包装は10g×10（統一商品コード213109019）です。同じ文書にある軟膏は別品目です。",
+        (Source("マルホの限定出荷案内（2026年2月）",
+                "https://www.maruho.co.jp/medical/pdf/products/astat/news/2602astat_an.pdf",
+                "4d4075db4781e218c35917b9f41b27c8b4c7d7da3709652bc62aff419a3e06b3"),),
+        "maruho-astat-cream-ointment-limited-202602", ("10g×10",), headline="10g×10は2026年2月18日から限定出荷"),
+    ILUAMIX: Answer(
+        "イルアミクス配合錠LD「サワイ」", "沢井製薬", "沢井製薬", "limited", "",
+        "限定出荷と在庫消尽後の出荷停止予定",
+        "沢井製薬は工場の生産能力が逼迫したため、LDのPTP100錠とバラ100錠は在庫がなくなり次第、出荷を一時停止すると案内しました。在庫消尽までは限定出荷です。",
+        "2026年9月時点の在庫消尽見込みはPTP100錠が同年10月、バラ100錠が2027年1月でした。実際の停止日と再開日は未確認です。",
+        (Source("沢井製薬の供給案内（2026年9月・LDの行）",
+                "https://med.sawai.co.jp/file/pr27_4618_2.pdf",
+                "a47284e643f72e2f845a3beeedb675b6e1b77af5006f2d56f8e321be9170b74c"),),
+        "sawai-irbe-amlo-202609", ("PTP100錠", "バラ100錠"),
+        headline="PTP100錠・バラ100錠は在庫消尽後に出荷一時停止の予定"),
+    MICAMLO: Answer(
+        "ミカムロ配合錠BP", "日本ベーリンガーインゲルハイム", "日本ベーリンガーインゲルハイム", "limited", "",
+        "PTP100錠の出荷調整の理由と解除見込み",
+        "他社品の限定出荷で注文が増え、日本ベーリンガーインゲルハイムはBPのPTP100錠を特約店向けに限定出荷としました。厚労省の解除見込みは未定です。",
+        "2025年5月の案内では、継続して納入している医療機関への供給を優先しています。同じ案内のPTP500錠はAPの包装です。",
+        (Source("日本ベーリンガーインゲルハイムの供給案内（2025年5月）",
+                "https://www.bij-kusuri.jp/information/files/mca_t_info_202505.pdf",
+                "c2287197b2b325c7ab22a4f261968b8145b2f48f11c498ae95e7fd9848a35ac4"),),
+        "bi-micamlo-limited-202505", ("PTP100錠（10錠×10）",),
+        headline="BPの出荷調整の対象はPTP100錠"),
+    MEDROXY: Answer(
+        "メドロキシプロゲステロン酢酸エステル錠2.5mg「トーワ」", "東和薬品", "東和薬品", "stopped", "",
+        "販売中止理由と経過措置の延長願",
+        "東和薬品は安定供給の見通しが立たず、PTP100錠を在庫限りで販売中止としました。経過措置期限は2027年3月31日で、延長を申請中です。",
+        "2026年4月の案内では同年9月に在庫終了の見込みでした。実際の終了日は未確認です。東和薬品は12月に延長願の提出を公表しました。延長は確定していません。",
+        (Source("東和薬品の販売中止案内（2026年4月）",
+                "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=82493&t=4&f="
+                + quote("20260428_メドロキシプロゲステロン酢酸エステル錠2.5mg「トーワ」_販売中止のお知らせ.pdf"),
+                "a44171a78df83ad3f92a654f6b08dec3cc608f03ee47972ff0c75e2ec6907387"),
+         Source("東和薬品の延長願提出（2026年12月・1ページ）",
+                "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83999&t=4&f="
+                + quote("20261210_薬価基準経過措置期間の延長願提出について.pdf") + "#page=1",
+                "b962df9c62b506fdf5ba7d92c1038ccf2f0095af69fa28c2967bf18fc022a316"),
+         Source("厚労省の薬価リスト（2026年12月・42ページ）",
+                "https://www.mhlw.go.jp/topics/2026/04/dl/tp20261215-01_01.pdf#page=42",
+                "c6404f1499ddde13f9093a979faefd8ec33145ff6b3ce0e7243fa4b8572cb09d")),
+        "verified-discontinuation-8ed0ff35ca00fdd6", ("PTP100錠",), headline="PTP100錠は販売中止。経過措置の延長は申請段階"),
+    NABOAL: Answer(
+        "ナボールSRカプセル37.5", "久光製薬", "久光製薬", "limited", "",
+        "販売中止の包装と経過措置期限",
+        "久光製薬はPTP100カプセルを在庫限りで販売中止と案内しました。経過措置満了日は2027年3月31日です。",
+        "2026年7月の案内では最終供給は同年11月の予定でした。具体的な中止理由と実際の供給終了日は未確認です。経過措置満了日は11月の案内で確認できます。",
+        (Source("久光製薬の販売中止案内（2026年7月）",
+                "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260703.pdf",
+                "ee6851f2f5d75ee82fccf0d5abb80bee624df5647ee95c08da0b3e2f11cb2a70"),
+         Source("久光製薬の経過措置満了日（2026年11月）",
+                "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/261118.pdf",
+                "9543a3620367dfc5034b4ed4cc62193f2aa00b014a5ad168743db15687a33a43")),
+        "hisamitsu-naboor-sr-discontinued-202607", ("PTP100カプセル",), headline="PTP100カプセルは在庫限りで販売中止"),
+    RINDERON: Answer(
+        "リンデロン-DP軟膏", "シオノギファーマ", "塩野義製薬", "ok", "",
+        "販売中止予定の50本包装と継続包装",
+        "塩野義製薬は50本包装を在庫限りで販売中止と案内しました。10g×50本は2027年3月、5g×50本は同年6月に在庫消尽の見込みです。",
+        "5g×10本と200g瓶は販売継続です。2026年11月の案内によると、包装を集約する目的は生産効率の改善と安定供給です。",
+        (Source("塩野義製薬の包装別の販売中止案内（2026年11月）",
+                "https://www.shionogi.com/content/dam/hcp/jp/news/package/2026/RDDP-A-0001%28V01%29.pdf",
+                "989fafa085df9d790a19fe73377c543c5e9f29ebd35791a012bf84addfb316b4"),),
+        "shionogi-rinderon-dp-ointment-package-discontinuation-202611", ("5g（チューブ）×50本", "10g（チューブ）×50本", "5g（チューブ）×10本", "200g（瓶）"),
+        headline="50本包装は在庫限りで販売中止。5g×10本と200g瓶は販売継続"),
+    PASTARON_SOFT: Answer(
+        "パスタロンソフト軟膏20%", "佐藤製薬", "佐藤製薬", "limited", "",
+        "500gの販売中止予定と25g×10本の出荷調整",
+        "佐藤製薬は500gを在庫限りで販売中止とし、2027年4月に在庫終了の見込みと案内しました。25g×10本は販売継続です。",
+        "2026年10月の案内では、500gは10月26日から限定出荷を解除し、在庫の範囲で通常出荷。25g×10本は限定出荷を継続しています。500gの具体的な中止理由は記載されていません。",
+        (Source("佐藤製薬の包装別案内（2026年10月・職種確認あり）",
+                "https://medinfo-sato.com/update/pdf/261015_pastaron.pdf",
+                "09c0c6605bdafa47509254cee7c0917c6af651dbe2c323ef045f0b0e5bc8d072"),),
+        "sato-pastaron-soft-500g-package-discontinuation-202610", ("500g", "25g×10本"),
+        headline="500gは在庫限りで販売中止。25g×10本は販売継続"),
+    NITRO: Answer(
+        "ニトログリセリンテープ27mg「トーワ」", "東和薬品", "東和薬品", "stopped", "",
+        "140枚包装の販売中止理由と時期",
+        "東和薬品は需要状況などを理由に、140枚包装を在庫限りで販売中止と案内しました。メーカーの在庫終了予定は2026年10月で、実際の終了日は未確認です。",
+        "2026年10月の案内では、経過措置満了は2028年3月末の見込みです。厚労省の公表理由「品質トラブル」は品目全体の供給停止についての記載です。",
+        (Source("東和薬品の販売中止案内（2026年10月）",
+                "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83706&t=4&f="
+                + quote("20261015_ニトログリセリンテープ27mg「トーワ」_販売中止のお知らせ.pdf"),
+                "e443ee56dc11728db480f88b98fadcbc06db4e556b4493c6d94cbcfc058a11b5"),),
+        "verified-discontinuation-3665a6ac807815fa", ("140枚",), headline="140枚包装は在庫限りで販売中止"),
+    MYCOSPOR: Answer(
+        "マイコスポールクリーム1%", "バイエル薬品", "バイエル薬品", "limited", "",
+        "限定出荷での再開と解除見込み",
+        "海外工場の生産遅延で一時出荷停止となり、バイエル薬品は10g×10を限定出荷で再開すると案内しました。厚労省の解除見込みは未定です。",
+        "2026年11月9日掲載の案内では、限定出荷の理由は在庫不足で、再開日の記載はありません。メーカー案内の出荷量は「減少」、厚労省の公表では「通常」です。厚労省の限定出荷の理由は他社品の影響による需要増です。",
+        (Source("厚労省の供給状況（2026年12月18日・11,373行）",
+                "https://www.mhlw.go.jp/content/10800000/261218iyakuhinkyoukyu.xlsx",
+                "1264ec71a67c8beb98c7e0946f5279a00de5e6112a44b9efa2999faa97bd0d36"),),
+        headline="10g×10は限定出荷での再開を案内",
+        manual_link=("バイエル薬品の供給案内（2026年11月9日掲載）",
+                     "https://pharma-navi.bayer.jp/sites/g/files/rptbxg576/files/2026-11/myc-c-oth-20261109.pdf")),
     BREDININ: Answer(
         "ブレディニンOD錠50", "旭化成セラピューティクス", "旭化成セラピューティクス", "limited", "",
         "販売中止と卸への出荷終了予定",
@@ -229,6 +417,16 @@ ADDITIONAL_NOTICES = {
 
 # 同じPDFでもYJごとに対象包装が異なる。複数品目を含む資料は品目IDも照合する。
 REVIEWED_FACTS = {
+    (PENTASA, "kyorin-ferring-pentasa-suppositories-resumption-202509"): "5872bd955779a3c6e8cf2e8bcb570a8c36010d001379715c29a682fa9e580210",
+    (MENTAX, "kaken-mentax-cream-package-discontinuation-202610"): "d76ee5161364d6f3e8aa6698ce731cd21b4cf0e9e7a2f693ad487fa50dd5f6de",
+    (ASTAT, "maruho-astat-cream-ointment-limited-202602"): "2002f8ce1f3ca65960ebf442feca6969a7885fbaff65806799edea3f03ce054c",
+    (ILUAMIX, "sawai-irbe-amlo-202609"): "80ffa9fe80e91e3f471ed33bad7169919e6d40e046f5dd8e0d7b0369831f0a72",
+    (MICAMLO, "bi-micamlo-limited-202505"): "2b80d1eef6cc93dff898d49bba36b4faf21de280c9115dfa096d07e8f6bdb044",
+    (MEDROXY, "verified-discontinuation-8ed0ff35ca00fdd6"): "c311c544638bd7be1686653b83ce51fb0511dd214429fe540a1d5b43c514dda7",
+    (NABOAL, "hisamitsu-naboor-sr-discontinued-202607"): "b4cd67ff97d9ff16f9f4f8eeab5e24431bfc3f90de33337a10c2ece75ad868f0",
+    (RINDERON, "shionogi-rinderon-dp-ointment-package-discontinuation-202611"): "1da332c75b8195551ec085db6ba84e385ebac2c7c3480ffbeffb738254a2cedb",
+    (PASTARON_SOFT, "sato-pastaron-soft-500g-package-discontinuation-202610"): "0d795cd25808cc59dc1b16f56b2760b5c78bcda1fa7130ce9d687a6fc7b3174c",
+    (NITRO, "verified-discontinuation-3665a6ac807815fa"): "74e33ab7c0e1673d124fddac14c792a2e691a145e8ce58df3ebbde394df72ad5",
     (INSIDE, "hisamitsu-topical-discontinued-202604"): "720bc8b4027ba362eb1c59a2b9325ae022dc49686a285915d0882e6429eea519",
     (BREDININ, "asahi-bredinin-od25-50-discontinuation-202605"): "430d56ae55fb5b19232ed2de4d0492d1d2bdd34162708f53420b123244e867ff",
     (BREDININ, "asahi-bredinin-od25-50-limited-202610"): "fea53ae22c7a2991122aac680729b93b95a631cf686bef2f27f9abf2ba67b4cc",
@@ -253,6 +451,15 @@ def notice_signature(notice, target):
 
 # 薬価削除予定以外の資料は、公表理由・見込み・出荷量も確認時と一致する場合だけ併記。
 SUPPLY_FACTS = {
+    PENTASA: ("４．品質トラブル（製造委託を含む）", "A．出荷量通常"),
+    MENTAX: ("１．需要増", "Aプラス．出荷量増加"),
+    ASTAT: ("１．需要増", "A．出荷量通常"),
+    ILUAMIX: ("８．その他の理由", "A．出荷量通常"),
+    MICAMLO: ("１．需要増", "Aプラス．出荷量増加"),
+    RINDERON: ("７．－", "A．出荷量通常"),
+    PASTARON_SOFT: ("８．その他の理由", "A．出荷量通常"),
+    NITRO: ("４．品質トラブル（製造委託を含む）", "C．出荷停止"),
+    MYCOSPOR: ("１．需要増", "A．出荷量通常"),
     MONILAC: ("２．原材料調達上の問題", "B．出荷量減少"),
     BREDININ: ("８．その他の理由", "A．出荷量通常"),
     BETASELEMIN: ("３．製造トラブル（製造委託を含む）", "A．出荷量通常"),
@@ -261,11 +468,48 @@ SUPPLY_FACTS = {
 }
 # 予定月の経過や経過措置への移行後は原文を再確認する。
 REVIEW_THROUGH = {
+    ILUAMIX: "2027-01-31",
+    RINDERON: "2027-03-31",
     "2189008F1465": "2028-03-31",
     BREDININ: "2027-03-31",
     BETASELEMIN: "2027-06-30",
     CLEARAMIN: "2027-03-31",
     NALFURAFINE: "2027-03-31",
+}
+
+
+# 限定出荷の内訳が変わった場合も、旧理由を検索結果に残さない。
+REVIEWED_HANDLING = {
+    FENLASE: "⑤供給停止",
+    PASTARON_CREAM: "⑤供給停止",
+    SENEGA: "⑤供給停止",
+    PENTASA: "②限定出荷（自社の事情）",
+    MENTAX: "③限定出荷（他社品の影響）",
+    PERIACTIN: "⑤供給停止",
+    ASTAT: "③限定出荷（他社品の影響）",
+    ILUAMIX: "②限定出荷（自社の事情）",
+    MICAMLO: "③限定出荷（他社品の影響）",
+    MEDROXY: "⑤供給停止",
+    NABOAL: "②限定出荷（自社の事情）",
+    RINDERON: "①通常出荷",
+    PASTARON_SOFT: "②限定出荷（自社の事情）",
+    NITRO: "⑤供給停止",
+    MYCOSPOR: "③限定出荷（他社品の影響）",
+}
+
+# 過去の案内と直近の案内では、同じ品目でも対象包装が異なる。
+# URL・原文のハッシュ・当該YJの記載内容を、資料単位で照合する。
+REVIEWED_HISTORY = {
+    PENTASA: {
+        "kyorin-ferring-pentasa-suppositories-limited-202507": "37bb35c1bcd0bbbc0bc2341e01edc92d3c45fdac345e3e87f69df2c8cd74a8b9",
+    },
+    MENTAX: {
+        "kaken-mentax-cream-demand-limited-202607": "d6b43cfc7939d6105ac4224f8ec75b33a91a698494bddc9f87655b19c81e1f62",
+    },
+    PASTARON_SOFT: {
+        "sato-pastaron-soft-limited-202605": "cf7c1704370373e70b221ecee373dd9b5f65b31da9dae69bc823f6839008b28b",
+        "sato-pastaron-soft-package-discontinuation-202410": "1ea0c1a15dc2007ece1f94da3c2ed8a2152a6ca8d46ff1a9c695468609ca7e08",
+    },
 }
 
 
@@ -278,9 +522,15 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
     if (normalize("NFKC", row["商品名"].strip()) != a.name or row.get("製造メーカー") != a.maker
             or row.get("販売メーカー") != a.seller or (row.get("経過措置期限") or "").strip() != a.deadline):
         return None
+    if key in REVIEWED_HANDLING and row.get("供給状況") != REVIEWED_HANDLING[key]:
+        return None
     if key in SUPPLY_FACTS:
+        outlook = "エ. －" if a.status == "ok" else "ウ. 未定"
         reason, volume = SUPPLY_FACTS[key]
-        if row.get("理由") != reason or row.get("代替候補") != f"解除/解消見込み: ウ. 未定 / 出荷量状況: {volume}":
+        if row.get("理由") != reason or row.get("代替候補") != f"解除/解消見込み: {outlook} / 出荷量状況: {volume}":
+            return None
+    elif key in REVIEWED_HANDLING:
+        if row.get("理由") != "６．薬価削除" or row.get("代替候補") != "解除/解消見込み: エ. － / 出荷量状況: D．薬価削除予定":
             return None
     elif key == INSIDE:
         if row.get("理由") != "７．－" or row.get("代替候補") != "解除/解消見込み: エ. － / 出荷量状況: D．薬価削除予定":
@@ -314,7 +564,8 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
                 return None
             if field == "document_checks" and check.get("status") != "ok":
                 return None
-    expected = set(ADDITIONAL_NOTICES.get(key, ()))
+    history = REVIEWED_HISTORY.get(key, {})
+    expected = set(ADDITIONAL_NOTICES.get(key, ())) | set(history)
     if a.notice_id:
         expected.add(a.notice_id)
     if len(matches) != len(expected) or {m["notice"]["id"] for m in matches} != expected:
@@ -323,6 +574,11 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
         notice, target = match["notice"], match["target"]
         if match["source_changed"]:
             return None
+        if notice["id"] in history:
+            proof = "\n".join((notice.get("url") or "", notice.get("sha256") or "", notice_signature(notice, target)))
+            if sha256(proof.encode()).hexdigest() != history[notice["id"]]:
+                return None
+            continue
         primary = notice["id"] == a.notice_id
         if not primary and notice["id"] not in {"fujinaga-glymesason-discontinued-202605", "asahi-bredinin-od25-50-limited-202610"}:
             continue
@@ -351,6 +607,12 @@ def content(a, status_label):
                f'<p>{escape(a.summary)}</p><p>{escape(a.detail)}</p>'
                f'<div class="answer-sources">{links}</div></section>')
     return title, desc, section
+
+
+PACKAGE_STYLE = """<style>
+.answer-lead,.intro .caution{word-break:normal}
+.answer-lead,.supply-answer h2,.supply-answer .answer-sources a,main h1{text-wrap:balance}
+</style>"""
 
 
 STYLE = """<style>
