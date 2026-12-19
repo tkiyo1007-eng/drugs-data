@@ -25,6 +25,9 @@ from generate_item_pages import (
     PACKAGE_PLAN_LABELS, HILNAMIN_TABLETS, JUVELA_KEY, KENACORT_KEYS, item_workbook_url, official_item_outlook, strict_status, teramuro_strength,
 )
 from validate_shared_content import valid_topic_publisher_http_source
+from product_navigation import (
+    NAVIGATION_EDIT_DATE, comparison_axis, matching_product, navigation_html, product_link,
+)
 
 SITE_ROOT = "https://kyokyu-navi.jp/"
 APP_ID = "6777696446"
@@ -44,7 +47,7 @@ WATCH_GUIDE_PUBLISHED_AT = "2026-09-26"
 WATCH_GUIDE_UPDATED_AT = "2026-12-13"
 TEMPLATE_UPDATED_AT = "2026-08-28"
 PRODUCT_TEMPLATE_UPDATED_AT = "2026-09-06"
-PRODUCT_INDEX_UPDATED_AT = "2026-11-22"
+PRODUCT_INDEX_UPDATED_AT = NAVIGATION_EDIT_DATE
 CATEGORY_TEMPLATE_UPDATED_AT = "2026-09-25"
 REPORT_TEMPLATE_UPDATED_AT = "2026-09-25"
 CATEGORY_MIN_ROWS = 3
@@ -70,8 +73,6 @@ SEASONAL_CATEGORIES = {
 CADUET_STRENGTH_SLUGS = frozenset(f"caduet-{number}" for number in range(1, 5))
 PRODUCT_INDEX_SUMMARIES = {
     "caduet": "1〜4番の規格別比較",
-    "mounjaro-injection": "規格別の供給状況",
-    "celecox-tablets": "規格別の供給状況",
     "juvela-ointment": "製品の供給状況",
     "kenacort-a-injection": "40mg/1mL・50mg/5mLの規格別",
     "hilnamin": "散・細粒・錠剤の規格別",
@@ -388,6 +389,13 @@ def product_seo_metadata(product: dict, rows: list[dict[str, str]], suffix: str)
             (f"{label}の現在の供給区分と品目行の更新日を確認できます。"
              "番号ごとに成分量が異なるため、対象規格を分けて掲載しています。"),
         )
+    axis = comparison_axis(slug, rows)
+    if axis == "規格別":
+        return (f"{label}の{suffix}｜医薬品供給ナビ",
+                f"{label}の供給状況を規格別に確認。厚生労働省が公表した{len(rows)}品目の供給区分と更新日を一覧で比較できます。")
+    if not axis:
+        return (f"{label}の{suffix}｜医薬品供給ナビ",
+                f"{label}の供給状況を確認。厚生労働省が公表した供給区分と品目の更新日を掲載しています。")
     return (
         f"{label}の{suffix}｜医薬品供給ナビ",
         (f"{label}に該当する{len(rows)}品目の通常出荷・限定出荷・供給停止・販売中止予定を"
@@ -976,19 +984,44 @@ def package_search_link(query: str) -> str:
     return f'<a href="{esc(href)}" data-dsn-event="search-cta-open">包装別のJANを確認・コピー</a>'
 
 
+def ingredient_navigation(product, matched, ingredient_slugs, product_links):
+    """製品ページの掲載行と一致する公開成分ページだけに相互リンクを張る。"""
+    slug = product["slug"]
+    if not matched:
+        return ""
+    if slug == "kenacort-a-injection":
+        # ケナコルトは販売名に注射部位を含み、製品一覧の短縮名では照合できない。
+        if not all(item_key(row) in KENACORT_KEYS for row in matched):
+            return ""
+    elif not matching_product(product, matched):
+        return ""
+    names = {(row.get("一般名") or "").strip() for row in matched}
+    if len(names) != 1:
+        return ""
+    name = names.pop()
+    if not name or name not in ingredient_slugs:
+        return ""
+    # パリペリドンは専用の入口がある。カデュエットは1〜4番の総合ページにまとめる。
+    if slug != "invega" and slug not in CADUET_STRENGTH_SLUGS:
+        product_links.setdefault(name, []).append(product_link(product, matched))
+    return navigation_html("ingredients", [(ingredient_slugs[name], f"一般名「{name}」の供給状況を見る")])
+
+
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
                  lifecycle: dict[str, dict], *, package_brief=("", "", ""),
                  source_date="", package_snapshot="", package_keys=frozenset(),
-                 mhlw_source=None) -> tuple[str, str]:
+                 mhlw_source=None, ingredient_link="") -> tuple[str, str]:
     slug, label = product["slug"], product["label"]
     if slug == "zictor-tape-75mg":
         label = unicodedata.normalize("NFKC", label)
         product = dict(product, label=label)
     canonical = f"{SITE_ROOT}products/{slug}.html"
-    suffix = ("規格別供給状況" if slug in {"caduet", "hilnamin", "kenacort-a-injection"} else
-              "メーカー別供給状況" if len(rows) > 1 else "供給状況")
+    axis = comparison_axis(slug, rows)
+    suffix = axis + "供給状況"
     title, description = product_seo_metadata(product, rows, suffix)
     lastmod = max((normalize_date(row.get("更新日")) for row in rows), default="")
+    if ingredient_link or (slug not in SUPPLY_COMPARISONS and slug != "caduet" and axis != "メーカー別"):
+        lastmod = max(lastmod, NAVIGATION_EDIT_DATE)
     hint, package_description, package_html = package_brief
     if package_html:
         title = f"{label}の出荷調整・供給状況｜{hint}｜医薬品供給ナビ"
@@ -1032,9 +1065,12 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
         {"@type": "ListItem", "position": 2, "name": "注目製品", "item": SITE_ROOT + "products/index.html"},
         {"@type": "ListItem", "position": 3, "name": label, "item": canonical}]}
     query_link = "../#q=" + quote(product["query"], safe="")
-    lede = (f"1〜4番の{len(rows)}品目を、規格ごとの現在の供給区分と更新日でまとめています。"
-            if slug == "caduet" else
-            f"該当する{len(rows)}品目を、現在の供給区分とメーカーごとにまとめています。")
+    if slug == "caduet":
+        lede = f"1〜4番の{len(rows)}品目を、規格ごとの現在の供給区分と更新日でまとめています。"
+    elif axis:
+        lede = f"{len(rows)}品目の供給区分と更新日を{axis}に比較できます。"
+    else:
+        lede = "厚生労働省が公表した供給区分と品目の更新日を確認できます。"
     if slug in SUPPLY_COMPARISONS:
         lede = f'{SUPPLY_COMPARISONS[slug][1]}を確認できます。'
         if source_date:
@@ -1043,7 +1079,7 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
     primary_link = (package_search_link(product["query"]) if slug in SUPPLY_COMPARISONS else
                     f'<a href="{esc(query_link)}" data-dsn-event="search-cta-open">この製品をWeb版で検索</a>')
     snapshot_before_items = ""
-    if slug in {"kenacort-a-injection", "hilnamin"}:
+    if axis == "規格別" and slug != "caduet":
         items_heading = '<h2 id="productItems">規格別の品目</h2>'
         if slug == "kenacort-a-injection" and package_snapshot:
             title = f"{label}の出荷調整・供給状況｜40mg・50mgの規格別と出荷量｜医薬品供給ナビ"
@@ -1145,7 +1181,7 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › {esc(label)}</nav><main>
 <section class="hero">{hero_intro}
 {share_control("この供給状況を共有")}</section>
-{snapshot_before_items}{items_section}{package_snapshot}
+{snapshot_before_items}{items_section}{ingredient_link}{package_snapshot}
 {intent}
 <div class="cta"><strong>Web版で絞り込んで確認</strong><p>公表理由やメーカー案内を確認できます。同成分・同剤形の確認候補がある場合はあわせて表示します。</p><a href="{query_link}" data-dsn-event="search-cta-open">この製品を検索する</a></div>
 </main><footer><p>厚生労働省公表データをもとにした非公式情報です。実際の流通状況は卸・メーカーにもご確認ください。</p><a href="../guides/{GUIDE_SLUG}.html">供給情報の確認ガイド</a>｜<a href="../categories/index.html">薬効分類別の供給状況</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
@@ -1180,7 +1216,7 @@ def teramuro_seller_picker(groups: dict[str, list[dict[str, str]]]) -> str:
 
 def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set[str],
                       source_date: str, *, package_snapshot="", package_keys=frozenset(),
-                      mhlw_source=None) -> str:
+                      mhlw_source=None, ingredient_link="") -> str:
     brand, strengths = STRENGTH_HUBS[slug]
     groups = {strength: [] for strength in strengths}
     grades = "|".join(norm(strength) for strength in strengths)
@@ -1339,7 +1375,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 {package_style}{seller_style}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › {esc(brand)}</nav><main>
 <header class="hero"><h1>{esc(heading)}</h1><p class="note">厚労省の公表データ　基準日 {esc(source_date or '未確認')}{workbook_link}</p>{purpose}{seller_picker}{picker}</header>
-{package_snapshot if slug == "movicol" else ""}{"".join(sections)}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
+{package_snapshot if slug == "movicol" else ""}{"".join(sections)}{ingredient_link}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
 <p class="source"><a href="{MHLW_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公表情報を確認</a></p>
 {share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {analytics_footer()}</body></html>"""
@@ -1398,7 +1434,7 @@ def invega_change_list(histories):
     return '<section class="intent"><h2>メーカー案内の変更履歴</h2><ul>' + "".join(lines) + '</ul></section>'
 
 
-def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
+def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, ingredient_link=""):
     heading, description, original = invega_overview(histories)
     title = heading + "｜3mg・6mg・9mg｜医薬品供給ナビ"
     canonical = SITE_ROOT + "products/invega.html"
@@ -1524,7 +1560,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories):
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
 <table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
-</section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
+{ingredient_link}</section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
 <p><strong>3mg・6mg・9mgともに、1,000錠包装の販売終了時期と現在の出荷状況は未確認です。</strong>100錠包装の出荷予定は適用していません。</p>
 <p>ヤンセンファーマの<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には、全3規格に1,000錠包装があります。その後、添付文書の包装欄が次のように変わりました。</p>
 <ul><li><a href="{INSERT_V5}" data-dsn-event="official-source-open">2013年11月改訂・第5版</a><br>100錠と1,000錠（10錠×100）</li>
@@ -1568,7 +1604,7 @@ def list_page(kind: str, records: list[dict], updated_at: str, generated_keys: s
             if slug in listed_in_primary or ("caduet" in slugs and slug in CADUET_STRENGTH_SLUGS):
                 continue
             label = record["label"]
-            meta = PRODUCT_INDEX_SUMMARIES.get(slug, "メーカー別の供給状況を確認")
+            meta = PRODUCT_INDEX_SUMMARIES.get(slug, record.get("summary", "製品の供給状況"))
         links.append(f'<a href="{esc(slug)}.html">{esc(label)}<small>{esc(meta)}</small></a>')
     listing = f'<h2>一覧</h2><div class="list">{"".join(links)}</div>'
     intro = (f'<p class="eyebrow">CURATED</p><h1>{heading}</h1><p class="lede">{description}</p>'
@@ -1643,7 +1679,7 @@ def ingredient_brand_names(name: str, rows: list[dict[str, str]], limit: int = 5
 
 def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, dict],
                     category_codes: dict[str, str], dataset_date: str = "",
-                    version_metadata=None, invega_histories=None) -> tuple[str, str]:
+                    version_metadata=None, invega_histories=None, product_links=()) -> tuple[str, str]:
     slug, name, rows = group["slug"], group["name"], group["rows"]
     canonical = f"{SITE_ROOT}ingredients/{slug}.html"
     counts = category_counts(rows)
@@ -1655,6 +1691,8 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
                     key=lambda row: row.get("商品名") or "")
     newest_row = max((normalize_date(row.get("更新日")) for row in rows), default="")
     lastmod = max(newest_row, INGREDIENT_TEMPLATE_UPDATED_AT)
+    if product_links:
+        lastmod = max(lastmod, NAVIGATION_EDIT_DATE)
     brands = ingredient_brand_names(name, rows)
     brand_text = f"（{'・'.join(brands)}など）" if brands else ""
     title = f"{name}の供給状況・出荷調整｜医薬品供給ナビ"
@@ -1678,14 +1716,17 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
             lastmod = max(lastmod, "2026-11-13")
     maker_intro = ""
     if slug == "1179053" and name == "パリペリドン" and invega_histories:
-        _, description, original = invega_overview(invega_histories)
+        _, overview, original = invega_overview(invega_histories)
+        description = (f"パリペリドン{len(rows)}品目の厚労省公表の供給区分と更新日を規格別に確認。"
+                       + ("インヴェガ錠3mg・6mg・9mgの出荷停止予定と再開の見通しは、包装別のメーカー案内から確認できます。"
+                          if original else overview))
         lead = ("インヴェガ錠は、メーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です。"
                 if original else "インヴェガ錠の規格ごとに、メーカーが案内した出荷状況と見通しを確認できます。")
         maker_intro = (f'<p class="lede"><strong>メーカーの包装別案内</strong>　{esc(lead)}</p>'
                        '<p><a href="../products/invega.html" data-dsn-event="related-item-open">'
                        '3mg・6mg・9mgの出荷状況を比較</a></p>')
         title = "パリペリドン（インヴェガ錠）の供給状況・出荷調整｜医薬品供給ナビ"
-        lastmod = max(lastmod, invega_lastmod(invega_histories))
+        lastmod = max(lastmod, invega_lastmod(invega_histories), NAVIGATION_EDIT_DATE)
     summary = "".join(f'<span class="chip" style="color:{STATUS[key][1]};background:{STATUS[key][2]}">{STATUS[key][0]} {count}</span>'
                       for key, count in counts.items() if count)
     item_list = {"@type": "ItemList", "name": f"{name}の品目", "numberOfItems": len(rows),
@@ -1713,7 +1754,7 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
 <section class="hero"><p class="eyebrow">成分（一般名）</p><h1>{esc(name)}の供給状況</h1>{maker_intro}
 <p class="lede">一般名「{esc(name)}」{esc(brand_text)}の{len(rows)}品目について、厚生労働省公表データの現在の供給区分を一覧にしています。限定出荷・供給停止の品目を先に、公表されている品目行の更新日が新しい順に並べています。</p>
 {dataset_dates_html(dataset_date, version_metadata)}
-<div class="summary">{summary}</div>{shortcuts}
+<div class="summary">{summary}</div>{shortcuts}{navigation_html("products", product_links)}
 <p class="safety">同じ成分でも、規格・剤形・適応・用法用量は品目ごとに異なります。この一覧は代替薬の推薦ではなく、実在庫や入手可否も示しません。切り替えは電子添文を確認のうえ、医師・薬剤師が判断してください。</p>
 {share_control("この成分の供給状況を共有")}</section>
 <h2>限定出荷・供給停止の品目（{len(restricted)}品目）</h2>
@@ -2124,6 +2165,8 @@ def main() -> int:
         if topic["slug"] == KENACORT_TOPIC_SLUG:
             topic_dates[topic["slug"]] = max(topic_dates[topic["slug"]], normalize_date(topic.get("updated_at")))
     product_dates: dict[str, str] = {}
+    ingredient_slugs = {group["name"]: slug for slug, group in ingredients.items()}
+    product_links: dict[str, list[tuple[str, str]]] = {}
     source_date = mhlw_excel_date(version_doc, dataset_date)
     try:
         mhlw_source = load_json(site / "mhlw_source.json")
@@ -2150,9 +2193,13 @@ def main() -> int:
             show_notice_details=product["slug"] == "kenacort-a-injection",
             link_comparison=product["slug"] == "hilnamin", show_package_notes=product["slug"] in {"hilnamin", "juvela-ointment"})
             if product["slug"] in SUPPLY_COMPARISONS else ("", set()))
+        ingredient_link = ingredient_navigation(product, matched, ingredient_slugs, product_links)
+        axis = comparison_axis(product["slug"], matched)
+        product["summary"] = f"{axis}の供給状況" if axis else "製品の供給状況"
         page, lastmod = product_page(product, matched, generated_keys, lifecycle,
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
-                                     package_keys=package_keys, mhlw_source=mhlw_source)
+                                     package_keys=package_keys, mhlw_source=mhlw_source,
+                                     ingredient_link=ingredient_link)
         (product_dir / f"{product['slug']}.html").write_text(page, encoding="utf-8")
         curated_date = normalize_date(products_doc.get("updated_at"))
         product_dates[product["slug"]] = max(lastmod, curated_date, TEMPLATE_UPDATED_AT, PRODUCT_TEMPLATE_UPDATED_AT)
@@ -2161,13 +2208,18 @@ def main() -> int:
     invega_rows = [row for row in rows if item_key(row) in INVEGA_STRENGTHS]
     invega_histories = {item_key(row): reviewed_invega(row, notices, bulletins) for row in invega_rows}
     if invega_rows or (product_dir / "invega.html").exists():
+        invega_product = {"slug": "invega", "label": "インヴェガ錠"}
+        ingredient_link = ingredient_navigation(invega_product, invega_rows, ingredient_slugs, product_links)
         (product_dir / "invega.html").write_text(
-            invega_page(rows, generated_keys, source_date, mhlw_source, invega_histories), encoding="utf-8")
-        product_dates["invega"] = max(source_date, invega_lastmod(invega_histories))
-        products.append({"slug": "invega", "label": "インヴェガ錠"})
+            invega_page(rows, generated_keys, source_date, mhlw_source, invega_histories,
+                        ingredient_link=ingredient_link), encoding="utf-8")
+        product_dates["invega"] = max(source_date, invega_lastmod(invega_histories),
+                                      NAVIGATION_EDIT_DATE if ingredient_link else "")
+        products.append(invega_product)
     for slug in STRENGTH_HUBS:
         snapshot = ""
         package_keys = set()
+        notice_rows = []
         if slug == "teramuro":
             notice_rows = [row for row in rows if teramuro_strength(row.get("商品名"))]
             snapshot, package_keys = product_package_snapshot(
@@ -2177,11 +2229,14 @@ def main() -> int:
             snapshot, package_keys = product_package_snapshot(
                 notice_rows, notice_index, bulletins, generated_keys,
                 include_details=True, show_package_notes=True, lead_evidence=True)
+        ingredient_link = ingredient_navigation({"slug": slug, "label": STRENGTH_HUBS[slug][0]},
+                                                notice_rows, ingredient_slugs, product_links)
         (product_dir / f"{slug}.html").write_text(
             strength_hub_page(slug, rows, generated_keys, source_date,
                               package_snapshot=snapshot, package_keys=package_keys,
-                              mhlw_source=mhlw_source), encoding="utf-8")
-        product_dates[slug] = max(source_date, STRENGTH_HUB_EDIT_DATE)
+                              mhlw_source=mhlw_source, ingredient_link=ingredient_link), encoding="utf-8")
+        product_dates[slug] = max(source_date, STRENGTH_HUB_EDIT_DATE,
+                                  NAVIGATION_EDIT_DATE if ingredient_link else "")
         if slug in {"teramuro", "movicol"}:
             product_dates[slug] = max(product_dates[slug], PRIORITY_PRODUCT_EDIT_DATE)
         if slug == "movicol":
@@ -2225,7 +2280,8 @@ def main() -> int:
     for slug, ingredient in ingredients.items():
         page, lastmod = ingredient_page(
             ingredient, generated_keys, lifecycle, category_code_by_name,
-            dataset_date=dataset_date, version_metadata=version_doc, invega_histories=invega_histories)
+            dataset_date=dataset_date, version_metadata=version_doc, invega_histories=invega_histories,
+            product_links=product_links.get(ingredient["name"], ()))
         (ingredient_dir / f"{slug}.html").write_text(page, encoding="utf-8")
         ingredient_dates[slug] = lastmod
     for stale in ingredient_dir.glob("*.html"):

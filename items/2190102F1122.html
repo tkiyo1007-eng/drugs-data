@@ -22,7 +22,7 @@
 <meta name="twitter:image:alt" content="医薬品供給ナビの供給状況サマリー">
 <meta name="apple-itunes-app" content="app-id=6777696446, app-argument=drugsupplynavi://search?q=2190102F1122">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"医薬品供給ナビ","item":"https://kyokyu-navi.jp/"},{"@type":"ListItem","position":2,"name":"品目別の供給状況","item":"https://kyokyu-navi.jp/items/index.html"},{"@type":"ListItem","position":3,"name":"アマルエット配合錠２番「ニプロ」","item":"https://kyokyu-navi.jp/items/2190102F1122.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"アマルエット配合錠２番「ニプロ」（１錠）｜販売中止の案内（包装別）｜厚労省：供給停止｜医薬品供給ナビ","description":"アマルエット配合錠２番「ニプロ」（１錠）。2025年10月付のニプロの販売中止の案内。対象はPTP100錠。厚労省の公表区分は「供給停止」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/2190102F1122.html","inLanguage":"ja","dateModified":"2026-11-24","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"アマルエット配合錠２番「ニプロ」（１錠）｜販売中止の案内（包装別）｜厚労省：供給停止｜医薬品供給ナビ","description":"アマルエット配合錠２番「ニプロ」（１錠）。2025年10月付のニプロの販売中止の案内。対象はPTP100錠。厚労省の公表区分は「供給停止」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/2190102F1122.html","inLanguage":"ja","dateModified":"2026-12-19","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
 <script src="../analytics.js"></script>
 <style>
 :root{--blue:#2F63E8;--ink:#1C2A44;--sub:#5A6B8C;--line:#E3EAF6}
@@ -121,7 +121,19 @@ footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
 <link rel="stylesheet" href="../top-navigation.css"><style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../package-jans.css">
-<script defer src="../package-jans.js"></script>
+<script defer src="../package-jans.js"></script><style>
+.watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
+.watch-heading .maker,.watch-heading h2{margin:0}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.watch-quick:not([hidden]){gap:4px 8px}
+#watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
+#watchQuickStatus:empty{position:absolute}
+#watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+:is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -130,7 +142,10 @@ footer a{color:var(--sub)}
   <main>
   <div class="card">
     <h1>アマルエット配合錠２番「ニプロ」<span class="tag status-stopped">厚労省：供給停止</span><span class="tag supplemental discontinuation">メーカー：販売中止の案内（PTP100錠）</span><span class="tag delist">薬価削除予定</span></h1>
-    <p class="maker">ニプロ｜１錠</p>
+    <div class="watch-heading"><p class="maker">ニプロ｜１錠</p><div class="watch-quick" hidden>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+</div><p id="watchQuickStatus" role="status"></p></div><nav aria-label="製品の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../products/amaluet-2.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">アマルエット配合錠2番の供給状況をメーカー別に比較</a></nav>
 <dsn-package-jans data-yj="2190102F1122" data-name="アマルエット配合錠２番「ニプロ」" data-maker="ニプロ" data-seller="ニプロ" data-spec="１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-18</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>６．薬価削除</strong>」です。品目行の更新日：2026-09-29。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><p><strong>解消見込み（厚労省の公表区分）</strong>　エ. －</p>
     </div>
@@ -151,10 +166,10 @@ footer a{color:var(--sub)}
       <strong>メーカー公式：販売中止案内あり（要原文確認）</strong>
       <p>2025年10月1日 アマルエット配合錠1番／2番／3番／4番「ニプロ」　販売中止品のご案内（公表 2025-10-01）</p><div class="end-details"><span>終了予定時期：日付の収録なし（メーカー原文で確認）</span></div><p>案内の最終確認日：2026-10-01。案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。</p><a href="https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uW7KfIAK" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a><p><a href="../guides/how-to-check-discontinuation-and-delisting.html">販売中止・製造中止・薬価削除の確認方法</a></p></div><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="verified-discontinuation-7e8c963f0f69a41a" data-source-sha256="e60db68754dcbc28d7c37f48584fed8a64b6a51eca214004e1a883e48c777413"><h3>アマルエット配合錠1～4番「ニプロ」の販売中止案内<span class="notice-heading-scope">一部包装（PTP100錠）</span></h3><p>対象範囲：一部包装｜対象包装：PTP100錠</p><p>原典の案内年月日：2025-10｜原文確認日：2026-11-22</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：メーカーが販売終了・中止を案内した対象包装です。時期は資料の案内時点の見込みです。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>PTP100錠</dt><dd><ul><li>在庫消尽予定：2026年12月（案内時点の見込み）</li></ul><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uW7KfIAK" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800000uW7KfIAK" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカーが案内に記載した候補です。</p><ul><li><a href="https://kyokyu-navi.jp/#item=2190102F1025" data-dsn-event="item-web-open">カデュエット配合錠２番</a></li></ul><ul><li>候補の現在の在庫・受注可否は原文からは確認できません。</li></ul></div><ul><li>メーカー資料の経過措置期限は2027年3月末予定です。</li></ul></article></section>
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false">☆ この品目を監視リストに追加</button>
-      <p class="watch-note">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
+      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="https://kyokyu-navi.jp/#f=fav">監視リストを見る</a>
+      <a href="../#watchDashboard">監視リストを見る</a>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
@@ -220,44 +235,76 @@ footer a{color:var(--sub)}
 (function(){
   const watchButton = document.getElementById("watchButton");
   const watchStatus = document.getElementById("watchStatus");
+  const watchQuick = document.getElementById("watchQuick");
+  const watchQuickStatus = document.getElementById("watchQuickStatus");
+  const watchQuickLink = document.getElementById("watchQuickLink");
   const watchKey = "2190102F1122";
   function readWatchKeys(){
     try{
-      const saved = JSON.parse(localStorage.getItem("favDrugKeysV2") || "[]");
-      if(Array.isArray(saved)) return new Set(saved.map(String));
-    }catch(error){}
-    return new Set();
+      const raw = localStorage.getItem("favDrugKeysV2");
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 読み込み失敗時は空のリストで上書きしない。 */ }
+    return null;
   }
   let watchKeys = readWatchKeys();
-  function syncWatchButton(){
+  function syncWatchButton(message = "", quick = false){
     if(!watchButton) return;
-    const watching = watchKeys.has(watchKey);
-    watchButton.classList.toggle("on", watching);
-    watchButton.setAttribute("aria-pressed", String(watching));
-    watchButton.textContent = watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加";
-  }
-  syncWatchButton();
-  if(watchButton) watchButton.addEventListener("click", function(){
-    watchKeys = readWatchKeys();
-    const adding = !watchKeys.has(watchKey);
-    adding ? watchKeys.add(watchKey) : watchKeys.delete(watchKey);
-    try{
-      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(watchKeys)));
-      watchStatus.textContent = adding
-        ? "監視リストに追加しました。次回Web版を開いたときに変化を確認できます。"
-        : "監視リストから解除しました。";
-      if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
-      syncWatchButton();
-    }catch(error){
-      if(adding) watchKeys.delete(watchKey); else watchKeys.add(watchKey);
-      watchStatus.textContent = "このブラウザには保存できませんでした。設定をご確認ください。";
-      syncWatchButton();
+    const watching = watchKeys !== null && watchKeys.has(watchKey);
+    for(const control of [watchButton, watchQuick]){
+      control.classList.toggle("on", watching);
+      if(watchKeys === null){
+        control.removeAttribute("aria-pressed");
+        control.textContent = "監視状態を再確認";
+      }else{
+        control.setAttribute("aria-pressed", String(watching));
+        control.textContent = control === watchQuick
+          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
+          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+      }
     }
-  });
-  addEventListener("storage", function(event){
-    if(event.key !== "favDrugKeysV2") return;
+    watchQuickLink.hidden = !watching;
+    const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
+    watchStatus.textContent = error || (quick ? "" : message);
+    watchQuickStatus.textContent = error || (quick ? message : "");
+  }
+  function toggleItemWatch(event){
+    const quick = event.currentTarget === watchQuick;
+    const previous = watchKeys;
+    watchKeys = readWatchKeys();
+    if(watchKeys === null || previous === null) return syncWatchButton();
+    // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
+    if(previous.has(watchKey) !== watchKeys.has(watchKey)){
+      return syncWatchButton("別の画面で監視状態が変更されました。", quick);
+    }
+    const adding = !watchKeys.has(watchKey);
+    const next = new Set(watchKeys);
+    adding ? next.add(watchKey) : next.delete(watchKey);
+    try{
+      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(next)));
+    }catch(error){
+      return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
+    }
+    watchKeys = next;
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+  if(watchButton && watchQuick){
+    syncWatchButton();
+    watchQuick.parentElement.hidden = watchButton.hidden = false;
+    watchButton.addEventListener("click", toggleItemWatch);
+    watchQuick.addEventListener("click", toggleItemWatch);
+  }
+  function refreshWatch(){
     watchKeys = readWatchKeys();
     syncWatchButton();
+  }
+  addEventListener("pageshow", function(event){
+    if(event.persisted) refreshWatch();
+  });
+  addEventListener("storage", function(event){
+    if(event.key === "favDrugKeysV2" || event.key === null) refreshWatch();
   });
   const itemSearchForm = document.getElementById("itemSearchForm");
   const itemSearchInput = document.getElementById("itemSearchInput");

@@ -32,7 +32,7 @@ def comparison_html(rows, note):
 def overview_html(row, name, maker, release, source_date, imported, version, updated,
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
-                  shipment_volume="", source_workbook="", notice_status="", maker_lead=""):
+                  shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control=""):
     # Keep strength units together even on narrow screens.
     name = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|[μµ]g)|(?:ＬＤ|ＨＤ|LD|HD)$",
                   r'<span class="strength">\g<0></span>', escape(name))
@@ -74,14 +74,15 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
     return f'''<div class="intro"><p class="maker">{escape(maker)}</p><h1>{name}</h1>
 <p class="spec"><b>{escape(row.get("規格") or "規格の記載なし")}</b> {code}</p>{manufacturer_status}{strength_selector}{spec_note}</div>{maker_lead}{product_supply_link}
 <section class="summary" data-version="{escape(version)}" data-spec-note="{int(bool(spec_note))}" data-source="{escape(source_date)}" data-imported="{escape(imported)}">
-<h2>厚労省の供給状況</h2><div class="statusline"><strong class="status limited">{escape(row["供給状況"])}</strong>{caution}
+<div class="watch-heading"><h2>厚労省の供給状況</h2>{watch_control}</div>
+<div class="statusline"><strong class="status limited">{escape(row["供給状況"])}</strong>{caution}
 <span>厚労省基準日 <time>{escape(source_date or "確認できません")}</time></span></div>
 <dl class="facts"><div><dt>公表理由</dt><dd>{escape(row.get("理由") or "記載なし")}</dd></div>
 {release_fact}{shipment_fact}</dl>{release_source}{workbook_link}
 <details><summary>出典と日付</summary><p>{details_item_date}サイト取込日 {escape(imported or "確認できません")}<br>
 <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html" data-dsn-event="official-source-open">厚生労働省の公表ページ</a></p></details>
 <p id="freshness" role="status">表示は上記基準日時点です。</p>{manufacturer_note}</section>{package_overview}
-<div class="actions"><button type="button" id="share" hidden>この品目を共有</button><a href="#watchButton">監視リスト</a></div>
+<div class="actions"><button type="button" id="share" hidden>この品目を共有</button></div>
 <p id="feedback" role="status"></p><textarea id="manualCopy" aria-label="コピー用の共有文" readonly hidden></textarea>
 <nav class="jumps" aria-label="この品目の情報">{links}<a href="#itemDetails">品目の詳細</a></nav>
 {sources}'''

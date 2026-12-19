@@ -112,6 +112,10 @@ MAKER_MANUAL_SOURCE_HOSTS = {
 }
 # Specific manufacturer and distributor notices hosted outside the primary company domain.
 MAKER_MANUAL_SOURCE_URLS = {
+    'ヴィアトリス製薬合同会社': {
+        # 日本感染症学会掲載のヴィアトリス製薬の原文 NBZ27Q122A のみ。
+        'https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_viatris_261210_2.pdf',
+    },
     '富士製薬工業': {
         'https://www.j-circ.or.jp/cms/wp-content/uploads/2024/07/C01CE02.pdf',
     },
