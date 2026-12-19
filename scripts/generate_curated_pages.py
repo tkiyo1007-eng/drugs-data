@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from jst_time import jst_today
 from featured_package_guide import write_guide
-from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, reviewed_invega
+from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, MAKER as INVEGA_MAKER, reviewed_invega
 from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
@@ -320,6 +320,18 @@ def absolute_product_row_url(href: str) -> str:
     return SITE_ROOT + "products/" + href
 
 
+def lifecycle_badges(row, item_lifecycle):
+    future = item_lifecycle.get("state") == "discontinuation_announced" and not item_lifecycle.get('source_changed')
+    badges = ""
+    if is_delist(row):
+        badges += '<span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span>'
+    if future:
+        badges += '<span class="tag" style="color:#A03030;background:#FBE7E7">販売中止予定</span>'
+    if item_lifecycle.get('source_changed'):
+        badges += '<span class="tag" style="color:#9F5E11;background:#FCF0DF">メーカー原典更新・再確認待ち</span>'
+    return badges
+
+
 def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
                       lifecycle: dict[str, dict], product: dict | None = None, *,
                       link_strengths=False, package_keys=frozenset()) -> str:
@@ -328,15 +340,8 @@ def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
         status = map_status(row.get("供給状況"))
         label, color, bg, _ = STATUS[status]
         key = item_key(row)
-        item_lifecycle = lifecycle.get(key, {})
-        future = item_lifecycle.get("state") == "discontinuation_announced" and not item_lifecycle.get('source_changed')
         badges = f'<span class="tag" style="color:{color};background:{bg}">{label}</span>'
-        if is_delist(row):
-            badges += '<span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span>'
-        if future:
-            badges += '<span class="tag" style="color:#A03030;background:#FBE7E7">販売中止予定</span>'
-        if item_lifecycle.get('source_changed'):
-            badges += '<span class="tag" style="color:#9F5E11;background:#FCF0DF">メーカー原典更新・再確認待ち</span>'
+        badges += lifecycle_badges(row, lifecycle.get(key, {}))
         maker = (row.get("販売メーカー") or row.get("製造メーカー") or "").strip()
         spec = (row.get("規格") or "").strip()
         updated = (row.get("更新日") or "").replace("/", "-")
@@ -1681,6 +1686,85 @@ def ingredient_brand_names(name: str, rows: list[dict[str, str]], limit: int = 5
     return brands
 
 
+PALIPERIDONE_STYLE = """
+.hero{overflow-wrap:anywhere}.hero h1{margin-bottom:4px}.hero h1 span{display:inline-block}.eyebrow{margin:0}.ref-date{font-size:14px;color:var(--sub);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:0 12px}
+@media(max-width:360px){.hero h1{font-size:1.19rem}}
+.public-brief{margin:12px 0 16px;font-size:16px}.public-brief b{display:block}
+.strengths{display:grid;gap:8px}.strengths a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:10px 14px;border-radius:12px;border:1px solid #b2cafa;background:#f5f9ff;text-decoration:none}
+.strengths a:hover{border-color:var(--blue)}.strengths strong{text-decoration:underline;text-underline-offset:3px}.strengths small{font-size:13px;color:var(--sub)}.strengths .reason{grid-column:1/-1}
+.pack-guide{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}.pack-guide h2{font-size:16px;margin:0}.pack-guide p{margin:4px 0;font-size:15px}
+.pack-guide a,summary{display:flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer;text-underline-offset:3px}summary{display:list-item;padding:10px 0;color:var(--sub);font-size:14px}
+.cta{background:#214fc0}.cta a{color:#214fc0}.hero a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(min-width:700px){.strengths{grid-template-columns:repeat(3,minmax(0,1fr))}.strengths a{grid-template-columns:1fr;justify-items:start;align-content:start;gap:6px}}
+@media(max-width:460px){.wrap{padding:14px 12px 46px}.hero{padding:16px 14px}.strengths a{padding:9px 10px}.strengths small{grid-column:1/-1}.site,.crumb{margin-bottom:10px}}
+@media(prefers-color-scheme:dark){:root{--ink:#edf4ff;--blue:#a8c8ff;--line:#3a5172;--sub:#c1d2e8}body{background:#101929}.hero,.page-share button{background:#18263e}.strengths a{background:#1b3151;border-color:#5275a7}.safety{background:#362919;color:#ffe3c1;border-color:#996b3c}}
+"""
+
+
+def invega_ingredient_rows(rows):
+    """別の製品・剤形や重複を含む一般名一覧は、規格抜粋に置き換えない。"""
+    matched = {}
+    for row in rows:
+        key = row.get("YJコード")
+        strength = INVEGA_STRENGTHS.get(key)
+        if (not strength or key in matched or norm(row.get("一般名")) != "パリペリドン"
+                or norm(row.get("商品名")) != "インヴェガ錠" + strength
+                or norm(row.get("製造メーカー")) != INVEGA_MAKER
+                or norm(row.get("販売メーカー")) not in {"", INVEGA_MAKER}):
+            return {}
+        matched[key] = row
+    return matched
+
+
+def paliperidone_intro(rows, generated_keys, lifecycle, source_date, histories):
+    """成分ページは厚労省の品目区分を先頭にし、包装ごとの予定は比較ページへつなぐ。"""
+    strengths = "・".join(INVEGA_STRENGTHS[item_key(row)] for row in rows)
+    product = norm(rows[0]["商品名"]).removesuffix(INVEGA_STRENGTHS[item_key(rows[0])])
+    heading_html = f'パリペリドン<span>（{esc(product)}）</span><span>の供給状況</span>'
+    statuses = [strict_status(row.get("供給状況")) for row in rows]
+    reasons = [re.sub(r"^[０-９0-9]+[．.]\s*", "", (row.get("理由") or "").strip()) for row in rows]
+    common_status = statuses[0] if len(set(statuses)) == 1 else ""
+    common_reason = reasons[0] if common_status and len(set(reasons)) == 1 else ""
+    main = f"{product}の供給区分（{strengths}）"
+    if common_status:
+        label = "限定出荷（出荷調整）" if common_status == "limited" else STATUS[common_status][0]
+        main = f"{product}{strengths}は{label}です。"
+    reason = f"公表理由は「{common_reason}」です。" if common_reason else ""
+    subject = STATUS[common_status][0] if common_status else "供給区分"
+    title = f"パリペリドン（{product}）{strengths}の{subject}" + ("と公表理由" if reason else "") + "｜医薬品供給ナビ"
+    date = f"（原表基準日 {source_date}）" if source_date else ""
+    description = f"パリペリドンの厚労省公表情報{date}。{main}{reason}" + ("" if common_status else "。")
+    cards = []
+    for row, status, published_reason in zip(rows, statuses, reasons):
+        key = item_key(row)
+        label, color, bg, _ = STATUS.get(status, ("未確認", "#42546c", "#e5ecf5", 0))
+        badges = f'<span class="chip" style="color:{color};background:{bg}">{label}</span>'
+        badges += lifecycle_badges(row, lifecycle.get(key, {}))
+        updated = normalize_date(row.get("更新日")) or "未確認"
+        detail = (f'<small class="reason">公表理由：{esc(published_reason or "未確認")}</small>'
+                  if not common_reason and (published_reason or status in {"limited", "stopped"}) else "")
+        cards.append(f'<a href="{esc(row_link(row, generated_keys))}" data-dsn-event="related-item-open">'
+                     f'<strong>{esc(unicodedata.normalize("NFKC", row["商品名"]))}</strong>'
+                     f'<span>{badges}</span><small>品目行の更新日 {esc(updated)}</small>{detail}</a>')
+    current = {item_key(row): histories[item_key(row)] for row in rows if item_key(row) in histories}
+    _, overview, original = invega_overview(current)
+    if original:
+        maker = f"{INVEGA_MAKER}は、PTP100錠の自社在庫がなくなり次第、特約店への出荷を一時停止する予定です。"
+        comparison = "規格別の在庫消尽・出荷再開の見通しと原文"
+        description += "PTP100錠の出荷停止予定と再開の見通しは規格比較へ。"
+    else:
+        maker = overview if any(h.current for h in current.values()) else "PTP100錠の最新の案内は未確認です。"
+        comparison = "規格別のメーカー案内を確認"
+        description += maker
+    intro = (f'<p class="ref-date"><a href="{MHLW_SUPPLY_URL}" data-dsn-event="official-source-open">'
+             f'厚労省の公表情報</a><span>原表基準日 {esc(source_date or "未確認")}</span></p>'
+             f'<p class="public-brief"><b>{esc(main)}</b>{esc(reason)}</p>'
+             f'<nav class="strengths" aria-label="規格別の品目詳細">{"".join(cards)}</nav>'
+             f'<section class="pack-guide"><h2>メーカーの包装別案内</h2><p>{esc(maker)}</p>'
+             f'<a href="../products/invega.html" data-dsn-event="related-item-open">{esc(comparison)}</a></section>')
+    return title, description, heading_html, intro
+
+
 def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, dict],
                     category_codes: dict[str, str], dataset_date: str = "",
                     version_metadata=None, invega_histories=None, product_links=()) -> tuple[str, str]:
@@ -1718,25 +1802,25 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
             )
             shortcuts = f"<p>公表理由・メーカー案内へ：{links}</p>"
             lastmod = max(lastmod, "2026-11-13")
-    maker_intro = ""
-    if slug == "1179053" and name == "パリペリドン" and invega_histories:
-        _, overview, original = invega_overview(invega_histories)
-        description = (f"パリペリドン{len(rows)}品目の厚労省公表の供給区分と更新日を規格別に確認。"
-                       + ("インヴェガ錠3mg・6mg・9mgの出荷停止予定と再開の見通しは、包装別のメーカー案内から確認できます。"
-                          if original else overview))
-        lead = ("インヴェガ錠は、メーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です。"
-                if original else "インヴェガ錠の規格ごとに、メーカーが案内した出荷状況と見通しを確認できます。")
-        maker_intro = (f'<p class="lede"><strong>メーカーの包装別案内</strong>　{esc(lead)}</p>'
-                       '<p><a href="../products/invega.html" data-dsn-event="related-item-open">'
-                       '3mg・6mg・9mgの出荷状況を比較</a></p>')
-        title = "パリペリドン（インヴェガ錠）の供給状況・出荷調整｜医薬品供給ナビ"
-        lastmod = max(lastmod, invega_lastmod(invega_histories), NAVIGATION_EDIT_DATE)
+    heading_html = f"{esc(name)}の供給状況"
+    intro = f'<p class="lede">一般名「{esc(name)}」{esc(brand_text)}の{len(rows)}品目について、厚生労働省公表データの現在の供給区分を一覧にしています。限定出荷・供給停止の品目を先に、公表されている品目行の更新日が新しい順に並べています。</p>'
+    style = ""
+    listed = restricted + others
+    focused = slug == "1179053" and name == "パリペリドン" and invega_ingredient_rows(rows)
+    if focused:
+        listed = [focused[key] for key in INVEGA_STRENGTHS if key in focused]
+        title, description, heading_html, intro = paliperidone_intro(
+            listed, generated_keys, lifecycle, mhlw_excel_date(version_metadata, dataset_date),
+            invega_histories or {})
+        style = PALIPERIDONE_STYLE
+        counts = {key: sum(strict_status(row.get("供給状況")) == key for row in rows) for key in STATUS}
+        lastmod = max(lastmod, invega_lastmod(invega_histories or {}), NAVIGATION_EDIT_DATE, "2026-12-19")
     summary = "".join(f'<span class="chip" style="color:{STATUS[key][1]};background:{STATUS[key][2]}">{STATUS[key][0]} {count}</span>'
                       for key, count in counts.items() if count)
     item_list = {"@type": "ItemList", "name": f"{name}の品目", "numberOfItems": len(rows),
                  "itemListElement": [{"@type": "ListItem", "position": index, "name": row.get("商品名"),
                                       "url": absolute_product_row_url(row_link(row, generated_keys))}
-                                     for index, row in enumerate((restricted + others)[:100], 1)]}
+                                     for index, row in enumerate(listed[:100], 1)]}
     collection = {"@type": "CollectionPage", "name": title, "description": description,
                   "url": canonical, "dateModified": lastmod, "mainEntity": item_list}
     breadcrumb = {"@type": "BreadcrumbList", "itemListElement": [
@@ -1747,23 +1831,34 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
                        if restricted else '<p class="note">現在、この成分で限定出荷・供給停止と公表されている品目はありません（厚生労働省公表データの現在区分）。</p>')
     others_html = (f'<h2>通常出荷などの品目（{len(others)}品目）</h2>'
                    f'<div class="products">{product_rows_html(others, generated_keys, lifecycle)}</div>') if others else ""
+    listing = f"""<h2>限定出荷・供給停止の品目（{len(restricted)}品目）</h2>
+{restricted_html}
+{others_html}"""
+    dates = dataset_dates_html(dataset_date, version_metadata)
+    context = f'{dates}\n<div class="summary">{summary}</div>'
+    if focused:
+        # 上部で全規格を表示済み。日付の説明と集計は必要な時だけ展開する。
+        listing = ""
+        missing = len(rows) - sum(counts.values())
+        if missing:
+            summary += f'<span class="chip">未確認 {missing}</span>'
+        context = (f'<details><summary>集計と更新日の見方（{len(rows)}品目）</summary>'
+                   f'<div class="summary">{summary}</div>{dates}</details>')
+        product_links = [(slug, label) for slug, label in product_links if slug != "invega"]
     categories = sorted({(category_codes.get((row.get("薬効分類") or "").strip()), (row.get("薬効分類") or "").strip())
                          for row in rows if category_codes.get((row.get("薬効分類") or "").strip())})
     category_links = "／".join(f'<a href="../categories/{esc(code)}.html">{esc(cat)}</a>' for code, cat in categories)
     search_href = "../#q=" + quote(name, safe="")
     body = f"""<!DOCTYPE html><html lang="ja"><head>
-{common_head(title, description, canonical, 'website', [collection, breadcrumb])}<meta name="apple-itunes-app" content="app-id={APP_ID}"><style>{STYLE}{CATEGORY_STYLE}{INGREDIENT_DATE_STYLE}</style></head><body>
+{common_head(title, description, canonical, 'website', [collection, breadcrumb])}<meta name="apple-itunes-app" content="app-id={APP_ID}"><style>{STYLE}{CATEGORY_STYLE}{INGREDIENT_DATE_STYLE}{style}</style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">成分別の供給状況</a> › {esc(name)}</nav><main>
-<section class="hero"><p class="eyebrow">成分（一般名）</p><h1>{esc(name)}の供給状況</h1>{maker_intro}
-<p class="lede">一般名「{esc(name)}」{esc(brand_text)}の{len(rows)}品目について、厚生労働省公表データの現在の供給区分を一覧にしています。限定出荷・供給停止の品目を先に、公表されている品目行の更新日が新しい順に並べています。</p>
-{dataset_dates_html(dataset_date, version_metadata)}
-<div class="summary">{summary}</div>{shortcuts}{navigation_html("products", product_links)}
+<section class="hero"><p class="eyebrow">成分（一般名）</p><h1>{heading_html}</h1>
+{intro}
+{context}{shortcuts}{navigation_html("products", product_links)}
 <p class="safety">同じ成分でも、規格・剤形・適応・用法用量は品目ごとに異なります。この一覧は代替薬の推薦ではなく、実在庫や入手可否も示しません。切り替えは電子添文を確認のうえ、医師・薬剤師が判断してください。</p>
 {share_control("この成分の供給状況を共有")}</section>
-<h2>限定出荷・供給停止の品目（{len(restricted)}品目）</h2>
-{restricted_html}
-{others_html}
+{listing}
 <div class="cta"><strong>品目の詳細を確認</strong><p>公表理由・解除見込み・メーカー案内はWeb版の品目詳細で確認できます。</p><a href="{esc(search_href)}" data-dsn-event="search-cta-open">「{esc(name)}」をWeb版で検索する</a>
 <p>繰り返し確認する品目は、iPhone版に登録して供給状況の変化を通知で確認できます（通知の許可が必要です）。</p><a href="{APP_STORE}" data-dsn-event="app-store-open">iPhone版を無料で入手</a></div>
 <p class="note">{f'薬効分類：{category_links}。' if category_links else ''}一般名は厚生労働省公表データの「成分名」欄の表記です。品目行の最新更新日：{esc(newest_row or "不明")}。原典は<a href="{MHLW_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公式システム</a>でご確認ください。</p>

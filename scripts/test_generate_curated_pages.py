@@ -180,6 +180,95 @@ class CuratedPageGenerationTests(unittest.TestCase):
                      [dict(reference, 製造メーカー="別会社")]):
             self.assertEqual(links(rows), [])
 
+    @staticmethod
+    def paliperidone_fixture():
+        notice = next(n for n in json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+                      if n["id"] == "janssen-invega-temporary-stop-202612")
+        rows = [{"YJコード": t["yj_code"], "商品名": t["product_name"], "一般名": "パリペリドン",
+                 "製造メーカー": notice["maker"], "販売メーカー": notice["maker"],
+                 "更新日": "2026/12/15", "供給状況": "②限定出荷（自社の事情）",
+                 "理由": "３．製造トラブル（製造委託を含む）"} for t in notice["targets"]]
+        histories = {r["YJコード"]: reviewed_invega(r, [notice]) for r in rows}
+        return {"slug": "1179053", "name": "パリペリドン", "rows": rows}, histories
+
+    def test_paliperidone_prioritizes_public_status_and_separates_maker_schedule(self):
+        group, histories = self.paliperidone_fixture()
+        group["rows"].reverse()
+        metadata = {"version": "202612190351", "mhlw_excel_date": "2026-12-18"}
+        page, _ = ingredient_page(group, set(histories), {}, {}, "2026-12-19", metadata, histories,
+                                  [("invega", "インヴェガ錠")])
+        title = re.search(r"<title>(.*?)</title>", page)[1]
+        description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
+        graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page)[1])["@graph"][0]
+        self.assertIn("パリペリドン（インヴェガ錠）", title)
+        self.assertIn("3mg・6mg・9mgの限定出荷と公表理由", title)
+        self.assertEqual(graph["name"], title)
+        self.assertEqual(graph["description"], description)
+        self.assertIn(f'<meta property="og:description" content="{description}">', page)
+        self.assertIn(f'<meta name="twitter:description" content="{description}">', page)
+        self.assertEqual(graph["mainEntity"]["numberOfItems"], len(histories))
+        before, after = page.split("<main>")[1].split("メーカーの包装別案内")
+        for text in ("原表基準日 2026-12-18", "インヴェガ錠3mg・6mg・9mgは限定出荷（出荷調整）です。",
+                     "公表理由は「製造トラブル（製造委託を含む）」"):
+            self.assertIn(text, before)
+            self.assertIn(text, description)
+        self.assertNotIn("出荷停止", before)
+        self.assertNotIn("2026-12-19", before)
+        self.assertIn("PTP100錠の自社在庫がなくなり次第", after)
+        self.assertEqual(after.count('href="../products/invega.html"'), 1)
+        self.assertIn("実在庫や入手可否も示しません", after)
+        self.assertIn("PTP100錠の出荷停止予定", description)
+        self.assertEqual(before.count("品目行の更新日 2026-12-15"), len(histories))
+        self.assertEqual(re.findall(r'href="../items/(.*?)\.html"', before), sorted(histories))
+        self.assertEqual([e["url"] for e in graph["mainEntity"]["itemListElement"]],
+                         [f"https://kyokyu-navi.jp/items/{key}.html" for key in sorted(histories)])
+
+    def test_paliperidone_recovery_different_reasons_missing_status_and_unverified_notice(self):
+        group, histories = self.paliperidone_fixture()
+        a, b, c = group["rows"]
+        a.update(供給状況="①通常出荷", 理由="")
+        b.update(供給状況="⑤供給停止", 理由="原材料調達上の問題")
+        c.update(供給状況="", 理由="", 更新日="")
+        page, _ = ingredient_page(group, {a["YJコード"]}, {}, {}, "2026-12-19", None, {})
+        title = re.search(r"<title>(.*?)</title>", page)[1]
+        self.assertNotIn("限定出荷", title)
+        self.assertNotIn("製造トラブル", page)
+        self.assertIn("原表基準日 未確認", page)
+        self.assertIn("PTP100錠の最新の案内は未確認です", page)
+        self.assertNotIn("出荷停止予定", page)
+        self.assertIn("通常出荷 1", page)
+        self.assertIn("供給停止 1", page)
+        self.assertIn("未確認 1", page)
+        links = re.findall(r'<a href="([^"]+)".*?>(.*?)</a>', page.split('class="strengths"')[1].split("</nav>")[0])
+        self.assertEqual(links[0][0], f'../items/{a["YJコード"]}.html')
+        self.assertEqual(links[1][0], f'../#item={b["YJコード"]}')
+        self.assertIn("通常出荷", links[0][1])
+        self.assertNotIn("原材料調達上の問題", links[0][1])
+        self.assertIn("公表理由：原材料調達上の問題", links[1][1])
+        self.assertIn("品目行の更新日 未確認", links[2][1])
+        self.assertNotIn("通常出荷", links[2][1])
+        for row in group["rows"]:
+            row.update(供給状況="①通常出荷", 理由="")
+        recovered, _ = ingredient_page(group, set(histories), {}, {}, invega_histories=histories)
+        self.assertIn("3mg・6mg・9mgは通常出荷です。", recovered)
+        self.assertNotIn("製造トラブル", recovered)
+        self.assertNotIn("出荷調整", recovered)
+        self.assertIn("特約店への出荷を一時停止する予定", recovered)
+
+    def test_paliperidone_focus_requires_exact_catalogue_and_ingredient(self):
+        group, histories = self.paliperidone_fixture()
+        rows = group["rows"]
+        for change in ({"商品名": "インヴェガ錠6mg"}, {"製造メーカー": "別会社"},
+                       {"販売メーカー": "別会社"}, {"一般名": "別成分"}, {"YJコード": "1179053G0000"},
+                       {"YJコード": rows[1]["YJコード"], "商品名": rows[1]["商品名"]}):
+            with self.subTest(change=change):
+                sample = dict(group, rows=[dict(rows[0], **change), *rows[1:]])
+                page, _ = ingredient_page(sample, set(), {}, {}, invega_histories=histories)
+                self.assertNotIn('class="strengths"', page)
+                self.assertNotIn("特約店への出荷を一時停止", page)
+        page, _ = ingredient_page(dict(group, slug="other"), set(), {}, {}, invega_histories=histories)
+        self.assertNotIn('class="strengths"', page)
+
     def test_invega_reviewed_revision_updates_ingredient_and_comparison_together(self):
         from copy import deepcopy
 
