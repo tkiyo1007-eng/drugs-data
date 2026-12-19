@@ -2,6 +2,58 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "viatris-cafcode-ptp-202612",
+      "maker": "ヴィアトリス製薬合同会社",
+      "title": "カフコデN配合錠　PTP100錠は通常出荷再開、PTP1,000錠は供給停止継続",
+      "url": "https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_viatris_261210_2.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-19",
+      "content_updated_at": "2026-12-19",
+      "sha256": "adeeb8714b5ffe39a3137de52a3f6764025c05b3aedfeffea3b08edaa4b07bb1",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "安定供給の見通しが立ち、ヴィアトリス製薬はPTP100錠について特約店からの通常受注を再開しました。",
+      "targets": [
+        {
+          "yj_code": "2229114F2039",
+          "product_name": "カフコデＮ配合錠",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "viatris-matrix-cafcode-20261116",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "901046503",
+              "gs1_sales": "14987901046500",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷再開",
+                "note": "特約店からの通常受注は2026年12月4日から。",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP1,000錠",
+              "supply": {
+                "status": "stopped",
+                "status_text": "供給停止継続",
+                "note": "同じ文書の表の下に記載されています。",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "ヴィアトリス製薬の案内文書（NBZ27Q122A）を日本感染症学会の掲載資料で確認しました。",
+        "バラ1,000錠の状況はこの案内には記載されていません。"
+      ]
+    },
+    {
       "id": "sandoz-azilsartan10-package-20261216",
       "x_text": "【メーカー公式案内】サンド株式会社\nアジルサルタン錠10mg「サンド」PTP500錠の販売中止予定\n公式掲載日 2026-12-16\n原文▶ https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf",
       "source_issuer": "サンド株式会社",

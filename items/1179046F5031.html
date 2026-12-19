@@ -141,7 +141,19 @@ footer a{color:var(--sub)}
 .strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
 .strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
 </style><link rel="stylesheet" href="../package-jans.css">
-<script defer src="../package-jans.js"></script>
+<script defer src="../package-jans.js"></script><style>
+.watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
+.watch-heading .maker,.watch-heading h2{margin:0}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.watch-quick:not([hidden]){gap:4px 8px}
+#watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
+#watchQuickStatus:empty{position:absolute}
+#watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+:is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -150,7 +162,10 @@ footer a{color:var(--sub)}
   <main>
   <div class="card">
     <h1>セルトラリンＯＤ錠５０ｍｇ「アメル」<span class="tag status-ok">厚労省：通常出荷</span></h1>
-    <p class="maker">共和薬品工業｜５０ｍｇ１錠</p><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-18 基準</span></p><small>個別ページのある規格のみ表示</small><a href="1179046F4035.html" data-dsn-event="related-item-open"><b>25mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>50mg</b><small>表示中</small><strong class="strength-ok">通常出荷</strong></div></nav>
+    <div class="watch-heading"><p class="maker">共和薬品工業｜５０ｍｇ１錠</p><div class="watch-quick" hidden>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+</div><p id="watchQuickStatus" role="status"></p></div><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-18 基準</span></p><small>個別ページのある規格のみ表示</small><a href="1179046F4035.html" data-dsn-event="related-item-open"><b>25mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>50mg</b><small>表示中</small><strong class="strength-ok">通常出荷</strong></div></nav>
 <dsn-package-jans data-yj="1179046F5031" data-name="セルトラリンＯＤ錠５０ｍｇ「アメル」" data-maker="共和薬品工業" data-seller="共和薬品工業" data-spec="５０ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-ok">
       <p>厚労省基準日　<time>2026-12-18</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-11-04。</p>
     </div>
@@ -169,10 +184,10 @@ footer a{color:var(--sub)}
     </section>
 
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false">☆ この品目を監視リストに追加</button>
-      <p class="watch-note">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
+      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="https://kyokyu-navi.jp/#f=fav">監視リストを見る</a>
+      <a href="../#watchDashboard">監視リストを見る</a>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
@@ -238,44 +253,76 @@ footer a{color:var(--sub)}
 (function(){
   const watchButton = document.getElementById("watchButton");
   const watchStatus = document.getElementById("watchStatus");
+  const watchQuick = document.getElementById("watchQuick");
+  const watchQuickStatus = document.getElementById("watchQuickStatus");
+  const watchQuickLink = document.getElementById("watchQuickLink");
   const watchKey = "1179046F5031";
   function readWatchKeys(){
     try{
-      const saved = JSON.parse(localStorage.getItem("favDrugKeysV2") || "[]");
-      if(Array.isArray(saved)) return new Set(saved.map(String));
-    }catch(error){}
-    return new Set();
+      const raw = localStorage.getItem("favDrugKeysV2");
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 読み込み失敗時は空のリストで上書きしない。 */ }
+    return null;
   }
   let watchKeys = readWatchKeys();
-  function syncWatchButton(){
+  function syncWatchButton(message = "", quick = false){
     if(!watchButton) return;
-    const watching = watchKeys.has(watchKey);
-    watchButton.classList.toggle("on", watching);
-    watchButton.setAttribute("aria-pressed", String(watching));
-    watchButton.textContent = watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加";
-  }
-  syncWatchButton();
-  if(watchButton) watchButton.addEventListener("click", function(){
-    watchKeys = readWatchKeys();
-    const adding = !watchKeys.has(watchKey);
-    adding ? watchKeys.add(watchKey) : watchKeys.delete(watchKey);
-    try{
-      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(watchKeys)));
-      watchStatus.textContent = adding
-        ? "監視リストに追加しました。次回Web版を開いたときに変化を確認できます。"
-        : "監視リストから解除しました。";
-      if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
-      syncWatchButton();
-    }catch(error){
-      if(adding) watchKeys.delete(watchKey); else watchKeys.add(watchKey);
-      watchStatus.textContent = "このブラウザには保存できませんでした。設定をご確認ください。";
-      syncWatchButton();
+    const watching = watchKeys !== null && watchKeys.has(watchKey);
+    for(const control of [watchButton, watchQuick]){
+      control.classList.toggle("on", watching);
+      if(watchKeys === null){
+        control.removeAttribute("aria-pressed");
+        control.textContent = "監視状態を再確認";
+      }else{
+        control.setAttribute("aria-pressed", String(watching));
+        control.textContent = control === watchQuick
+          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
+          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+      }
     }
-  });
-  addEventListener("storage", function(event){
-    if(event.key !== "favDrugKeysV2") return;
+    watchQuickLink.hidden = !watching;
+    const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
+    watchStatus.textContent = error || (quick ? "" : message);
+    watchQuickStatus.textContent = error || (quick ? message : "");
+  }
+  function toggleItemWatch(event){
+    const quick = event.currentTarget === watchQuick;
+    const previous = watchKeys;
+    watchKeys = readWatchKeys();
+    if(watchKeys === null || previous === null) return syncWatchButton();
+    // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
+    if(previous.has(watchKey) !== watchKeys.has(watchKey)){
+      return syncWatchButton("別の画面で監視状態が変更されました。", quick);
+    }
+    const adding = !watchKeys.has(watchKey);
+    const next = new Set(watchKeys);
+    adding ? next.add(watchKey) : next.delete(watchKey);
+    try{
+      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(next)));
+    }catch(error){
+      return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
+    }
+    watchKeys = next;
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+  if(watchButton && watchQuick){
+    syncWatchButton();
+    watchQuick.parentElement.hidden = watchButton.hidden = false;
+    watchButton.addEventListener("click", toggleItemWatch);
+    watchQuick.addEventListener("click", toggleItemWatch);
+  }
+  function refreshWatch(){
     watchKeys = readWatchKeys();
     syncWatchButton();
+  }
+  addEventListener("pageshow", function(event){
+    if(event.persisted) refreshWatch();
+  });
+  addEventListener("storage", function(event){
+    if(event.key === "favDrugKeysV2" || event.key === null) refreshWatch();
   });
   const itemSearchForm = document.getElementById("itemSearchForm");
   const itemSearchInput = document.getElementById("itemSearchInput");

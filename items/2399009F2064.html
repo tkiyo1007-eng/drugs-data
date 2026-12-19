@@ -120,7 +120,19 @@ footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
 <link rel="stylesheet" href="../top-navigation.css"><link rel="stylesheet" href="../package-jans.css">
-<script defer src="../package-jans.js"></script>
+<script defer src="../package-jans.js"></script><style>
+.watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
+.watch-heading .maker,.watch-heading h2{margin:0}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.watch-quick:not([hidden]){gap:4px 8px}
+#watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
+#watchQuickStatus:empty{position:absolute}
+#watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+:is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -129,7 +141,10 @@ footer a{color:var(--sub)}
   <main>
   <div class="card">
     <h1>メサラジン錠５００ｍｇ「ケミファ」<span class="tag status-stopped">厚労省：供給停止</span><span class="tag supplemental">確認済みメーカー案内</span></h1>
-    <p class="maker">日本ケミファ・日本薬品工業｜５００ｍｇ１錠</p>
+    <div class="watch-heading"><p class="maker">日本ケミファ・日本薬品工業｜５００ｍｇ１錠</p><div class="watch-quick" hidden>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+</div><p id="watchQuickStatus" role="status"></p></div>
 <dsn-package-jans data-yj="2399009F2064" data-name="メサラジン錠５００ｍｇ「ケミファ」" data-maker="日本ケミファ" data-seller="日本ケミファ・日本薬品工業" data-spec="５００ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-18</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>８．その他の理由</strong>」です。品目行の更新日：2026-12-16。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><p><strong>解消見込み（厚労省の公表区分）</strong>　イ. なし</p>
     </div>
@@ -148,10 +163,10 @@ footer a{color:var(--sub)}
     </section>
 <p class="supp-checked">メーカー補足情報の確認日：2026-12-19</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="chemifa-mesalazine-tablets-shortage-202410" data-source-sha256="ae99e31588e7cb822b99609bb96388670e0ba3dd449353762241ea889a417981"><h3>メサラジン錠250mg／500mg「ケミファ」 供給停止に関するお知らせ</h3><p>対象範囲：販売経路・一部包装｜販売元：日本ケミファ｜対象包装：100錠／500錠</p><p>原典の案内年月日：2024-10｜メーカー一覧掲載日：2024-10-28｜原文確認日：2026-11-17</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：2024年10月の案内では、限定出荷中に製造委託先で新たな確認事項が生じ、次回入荷が未定となったため、在庫がなくなり次第、一時的に供給を停止するとしています。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>100錠</dt><dd><p><strong>案内時点の出荷対応：</strong>在庫がなくなり次第、一時供給停止（2024年10月の案内）</p><p><strong>案内の補足：</strong>統一商品コード 171595107、販売包装単位コード 14987171595104。</p></dd></div><div class="package-supply-row"><dt>500錠</dt><dd><p><strong>案内時点の出荷対応：</strong>在庫がなくなり次第、一時供給停止（2024年10月の案内）</p><p><strong>案内の補足：</strong>統一商品コード 171595305、販売包装単位コード 14987171595302。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.nc-medical.com/product_topics/a6ahnp0000003r66-att/a6ahnp0000003r6u.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.nc-medical.com/product_topics/a6ahnp0000003r66-att/a6ahnp0000003r6u.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカーが当時示した同種同効品</p><ul><li><a href="https://kyokyu-navi.jp/#item=2399009D2020" data-dsn-event="item-web-open">ペンタサ顆粒９４％</a><span>｜対象規格・包装：1,000mg分包（1.06g×100包、統一商品コード 060008206）</span></li><li><a href="https://kyokyu-navi.jp/#item=2399009D2020" data-dsn-event="item-web-open">ペンタサ顆粒９４％</a><span>｜対象規格・包装：2,000mg分包（2.12g×100包、統一商品コード 060008213）</span></li></ul><ul><li>日本ケミファが供給の滞りに備えて2024年10月に示した参考情報です。候補は顆粒剤で、対象の錠剤とは剤形が異なります。</li><li>原文に候補の案内期限は記載されていません。候補の現在の供給区分は、品目検索でご確認ください。</li></ul></div><ul><li>日本ケミファの2024年10月資料に記載された販売包装の案内です。日本薬品工業の販売包装には適用しません。</li><li>厚労省公表欄には現在の品目区分・理由を掲載しています。2026年の限定出荷に関する具体的なメーカー原文は未確認です。</li></ul><p><a href="https://www.nc-medical.com/product/mesalazine_t.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article></section>
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false">☆ この品目を監視リストに追加</button>
-      <p class="watch-note">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
+      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="https://kyokyu-navi.jp/#f=fav">監視リストを見る</a>
+      <a href="../#watchDashboard">監視リストを見る</a>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
@@ -217,44 +232,76 @@ footer a{color:var(--sub)}
 (function(){
   const watchButton = document.getElementById("watchButton");
   const watchStatus = document.getElementById("watchStatus");
+  const watchQuick = document.getElementById("watchQuick");
+  const watchQuickStatus = document.getElementById("watchQuickStatus");
+  const watchQuickLink = document.getElementById("watchQuickLink");
   const watchKey = "2399009F2064";
   function readWatchKeys(){
     try{
-      const saved = JSON.parse(localStorage.getItem("favDrugKeysV2") || "[]");
-      if(Array.isArray(saved)) return new Set(saved.map(String));
-    }catch(error){}
-    return new Set();
+      const raw = localStorage.getItem("favDrugKeysV2");
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 読み込み失敗時は空のリストで上書きしない。 */ }
+    return null;
   }
   let watchKeys = readWatchKeys();
-  function syncWatchButton(){
+  function syncWatchButton(message = "", quick = false){
     if(!watchButton) return;
-    const watching = watchKeys.has(watchKey);
-    watchButton.classList.toggle("on", watching);
-    watchButton.setAttribute("aria-pressed", String(watching));
-    watchButton.textContent = watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加";
-  }
-  syncWatchButton();
-  if(watchButton) watchButton.addEventListener("click", function(){
-    watchKeys = readWatchKeys();
-    const adding = !watchKeys.has(watchKey);
-    adding ? watchKeys.add(watchKey) : watchKeys.delete(watchKey);
-    try{
-      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(watchKeys)));
-      watchStatus.textContent = adding
-        ? "監視リストに追加しました。次回Web版を開いたときに変化を確認できます。"
-        : "監視リストから解除しました。";
-      if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
-      syncWatchButton();
-    }catch(error){
-      if(adding) watchKeys.delete(watchKey); else watchKeys.add(watchKey);
-      watchStatus.textContent = "このブラウザには保存できませんでした。設定をご確認ください。";
-      syncWatchButton();
+    const watching = watchKeys !== null && watchKeys.has(watchKey);
+    for(const control of [watchButton, watchQuick]){
+      control.classList.toggle("on", watching);
+      if(watchKeys === null){
+        control.removeAttribute("aria-pressed");
+        control.textContent = "監視状態を再確認";
+      }else{
+        control.setAttribute("aria-pressed", String(watching));
+        control.textContent = control === watchQuick
+          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
+          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+      }
     }
-  });
-  addEventListener("storage", function(event){
-    if(event.key !== "favDrugKeysV2") return;
+    watchQuickLink.hidden = !watching;
+    const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
+    watchStatus.textContent = error || (quick ? "" : message);
+    watchQuickStatus.textContent = error || (quick ? message : "");
+  }
+  function toggleItemWatch(event){
+    const quick = event.currentTarget === watchQuick;
+    const previous = watchKeys;
+    watchKeys = readWatchKeys();
+    if(watchKeys === null || previous === null) return syncWatchButton();
+    // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
+    if(previous.has(watchKey) !== watchKeys.has(watchKey)){
+      return syncWatchButton("別の画面で監視状態が変更されました。", quick);
+    }
+    const adding = !watchKeys.has(watchKey);
+    const next = new Set(watchKeys);
+    adding ? next.add(watchKey) : next.delete(watchKey);
+    try{
+      localStorage.setItem("favDrugKeysV2", JSON.stringify(Array.from(next)));
+    }catch(error){
+      return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
+    }
+    watchKeys = next;
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+  if(watchButton && watchQuick){
+    syncWatchButton();
+    watchQuick.parentElement.hidden = watchButton.hidden = false;
+    watchButton.addEventListener("click", toggleItemWatch);
+    watchQuick.addEventListener("click", toggleItemWatch);
+  }
+  function refreshWatch(){
     watchKeys = readWatchKeys();
     syncWatchButton();
+  }
+  addEventListener("pageshow", function(event){
+    if(event.persisted) refreshWatch();
+  });
+  addEventListener("storage", function(event){
+    if(event.key === "favDrugKeysV2" || event.key === null) refreshWatch();
   });
   const itemSearchForm = document.getElementById("itemSearchForm");
   const itemSearchInput = document.getElementById("itemSearchInput");
