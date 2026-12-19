@@ -140,7 +140,11 @@ footer a{color:var(--sub)}
 .strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
 .strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
 .strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
-</style><style>
+</style><style>@media(prefers-color-scheme:dark){
+.strength-switch>p{color:#eff4ff}
+.strength-switch>p span,.strength-switch>small{color:#c5d7f5}
+.strength-switch>[aria-current="page"] small{color:#264675}
+}</style><style>
 .answer-strength{display:inline-block;white-space:nowrap}
 .answer-status{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:.85rem;margin-bottom:6px}
 .answer-status .tag{margin:0}

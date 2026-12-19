@@ -101,6 +101,15 @@ class ItemSupplyAnswersTest(unittest.TestCase):
         tracked = {"url": ANSWERS[REMICUT].manual_link[1].split("#")[0], "sha256": "0"*64}
         self.assertNotIn(ANSWERS[REMICUT].summary, self.render(REMICUT, bulletins={"status": "ok", "items": [tracked]}))
 
+    def test_od_heading_keeps_dosage_form_and_brand_intact(self):
+        for key in (BREDININ, NALFURAFINE):
+            heading = re.search(r"<h1>(.*?)</h1>", self.render(key))[1]
+            self.assertRegex(heading, r'<span class="strength">OD錠[0-9]*</span>')
+            self.assertEqual(re.sub(r"<[^>]+>", "", heading), ANSWERS[key].name)
+        self.assertIn('<span class="strength">「サワイ」</span>', heading)
+        wide = self.render(NALFURAFINE, patch={"商品名": "ナルフラフィン塩酸塩ＯＤ錠２．５μｇ「サワイ」"})
+        self.assertIn('<span class="strength">ＯＤ錠</span><span class="strength">２．５μｇ</span>', wide)
+
     def test_dated_check_does_not_mask_a_failed_pdf_fetch(self):
         a = ANSWERS[BETASELEMIN]
         stamp = "2026-12-17T00:42:00+09:00"

@@ -3748,7 +3748,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} else "",
                      source_workbook=item_workbook_url(excel_date, mhlw_source),
-                     notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL))
+                     notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL,
+                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE}))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3870,6 +3871,13 @@ footer a{{color:var(--sub)}}
 
     if switch:
         styles += STRENGTH_SWITCH_CSS
+        if key in {answers.BREDININ, answers.REMICUT}:
+            # 見出し・基準日はページの暗い背景上、「表示中」は明るい規格ボタン上。
+            styles += """<style>@media(prefers-color-scheme:dark){
+.strength-switch>p{color:#eff4ff}
+.strength-switch>p span,.strength-switch>small{color:#c5d7f5}
+.strength-switch>[aria-current="page"] small{color:#264675}
+}</style>"""
     if answer:
         styles += answers.STYLE
         if answer.headline:
