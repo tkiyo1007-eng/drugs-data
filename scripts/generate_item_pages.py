@@ -38,7 +38,7 @@ import item_search_focus as focus
 import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
-from invega_item_summary import INVEGA_3MG, invega_item_content, is_invega_3mg
+from invega_item_summary import invega_item_content, is_invega_item
 from product_navigation import NAVIGATION_EDIT_DATE, matching_product, navigation_html, product_link
 from source_specification import load_comparison
 
@@ -2860,7 +2860,7 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
     if comparison_link:
         dates.append(NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
-        if is_invega_3mg(row):
+        if is_invega_item(row):
             dates.append("2026-12-19")  # 品目の出荷量・成分ページと包装別の停止予定を明示
         dates.append("2026-11-18")  # 限定出荷の正式ページに供給概要・原文・規格比較を導入
     if related_topics:
@@ -3436,6 +3436,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 package_overview = brief
             else:
                 early_packages = brief
+    invega_product = is_invega_item(row)
     maker_lead = invega_history = ""
     invega = invega_item_content(row, manufacturer_notices, manufacturer_bulletins,
                                  limited_source_date=excel_date if limited_layout else "")
@@ -3749,10 +3750,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      strength_selector or switch, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
-                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY, INVEGA_3MG} else "",
+                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product else "",
                      ingredient_link=(f'<a href="../ingredients/{esc(ingredient_slug)}.html" '
                                       f'data-dsn-event="related-item-open">{esc(gen)}</a> '
-                                      if ingredient_slug and is_invega_3mg(row) else ""),
+                                      if ingredient_slug and invega_product else ""),
                      source_workbook=item_workbook_url(excel_date, mhlw_source),
                      notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL,
                      group_od_name=key in {answers.BREDININ, answers.NALFURAFINE}))
@@ -3875,7 +3876,7 @@ footer a{{color:var(--sub)}}
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
-    if invega and is_invega_3mg(row) and limited_layout:
+    if invega and invega_product and limited_layout:
         styles += """<style>
 .intro{margin:1rem 0 .75rem}
 .stbox[aria-label="メーカーの出荷案内"] a{display:inline-flex;min-height:44px;align-items:center;font-weight:650;font-size:.9rem}
@@ -3884,7 +3885,7 @@ footer a{{color:var(--sub)}}
 </style>"""
     if switch:
         styles += STRENGTH_SWITCH_CSS
-        if key in {answers.BREDININ, answers.REMICUT, INVEGA_3MG}:
+        if key in {answers.BREDININ, answers.REMICUT} or invega_product:
             # 見出し・基準日はページの暗い背景上、「表示中」は明るい規格ボタン上。
             styles += """<style>@media(prefers-color-scheme:dark){
 .strength-switch>p{color:#eff4ff}
