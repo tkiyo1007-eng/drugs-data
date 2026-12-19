@@ -33,7 +33,7 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
                   shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control="",
-                  group_od_name=False):
+                  group_od_name=False, ingredient_link=""):
     # Keep strength units together even on narrow screens.
     microgram = r"[μµ][ｇg]" if group_od_name else r"[μµ]g"
     name = re.sub(rf"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|{microgram})|(?:ＬＤ|ＨＤ|LD|HD)$",
@@ -78,7 +78,7 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                           '<p><a href="limited.html?outlook=1">解除見込みのある限定出荷品を見る</a></p>')
     manufacturer_note = f'<p><small>{escape(notice_status)}</small></p>' if notice_status else ""
     return f'''<div class="intro"><p class="maker">{escape(maker)}</p><h1>{name}</h1>
-<p class="spec"><b>{escape(row.get("規格") or "規格の記載なし")}</b> {code}</p>{manufacturer_status}{strength_selector}{spec_note}</div>{maker_lead}{product_supply_link}
+<p class="spec">{ingredient_link}<b>{escape(row.get("規格") or "規格の記載なし")}</b> {code}</p>{manufacturer_status}{strength_selector}{spec_note}</div>{maker_lead}{product_supply_link}
 <section class="summary" data-version="{escape(version)}" data-spec-note="{int(bool(spec_note))}" data-source="{escape(source_date)}" data-imported="{escape(imported)}">
 <div class="watch-heading"><h2>厚労省の供給状況</h2>{watch_control}</div>
 <div class="statusline"><strong class="status limited">{escape(row["供給状況"])}</strong>{caution}

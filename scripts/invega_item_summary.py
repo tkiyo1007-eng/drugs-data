@@ -6,7 +6,16 @@ from unicodedata import normalize
 from invega_notices import INVEGA_STRENGTHS, invega_date_label, invega_history_html, reviewed_invega
 
 
-def invega_item_content(row, notices, bulletins):
+INVEGA_3MG = "1179053G1023"
+
+
+def is_invega_3mg(row):
+    return (row.get("YJコード") == INVEGA_3MG
+            and (row.get("一般名") or "").strip() == "パリペリドン"
+            and normalize("NFKC", row.get("商品名") or "").strip() == "インヴェガ錠3mg")
+
+
+def invega_item_content(row, notices, bulletins, *, limited_source_date=""):
     if row.get("YJコード") not in INVEGA_STRENGTHS:
         return None
     history = reviewed_invega(row, notices, bulletins)
@@ -61,18 +70,40 @@ def invega_item_content(row, notices, bulletins):
         restart_text = ""
     description += restart_text
 
+    # 原表が限定出荷のときだけ、原表の日付と初回案内の対象包装を並べる。
+    # 新たな原文が届いたら、初回の停止条件も再開見込みも引き継がない。
+    highlight_pack = original_forecast and limited_source_date and is_invega_3mg(row)
+    if highlight_pack:
+        followup = "と再開見通し" if restart_text else ""
+        title = f"{name}は限定出荷｜PTP100錠の出荷停止予定{followup}｜医薬品供給ナビ"
+        heading = "PTP100錠の出荷停止予定"
+        stop = "メーカー在庫がなくなり次第、特約店への出荷を一時停止する予定です。"
+        description = (f"{name}（パリペリドン）は厚労省の{limited_source_date}版で限定出荷。"
+                       f"{notice['maker']}のPTP100錠は{depletion}に在庫消尽の見込みです。"
+                       f"{stop}{restart_text}")
+
     facts = []
-    if depletion:
+    if highlight_pack:
+        facts.append(f'<p>在庫消尽の見込み　<strong>{escape(depletion)}</strong></p>'
+                     f'<p>{escape(stop)}</p>')
+    elif depletion:
         facts.append(f'<p>PTP100錠のメーカー在庫消尽見込み　<strong>{escape(depletion)}</strong></p>')
     if restart_text:
         facts.append(f'<p>{escape(restart_text)}</p>')
     if current.changes and len(history.entries) > 1:
         facts.append(f'<p><strong>前回からの変更</strong>　{escape("／".join(current.changes))}</p>')
+    source_label = "メーカー原文" if highlight_pack else notice["maker"] + "の案内原文"
     source = (f'<a href="{escape(current.url)}" data-dsn-event="official-source-open">'
-              f'{escape(notice["maker"])}の案内原文（{invega_date_label(current.date)}）</a>')
+              f'{escape(source_label)}（{invega_date_label(current.date)}）</a>')
     field_report = ('<p><strong>現場からの報告</strong>　2026年12月、当サイトには3mg・6mg・9mg'
                     'すべてで入荷制限を受けているとの報告が寄せられました。</p>' if original_forecast else "")
+    prefix = "メーカー案内："
+    if highlight_pack:
+        prefix = ""
+        field_report = ('<details><summary>現場からの入荷制限の報告</summary>'
+                        f'{field_report}</details>')
+        comparison = '<a href="../products/invega.html" data-dsn-event="related-item-open">3規格を比較</a>'
     lead = ('<section class="stbox" aria-label="メーカーの出荷案内">'
-            f'<h2>メーカー案内：{escape(heading)}</h2>{"".join(facts)}'
+            f'<h2>{prefix}{escape(heading)}</h2>{"".join(facts)}'
             f'<p>{source}　{comparison}</p>{field_report}</section>')
     return title, description, lead, timeline

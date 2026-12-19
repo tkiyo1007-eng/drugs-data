@@ -84,3 +84,56 @@ class InvegaItemPageTests(unittest.TestCase):
         self.assertIn("2027年1月頃", head)
         self.assertIn(self.original["url"], lead)
         self.assertNotIn(other["url"], lead)
+
+    def limited_page(self, *later, source_date="2026-12-18", **overrides):
+        row = dict(self.row, 一般名="パリペリドン", 供給状況="②限定出荷（自社の事情）",
+                   理由="３．製造トラブル（製造委託を含む）", 出荷量状況="B．出荷量減少",
+                   更新日="2026/12/15")
+        row.update(overrides)
+        doc = page_html(row, self.key, "limited", "2026-12-19", [], {self.key},
+                        dataset_date="2026-12-19", manufacturer_notices=[*later, self.original],
+                        version_metadata={"version": 202612190351, "mhlw_excel_date": source_date},
+                        ingredient_slugs={"パリペリドン": "1179053"})
+        return doc.partition("</head>")[0], doc.split('<div class="actions">')[0].split("<main")[-1]
+
+    def test_3mg_distinguishes_restriction_from_pack_forecast(self):
+        head, intro = self.limited_page()
+        title = re.search(r"<title>(.*?)</title>", head)[1]
+        description = re.search(r'<meta name="description" content="([^"]+)">', head)[1]
+        self.assertIn("インヴェガ錠3mgは限定出荷", title)
+        self.assertIn("PTP100錠の出荷停止予定", title)
+        for text in ("パリペリドン", "2026-12-18", "限定出荷", "PTP100錠",
+                     "2027年1月頃", "特約店への出荷を一時停止する予定", "約8か月", "未定"):
+            self.assertIn(text, description)
+            self.assertIn(text, intro)
+        self.assertNotIn("2026-12-19", description)
+        self.assertNotIn("1000錠", description + intro)
+        self.assertIn('href="../ingredients/1179053.html"', intro)
+        self.assertIn('href="../products/invega.html"', intro)
+        self.assertIn(self.original["url"], intro)
+        for text in ("②限定出荷（自社の事情）", "B．出荷量減少", "品目行の更新日 2026-12-15"):
+            self.assertIn(text, intro)
+        schema = next(json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head)
+                      if json.loads(s).get("@type") == "WebPage")
+        self.assertEqual((schema["name"], schema["description"]), (title, description))
+        self.assertEqual(schema["dateModified"], "2026-12-19")
+        self.assertEqual(head.count(f'content="{description}"'), 3)
+
+    def test_3mg_requires_matching_ingredient_and_source_date_and_tracks_latest_notice(self):
+        for change in ({"一般名": "別成分"}, {"source_date": ""}, {"source_date": "2026-12-20"}):
+            with self.subTest(change=change):
+                head, _ = self.limited_page(**change)
+                self.assertNotIn("インヴェガ錠3mgは限定出荷", head)
+        resumed = self.notice("resumed", "2026-12-17", "resumed", [])
+        head, intro = self.limited_page(resumed)
+        self.assertIn("出荷再開", head)
+        self.assertIn("②限定出荷（自社の事情）", intro)
+        self.assertNotIn("出荷停止予定", head + intro)
+        current, label, history = intro.partition("前回からの変更")
+        self.assertNotIn("2027年1月頃", head + current)
+        self.assertEqual(label, "前回からの変更")
+        self.assertIn("今回の案内に記載なし（前回は2027年1月頃）", history)
+        pending = dict(resumed, observed_source_sha256="b" * 64)
+        head, intro = self.limited_page(pending)
+        self.assertIn("再確認", intro)
+        self.assertNotIn("2027年1月頃", head + intro)
