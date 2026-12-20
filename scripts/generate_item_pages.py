@@ -38,7 +38,7 @@ import item_search_focus as focus
 import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
-from invega_item_summary import invega_item_content, is_invega_item
+from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
 from product_navigation import NAVIGATION_EDIT_DATE, matching_product, navigation_html, product_link
 from source_specification import load_comparison
 
@@ -3722,6 +3722,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         if not package_overview:
             package_overview, notice_status = limited_manufacturer_overview(
                 matched_notices, manufacturer_bulletins, supplemental_trusted)
+        if (notice_status == "メーカーの供給案内は原典の再確認待ちです。"
+                and not supplemental_trusted and invega_product):
+            notice_status = (manual_invega_confirmation_note(
+                row, manufacturer_notices, manufacturer_bulletins, jst_today) or notice_status)
         if manufacturer_box and not package_overview:
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内"))
         elif package_overview and manufacturer_box:

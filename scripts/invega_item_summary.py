@@ -1,5 +1,6 @@
 """規格別ページの見出しと検索用説明を、同じ確認済みメーカー案内から作る。"""
 
+from datetime import date
 from html import escape
 from unicodedata import normalize
 
@@ -13,6 +14,47 @@ def is_invega_item(row):
             and (row.get("製造メーカー") or "").strip() == MAKER
             and (row.get("販売メーカー") or "").strip() in {"", MAKER}
             and normalize("NFKC", row.get("商品名") or "").strip() == "インヴェガ錠" + strength)
+
+
+def manual_invega_confirmation_note(row, notices, bulletins, as_of):
+    """個別の手動確認と、補足データ全体の確認状態を混同しない。"""
+    if bulletins is None or not is_invega_item(row):
+        return ""
+    history = reviewed_invega(row, notices, bulletins)
+    if (history.current is None or history.review_note
+            or any(entry.review_note for entry in history.entries)):
+        return ""
+    notice = history.current.notice
+    if notice.get("collection_mode") != "manual":
+        return ""
+    try:
+        checked = date.fromisoformat(notice.get("verified_at", ""))
+        published = notice["announced_at"]
+        published = date.fromisoformat(published + "-01" if len(published) == 7 else published)
+        today = date.fromisoformat(as_of)
+    except (TypeError, ValueError):
+        return ""
+    if not published <= checked <= today:
+        return ""
+    # 別包装の後続案内を含め、この品目の原典に実際の確認待ちがあれば残す。
+    from generate_item_pages import matching_manufacturer_notices, manufacturer_notice_needs_review
+
+    for match in matching_manufacturer_notices(row, notices, bulletins):
+        source = match["notice"]
+        if match["source_changed"] or manufacturer_notice_needs_review(source, bulletins):
+            return ""
+        for item in bulletins.get("items", []):
+            if item.get("url") == source["url"] and (
+                    item.get("review_status") != "confirmed" or item.get("hash_status") != "ok"):
+                return ""
+        for check in bulletins.get("document_checks", []):
+            if check.get("url") == source["url"] and (
+                    check.get("status") != "ok"
+                    or (check.get("sha256") and check["sha256"] != source["sha256"])):
+                return ""
+    return (f"上記のメーカー案内は{invega_date_label(checked.isoformat())}に原文を手動確認した内容です。"
+            "メーカー補足データ全体の確認は完了していません。"
+            "個別の手動確認日と区別し、確認日以降の変更はメーカー原文でご確認ください。")
 
 
 def invega_item_content(row, notices, bulletins, *, limited_source_date=""):
