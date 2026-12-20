@@ -1,8 +1,8 @@
 {
   "classes": {
     "I": {
-      "status": "failed",
-      "last_success_date": "2026-12-19",
+      "status": "ok",
+      "last_success_date": "2026-12-20",
       "items": [
         {
           "id": "1-2518",
