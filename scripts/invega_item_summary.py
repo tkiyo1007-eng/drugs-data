@@ -36,16 +36,22 @@ def manual_invega_confirmation_note(row, notices, bulletins, as_of):
         return ""
     if not published <= checked <= today:
         return ""
-    # 同じ原典に確認不能・変更の記録があれば、全体収集だけの警告とは扱わない。
-    for item in bulletins.get("items", []):
-        if item.get("url") == notice["url"] and (
-                item.get("review_status") != "confirmed" or item.get("hash_status") != "ok"):
+    # 別包装の後続案内を含め、この品目の原典に実際の確認待ちがあれば残す。
+    from generate_item_pages import matching_manufacturer_notices, manufacturer_notice_needs_review
+
+    for match in matching_manufacturer_notices(row, notices, bulletins):
+        source = match["notice"]
+        if match["source_changed"] or manufacturer_notice_needs_review(source, bulletins):
             return ""
-    for check in bulletins.get("document_checks", []):
-        if check.get("url") == notice["url"] and (
-                check.get("status") != "ok"
-                or (check.get("sha256") and check["sha256"] != notice["sha256"])):
-            return ""
+        for item in bulletins.get("items", []):
+            if item.get("url") == source["url"] and (
+                    item.get("review_status") != "confirmed" or item.get("hash_status") != "ok"):
+                return ""
+        for check in bulletins.get("document_checks", []):
+            if check.get("url") == source["url"] and (
+                    check.get("status") != "ok"
+                    or (check.get("sha256") and check["sha256"] != source["sha256"])):
+                return ""
     return (f"上記のメーカー案内は{invega_date_label(checked.isoformat())}に原文を手動確認した内容です。"
             "メーカー補足データ全体の確認は完了していません。"
             "個別の手動確認日と区別し、確認日以降の変更はメーカー原文でご確認ください。")

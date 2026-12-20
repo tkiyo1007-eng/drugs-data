@@ -120,6 +120,29 @@ class InvegaConfirmationStatusTests(unittest.TestCase):
         self.assertIn("メーカー原文を再確認中", pending)
         self.assertNotIn("に原文を手動確認した内容", pending)
 
+    def test_pending_followup_for_other_pack_is_not_hidden_by_confirmed_100_tablets(self):
+        later = copy.deepcopy(self.original)
+        later.update(id="invega-large-pack-test", announced_at="2026-12-19",
+                     verified_at="2026-12-19", url="https://example.com/invega-large-pack.pdf",
+                     targets=[copy.deepcopy(self.original["targets"][0])])
+        later["targets"][0]["packages"] = ["PTP1000錠"]
+        for case in ("source_changed", "needs_review", "check_failed"):
+            with self.subTest(case=case):
+                followup = copy.deepcopy(later)
+                bulletins = {"items": [], "document_checks": []}
+                if case == "source_changed":
+                    followup["observed_source_sha256"] = "b" * 64
+                elif case == "needs_review":
+                    bulletins["items"] = [{"url": later["url"], "review_status": "needs_review",
+                                          "review_reason": "原典hashの今回確認が未完了。前回内容は保持"}]
+                else:
+                    bulletins["document_checks"] = [{"url": later["url"], "status": "failed"}]
+                doc = self.render(notices=[self.original, followup], bulletins=bulletins)
+                self.assertIn(self.generic, doc)
+                self.assertNotIn("に原文を手動確認した内容", doc)
+                self.assertIn(html.escape(later["url"]), doc)
+                self.assertIn("メーカー案内の更新履歴", doc)
+
     def test_unrelated_item_retains_warning_and_trusted_render_is_unchanged(self):
         other = copy.deepcopy(self.original)
         other["targets"] = [dict(other["targets"][0], yj_code="1179009G1022",
