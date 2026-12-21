@@ -1,5 +1,29 @@
 [
  {
+  "date": "2026/12/22",
+  "title": "[イベント]「PMDA信頼性保証部説明会2027早春」を開催します",
+  "url": "https://www.pmda.go.jp/review-services/symposia/0214.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/22",
+  "title": "「治験エコシステムに関する情報発信協力機関の一覧」を更新しました",
+  "url": "https://www.pmda.go.jp/relief-services/0011.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/21",
+  "title": "2026年度 新再生医療等製品の承認品目一覧（2026年11月30日承認分まで）を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/ctp/0018.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/21",
+  "title": "「製薬企業からの適正使用等に関するお知らせ」に「子宮収縮薬及び子宮頸管熟化薬の適正使用に関するお願い」等を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/properly-use-alert/0004.html",
+  "tag": "安全対策"
+ },
+ {
   "date": "2026/12/18",
   "title": "クラスI回収 該当回収品目　照射濃厚血小板-LRBS「日赤」",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html",
@@ -33,30 +57,6 @@
   "date": "2026/12/17",
   "title": "自主点検通知（体外診断用医薬品）を掲載いたしました",
   "url": "https://www.pmda.go.jp/safety/info-services/ivd/0008.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/16",
-  "title": "添付文書改訂相談に基づく添付文書改訂（医薬品）を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-based-on-the-consultation/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/16",
-  "title": "2026年度　医療機器の承認品目を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/devices/0018.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/16",
-  "title": "[Webアンケート調査]薬・ワクチンのガイド（必須版）一覧ページを掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/items-information/guide-for-patients/0010.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/15",
-  "title": "［MID-NET］MID-NETの利活用状況を更新しました",
-  "url": "https://www.pmda.go.jp/safety/mid-net/0010.html",
   "tag": "安全対策"
  }
 ]
