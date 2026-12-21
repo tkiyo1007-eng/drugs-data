@@ -104,7 +104,9 @@ def archived_package_notices(product, rows):
     if product["slug"] != "azeptin" or key not in {item_key(r) for r in strength_rows(product, rows)}:
         return {}
     # The original PDF (000008177) is no longer served. The dated index names both packs.
-    url = "https://web.archive.org/web/20210307121027/https://medical.eisai.jp/news/?clicklog=footer"
+    # Wayback's rewritten view can redirect to a different year. Link the exact source HTML.
+    url = ("https://web.archive.org/web/20210307121027id_/https://medical.eisai.jp/news/?clicklog=footer"
+           "#:~:text=%E3%82%A2%E3%82%BC%E3%83%97%E3%83%81%E3%83%B3")
     link = ('<a class="sc-source" href="#azeptin-1mg-history">'
             '<span>一部包装の販売中止案内</span><span>2021年2月9日掲載 <span aria-hidden="true">↓</span></span></a>')
     section = f"""<section class="intent sc-reference" id="azeptin-1mg-history" tabindex="-1">
@@ -112,7 +114,7 @@ def archived_package_notices(product, rows):
 <ul><li>PTP280錠（28錠×10）</li><li>バラ500錠（ボトル）</li></ul>
 <p><strong>PTP500錠</strong>はこの案内の対象外です。</p>
 <p class="note">エーザイが2021年2月9日にお知らせ一覧に掲載しました。PDF本文と実際の販売終了日は未確認です。</p>
-<a href="{esc(url)}" data-dsn-event="official-source-open">エーザイのお知らせ一覧（保存版）</a></section>"""
+<a href="{esc(url)}" rel="noreferrer" data-dsn-event="official-source-open">エーザイのお知らせ一覧（保存版）</a></section>"""
     return {key: (link, section)}
 
 
