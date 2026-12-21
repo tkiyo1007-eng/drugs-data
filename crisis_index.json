@@ -1,9 +1,9 @@
 {
  "date": "2026/12/21",
- "score": 92,
+ "score": 93,
  "level": "厳重警戒",
- "delta": 0,
- "limited": 938,
+ "delta": null,
+ "limited": 949,
  "stopped": 1053,
  "total": 16507,
  "history": [
@@ -125,7 +125,7 @@
   },
   {
    "date": "2026/12/21",
-   "score": 92
+   "score": 93
   }
  ]
 }
