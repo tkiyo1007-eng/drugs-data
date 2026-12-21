@@ -148,59 +148,6 @@ footer a{color:var(--sub)}
 .strength-switch a:hover{box-shadow:inset 0 0 0 1px #2f63e8}
 .strength-switch a:focus-visible{outline:3px solid #1744bc;outline-offset:2px}
 .strength-switch .strength-compare{grid-column:1/-1;display:block;align-content:center;text-wrap:balance;min-height:44px;color:#1b50bc;font-size:.9rem;text-underline-offset:3px;font-weight:700}
-</style><style>
-body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-repeat 0 0/100% 720px,#f4f8ff}
-.wrap:has(.mvc) .site{padding:12px 0}
-.wrap:has(.mvc) .site a:first-child{font-size:17px;color:#132f5a}
-.wrap:has(.mvc):has(.site){max-width:992px;margin:auto;padding:0 16px 36px}
-.card:has(>.mvc){background:transparent;border:0;box-shadow:none;padding:0}
-.mvc{font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif;color:#142e55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.mvc .mvc-hero{background:linear-gradient(90deg,#f6fbff 18%,#eef6ffed 45%,transparent 72%),url(../winter/crystal-corridor-wide.webp) right 52%/70% auto no-repeat;border:1px solid white;border-radius:16px;padding:20px 24px;margin:12px 0}
-.mvc h1{font-size:clamp(18px,4.8vw,32px);line-height:1.45;letter-spacing:-.035em;margin:2px 0}
-.mvc h1 span,.mvc a{color:#174db6}
-.mvc .mvc-hero p,.mvc small{font-size:14px;color:#455b7b;margin:0}
-.mvc .strength-switch{max-width:none;margin:14px 0 0}
-.mvc .strength-switch[data-layout=two] strong{margin:0 0 0 auto}
-.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:10px;min-height:48px}
-.mvc .strength-switch .strength-compare{font-size:14px;min-height:40px}
-.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{background:#fff;border:1px solid #cad9f1;border-radius:14px;padding:18px;color:#142e55;margin:0;min-width:0}
-.mvc .mvc-pack{border-top:3px solid #2f63e8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.mvc h2{font-size:17px;margin:0 0 8px;color:inherit}
-.mvc-pack h2{display:inline-block;margin:0 14px 0 0}
-.mvc-pack p{font-size:18px;font-weight:700;margin:5px 0 0}
-.mvc .mvc-pack dsn-package-jans:not(:empty){margin:0;padding:0;border:none;min-width:0}
-.mvc .package-jan-controls{gap:8px;font-size:16px}
-.mvc .package-jan-controls button{background:#2155cb;color:white;padding:5px 14px;font-weight:700}
-.mvc .package-jan-line{display:flex;flex-wrap:wrap;gap:0 12px}
-.mvc .mvc-pack dsn-box-notice summary{color:#184ebd}
-.mvc .mvc-pack dsn-package-jans:not(:empty){max-width:100%;border-bottom:0}
-.mvc-logo{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(150deg,#5396fa,#285fd9);color:white}
-@media(min-width:960px){.mvc .mvc-pack dsn-package-jans:not(:empty){width:44%;border:0;border-left:1px solid #cad9f1;padding:0 0 0 22px;margin:0}}
-.mvc .package-jan-line>span:first-child{font-size:14px}
-.mvc .mvc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.mvc .mvc-pair h2{border-left:4px solid #4f80f4;padding-left:9px}
-.mvc .mvc-pair p{margin:6px 0;font-size:15px}
-.mvc .mvc-pair a{font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.mvc .mvc-pair .facts{grid-template-columns:1fr;margin:8px 0;gap:6px}
-.mvc .mvc-pair :is(dt,small,.statusline span){color:#455b7b}
-@media(max-width:740px){
-.mvc .mvc-pair{grid-template-columns:1fr}
-.mvc .mvc-hero{padding:12px 9px;background-size:100% 100%,auto 100%;background-image:linear-gradient(90deg,#f4f9ff 32%,#edf6ffef 65%,transparent 86%),url(../winter/crystal-corridor-wide.webp)}
-.mvc .mvc-hero p{font-size:12px}
-.mvc .mvc-pack,.mvc .mvc-pair>section,.mvc .mvc-pair>.stbox{padding:13px}
-.mvc .strength-switch>:is(div,a:not(.strength-compare)){padding:7px 6px}
-.mvc .strength-switch strong{font-size:13px;padding:3px 5px}
-.mvc .mvc-pack dsn-package-jans:not(:empty){width:100%;border-top:1px solid #dbe6f7;padding-top:8px}
-.mvc .package-jan-controls{flex:1;justify-content:space-between}
-.mvc .package-jan-controls button{font-size:14px;padding:5px 9px}
-.mvc .mvc-pack p{font-size:16px}
-.mvc .mvc-pack small{font-size:12px}
-}
-@media(prefers-color-scheme:dark){
-body:has(.mvc):has(.summary){background:var(--ground)}
-.mvc .strength-switch>p,.mvc .strength-switch>small,.mvc .strength-switch>p span,.mvc .strength-switch .strength-compare{color:var(--ink)}
-.mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
-}
 </style><link rel="stylesheet" href="../package-jans.css">
 <script defer src="../package-jans.js"></script><style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
@@ -218,24 +165,18 @@ body:has(.mvc):has(.summary){background:var(--ground)}
 </head>
 <body>
 <div class="wrap">
-  <header class="site site-with-top"><a href="https://kyokyu-navi.jp/"><span class="mvc-logo" aria-hidden="true">✚</span> 医薬品供給ナビ</a><a class="top-link" href="../#top">トップへ</a></header>
+  <header class="site site-with-top"><a href="https://kyokyu-navi.jp/">💊 医薬品供給ナビ</a><a class="top-link" href="../#top">トップへ</a></header>
   <nav class="crumb" aria-label="パンくず"><a href="https://kyokyu-navi.jp/">トップ</a> › <a href="index.html">品目別の供給状況</a> › モビコール配合内用剤ＨＤ</nav>
   <main>
   <div class="card">
-<div class="mvc">
-<div class="mvc-hero"><p>EAファーマ</p><h1>モビコール配合内用剤 <span>HD</span></h1>
-<p class="spec"><b>13.7046g1包</b>　YJ 2359110B2025</p></div>
-<nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-21 基準</span></p><small>個別ページのある規格のみ表示</small><a href="2359110B1037.html" data-dsn-event="related-item-open"><b>LD</b><span aria-hidden="true">›</span><strong class="strength-limited">限定出荷</strong></a><div aria-current="page"><b>HD</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div><a class="strength-compare" href="../products/movicol.html" data-dsn-event="related-item-open">モビコールLD・HDの供給状況を比較</a></nav>
-<section class="mvc-pack"><div><h2>HD　100包</h2><small>EAファーマ ｜ 2026年12月の案内</small>
-<p>2026年12月から一時出荷停止</p></div><dsn-package-jans data-yj="2359110B2025" data-name="モビコール配合内用剤ＨＤ" data-maker="EAファーマ" data-seller="EAファーマ" data-spec="１３．７０４６ｇ１包" data-detail></dsn-package-jans></section>
-<div class="mvc-pair"><section class="mvc-maker"><h2>メーカーの説明・対象包装</h2>
-<p>海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。</p><p><b>一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。</b></p>
-<p>案内時点の出荷量　C（出荷停止）</p>
-<a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" data-dsn-event="official-source-open">EAファーマの原文（第3版・PDF）↗</a></section>
-<section><div class="watch-heading"><h2>厚労省の供給状況</h2><div class="watch-quick" hidden>
+    <h1>モビコール配合内用剤ＨＤ<span class="tag status-stopped">厚労省：供給停止</span><span class="tag supplemental">確認済みメーカー案内</span></h1>
+    <div class="watch-heading"><p class="maker">EAファーマ｜１３．７０４６ｇ１包</p><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
-</div><p id="watchQuickStatus" role="status"></p></div><p>厚労省基準日　<time>2026-12-21</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>５．行政処分（製造委託を含む）</strong>」です。品目行の更新日：2026-12-02。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><div class="official-resolution-outlook"><p><strong>解消見込み（品目全体）</strong>　2027年6月頃</p><p><small>厚労省基準日 <time>2026-12-21</time>　<a href="https://www.mhlw.go.jp/content/10800000/261221iyakuhinkyoukyu.xlsx" data-dsn-event="official-source-open">厚労省原表（Excel）</a><br>包装ごとの再開時期はメーカー案内をご確認ください。</small></p><p><a href="stopped.html?outlook=1">解消見込みのある供給停止品を見る</a></p></div></section></div></div>
+</div><p id="watchQuickStatus" role="status"></p></div><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-21 基準</span></p><small>個別ページのある規格のみ表示</small><a href="2359110B1037.html" data-dsn-event="related-item-open"><b>LD</b><span aria-hidden="true">›</span><strong class="strength-limited">限定出荷</strong></a><div aria-current="page"><b>HD</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div><a class="strength-compare" href="../products/movicol.html" data-dsn-event="related-item-open">モビコールLD・HDの供給状況を比較</a></nav>
+<dsn-package-jans data-yj="2359110B2025" data-name="モビコール配合内用剤ＨＤ" data-maker="EAファーマ" data-seller="EAファーマ" data-spec="１３．７０４６ｇ１包" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
+      <p>厚労省基準日　<time>2026-12-21</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>５．行政処分（製造委託を含む）</strong>」です。品目行の更新日：2026-12-02。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><div class="official-resolution-outlook"><p><strong>解消見込み（品目全体）</strong>　2027年6月頃</p><p><small>厚労省基準日 <time>2026-12-21</time>　<a href="https://www.mhlw.go.jp/content/10800000/261221iyakuhinkyoukyu.xlsx" data-dsn-event="official-source-open">厚労省原表（Excel）</a><br>包装ごとの再開時期はメーカー案内をご確認ください。</small></p><p><a href="stopped.html?outlook=1">解消見込みのある供給停止品を見る</a></p></div>
+    </div>
 
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
@@ -249,7 +190,7 @@ body:has(.mvc):has(.summary){background:var(--ground)}
         <a href="https://kyokyu-navi.jp/#item=2359110B2025" data-dsn-event="item-web-open">Web版で同じ品目の現在の表示を確認</a>
       </div>
     </section>
-<p class="supp-checked">メーカー補足情報の確認日：2026-12-21</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="eapharma-movicol-hd-supply-third-202612" data-source-sha256="65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624"><h3>モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）</h3><p>対象範囲：販売経路・一部包装｜販売元：EAファーマ｜対象包装：HD 100包（EAファーマ販売）</p><p>原典の案内年月日：2026-12｜メーカー一覧掲載日：2026-12-02｜原文確認日：2026-12-10</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>HD 100包（EAファーマ販売）</dt><dd><p><strong>案内時点の出荷対応：</strong>2026年12月から一時出荷停止</p><p><strong>案内の補足：</strong>一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカー原文の年齢別案内</p><ul><li><a href="https://kyokyu-navi.jp/#item=2359110B1037" data-dsn-event="item-web-open">モビコール配合内用剤ＬＤ</a><span>｜対象規格・包装：小児について原文はLDの継続使用を案内しています。LD自体が小児向けの限定出荷で、HDと含量が異なります。</span></li><li><a href="https://kyokyu-navi.jp/#item=2359008F1025" data-dsn-event="item-web-open">グーフィス錠５ｍｇ</a><span>｜対象規格・包装：成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。</span></li></ul><ul><li>切替可否や候補の供給・受注状況は個別にご確認ください。</li></ul></div><ul><li>メーカー案内はEAファーマ販売の100包が対象です。厚労省の品目全体の区分、現在の受注可否・卸在庫とは別です。</li><li>2027年6月頃は案内時点の見通しで、通常出荷が再開する確定日ではありません。</li><li>候補の記載だけで切替の可否は決まりません。医師・薬剤師へご確認ください。</li></ul><p><a href="https://www.eapharma.co.jp/medical/news" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article><details><summary>過去の案内（2026年10月）　モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）</summary><article class="supp supp-notice" data-notice-id="eapharma-movicol-ld-hd-supply-second-202610" data-source-sha256="c92f86457e7c52d2985858bd431045b94bcdebc942c2018dd314c11c2e2d4724"><h3>モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）</h3><p>対象範囲：販売経路・一部包装｜販売元：EAファーマ｜対象包装：HD 100包（EAファーマ販売）</p><p>原典の案内年月日：2026-10｜メーカー一覧掲載日：2026-10-06｜原文確認日：2026-11-17</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：海外製造所の品質システムについて現地当局の査察で指摘を受け、製造と出荷を一時停止し、是正措置と当局との確認を行いました。EAファーマは従来どおりの供給が困難と判断し、包装別に限定出荷と一時出荷停止の予定を案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>HD 100包（EAファーマ販売）</dt><dd><p><strong>案内時点の出荷対応：</strong>2026年11月まで限定出荷（2026年10月第2版）</p><ul><li>出荷再開予定：2027年6月頃に再開見込み（2026年10月第2版、変更の可能性あり）</li></ul><p><strong>案内の補足：</strong>統一商品コード 699059426。2026年12月から一時出荷停止予定（2026年10月第2版）。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカー原文の年齢別案内</p><ul><li><a href="https://kyokyu-navi.jp/#item=2359110B1037" data-dsn-event="item-web-open">モビコール配合内用剤ＬＤ</a><span>｜対象規格・包装：小児について原文はLDの継続使用を案内しています。LD自体が小児向けの限定出荷で、HDと含量が異なります。</span></li><li><a href="https://kyokyu-navi.jp/#item=2359008F1025" data-dsn-event="item-web-open">グーフィス錠５ｍｇ</a><span>｜対象規格・包装：成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。</span></li></ul><ul><li>切替可否や候補の供給・受注状況は個別にご確認ください。</li></ul></div><ul><li>LDは本剤を必要とする小児への供給を優先し、供給量に限りがある場合があります。HDの12月停止と翌年6月の再開は2026年10月時点の予定です。</li><li>資料の日付時点の案内です。現在の品目区分は厚労省公表欄をご確認ください。</li></ul></article></details></section>
+<p class="supp-checked">メーカー補足情報の確認日：2026-12-21</p><p class="supp-warning" role="status">補足情報の確認注意：最新のメーカー自動収集（2026-12-22）は全収集元の確認が完了していません：日本ジェネリック。メーカー原文を再確認してください。</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><p class="supp-warning">自動収集の確認注意：最新のメーカー自動収集（2026-12-22）は全収集元の確認が完了していません：日本ジェネリック。原文を再確認してください。</p><article class="supp supp-notice" data-notice-id="eapharma-movicol-hd-supply-third-202612" data-source-sha256="65a547f995712a71111486050eed9f77ee846ceb5bce350e825159b05e0f4624"><h3>モビコール配合内用剤LD・HDの供給に関するお知らせ（第三版）</h3><p>対象範囲：販売経路・一部包装｜販売元：EAファーマ｜対象包装：HD 100包（EAファーマ販売）</p><p>原典の案内年月日：2026-12｜メーカー一覧掲載日：2026-12-02｜原文確認日：2026-12-10</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>HD 100包（EAファーマ販売）</dt><dd><p><strong>案内時点の出荷対応：</strong>2026年12月から一時出荷停止</p><p><strong>案内の補足：</strong>一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカー原文の年齢別案内</p><ul><li><a href="https://kyokyu-navi.jp/#item=2359110B1037" data-dsn-event="item-web-open">モビコール配合内用剤ＬＤ</a><span>｜対象規格・包装：小児について原文はLDの継続使用を案内しています。LD自体が小児向けの限定出荷で、HDと含量が異なります。</span></li><li><a href="https://kyokyu-navi.jp/#item=2359008F1025" data-dsn-event="item-web-open">グーフィス錠５ｍｇ</a><span>｜対象規格・包装：成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。</span></li></ul><ul><li>切替可否や候補の供給・受注状況は個別にご確認ください。</li></ul></div><ul><li>メーカー案内はEAファーマ販売の100包が対象です。厚労省の品目全体の区分、現在の受注可否・卸在庫とは別です。</li><li>2027年6月頃は案内時点の見通しで、通常出荷が再開する確定日ではありません。</li><li>候補の記載だけで切替の可否は決まりません。医師・薬剤師へご確認ください。</li></ul><p><a href="https://www.eapharma.co.jp/medical/news" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p></article><details><summary>過去の案内（2026年10月）　モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）</summary><article class="supp supp-notice" data-notice-id="eapharma-movicol-ld-hd-supply-second-202610" data-source-sha256="c92f86457e7c52d2985858bd431045b94bcdebc942c2018dd314c11c2e2d4724"><h3>モビコール配合内用剤LD・HD 供給に関するお知らせ（第2版）</h3><p>対象範囲：販売経路・一部包装｜販売元：EAファーマ｜対象包装：HD 100包（EAファーマ販売）</p><p>原典の案内年月日：2026-10｜メーカー一覧掲載日：2026-10-06｜原文確認日：2026-11-17</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：海外製造所の品質システムについて現地当局の査察で指摘を受け、製造と出荷を一時停止し、是正措置と当局との確認を行いました。EAファーマは従来どおりの供給が困難と判断し、包装別に限定出荷と一時出荷停止の予定を案内しました。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>HD 100包（EAファーマ販売）</dt><dd><p><strong>案内時点の出荷対応：</strong>2026年11月まで限定出荷（2026年10月第2版）</p><ul><li>出荷再開予定：2027年6月頃に再開見込み（2026年10月第2版、変更の可能性あり）</li></ul><p><strong>案内の補足：</strong>統一商品コード 699059426。2026年12月から一時出荷停止予定（2026年10月第2版）。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-H-2-PM-05818.pdf" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>メーカー原文の年齢別案内</p><ul><li><a href="https://kyokyu-navi.jp/#item=2359110B1037" data-dsn-event="item-web-open">モビコール配合内用剤ＬＤ</a><span>｜対象規格・包装：小児について原文はLDの継続使用を案内しています。LD自体が小児向けの限定出荷で、HDと含量が異なります。</span></li><li><a href="https://kyokyu-navi.jp/#item=2359008F1025" data-dsn-event="item-web-open">グーフィス錠５ｍｇ</a><span>｜対象規格・包装：成人向けとして掲載されたグーフィス錠5mgです。成分・剤形が異なります。</span></li></ul><ul><li>切替可否や候補の供給・受注状況は個別にご確認ください。</li></ul></div><ul><li>LDは本剤を必要とする小児への供給を優先し、供給量に限りがある場合があります。HDの12月停止と翌年6月の再開は2026年10月時点の予定です。</li><li>資料の日付時点の案内です。現在の品目区分は厚労省公表欄をご確認ください。</li></ul></article></details></section>
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
       <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
