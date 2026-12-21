@@ -179,7 +179,7 @@ class StrengthComparisonTests(unittest.TestCase):
         self.assertIn('id="azeptin-1mg-history"', rest)
         self.assertIn("PTP500錠はこの案内の対象外", re.sub(r"<[^>]+>", "", rest))
         for text in ("PTP280錠（28錠×10）", "バラ500錠（ボトル）",
-                     "2021年2月9日掲載", "販売終了日", "web.archive.org/", "medical.eisai.jp/news/"):
+                     "2021年2月9日掲載", "販売終了日", "20210307121027id_/https://medical.eisai.jp/news/?clicklog=footer"):
             self.assertIn(text, rest)
         self.assertNotIn("販売中止", small.split("</head>")[0])
         self.assertIn("1mg　PTP100錠・500錠・1,000錠", rest)
