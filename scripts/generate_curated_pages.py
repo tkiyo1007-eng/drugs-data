@@ -1066,6 +1066,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     head = common_head(title, description, collection["url"], 'website', [collection, breadcrumb])
     # 厚労省は改版時に旧Excelを撤去するため、掲載元に誘導する。
     intro = strengths.comparison_intro(product, rows, source_date, MHLW_SUPPLY_GUIDANCE_URL)
+    archived = strengths.archived_package_notices(product, rows)
     entries = []
     for row in rows:
         key = item_key(row)
@@ -1073,7 +1074,8 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
         badges = lifecycle_badges({} if "薬価削除予定" in supply_metadata_values(row).get("出荷量状況", "")
                                   else row, lifecycle.get(key, {}), show_issuer=True)
         entries.append(strengths.comparison_row(
-            row, row_link(row, generated_keys), evidence.get(key), badges))
+            row, row_link(row, generated_keys), evidence.get(key), badges,
+            history_link=archived[key][0] if key in archived else ""))
     heading = "剤形・規格別の供給区分" if len(rows) > 1 else "品目の供給区分"
     jan_link = "" if "「" in product["label"] else package_search_link(product["query"])
     status_links = "".join(f'<a href="../items/{kind}.html">{name}の品目一覧</a>'
@@ -1090,7 +1092,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
 <div class="sc-tools">{jan_link}{ingredient_link}{share_control("比較を共有")}</div>
-{strengths.package_references(product, rows, evidence)}
+{"".join(section for _, section in archived.values())}{strengths.package_references(product, rows, evidence)}
 {snapshot}
 <nav class="sc-tools" aria-label="ほかの品目を確認">{status_links}<a href="../categories/index.html">薬効分類別の供給状況</a><a href="{MHLW_SUPPLY_URL}" data-dsn-event="official-source-open">厚労省の公式システム</a></nav>
 </main><footer><p>厚生労働省公表データとメーカー資料に基づく非公式情報です。</p>

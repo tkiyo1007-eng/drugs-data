@@ -98,6 +98,24 @@ def sales_history(current, matches, bulletins):
     return "".join(sections)
 
 
+def archived_package_notices(product, rows):
+    """メーカーの掲載記録のみ。現行の供給区分・販売終了日・案内件数に転用しない。"""
+    key = "4490004F2028"
+    if product["slug"] != "azeptin" or key not in {item_key(r) for r in strength_rows(product, rows)}:
+        return {}
+    # The original PDF (000008177) is no longer served. The dated index names both packs.
+    url = "https://web.archive.org/web/20210307121027/https://medical.eisai.jp/news/?clicklog=footer"
+    link = ('<a class="sc-source" href="#azeptin-1mg-history">'
+            '<span>一部包装の販売中止案内</span><span>2021年2月9日掲載 <span aria-hidden="true">↓</span></span></a>')
+    section = f"""<section class="intent sc-reference" id="azeptin-1mg-history" tabindex="-1">
+<h2>1mgの販売中止案内（2包装）</h2>
+<ul><li>PTP280錠（28錠×10）</li><li>バラ500錠（ボトル）</li></ul>
+<p><strong>PTP500錠</strong>はこの案内の対象外です。</p>
+<p class="note">エーザイが2021年2月9日にお知らせ一覧に掲載しました。PDF本文と実際の販売終了日は未確認です。</p>
+<a href="{esc(url)}" data-dsn-event="official-source-open">エーザイのお知らせ一覧（保存版）</a></section>"""
+    return {key: (link, section)}
+
+
 def package_references(product, rows, evidence):
     """包装を特定できる資料。出荷案内の集計・リンク判定には含めない。"""
     keys = {item_key(r) for r in strength_rows(product, rows)} - evidence.keys()
@@ -162,7 +180,7 @@ def row_date(row):
         return ""
 
 
-def comparison_row(row, href, evidence, badges):
+def comparison_row(row, href, evidence, badges, *, history_link=""):
     name = unicodedata.normalize("NFKC", row["商品名"])
     key = item_key(row)
     status = strict_status(row.get('供給状況'))
@@ -182,6 +200,8 @@ def comparison_row(row, href, evidence, badges):
             text = "過去の限定出荷案内"
         source = (f'<a class="sc-source" href="#packages-{key}" aria-label="{esc(name)}の{text}、{day}">'
                   f'<span>{text}</span><span>{day} <span aria-hidden="true">↓</span></span></a>')
+    if history_link:
+        source = source + history_link if evidence else history_link
     base, quote, house = name.partition("「")
     house_html = f'<span class="sc-house">{esc(quote + house)}</span>' if quote else ""
     return f"""<li class="sc-row" id="comparison-{key}" tabindex="-1">
