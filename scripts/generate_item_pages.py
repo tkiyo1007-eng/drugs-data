@@ -39,7 +39,9 @@ import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
-from product_navigation import NAVIGATION_EDIT_DATE, matching_product, navigation_html, product_link
+from product_navigation import (COMPARISON_EDIT_DATE, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
+                                STRENGTH_SLUGS, matching_product, navigation_html, product_link,
+                                strength_rows)
 from source_specification import load_comparison
 
 SITE_ROOT = "https://kyokyu-navi.jp/"
@@ -894,7 +896,7 @@ def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, 
         notice = match["notice"]
         parts.append(f'<p>メーカー説明の理由（{esc(notice["title"])}）：{esc(notice["reason"])}'
                      f' <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p>')
-    if any(not match["source_changed"] and any(
+    if any(not match["source_changed"] and not is_mixed_sawai_notice(match) and any(
         group.get("source_url") == match["notice"]["url"] and item_key(row) in group.get("target_yj_codes", ())
         for group in match["notice"].get("alternatives", ())
     ) for match in matches):
@@ -1842,6 +1844,67 @@ def notice_package_names(target: dict) -> list:
     return list(dict.fromkeys(name.strip() for name in packages if name.strip()))
 
 
+SAWAI_ROSUVA_OD5 = "2189017F4145"
+SAWAI_PARTIAL_END_ID = "sawai-rosuva-limited-package-discontinuation-202305"
+SAWAI_PARTIAL_END_URL = "https://med.sawai.co.jp/file/pr28_4616_1.pdf"
+SAWAI_PARTIAL_END_LABEL = "PTP140錠のみ販売中止（2023年5月案内）"
+SAWAI_PARTIAL_END_SCOPE = "販売中止はPTP140錠のみ（在庫消尽済み）。PTP100錠・PTP500錠・バラ200錠は当時販売継続"
+
+
+def is_sawai_partial_end(match):
+    """同じ原文の旧レコードと、販売継続包装を参考欄に分離した確認済みレコード。"""
+    notice, target = match.get("notice", {}), match.get("target", {})
+    if (match.get("source_changed") is not False or manufacturer_notice_changed(notice)
+            or notice.get("id") != SAWAI_PARTIAL_END_ID or notice.get("url") != SAWAI_PARTIAL_END_URL
+            or notice.get("sha256") != "c06fb7925d902beddabfe570b8fc14f1ce0e19281627df1873cec440dee0f470"
+            or target.get("yj_code") != SAWAI_ROSUVA_OD5 or notice.get("targets") != [target]):
+        return False
+    # 継続包装の内訳は alternatives にある。原文と照合した読取内容も固定する。
+    facts = {k: v for k, v in notice.items() if k not in ("verified_at", "content_updated_at", "observed_source_sha256")}
+    digest = hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return digest in {
+        "0f9688292f89325a4c067fb7a049cf397773dc192f097de850a98496194f4fba",
+        "7fd29b4a359ac8a262fb67a3bf9ed49e6152a8f5c053aa0a7c50120e8b3e12f1",
+    }
+
+
+TOWA_STRENGTH_LIST = "towa-candesartan-packages-20261217"
+SAWAI_OD_RELEASE = "sawai-rosuvastatin-od-released-202612"
+STRENGTH_PACKAGE_SOURCES = {TOWA_STRENGTH_LIST, SAWAI_OD_RELEASE, "sawai-rosuvastatin5-limited-202609"}
+
+
+def confirmed_end_label(target, notice):
+    """在庫消尽済みの包装だけを列挙し、文書の年月を終了日と扱わない。"""
+    packages = target.get("packages")
+    if (not notice.get("id", "").startswith(("sawai-rosuvastatin-", "towa-candesartan-"))
+            or notice.get("event_type") != "discontinued" or target.get("scope") != "package"
+            or not packages or not all(isinstance(p, dict) and (p.get("supply") or {}).get("sales_end_confirmed") is True
+                                       for p in packages)):
+        return ""
+    names = "・".join(notice_package_names(target))
+    only = "のみ" if target.get("reference_packages") else ""
+    return f'{names}{only}販売中止（{notice_date_label(notice["announced_at"])}案内）'
+
+
+def towa_od_end(notice):
+    return (notice.get("event_type") == "discontinued"
+            and notice.get("sha256") == "8ff67894c63c570b49884256c081fe6e8331cfef99c4ad3264173b8eaba2061f"
+            and notice.get("announced_at") == "2026-10"
+            and notice.get("maker") == "東和薬品")
+
+
+def society_listing(notice):
+    return urlsplit(notice.get("source_index_url") or "").hostname == "www.js-adhd.org"
+
+
+def is_mixed_sawai_notice(match):
+    """照合に失敗しても、中止・継続の両包装を一括で中止扱いしない。"""
+    notice = match["notice"]
+    return (notice.get("id") == SAWAI_PARTIAL_END_ID or notice.get("url") == SAWAI_PARTIAL_END_URL
+            or (match["target"].get("yj_code") == SAWAI_ROSUVA_OD5 and notice.get("event_type") == "discontinued"
+                and len(match["target"].get("packages", [])) > 1))
+
+
 def manufacturer_discontinuation_labels(row, notices=(), bulletins=None):
     labels = {}
     for match in matching_manufacturer_notices(row, notices, bulletins):
@@ -1854,6 +1917,14 @@ def manufacturer_discontinuation_labels(row, notices=(), bulletins=None):
             continue
         if match["source_changed"] or manufacturer_notice_needs_review(notice, bulletins):
             labels["メーカー：中止案内（要原文確認）"] = None
+            continue
+        if is_mixed_sawai_notice(match):
+            labels["メーカー：" + SAWAI_PARTIAL_END_LABEL
+                   if is_sawai_partial_end(match) else "メーカー：中止案内（要原文確認）"] = None
+            continue
+        end_label = confirmed_end_label(target, notice)
+        if end_label or towa_od_end(notice):
+            labels["メーカー：" + (end_label or "在庫限りで販売中止（2026年10月案内）")] = None
             continue
         scope = notice_package_names(target)
         if target.get("scope", "").startswith("seller_route"):
@@ -1916,7 +1987,8 @@ def limited_manufacturer_notice_card(notice, target):
                 f'<a class="source-link" href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
                 f'{esc(notice["maker"])}の案内原文</a></article>')
     reason = notice.get("reason")
-    reason_html = f'<p><strong>メーカーが示した理由</strong>　{esc(reason)}</p>' if reason else ""
+    reason_label = "掲載資料" if notice.get("id") == TOWA_STRENGTH_LIST else "メーカーが示した理由"
+    reason_html = f'<p><strong>{reason_label}</strong>　{esc(reason)}</p>' if reason else ""
     is_supply_snapshot = notice["event_type"] == "supply"
     summary = target.get("summary") if is_supply_snapshot else ""
     summary_html = f'<p>{esc(summary)}</p>' if summary and summary != reason else ""
@@ -2382,7 +2454,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
     matches = matching_manufacturer_notices(row, notices, bulletins)
     if not matches:
         return ""
-    if item_key(row) in HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY}:
+    if (item_key(row) in HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY}
+            or any(m["notice"].get("id") in STRENGTH_PACKAGE_SOURCES for m in matches)):
         matches.sort(key=lambda match: match["notice"]["announced_at"], reverse=True)
     previous_ids = {m["target"]["previous_notice_id"] for m in matches
                     if m["target"].get("previous_notice_id") and bulletins is not None
@@ -2413,12 +2486,20 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                          f'<p><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></p></article>')
             continue
-        scope_text = manufacturer_notice_scope_text(target)
+        sawai = is_mixed_sawai_notice(match)
+        if sawai and (not is_sawai_partial_end(match) or manufacturer_notice_needs_review(notice, bulletins)):
+            cards.append(f'<article class="supp supp-notice"><h3>{esc(title)}</h3>'
+                         '<p>販売中止・販売継続の包装は再確認待ちです。</p>'
+                         f'<p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                         'メーカー公式案内の原文を確認</a></p></article>')
+            continue
+        scope_text = SAWAI_PARTIAL_END_SCOPE + "。" if sawai else manufacturer_notice_scope_text(target)
         if item_key(row) in answers.ANSWERS and target["scope"] == "product" and not target["packages"]:
             scope_text = "対象範囲：品目｜この資料に包装別の記載はありません"
         parts = [f'<p>{esc(scope_text)}</p>']
+        listing_label = "学会サイト掲載日" if society_listing(notice) else "メーカー一覧掲載日"
         parts.append(f'<p>原典の案内年月日：{esc(notice["announced_at"])}'
-                     + (f'｜メーカー一覧掲載日：{esc(notice["listed_at"])}' if notice.get("listed_at") else "")
+                     + (f'｜{listing_label}：{esc(notice["listed_at"])}' if notice.get("listed_at") else "")
                      + f'｜原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</p>')
         auto_check = manufacturer_auto_check_text(notice, bulletins)
         if auto_check:
@@ -2432,6 +2513,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append('<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
         reason_label = ("案内の要点" if notice.get("event_type") == "transitional_measure"
                         or package_reference_only(target) else "メーカー説明の理由")
+        if notice.get("id") == TOWA_STRENGTH_LIST:
+            reason_label = "掲載資料"
         for label, value in (("案内の要点", notice.get("summary")), ("対象品目の案内", target.get("summary")),
                              (reason_label, notice.get("reason"))):
             if value:
@@ -2458,6 +2541,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             (answers.INSIDE, "hisamitsu-topical-discontinued-202604"): "最終供給予定",
             (answers.BREDININ, "asahi-bredinin-od25-50-discontinuation-202605"): "卸への出荷予定",
         }.get((item_key(row), notice["id"]))
+        if sawai:
+            timing_kind = "メーカー在庫"
         labels = dict(PACKAGE_PLAN_LABELS, stock_depletion=timing_kind) if timing_kind else PACKAGE_PLAN_LABELS
         parts.append(package_supply_html(target, plan_labels=labels))
         supply = notice.get("maker_supply_status") or {}
@@ -2495,7 +2580,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                          f'メーカー公式案内の原文を確認（{esc(companion["audience"])}）</a></p>')
         groups = []
         sourced_groups = []
-        for group in notice.get("alternatives", []):
+        # 沢井の当該資料の継続包装は上で表示済み。代替薬としては案内しない。
+        for group in (() if sawai else notice.get("alternatives", [])):
             selected = group.get("target_yj_codes", [])
             if selected and row.get("YJコード") not in selected:
                 continue
@@ -2542,6 +2628,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append('<h4>メーカーが示す参考候補</h4>' + "".join(groups)
                          + '<p>候補の在庫・納入可否は未確認です。医薬品の使用・変更は医師・薬剤師が処方元と確認してください。</p>')
         notes = notice.get("cautions", [])
+        if sawai:
+            notes = ["販売継続は2023年5月の案内時点の情報です。現在の包装別の出荷状況はこの資料では確認できません。"]
         if timing_kind:
             notes = [value.replace("在庫消尽時期は資料発表時点", "記載の時期は資料発表時点") for value in notes]
         cautions = "".join(f'<li>{esc(value)}</li>' for value in notes)
@@ -2551,12 +2639,14 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             index_url = urlsplit(notice["source_index_url"])
             if (index_url.scheme == "https" and index_url.hostname == urlsplit(notice["url"]).hostname
                     and not index_url.username and not index_url.password):
+                listing = "学会の掲載ページを開く" if society_listing(notice) else "メーカー公式一覧からこの案内を開く"
                 parts.append(f'<p><a href="{esc(notice["source_index_url"])}" target="_blank" rel="noopener" '
-                             'data-dsn-event="official-source-open">メーカー公式一覧からこの案内を開く</a></p>')
+                             f'data-dsn-event="official-source-open">{listing}</a></p>')
         heading_scope = ""
         if (notice.get("event_type") == "discontinued" and bulletins is not None
                 and not manufacturer_notice_needs_review(notice, bulletins)):
-            heading_scope = f'<span class="notice-heading-scope">{esc(discontinuation_heading_scope(target))}</span>'
+            scope = SAWAI_PARTIAL_END_LABEL if sawai else discontinuation_heading_scope(target)
+            heading_scope = f'<span class="notice-heading-scope">{esc(scope)}</span>'
         card = (f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
                 f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
                 + "".join(parts) + '</article>')
@@ -2741,7 +2831,10 @@ def supplemental_entry_html(entry: dict) -> str:
                          'data-dsn-event="official-source-open">更新されたメーカー原典を確認</a></span>')
             continue
         parts.append('<span class="reason-tag">確認済みメーカー案内</span>')
-        parts.append(f'<span>{esc(manufacturer_notice_scope_text(target))}</span>')
+        scope = manufacturer_notice_scope_text(target)
+        if is_mixed_sawai_notice(match):
+            scope = SAWAI_PARTIAL_END_SCOPE if is_sawai_partial_end(match) else "対象包装は再確認待ち"
+        parts.append(f'<span>{esc(scope)}</span>')
         parts.append(f'<span><a href="{esc(notice["url"])}" target="_blank" rel="noopener" '
                      f'data-dsn-event="official-source-open">{esc(title)}（メーカー原文）</a></span>')
         parts.append(f'<span>原典の案内年月日：{esc(notice["announced_at"])}｜'
@@ -2816,13 +2909,12 @@ def related_topics_html(topics) -> str:
 
 
 def featured_item_links(site, rows, generated_keys):
-    """製品一覧の検索条件を販売名だけで満たす、重複のない公開品目に限る。"""
+    """公開品目のうち、比較ページの対象として一意に照合できた品目に限る。"""
     path = site / "featured_products.json"
-    if not path.is_file():
-        return {}
-    products = load_required_json(path, "注目製品").get("products", [])
+    products = load_required_json(path, "注目製品").get("products", []) if path.is_file() else []
+    products = [p for p in products if p["slug"] not in STRENGTH_SLUGS]
     dedicated = {slug for slug, _ in PRODUCT_SUPPLY_LINKS.values()} | {"invega", "teramuro", "caduet"}
-    indexed = [(unicodedata.normalize("NFKC", row["商品名"]).lower(), row) for row in rows]
+    indexed = [(unicodedata.normalize("NFKC", row.get("商品名") or "").lower(), row) for row in rows]
     links = {}
     ambiguous = set()
     seen = set()
@@ -2831,14 +2923,18 @@ def featured_item_links(site, rows, generated_keys):
         if key in seen:
             ambiguous.add(key)
         seen.add(key)
-    for product in products:
+    for product in [*products, *STRENGTH_PRODUCTS]:
         slug = product["slug"]
         if slug in dedicated or not re.fullmatch(r"[a-z0-9-]+", slug):
             continue
-        terms = unicodedata.normalize("NFKC", product.get("query") or "").lower().split()
-        if not terms or not (site / "products" / f"{slug}.html").is_file():
-            continue
-        matched = [row for name, row in indexed if all(term in name for term in terms)]
+        if slug in STRENGTH_SLUGS:
+            # 規格別ページは品目ページに続いて同じ照合条件で生成される。
+            matched = strength_rows(product, rows)
+        else:
+            terms = unicodedata.normalize("NFKC", product.get("query") or "").lower().split()
+            if not terms or not (site / "products" / f"{slug}.html").is_file():
+                continue
+            matched = [row for name, row in indexed if all(term in name for term in terms)]
         if not matching_product(product, matched):
             continue
         link = product_link(product, matched)
@@ -2861,8 +2957,10 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
         dates.append(answers.EDITED)
+    if item_key(row) == answers.MONILAC:
+        dates.append("2026-12-21")  # 出荷停止の対象と掲載日、監視の説明
     if comparison_link:
-        dates.append(NAVIGATION_EDIT_DATE)
+        dates.append(COMPARISON_EDIT_DATE if comparison_link[0] in STRENGTH_SLUGS else NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
         if is_invega_item(row):
             dates.append("2026-12-19")  # 品目の出荷量・成分ページと包装別の停止予定を明示
@@ -3136,7 +3234,12 @@ def packaged_discontinuation_metadata(row, notices, bulletins, lifecycle, truste
             continue
         kind = re.search(r"(製造販売中止|製造中止|販売中止|販売終了)(?:の)?(予定)?",
                          unicodedata.normalize("NFKC", notice["title"]))
-        packages = notice_package_names(target)
+        if is_mixed_sawai_notice(match):
+            if not is_sawai_partial_end(match) or bulletins is None:
+                continue
+            packages = ["PTP140錠"]
+        else:
+            packages = notice_package_names(target)
         if not kind or not packages:
             continue
         resumed = any(
@@ -3149,6 +3252,14 @@ def packaged_discontinuation_metadata(row, notices, bulletins, lifecycle, truste
         )
         if resumed:
             continue
+        if is_mixed_sawai_notice(match):
+            return SAWAI_PARTIAL_END_LABEL, "沢井製薬の2023年5月の案内で、" + SAWAI_PARTIAL_END_SCOPE
+        if bulletins is not None:
+            label = confirmed_end_label(target, notice)
+            if label:
+                return label, f'{notice["maker"]}の案内では{"・".join(packages)}は販売中止（在庫消尽済み）。他の包装はこの中止案内の対象外です'
+            if towa_od_end(notice):
+                return "在庫限りで販売中止（2026年10月案内）", "東和薬品の2026年10月の案内では在庫限りで販売中止。対象は" + "・".join(packages)
         action = kind[1] + (kind[2] or "の案内")
         route = (target.get("seller") or "指定の販売経路"
                  if target["scope"].startswith("seller_route") else "")
@@ -3283,7 +3394,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     discrepancy_match = discrepancy if discrepancy_matches(row, discrepancy) else None
     discontinuation_labels = manufacturer_discontinuation_labels(
         row, manufacturer_notices, manufacturer_bulletins)
-    if key in BONZOL_KEYS and discontinuation_labels and (not supplemental_trusted or manufacturer_bulletins is None):
+    if (key in BONZOL_KEYS or key == SAWAI_ROSUVA_OD5
+            or any(n.get("id", "").startswith(("sawai-rosuvastatin-", "towa-candesartan-"))
+                   for n in manufacturer_notices)) and discontinuation_labels and (
+            not supplemental_trusted or manufacturer_bulletins is None):
         discontinuation_labels = ["メーカー：中止案内（要原文確認）"]
     shown_lifecycle = (lifecycle_match if not discontinuation_labels
                        or (lifecycle_match or {}).get("source_changed") else None)
@@ -3416,6 +3530,32 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 "対象包装・出典と供給状況を確認できます。")
     # 原文が新しくなった場合・同月の資料が複数ある場合は標準の表示に戻す。
     early_packages = ""
+    if key in {"2189017F3149", SAWAI_ROSUVA_OD5} and status == "ok" and supplemental_trusted:
+        release = package_overview_notice(
+            key, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
+            manufacturer_bulletins)
+        if release and release["notice"].get("id") == SAWAI_OD_RELEASE:
+            notice = release["notice"]
+            packs = release["target"]["packages"]
+            if (notice.get("sha256") == "4bbcb1e881b1f1944d0ab4062600e7e36eae759fe18ffbb9329b2a54295c1224"
+                    and notice.get("effective_at") == "2026-12-08" and notice["event_type"] == "resumed"
+                    and len(packs) == 3 and {p["package"] for p in packs} == {"PTP100錠", "PTP500錠", "バラ200錠"}
+                    and all(p["supply"]["status"] == "normal" for p in packs)):
+                release_text = "PTP100錠・PTP500錠・バラ200錠は2026年12月8日に限定出荷解除"
+                old = ("PTP140錠のみ販売中止（2023年5月案内）。" if priority == SAWAI_PARTIAL_END_LABEL else "")
+                title = page_title(name, st["label"], supplements, search_qualifier, hint, "3包装の限定出荷解除（12月8日）")
+                desc = f"{search_name}。沢井製薬の案内では{release_text}。{old}厚労省の品目区分は「{st['label']}」。"
+                early_packages = ('<section class="official-packages"><h2>沢井製薬の包装別案内</h2>'
+                                  f'<p>{release_text}。</p>'
+                                  f'<a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                                  '限定出荷解除のお知らせ（PDF）</a>'
+                                  + (f'<p>{old}<a href="{SAWAI_PARTIAL_END_URL}" data-dsn-event="official-source-open">'
+                                     '一部包装販売中止のお知らせ（PDF）</a></p>' if old else "") + '</section>')
+    if not early_packages and key == SAWAI_ROSUVA_OD5 and priority == SAWAI_PARTIAL_END_LABEL:
+        early_packages = ('<section class="official-packages"><h2>沢井製薬の包装別案内（2023年5月）</h2>'
+                          f'<p>{SAWAI_PARTIAL_END_SCOPE}。現在の出荷状況はこの資料では確認できません。</p>'
+                          f'<a href="{SAWAI_PARTIAL_END_URL}" data-dsn-event="official-source-open">'
+                          '沢井製薬の一部包装販売中止のお知らせ（PDF）</a></section>')
     if (key in focus.REVIEWS and supplemental_trusted and not (mhlw_package or title_qualifier)
             and delist == (key in {focus.ACT, ZESTAC_KEY}) and not (row.get("経過措置期限") or "").strip()):
         candidate = package_overview_notice(
@@ -3685,6 +3825,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         )
     product_supply_link = ""
     comparison_nav = ""
+    watch_control = WATCH_CONTROL
+    if key == answers.MONILAC:
+        watch_control += ('<small style="flex-basis:100%;font-size:.875rem">'
+                          '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。</small>')
     if teramuro_strength(name):
         comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
@@ -3693,6 +3837,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         )
     elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega:
         comparison_nav = navigation_html("products", [comparison_link])
+        if comparison_link[0] in STRENGTH_SLUGS:
+            watch_control += ('<small style="flex-basis:100%;font-size:.875rem">'
+                              '監視に追加すると、次回このブラウザで供給区分の変更を確認できます。</small>')
     if key in PRODUCT_SUPPLY_LINKS:
         slug, text = PRODUCT_SUPPLY_LINKS[key]
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
@@ -3747,12 +3894,11 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
         if answer and answer.headline:
             headline_labels = [answer.headline]
-        elif answer and key == answers.MONILAC:
-            headline_labels = ["丸石製薬の12月案内　2包装とも出荷停止"]
         elif answer and key == answers.ECLAR:
             headline_labels = ["久光製薬から3包装の販売中止案内"]
         if key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
+        comparison_item = key == answers.MONILAC or bool(comparison_link and comparison_link[0] in STRENGTH_SLUGS)
         intro = ('<nav class="trail" aria-label="パンくず"><a href="index.html">品目別の供給状況</a> / 品目詳細</nav>'
                  + limited_item_page.overview_html(
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
@@ -3761,13 +3907,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      strength_selector or switch, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
-                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product else "",
+                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product or comparison_item else "",
                      ingredient_link=(f'<a href="../ingredients/{esc(ingredient_slug)}.html" '
                                       f'data-dsn-event="related-item-open">{esc(gen)}</a> '
                                       if ingredient_slug and invega_product else ""),
-                     source_workbook=item_workbook_url(excel_date, mhlw_source),
-                     notice_status=notice_status, maker_lead=maker_lead, watch_control=WATCH_CONTROL,
-                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX}))
+                     source_workbook=item_workbook_url(excel_date, mhlw_source), link_to_listing=comparison_item,
+                     notice_status=notice_status, maker_lead=maker_lead, watch_control=watch_control,
+                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX} or comparison_item))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3880,15 +4026,32 @@ footer a{{color:var(--sub)}}
             intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
                      f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
-                     f'<div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{comparison_nav}')
+                     f'<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{comparison_nav}')
         else:
-            intro = f"""    <h1>{esc(display_name)}{status_tags}{delist_tag}</h1>
-    <div class="watch-heading">{maker_line}{WATCH_CONTROL}</div>{switch}{maker_lead}{comparison_nav}
+            heading = esc(display_name)
+            if comparison_link and comparison_link[0] in STRENGTH_SLUGS:
+                # 同じ規格で普通錠とOD錠が並ぶ場合も、剤形や小数点・単位を途中で切らない。
+                heading = re.sub(r"(?:(?:ＯＤ|OD)?錠|顆粒|散|坐剤|注腸)?[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm]?[ｇg])|「[^」]+」",
+                                 r'<span class="sc-unit">\g<0></span>', heading)
+                styles += """<style>
+.wrap .card h1 .sc-unit{display:inline-block;max-width:100%}
+.wrap .card h1:has(.sc-unit){font-size:clamp(1.3rem,5.7vw,1.8rem);line-height:1.5}
+.wrap .card h1 .tag{margin:4px 6px 0 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.wrap .card h1 .tag.discontinuation{border-radius:8px;text-wrap:balance}
+</style>"""
+            intro = f"""    <h1>{heading}{status_tags}{delist_tag}</h1>
+    <div class="watch-heading">{maker_line}{watch_control}</div>{switch}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if key == answers.MONILAC:
+        styles += """<style>
+.wrap .intro h1{word-break:keep-all;overflow-wrap:anywhere}
+.wrap .intro h1 .strength{white-space:nowrap}
+.wrap .intro h1:first-of-type{font-size:clamp(1.32rem,5.65vw,1.8rem)}
+</style>"""
     if invega and invega_product and limited_layout:
         styles += """<style>
 .intro{margin:1rem 0 .75rem}

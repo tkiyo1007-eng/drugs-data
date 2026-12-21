@@ -1,0 +1,190 @@
+"""比較ページのメタデータ、表示内容、原文が使えない場合の切り分け。"""
+import json
+import re
+import unittest
+from html import unescape
+from pathlib import Path
+from urllib.parse import quote
+
+from generate_curated_pages import (load_rows, manufacturer_notice_index, product_page,
+                                    product_package_snapshot, row_link)
+from product_navigation import COMPARISON_EDIT_DATE, STRENGTH_PRODUCTS, strength_rows
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class StrengthComparisonTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rows = load_rows(ROOT / "drugs_app_ready.csv")
+        cls.rows = {p["slug"]: strength_rows(p, rows) for p in STRENGTH_PRODUCTS}
+        cls.products = {p["slug"]: p for p in STRENGTH_PRODUCTS}
+        cls.keys = set(json.loads((ROOT / "items/keys.json").read_text(encoding="utf-8")))
+
+    def test_generated_item_graph_matches_visible_rows_and_actual_links(self):
+        for slug, rows in self.rows.items():
+            with self.subTest(slug=slug):
+                page = (ROOT / f"products/{slug}.html").read_text(encoding="utf-8")
+                canonical = f"https://kyokyu-navi.jp/products/{slug}.html"
+                self.assertIn(f'rel="canonical" href="{canonical}"', page)
+                graph = json.loads(re.search(r'type="application/ld\+json">(.*?)</script>', page)[1])
+                doc = graph["@graph"][0]
+                self.assertEqual(doc['url'], canonical)
+                self.assertEqual(doc['name'], unescape(re.search(r'<title>(.*?)</title>', page)[1]))
+                self.assertEqual(doc['description'], unescape(re.search(r'name="description" content="(.*?)"', page)[1]))
+                self.assertEqual(doc['mainEntity']['numberOfItems'], len(rows))
+                self.assertEqual([i['name'] for i in doc['mainEntity']['itemListElement']],
+                                 [row["商品名"] for row in rows])
+                self.assertEqual(re.findall(r'<button type="button" data-watch-key="([^"]+)"', page),
+                                 [row['YJコード'] for row in rows])
+                for row in rows:
+                    href = row_link(row, self.keys)
+                    self.assertIn(f'class="sc-name" href="{href}"', page)
+                    if row["YJコード"] in self.keys:
+                        target = (ROOT / "products" / href).read_text(encoding="utf-8")
+                        self.assertEqual(target.count(f'href="../products/{slug}.html"'), 1)
+                for link in re.findall(r'href="#([^"]+)"', page):
+                    self.assertEqual(page.count(f'id="{link}"'), 1)
+
+    def test_no_default_normal_status_date_or_other_strength_for_unconfirmed_row(self):
+        row = dict(self.rows["pentasa"][0], 供給状況="未確認", 更新日="2026/02/30", 代替候補="")
+        page, lastmod = product_page(self.products['pentasa'], [row], set(), {})
+        self.assertIn("公表区分未確認", page)
+        self.assertIn("厚労省の基準日未確認", page)
+        self.assertIn("公表行更新 未確認", page)
+        self.assertNotIn("2026-02-30", page)
+        self.assertNotIn("500mg", page)
+        self.assertNotIn("通常出荷", page.split("</head>")[0])
+        self.assertNotIn('class="sc-badge sc-ok"', page)
+        self.assertEqual(lastmod, COMPARISON_EDIT_DATE)
+
+    def test_separate_dosage_forms_and_search_by_sales_name_instead_of_combination_ingredient(self):
+        for slug, drug, house in (("rosuvastatin-sawai", "ロスバスタチン", "サワイ"),
+                                 ("candesartan-towa", "カンデサルタン", "トーワ")):
+            rows = self.rows[slug]
+            page, _ = product_page(self.products[slug], rows, set(), {})
+            self.assertNotIn(quote(drug + " " + house), page)
+            for key, suffix in (("standard", "錠"), ("od", "OD錠")):
+                block = page.split(f'<section aria-labelledby="form-{key}">', 1)[1].split("</section>")[0]
+                expected = [r["YJコード"] for r in rows if ("ＯＤ" in r["商品名"] or "OD" in r["商品名"]) == (key == "od")]
+                self.assertEqual(re.findall('data-watch-key="([^"]+)"', block), expected)
+                self.assertIn(quote(drug + suffix + " " + house) + "&amp;view=packages", block)
+                self.assertEqual(block.count("view=packages"), 1)
+            reduced, _ = product_page(self.products[slug], [rows[0]], set(), {})
+            self.assertNotIn("OD錠", reduced)
+            self.assertNotIn('href="#form-od"', reduced)
+
+    def test_mixed_sales_notice_cannot_mark_all_sawai_packages_as_discontinued(self):
+        row = next(r for r in self.rows["rosuvastatin-sawai"] if r["YJコード"] == "2189017F4145")
+        ns = json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+        notice = next(n for n in ns if n["id"] == "sawai-rosuva-limited-package-discontinuation-202305")
+        for n, show in ((notice, True), (dict(notice, sha256="b"*64), False)):
+            evidence = {}
+            snapshot, _ = product_package_snapshot(
+                [row], manufacturer_notice_index([n]), {}, self.keys, include_details=True,
+                link_comparison=True, comparison_evidence=evidence)
+            self.assertEqual(bool(evidence), show)
+            self.assertEqual("PTP140錠：販売中止（在庫消尽済み）" in snapshot, show)
+            for name in ("PTP100錠", "PTP500錠", "バラ200錠"):
+                self.assertNotIn(name + "：販売中止", snapshot)
+                self.assertEqual(name + "：販売継続（2023年5月の案内時点）" in snapshot, show)
+
+    def test_normal_shipping_and_reduced_volume_remain_distinct(self):
+        row = dict(self.rows["azeptin"][0], 供給状況="①通常出荷", 代替候補="解除/解消見込み: エ. － / 出荷量状況: B．出荷量減少")
+        page, _ = product_page(self.products["azeptin"], [row], set(), {})
+        self.assertIn('class="sc-badge sc-ok">通常出荷', page)
+        self.assertIn('class="sc-date sc-caution"><span>出荷量減少', page)
+
+    def notice_snapshot(self, slug, key, *ids, changed=""):
+        row = next(r for r in self.rows[slug] if r["YJコード"] == key)
+        records = json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+        ns = [dict(n, observed_source_sha256="0"*64) if n["id"] == changed else n
+              for n in records if n["id"] in ids]
+        self.assertEqual({n["id"] for n in ns}, set(ids))
+        snapshot, _ = product_package_snapshot(
+            [row], manufacturer_notice_index(ns), {}, self.keys, include_details=True,
+            link_comparison=True, comparison_evidence={})
+        return snapshot
+
+    def test_sawai_new_release_does_not_include_discontinued_or_standard_tablets(self):
+        ids = ("sawai-rosuvastatin-od-released-202612", "sawai-rosuva-limited-package-discontinuation-202305")
+        page = self.notice_snapshot("rosuvastatin-sawai", "2189017F4145", *ids)
+        self.assertEqual(page.count("通常出荷（12月8日から限定出荷解除）"), 3)
+        self.assertIn("PTP140錠は販売中止", page)
+        self.assertNotIn("PTP140錠：通常出荷", page)
+        self.assertNotIn("PTP100錠は販売中止", page)
+        # 解除文書には140錠が対象外とある。旧文書の中止判断とリンクだけを取り下げる。
+        pending = self.notice_snapshot("rosuvastatin-sawai", "2189017F4145", *ids, changed=ids[1])
+        self.assertNotIn("PTP140錠は販売中止", pending)
+        self.assertNotIn("pr28_4616_1.pdf", pending)
+        self.assertIn("普通錠とPTP140錠はこの案内の対象に含まれていません", pending)
+        self.assertEqual("", self.notice_snapshot("rosuvastatin-sawai", "2189017F4145", *ids, changed=ids[0]))
+        self.assertEqual("", self.notice_snapshot("rosuvastatin-sawai", "2189017F2150", *ids))
+
+    def test_towa_current_pack_status_and_announced_sales_plans_are_independent(self):
+        ids = ("towa-candesartan-packages-20261217", "towa-candesartan-od-4-discontinuation-20261029",
+               "towa-candesartan-selected-packs-end-202505")
+        od = self.notice_snapshot("candesartan-towa", "2149040F6052", *ids)
+        self.assertIn("PTP500錠：通常出荷", od)
+        self.assertIn("PTP500錠が2027年5月", od)
+        self.assertIn("PTP100錠・バラ300錠が2027年6月", od)
+        self.assertIn("PTP140錠は販売中止", od)
+        self.assertNotIn("2027年", self.notice_snapshot("candesartan-towa", "2149040F6052", *ids, changed=ids[1]))
+        plain = self.notice_snapshot("candesartan-towa", "2149040F2308", *ids)
+        self.assertIn("PTP500錠：限定出荷", plain)
+        self.assertIn("PTP140錠・PTP700錠は販売中止", plain)
+        self.assertNotIn("2027年", plain)
+        two = self.notice_snapshot("candesartan-towa", "2149040F1301", *ids)
+        self.assertIn("バラ300錠はこの一覧に記載がなく", two)
+        self.assertNotIn("バラ300錠：限定出荷", two)
+
+    def test_concerta_society_publication_and_pharmacy_handling_are_not_package_status(self):
+        ids = ("janssen-concerta-limited-202612", "janssen-concerta-limited-202607",
+               "janssen-concerta-pharmacy-transfer-202607")
+        for row in self.rows["concerta-tablets"]:
+            snapshot = self.notice_snapshot("concerta-tablets", row["YJコード"], *ids)
+            self.assertIn("学会の掲載ページ", snapshot)
+            self.assertIn("oshirase_20261202.pdf", snapshot)
+            self.assertNotIn("oshirase_20260723", snapshot)
+            self.assertIn("PTP100錠：限定出荷", snapshot)
+            self.assertIn("解除時期は記載されていません", snapshot)
+
+    def test_package_reference_does_not_imply_supply_or_import_other_strengths(self):
+        product = self.products["azeptin"]
+        half, one = self.rows["azeptin"]
+        page, _ = product_page(product, [half], set(), {})
+        self.assertIn("PTP100錠・500錠", page)
+        self.assertIn("包装別案内は未確認", page)
+        self.assertNotIn("1,000錠", page)
+        self.assertNotIn('id="packages-', page)
+        page, _ = product_page(product, [dict(one, 製造メーカー="別企業")], set(), {})
+        self.assertNotIn("電子添文", page)
+        pentasa = self.products["pentasa"]
+        rows = self.rows["pentasa"]
+        full, _ = product_page(pentasa, rows, set(), {})
+        partial, _ = product_page(pentasa, rows[:-1], set(), {})
+        self.assertIn("注腸1g　100mLボトル×7本", full)
+        self.assertNotIn("100mLボトル", partial)
+
+    def test_withdraw_changed_manufacturer_source_from_search_and_body_together(self):
+        row = self.rows["bonzol"][0]
+        key = row["YJコード"]
+        notice = {"id": "fixture", "title": "販売中止予定", "event_type": "discontinued",
+                  "maker": row["製造メーカー"], "announced_at": "2026-11", "sha256": "a" * 64,
+                  "url": "https://example.org/test.pdf", "targets": [
+                      {"yj_code": key, "product_name": row["商品名"], "maker": row["製造メーカー"],
+                       "scope": "package", "packages": [{"package": "PTP100錠",
+                            "supply": {"status": "unconfirmed", "plans": []}}]}]}
+        for changed in (False, True):
+            evidence = {}
+            notices = [dict(notice, observed_source_sha256="b" * 64) if changed else notice]
+            snapshot, _ = product_package_snapshot(
+                [row], manufacturer_notice_index(notices), {}, self.keys, include_details=True,
+                link_comparison=True, comparison_evidence=evidence)
+            page, _ = product_page(self.products["bonzol"], [row], self.keys, {},
+                                   package_snapshot=snapshot, evidence=evidence)
+            self.assertEqual('販売中止案内' in page.split('</head>')[0], not changed)
+            self.assertEqual('PTP100錠' in page, not changed)
+            self.assertEqual(notice['url'] in page, not changed)
+            self.assertEqual('包装別案内は未確認' in page, changed)
+            self.assertIn(f'data-watch-key="{key}"', page)

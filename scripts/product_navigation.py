@@ -5,9 +5,94 @@ import unicodedata
 
 
 NAVIGATION_EDIT_DATE = "2026-12-19"
+COMPARISON_EDIT_DATE = "2026-12-21"
+
+# 厚労省CSVの販売名・規格をYJごとに突き合わせる。供給区分や更新日は固定しない。
+# 同じ1gの坐剤と注腸、同じ10%の散と顆粒も別の品目として掲載する。
+_STRENGTH_CATALOG = {
+    "levotomin": ("レボトミン", "レボメプロマジンマレイン酸塩", "田辺ファーマ", "田辺ファーマ", {
+        "1172014F1043": ("錠5mg", "5mg1錠"),
+        "1172014F2120": ("錠25mg", "25mg1錠"),
+        "1172014F3070": ("錠50mg", "50mg1錠"),
+        "1172014B1033": ("散10%", "10%1g"),
+        "1172014B2048": ("散50%", "50%1g"),
+        "1172014D1077": ("顆粒10%", "10%1g"),
+    }),
+    "bonzol": ("ボンゾール", "ダナゾール", "田辺ファーマ", "田辺ファーマ", {
+        "2499007F1021": ("錠100mg", "100mg1錠"),
+        "2499007F2028": ("錠200mg", "200mg1錠"),
+    }),
+    "pentasa": ("ペンタサ", "メサラジン", "フェリング・ファーマ", "杏林製薬", {
+        "2399009F1149": ("錠250mg", "250mg1錠"),
+        "2399009F2030": ("錠500mg", "500mg1錠"),
+        "2399009D2020": ("顆粒94%", "94%1g"),
+        "2399715J1020": ("坐剤1g", "1g1個"),
+        "2399715X1023": ("注腸1g", "1g1個"),
+    }),
+    "ludiomil": ("ルジオミール", "マプロチリン塩酸塩", "サンファーマ", "サンファーマ", {
+        "1179008F1022": ("錠10mg", "10mg1錠"),
+        "1179008F2029": ("錠25mg", "25mg1錠"),
+    }),
+    "rosuvastatin-sawai": ("ロスバスタチン「サワイ」", "ロスバスタチンカルシウム", "沢井製薬", "沢井製薬", {
+        "2189017F1154": ("錠2.5mg", "2.5mg1錠"),
+        "2189017F2150": ("錠5mg", "5mg1錠"),
+        "2189017F3149": ("OD錠2.5mg", "2.5mg1錠"),
+        "2189017F4145": ("OD錠5mg", "5mg1錠"),
+    }),
+    "candesartan-towa": ("カンデサルタン「トーワ」", "カンデサルタンシレキセチル", "東和薬品", "東和薬品", {
+        "2149040F1301": ("錠2mg", "2mg1錠"),
+        "2149040F2308": ("錠4mg", "4mg1錠"),
+        "2149040F3304": ("錠8mg", "8mg1錠"),
+        "2149040F4300": ("錠12mg", "12mg1錠"),
+        "2149040F5056": ("OD錠2mg", "2mg1錠"),
+        "2149040F6052": ("OD錠4mg", "4mg1錠"),
+        "2149040F7059": ("OD錠8mg", "8mg1錠"),
+        "2149040F8055": ("OD錠12mg", "12mg1錠"),
+    }),
+    "concerta-tablets": ("コンサータ錠", "メチルフェニデート塩酸塩", "ヤンセンファーマ", "ヤンセンファーマ", {
+        "1179009G1022": ("18mg", "18mg1錠"),
+        "1179009G2029": ("27mg", "27mg1錠"),
+        "1179009G3025": ("36mg", "36mg1錠"),
+    }),
+    "azeptin": ("アゼプチン", "アゼラスチン塩酸塩", "エーザイ", "エーザイ", {
+        "4490004F1021": ("錠0.5mg", "0.5mg1錠"),
+        "4490004F2028": ("錠1mg", "1mg1錠"),
+    }),
+}
+STRENGTH_SLUGS = frozenset(_STRENGTH_CATALOG)
+STRENGTH_PRODUCTS = tuple(
+    {"slug": slug, "label": label, "query": label.replace("「", " ").replace("」", "")}
+    for slug, (label, *_) in _STRENGTH_CATALOG.items()
+)
+
+
+def strength_rows(product, rows):
+    """原表に一意に存在し、品目情報が一致した規格だけを掲載順で返す。"""
+    catalog = _STRENGTH_CATALOG.get(product.get("slug"))
+    if not catalog or product.get("label") != catalog[0]:
+        return []
+    label, ingredient, maker, seller, strengths = catalog
+    base, quote, house = label.partition("「")
+    by_yj = {}
+    for row in rows:
+        key = (row.get("YJコード") or "").strip()
+        if key in strengths:
+            # 不一致行を先に取り除くと、同じYJの重複を見逃す。
+            by_yj[key] = None if key in by_yj else row
+    matched = []
+    fields = ("商品名", "規格", "一般名", "製造メーカー", "販売メーカー")
+    for key, (suffix, spec) in strengths.items():
+        row = by_yj.get(key)
+        expected = (base + suffix + quote + house, spec, ingredient, maker, seller)
+        if row and all(compact_name(row.get(field) or "") == compact_name(value)
+                       for field, value in zip(fields, expected)):
+            matched.append(row)
+    return matched
 
 
 def comparison_axis(slug, rows):
+    if slug in STRENGTH_SLUGS:
+        return "規格別" if len(rows) >= 2 else ""
     if slug in {"caduet", "hilnamin", "kenacort-a-injection", "movicol", "invega"}:
         return "規格別"
     if slug == "teramuro":
@@ -31,6 +116,8 @@ def product_link(product, rows):
 
 def matching_product(product, rows):
     """検索語がメーカー名・一般名にだけ一致した場合や複数成分の混在を除く。"""
+    if product["slug"] in STRENGTH_SLUGS:
+        return bool(rows) and len(strength_rows(product, rows)) == len(rows)
     if not re.fullmatch(r"[a-z0-9-]+", product["slug"]):
         return False
     names = {(row.get("一般名") or "").strip() for row in rows}

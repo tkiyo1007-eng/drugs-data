@@ -9,6 +9,7 @@ IndexNow の鍵はプロトコル上公開するもの（サイト直下の <key
 
 usage:
   python3 scripts/indexnow_submit.py               # 試運転（送信しない）
+  python3 scripts/indexnow_submit.py --expect-url /products/levotomin.html  # 通知漏れを事前確認
   python3 scripts/indexnow_submit.py --submit      # 送信
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 from jst_time import jst_today
@@ -38,14 +40,15 @@ def find_key(site: Path) -> str:
     keys = [p.stem for p in site.glob("*.txt") if KEY_RE.match(p.stem)
             and p.read_text(encoding="utf-8").strip() == p.stem]
     if len(keys) != 1:
-        sys.exit(f"IndexNow の鍵ファイルが1つに定まりません: {keys}")
+        sys.exit(f"IndexNow の鍵ファイルが1つに定まりません（{len(keys)}件）")
     return keys[0]
 
 
-def recent_urls(site: Path, since: dt.date) -> list[str]:
-    """sitemap の lastmod が since 以降のURLを、重複なく元の順で返す。"""
+def select_urls(site: Path, since: dt.date, today: dt.date) -> tuple[list[str], dict[str, tuple[str, str]]]:
+    """送信順・上限を適用した対象と、それ以外の自サイトURLの除外理由を返す。"""
     urls: list[str] = []
     seen: set[str] = set()
+    excluded = {}
     for name in SITEMAPS:
         path = site / name
         if not path.exists():
@@ -54,14 +57,54 @@ def recent_urls(site: Path, since: dt.date) -> list[str]:
             loc = loc.strip()
             if not loc.startswith(SITE_ROOT) or loc in seen:
                 continue
+            stamp = lastmod.strip()
             try:
-                modified = dt.date.fromisoformat((lastmod or "").strip()[:10])
+                # このサイトの sitemap はすべて YYYY-MM-DD。先頭10文字だけで判定しない。
+                modified = dt.date.fromisoformat(stamp)
+                if stamp != modified.isoformat():
+                    raise ValueError
             except ValueError:
+                excluded[loc] = ("日付不正" if stamp else "lastmodなし", "")
                 continue
-            if modified >= since:
+            if modified < since:
+                excluded[loc] = ("期間外", stamp)
+            elif modified > today:
+                excluded[loc] = ("未来日", stamp)
+            elif len(urls) >= MAX_URLS:
+                excluded[loc] = ("件数上限", "")
+            else:
                 seen.add(loc)
+                excluded.pop(loc, None)
                 urls.append(loc)
-    return urls[:MAX_URLS]
+    return urls, excluded
+
+
+def recent_urls(site: Path, since: dt.date) -> list[str]:
+    return select_urls(site, since, jst_today())[0]
+
+
+def expected_url(value: str) -> str:
+    path = value.removeprefix(SITE_ROOT.rstrip("/"))
+    if not path.startswith("/") or re.search(r"[?#\s\\]|//|/\.{1,2}(/|$)", path):
+        raise argparse.ArgumentTypeError(f"{SITE_ROOT} 配下の公開URLか / で始まるパスを指定してください")
+    return SITE_ROOT.rstrip("/") + path
+
+
+def show_targets(urls: list[str]) -> None:
+    groups = Counter()
+    products = []
+    others = []
+    for url in urls:
+        directory, separator, _ = url[len(SITE_ROOT):].partition("/")
+        groups[directory + "/" if separator else "/"] += 1
+        (products if directory == "products" else others).append(url)
+    if groups:
+        print("内訳　" + "、".join(f"{name} {count}件" for name, count in groups.items()))
+    # 先頭20件が品目別URLだけでも、規格比較を含む製品ページはすべて概要に残す。
+    for url in products + others[:20]:
+        print(f"- {url}")
+    if len(others) > 20:
+        print(f"ほか{len(others) - 20}件")
 
 
 def build_payload(key: str, urls: list[str]) -> dict:
@@ -83,17 +126,30 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", type=Path, default=Path("."))
     parser.add_argument("--days", type=int, default=1, help="今日（日本時間）から何日前までの lastmod を送るか")
-    parser.add_argument("--submit", action="store_true", help="実際に送信する（既定は試運転）")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--submit", action="store_true", help="実際に送信する（既定は試運転）")
+    mode.add_argument("--expect-url", action="append", type=expected_url,
+                      help="指定URLが対象に含まれなければ失敗（複数指定可、送信なし）")
     args = parser.parse_args()
 
     key = find_key(args.site)
-    since = jst_today() - dt.timedelta(days=max(0, args.days))
-    urls = recent_urls(args.site, since)
-    print(f"対象: lastmod {since.isoformat()} 以降 {len(urls)}件")
-    for url in urls[:20]:
-        print(f"  {url}")
-    if len(urls) > 20:
-        print(f"  ...ほか{len(urls) - 20}件")
+    today = jst_today()
+    since = today - dt.timedelta(days=max(0, args.days))
+    urls, excluded = select_urls(args.site, since, today)
+    print(f"対象: lastmod {since} ～ {today}（日本時間） {len(urls)}件")
+    show_targets(urls)
+    issues = Counter(reason for reason, _ in excluded.values()
+                     if reason in {"日付不正", "未来日", "件数上限"})
+    for issue, count in issues.items():
+        print(f"::warning::IndexNowの対象から除外　{issue} {count}件")
+    if args.expect_url:
+        expected = set(args.expect_url)
+        missing = expected.difference(urls)
+        print(f"試運転　指定URL {len(expected)}件のうち対象外 {len(missing)}件（送信なし）")
+        for url in sorted(missing):
+            reason, stamp = excluded.get(url, ("サイトマップに記載なし", ""))
+            print(f"- {url}　{reason} {stamp}".rstrip())
+        return int(bool(missing))
     if not urls:
         print("送信対象なし")
         return 0

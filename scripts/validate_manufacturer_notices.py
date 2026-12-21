@@ -215,6 +215,7 @@ MAKER_MANUAL_SOURCE_URLS = {
         'https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&download=1',
         'https://www.js-adhd.org/doc/js-adhd/oshirase_20260706.pdf',
         'https://www.js-adhd.org/doc/js-adhd/oshirase_20260723_01.pdf',
+        'https://www.js-adhd.org/doc/js-adhd/oshirase_20261202.pdf',
     },
     'バイエル薬品': {'https://www.jsge.or.jp/wp-content/uploads/2026/10/43e13de6fd20d8db3390e8f5078a04b8.pdf'},
     '日本イーライリリー': {

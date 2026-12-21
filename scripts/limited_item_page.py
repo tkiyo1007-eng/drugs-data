@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 from shutil import copyfile
 
+from mhlw_supply_source import MHLW_SUPPLY_PAGE
+
 PILOT_KEYS = ("2646730Q1026", "3179106F1039", "2359110B1037")
 SITE = "https://kyokyu-navi.jp/"
 
@@ -33,7 +35,7 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
                   shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control="",
-                  group_od_name=False, ingredient_link=""):
+                  group_od_name=False, ingredient_link="", link_to_listing=False):
     # Keep strength units together even on narrow screens.
     microgram = r"[μµ][ｇg]" if group_od_name else r"[μµ]g"
     name = re.sub(rf"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|{microgram})|(?:ＬＤ|ＨＤ|LD|HD)$",
@@ -66,7 +68,11 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                          f'<dd><small>{item_date}</small></dd></div>')
         details_item_date = ""
     workbook_link = ""
-    if source_workbook and not item_release_outlook:
+    if link_to_listing and not item_release_outlook:
+        workbook_link = (f'<p><a class="source-link" href="{MHLW_SUPPLY_PAGE}" '
+                         'data-dsn-event="official-source-open" style="display:inline-flex;align-items:center;'
+                         'min-height:44px">厚労省の原表掲載ページ</a></p>')
+    elif source_workbook and not item_release_outlook:
         workbook_link = (f'<p><a href="{escape(source_workbook)}" data-dsn-event="official-source-open">'
                          '厚労省原表（Excel）</a></p>')
     release_source = ""

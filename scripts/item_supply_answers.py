@@ -351,14 +351,15 @@ ANSWERS = {
         "モニラック・シロップ65%", "丸石製薬", "丸石製薬", "limited", "",
         "出荷調整後の出荷停止と再開見通し",
         "丸石製薬は2026年12月17日、300mLと10mL分包×84包の出荷停止を公表しました。原薬の一部変更承認申請への対応に時間がかかり、案内時点で再開の見通しは立っていません。",
-        "10月に示された12月下旬の再開見込みは変更されました。12月17日は掲載日で、出荷停止の実施日は記載されていません。",
+        "12月17日は案内の掲載日で、出荷停止の実施日は記載されていません。10月の案内で示された再開見込みは変更されています。",
         (Source("丸石製薬の出荷停止案内（2026年12月）",
                 "https://www.maruishi-pharm.co.jp/medical/media/monilac-syrup_syukkateisi_20261216.pdf",
                 "582d94a1715c74364bcc81a563832bde3433a64f7f05e17c4781f3ec0535dc04"),
          Source("丸石製薬の出荷状況一覧（2026年12月17日・6、7番）",
                 "https://www.maruishi-pharm.co.jp/medical/media/syukkajokyo_20261216.pdf",
                 "a56275b6ec0c3f942708d62f03dccbef5b912cc33feb32ec987837e024cb34e5")),
-        "maruishi-monilac-shipment-stop-202612", ("300mL（プラスチック容器）", "10mL分包×84包（21包×4）")),
+        "maruishi-monilac-shipment-stop-202612", ("300mL（プラスチック容器）", "10mL分包×84包（21包×4）"),
+        headline="丸石製薬（12月17日掲載）　2包装とも出荷停止"),
     "3179107F1041": Answer(
         "ビタダン配合錠", "メディサ新薬", "沢井製薬", "stopped", "",
         "販売中止と経過措置の延長見込み",
@@ -480,6 +481,7 @@ REVIEW_THROUGH = {
 
 # 限定出荷の内訳が変わった場合も、旧理由を検索結果に残さない。
 REVIEWED_HANDLING = {
+    MONILAC: "②限定出荷（自社の事情）",
     FENLASE: "⑤供給停止",
     PASTARON_CREAM: "⑤供給停止",
     SENEGA: "⑤供給停止",
