@@ -289,16 +289,31 @@
         }
         const body = element('div');
         body.className = 'box-notice-body';
+        const context = item.name + ' ' + pack.label;
+        const scope = pack.itemContext;
+        const scopeDate = noticeDateLabel(scope?.date);
+        const scopeHref = guide.sourceHref(scope);
+        // 品目全体の補足を包装別の出荷実績や、この包装のメーカー発表日として扱わない。
+        const reviewed = scopeDate && scopeHref && scope.issuer && scope.finding && scope.link;
+        if (reviewed) {
+          const title = '品目全体（' + scope.issuer + '・' + scopeDate + '版）';
+          body.append(element('span', title), element('b', scope.finding),
+            noticeLink(scopeHref, scope.link, item.name + '、' + title),
+            element('b', 'この包装の過去の案内（' + dateLabel + '）'));
+        }
         if (pack.displayLabel) body.append(element('b', pack.displayLabel));
         if (pack.change) body.append(element('span', '前の案内からの変更　' + pack.change));
         if (pack.seller) body.append(element('span', '対象の販売元　' + pack.seller));
-        if (pack.status) body.append(element('span', '案内時の出荷対応　' + pack.status));
+        if (pack.status) {
+          const status = reviewed ? pack.status.replace('（' + dateLabel + 'の案内）', '') : pack.status;
+          body.append(element('span', '案内時の出荷対応　' + status));
+        }
         for (const plan of pack.plans || []) {
           if (plan.label && plan.timing) body.append(element('span', plan.label + '　' + plan.timing));
         }
         if (pack.summary) body.append(element('span', pack.summary));
-        if (pack.note) body.append(element('span', pack.note));
-        const context = item.name + ' ' + pack.label;
+        const note = (reviewed && scope.historyNote) || pack.note;
+        if (note) body.append(element('span', note));
         const previous = pack.change && pack.previous;
         const prevDate = previous && noticeDateLabel(previous.date);
         const previousHref = guide.sourceHref(previous);
@@ -320,14 +335,14 @@
         } else {
           body.append(source);
         }
-        const label = pack.referenceOnly
+        const label = reviewed ? 'この包装の現在の出荷状況は未確認' : pack.referenceOnly
           ? (this.hasAttribute('data-expanded') ? '包装の補足' : '包装の補足・出荷状況は未確認')
           : 'この包装はメーカー案内の対象';
         if (this.hasAttribute('data-expanded')) {
-          this.replaceChildren(element('strong', label), element('small', '資料日　' + dateLabel), body);
+          this.replaceChildren(element('strong', label), ...(reviewed ? [] : [element('small', '資料日　' + dateLabel)]), body);
         } else {
           const disclosure = element('details');
-          disclosure.append(element('summary', label + '（' + dateLabel + '）'), body);
+          disclosure.append(element('summary', reviewed ? label : label + '（' + dateLabel + '）'), body);
           this.replaceChildren(disclosure);
         }
       } catch {

@@ -107,6 +107,28 @@ class StrengthComparisonTests(unittest.TestCase):
             link_comparison=True, comparison_evidence={})
         return snapshot
 
+    def test_item_facts_precede_old_package_statements_only_on_reviewed_strengths(self):
+        levo = "tanabe-levotomin-p20615-202607"
+        for slug, key, notice, packaging, period, finding, old in (
+                ("rosuvastatin-sawai", "2189017F1154", "sawai-rosuvastatin-4613-ptp140-202305",
+                 "PTP100錠・PTP500錠・バラ200錠", "沢井製薬・2026年12月8日版", "通常出荷・出荷量減少", "2023年5月"),
+                *(("levotomin", yj, levo, "バラ1,000錠（ボトル）", "厚労省・2026年12月21日版",
+                   "供給停止・在庫消尽済み", "2026年7月") for yj in ("1172014F2120", "1172014F3070"))):
+            with self.subTest(yj=key):
+                page = self.notice_snapshot(slug, key, notice).split(f'id="packages-{key}"')[1]
+                first, history = page.split('<p class="sc-context">', 1)
+                self.assertIn(packaging + "<br>現在の出荷状況は未確認", first)
+                self.assertIn(f"品目全体（{period}）<br>{finding}", first)
+                self.assertNotIn("PTP140錠", first)
+                self.assertIn(old, history)
+                if notice == levo:
+                    self.assertIn("在庫消尽予定 2026年10月末頃", history)
+                    self.assertNotIn("PTP", first)
+                else:
+                    self.assertIn("PTP140錠：販売中止", history)
+                self.assertNotIn(finding, self.notice_snapshot(slug, key, notice, changed=notice))
+        self.assertNotIn("2026年12月21日版", self.notice_snapshot("levotomin", "1172014F1043", levo))
+
     def test_sawai_new_release_does_not_include_discontinued_or_standard_tablets(self):
         ids = ("sawai-rosuvastatin-od-released-202612", "sawai-rosuva-limited-package-discontinuation-202305")
         page = self.notice_snapshot("rosuvastatin-sawai", "2189017F4145", *ids)

@@ -15,6 +15,7 @@ from generate_item_pages import (
     matching_manufacturer_notices, teramuro_strength, valid_package_supply,
 )
 from product_navigation import STRENGTH_PRODUCTS, strength_rows
+from strength_pack_history import item_context
 from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS, INVEGA_1000_JANS, INSERT_V6, MAKER as INVEGA_MAKER
 
 MOVICOL = {MOVICOL_LD_KEY, "2359110B2025"}
@@ -183,6 +184,9 @@ def applicable_packages(row, matches, bulletins):
         }
         if reference:
             package["referenceOnly"] = True
+        context = item_context(row.get("YJコード", "").strip(), notice, last["code"], last["label"], reference)
+        if context:
+            package["itemContext"] = context
         # 原文全体の要旨をこの包装にも適用できると確認した場合だけ表示する。
         if supply.get("include_notice_summary") is True and notice.get("summary"):
             package["summary"] = notice["summary"]
@@ -326,6 +330,7 @@ def comparison_keys(rows):
 def supplement_comparison(key, packages, matches):
     """発表当時の予定・旧包装の記載を、現在の出荷可否と取り違えないようにする。"""
     for code, pack in packages:
+        # 旧クライアントで itemContext を読めない場合も、未確認の表示を残す。
         if (key, code) in {("1172014F2120", "128012312"), ("1172014F3070", "128012350")} and pack["date"] == "2026-07":
             pack["note"] = "当時の予定です。10月末頃の在庫消尽予定後、この包装の出荷状況は未確認です。"
         if key == "2189017F1154" and pack.get("referenceOnly") and pack["date"] == "2023-05":

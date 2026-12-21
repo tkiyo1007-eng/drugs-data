@@ -126,6 +126,20 @@ async function checkFeaturedNotice() {
   assert.match(descendants(result, 'small')[0].textContent, /2026年12月/);
   assert.ok(descendants(result, 'span').some(node => node.textContent === pack.summary));
   assert.equal(descendants(await read(large), 'span').length, 0);
+  // Keep a dated item observation distinct from the older packaging notice and its date.
+  pack.itemContext = {issuer:'厚労省', date:'2026-12-21', finding:'供給停止・在庫消尽済み',
+    url:'https://example.test/supply',link:'供給状況報告（随時更新）'};
+  const dated = await read(small);
+  assert.match(dated.children[0].textContent, /現在の出荷状況は未確認/);
+  const details = descendants(dated, 'div')[0].children;
+  assert.match(details[0].textContent, /品目全体（厚労省・2026年12月21日版）/);
+  assert.equal(details[1].textContent, pack.itemContext.finding);
+  assert.match(details[3].textContent, /過去の案内（2026年12月）/);
+  assert.deepEqual(descendants(dated, 'a').map(a=>a.href),[pack.itemContext.url,pack.url]);
+  assert.equal(descendants(await read(large), 'a').length, 0);
+  pack.itemContext.url = 'javascript:void(0)';
+  assert.deepEqual(descendants(await read(small), 'a').map(a=>a.href),[pack.url]);
+  delete pack.itemContext;
   // Keep the reviewed source's query and fragment intact.
   pack.url = 'https://example.test/download?rev=2#section';
   assert.equal(descendants(await read(small), 'a')[0].href, pack.url);
