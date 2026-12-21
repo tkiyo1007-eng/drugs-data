@@ -12,6 +12,70 @@ from item_supply_answers import (ANSWERS, BETASELEMIN, BREDININ, CLEARAMIN,
                                  INSIDE, MONILAC, NALFURAFINE, REMICUT)
 
 
+class SawaiPartialEndTest(unittest.TestCase):
+    def setUp(self):
+        self.row = {"YJコード": "2189017F4145", "商品名": "ロスバスタチンＯＤ錠５ｍｇ「サワイ」",
+                    "製造メーカー": "沢井製薬", "販売メーカー": "沢井製薬", "供給状況": "①通常出荷", "規格": "５ｍｇ１錠"}
+        records = json.loads((Path(__file__).resolve().parents[1] / "manufacturer_notices.json").read_text())["notices"]
+        self.notice = next(n for n in records if n["id"] == "sawai-rosuva-limited-package-discontinuation-202305")
+
+    def render(self, notice, **options):
+        key = self.row["YJコード"]
+        options.setdefault("manufacturer_bulletins", {"status": "ok", "items": []})
+        return pages.page_html(self.row, key, "ok", "2026-12-21", [], {key}, manufacturer_notices=[notice], **options)
+
+    def test_only_140_was_discontinued_and_continuation_is_historical(self):
+        match, = pages.matching_manufacturer_notices(self.row, [self.notice])
+        self.assertTrue(pages.is_sawai_partial_end(match))
+        html = self.render(self.notice)
+        for tag in ("title", "h1"):
+            heading = re.search(f"<{tag}>(.*?)</{tag}>", html)[1]
+            self.assertIn("PTP140錠のみ販売中止", heading)
+            self.assertIn("厚労省：通常出荷", heading)
+            self.assertNotIn("PTP100錠", heading)
+        for region in (html.split("</head>")[0], html.split("<main>")[1].split('class="stbox')[0]):
+            self.assertIn("販売中止はPTP140錠のみ（在庫消尽済み）", region)
+            self.assertIn("PTP100錠・PTP500錠・バラ200錠は当時販売継続", region)
+        self.assertIn('href="https://med.sawai.co.jp/file/pr28_4616_1.pdf"', html)
+        self.assertNotIn("在庫消尽予定：在庫消尽済み", html)
+        self.assertNotIn("現在の限定出荷", html)
+        self.assertNotIn("代替候補（メーカー資料）", html)
+        self.assertNotRegex(html, "PTP140錠[・／]PTP100錠")
+
+    def test_discontinued_target_is_also_safe_for_jan_and_release_is_separate(self):
+        target, = self.notice["targets"]
+        self.assertEqual(["PTP140錠"], pages.notice_package_names(target))
+        self.assertEqual(["PTP100錠", "PTP500錠", "バラ200錠"],
+                         [p["package"] for p in target["reference_packages"]])
+        records = json.loads((Path(__file__).resolve().parents[1] / "manufacturer_notices.json").read_text())["notices"]
+        release = next(n for n in records if n["id"] == pages.SAWAI_OD_RELEASE)
+        key = self.row["YJコード"]
+        for n, active in ((release, True), (dict(release, observed_source_sha256="0"*64), False)):
+            html = pages.page_html(self.row, key, "ok", "2026-12-21", [], {key},
+                                   manufacturer_notices=[self.notice, n], manufacturer_bulletins={"items": []})
+            self.assertEqual("3包装の限定出荷解除" in html.split("</head>")[0], active)
+            self.assertEqual("PTP100錠・PTP500錠・バラ200錠は2026年12月8日に限定出荷解除" in html, active)
+            self.assertIn("PTP140錠のみ販売中止", html)
+
+    def test_mismatched_evidence_never_groups_continuing_packages_as_discontinued(self):
+        for change in (lambda n: n.update(sha256="0" * 64), lambda n: n.update(url="https://example.org/new.pdf"),
+                       lambda n: n.update(observed_source_sha256="0" * 64), lambda n: n.update(alternatives=[]),
+                       lambda n: n["targets"][0]["packages"][0].update(package="PTP110錠"),
+                       lambda n: n["targets"][0]["reference_packages"][0].update(package="PTP110錠")):
+            notice = copy.deepcopy(self.notice)
+            change(notice)
+            match, = pages.matching_manufacturer_notices(self.row, [notice])
+            self.assertTrue(pages.is_mixed_sawai_notice(match))
+            self.assertFalse(pages.is_sawai_partial_end(match))
+            html = self.render(notice)
+            self.assertNotIn("PTP140錠のみ販売中止", html)
+            self.assertNotIn("PTP500錠", html)
+        match, = pages.matching_manufacturer_notices(self.row, [self.notice])
+        self.assertFalse(pages.is_sawai_partial_end(dict(match, target=dict(match["target"], yj_code="2189017F3149"))))
+        for options in (dict(supplemental_trusted=False), dict(manufacturer_bulletins=None)):
+            self.assertNotIn("PTP140錠のみ販売中止", self.render(self.notice, **options).split("</h1>")[0])
+
+
 class ItemSupplyAnswersTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -187,6 +251,24 @@ class ItemSupplyAnswersTest(unittest.TestCase):
         self.assertNotIn(a.summary, render(last_document_attempt_at="2026-12-18T19:00:00+09:00"))
         self.assertNotIn(a.summary, render(hash_status="failed"))
         self.assertNotIn(a.summary, render(sha256="0"*64))
+
+    def test_monilac_package_notice_and_watch_scope(self):
+        html = self.render(MONILAC)
+        body = html.split("<main", 1)[1]
+        lead, summary = body.split('<section class="summary"', 1)
+        self.assertIn("丸石製薬（12月17日掲載）", lead)
+        self.assertIn("2包装とも出荷停止", lead)
+        official, rest = summary.split("</section>", 1)
+        self.assertIn("②限定出荷（自社の事情）", official)
+        self.assertIn("品目全体の供給区分の変更", official)
+        brief = rest.split("</section>", 1)[0]
+        for text in ("300mL", "10mL分包×84包", "再開の見通しは立っていません",
+                     "出荷停止の実施日は記載されていません"):
+            self.assertIn(text, brief)
+        self.assertNotIn("12月下旬", brief)
+        changed = self.render(MONILAC, patch={"供給状況": "③限定出荷（他社品の影響）"})
+        self.assertNotIn("2包装とも出荷停止", changed.split('<section class="summary"', 1)[0])
+        self.assertNotIn(ANSWERS[MONILAC].summary, changed)
 
     def test_stop_notice_and_earlier_plans(self):
         html = self.render(MONILAC)

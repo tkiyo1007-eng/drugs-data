@@ -32,6 +32,7 @@ from generate_curated_pages import (
     GUIDE_UPDATED_AT,
     WATCH_GUIDE_UPDATED_AT,
     STRENGTH_HUBS,
+    STRENGTH_SLUGS,
     CADUET_STRENGTH_SLUGS,
     discontinuation_guide_page,
     guide_page,
@@ -903,7 +904,7 @@ class CuratedPageGenerationTests(unittest.TestCase):
         topics = json.loads((ROOT / "industry_topics.json").read_text(encoding="utf-8"))["topics"]
         products = json.loads((ROOT / "featured_products.json").read_text(encoding="utf-8"))["products"]
         topic_slugs = {record["slug"] for record in topics}
-        product_slugs = {record["slug"] for record in products} | set(STRENGTH_HUBS) | {"hilnamin", "invega"}
+        product_slugs = {record["slug"] for record in products} | set(STRENGTH_HUBS) | STRENGTH_SLUGS | {"hilnamin", "invega"}
         topic_files = {path.stem for path in (ROOT / "topics").glob("*.html") if path.name != "index.html"}
         product_files = {path.stem for path in (ROOT / "products").glob("*.html") if path.name != "index.html"}
 

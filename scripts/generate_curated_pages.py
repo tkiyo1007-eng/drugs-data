@@ -13,6 +13,8 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
+import strength_comparisons as strengths
+from comparison_watch import WATCH_SCRIPT
 from jst_time import jst_today
 from featured_package_guide import write_guide
 from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, MAKER as INVEGA_MAKER, reviewed_invega
@@ -21,11 +23,13 @@ from generate_item_pages import (
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
     load_zictor_listing, zictor_package_overview,
     manufacturer_notice_index, matching_manufacturer_notices, package_reference_only,
+    is_sawai_partial_end, is_mixed_sawai_notice, society_listing, TOWA_STRENGTH_LIST,
     manufacturer_notice_needs_review, maker_tokens, notice_date_label, notice_package_names, valid_package_supply,
     PACKAGE_PLAN_LABELS, HILNAMIN_TABLETS, JUVELA_KEY, KENACORT_KEYS, item_workbook_url, official_item_outlook, strict_status, teramuro_strength,
 )
 from validate_shared_content import valid_topic_publisher_http_source
 from product_navigation import (
+    COMPARISON_EDIT_DATE, STRENGTH_PRODUCTS, STRENGTH_SLUGS, strength_rows,
     NAVIGATION_EDIT_DATE, comparison_axis, matching_product, navigation_html, product_link,
 )
 
@@ -320,13 +324,14 @@ def absolute_product_row_url(href: str) -> str:
     return SITE_ROOT + "products/" + href
 
 
-def lifecycle_badges(row, item_lifecycle):
+def lifecycle_badges(row, item_lifecycle, *, show_issuer=False):
     future = item_lifecycle.get("state") == "discontinuation_announced" and not item_lifecycle.get('source_changed')
     badges = ""
     if is_delist(row):
         badges += '<span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span>'
     if future:
-        badges += '<span class="tag" style="color:#A03030;background:#FBE7E7">販売中止予定</span>'
+        issuer = "メーカー発表<br>" if show_issuer else ""
+        badges += f'<span class="tag" style="color:#A03030;background:#FBE7E7">{issuer}販売中止予定</span>'
     if item_lifecycle.get('source_changed'):
         badges += '<span class="tag" style="color:#9F5E11;background:#FCF0DF">メーカー原典更新・再確認待ち</span>'
     return badges
@@ -850,7 +855,8 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
 
 def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                              include_details=False, show_notice_details=False,
-                             link_comparison=False, show_package_notes=False, lead_evidence=False) -> tuple[str, set[str]]:
+                             link_comparison=False, show_package_notes=False, lead_evidence=False,
+                             comparison_evidence=None) -> tuple[str, set[str]]:
     """品目に一致する最新の包装別案内を、厚労省区分と区別して掲載する。"""
     groups = {}
     package_keys = set()
@@ -871,7 +877,9 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
         current = [m for m in matches if latest.startswith(m["notice"]["announced_at"])]
         if len(current) != 1:
             continue
-        if include_details:
+        sales = (strengths.sales_history(current[0], matches, bulletins)
+                 if comparison_evidence is not None else None)
+        if include_details and sales is None:
             # 同じ規格に別々の販売中止案内があるときも、包装が重ならなければ併記する。
             earlier_ends = [m for m in matches if m["notice"].get("event_type") == "discontinued"
                             and m["notice"]["announced_at"] < latest]
@@ -894,10 +902,19 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             seller = target["seller"] if target["scope"] == "seller_route_and_package" else ""
             if seller and not maker_tokens(seller).issubset(maker_tokens(row.get("販売メーカー"))):
                 continue
+            partial_end = is_mixed_sawai_notice(match)
+            if partial_end and not is_sawai_partial_end(match):
+                # 販売継続の包装を一律に中止扱いしない。資料の変更時は要再照合。
+                continue
             package_rows = []
             for package in target["packages"]:
                 supply = package.get("supply") if isinstance(package, dict) else None
                 if not valid_package_supply(supply):
+                    continue
+                if partial_end:
+                    detail = ("販売中止（在庫消尽済み）" if package["package"] == "PTP140錠"
+                              else "販売継続（2023年5月の案内時点）")
+                    package_rows.append((f'{esc(package["package"])}：{detail}', ""))
                     continue
                 status_text = supply.get("status_text") or ("販売中止案内の対象" if discontinuation else "")
                 if not status_text:
@@ -912,6 +929,12 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                 package_rows.append(("<br>".join(details), note))
             if not package_rows:
                 continue
+            if partial_end:
+                for ref in target.get("reference_packages", []):
+                    package_rows.append((f'{esc(ref["package"])}：販売継続（2023年5月の案内時点）', ""))
+            if comparison_evidence is not None:
+                # メタ情報と一覧も、実際に掲載できる包装の資料だけを使用。
+                comparison_evidence.setdefault(key, match)
             notes = {note for _, note in package_rows}
             common_note = package_rows[0][1] if len(package_rows) > 1 and len(notes) == 1 else ""
             packages = []
@@ -933,8 +956,24 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             record_id = (notice.get("id") or notice.get("title") or notice.get("event_type")) if link_comparison else None
             group = (notice["url"], notice["maker"], notice["announced_at"], seller, record_id)
             entries = groups.setdefault(group, (notice, []))[1]
+            context = ""
+            if comparison_evidence is not None:
+                name = esc(unicodedata.normalize("NFKC", row["商品名"]))
+                day = esc(notice_date_label(notice["announced_at"]))
+                link_text = "原文を見る"
+                if notice.get("id") == TOWA_STRENGTH_LIST:
+                    link_text = "出荷一覧（Excel・随時更新）"
+                    if target.get("summary"):
+                        note_html += f'<p class="note">{esc(target["summary"])}</p>'
+                if target.get("reference_packages") and not partial_end:
+                    note_html += '<p class="note">この中止案内から、ほかの包装の現在の出荷状況は判断できません。</p>'
+                context = (f'<p class="sc-context">{esc(seller or notice["maker"])}・{day}の案内時点　'
+                           f'<a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                           f'{link_text}</a></p>')
+            listing = f'<ul>{"".join(packages)}</ul>'
+            detail = listing + note_html if comparison_evidence is not None else note_html + listing
             entries.append(f'<h4{anchor}><a href="{href}" data-dsn-event="related-item-open">{name}</a></h4>'
-                           f'{note_html}<ul>{"".join(packages)}</ul>{back_link}')
+                           f'{context}{detail}{sales or ""}{back_link}')
     if not groups:
         return "", package_keys
     sections = []
@@ -945,9 +984,12 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
         seller_html = f'<p class="note">対象の販売元　{esc(seller)}</p>' if seller else ""
         summary_html = f'<p>{esc(summary)}</p>' if summary else ""
         index_url = notice.get("source_index_url") if seller or include_details else None
-        index_html = (f'・<a href="{esc(index_url)}" data-dsn-event="official-source-open">メーカーの掲載元を確認</a>'
+        origin = "学会の掲載ページを確認" if society_listing(notice) else "メーカーの掲載元を確認"
+        index_html = (f'・<a href="{esc(index_url)}" data-dsn-event="official-source-open">{origin}</a>'
                       if index_url else "")
         reason_label = "販売中止の理由" if notice.get("event_type") == "discontinued" else "限定出荷の理由"
+        if comparison_evidence is not None:
+            reason_label = "メーカーの説明"
         reason_html = f'<p><strong>{reason_label}</strong>　{esc(reason)}</p>' if reason else ""
         timing_html = f'<p>案内時点の見通し　{esc(timing)}</p>' if timing else ""
         if show_notice_details:
@@ -984,9 +1026,9 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
             + "".join(sections) + '</section>', package_keys)
 
 
-def package_search_link(query: str) -> str:
+def package_search_link(query: str, label: str = "包装別のJANを確認・コピー") -> str:
     href = "../#q=" + quote(query, safe="") + "&view=packages"
-    return f'<a href="{esc(href)}" data-dsn-event="search-cta-open">包装別のJANを確認・コピー</a>'
+    return f'<a href="{esc(href)}" data-dsn-event="search-cta-open">{esc(label)}</a>'
 
 
 def ingredient_navigation(product, matched, ingredient_slugs, product_links):
@@ -1012,10 +1054,55 @@ def ingredient_navigation(product, matched, ingredient_slugs, product_links):
     return navigation_html("ingredients", [(ingredient_slugs[name], f"一般名「{name}」の供給状況を見る")])
 
 
+def strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
+                             snapshot, evidence, ingredient_link, collection, breadcrumb):
+    """同一ブランドの剤形・規格を見比べ、同じYJだけを監視リストに保存する。"""
+    title, description = strengths.comparison_metadata(product['label'], rows, evidence)
+    # 原表基準日の繰り上がりだけで毎日改訂扱いにしない。
+    lastmod = max([COMPARISON_EDIT_DATE] +
+                  [strengths.row_date(row) for row in rows] +
+                  [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
+    collection.update(name=title, description=description, dateModified=lastmod)
+    head = common_head(title, description, collection["url"], 'website', [collection, breadcrumb])
+    # 厚労省は改版時に旧Excelを撤去するため、掲載元に誘導する。
+    intro = strengths.comparison_intro(product, rows, source_date, MHLW_SUPPLY_GUIDANCE_URL)
+    entries = []
+    for row in rows:
+        key = item_key(row)
+        # 出荷量欄の「薬価削除予定」を二重表示しない。
+        badges = lifecycle_badges({} if "薬価削除予定" in supply_metadata_values(row).get("出荷量状況", "")
+                                  else row, lifecycle.get(key, {}), show_issuer=True)
+        entries.append(strengths.comparison_row(
+            row, row_link(row, generated_keys), evidence.get(key), badges))
+    heading = "剤形・規格別の供給区分" if len(rows) > 1 else "品目の供給区分"
+    jan_link = "" if "「" in product["label"] else package_search_link(product["query"])
+    status_links = "".join(f'<a href="../items/{kind}.html">{name}の品目一覧</a>'
+                           for kind, name in (("limited", "限定出荷"), ("stopped", "供給停止"))
+                           if any(strict_status(r.get("供給状況")) == kind for r in rows))
+    body = f"""<!DOCTYPE html><html lang="ja"><head>
+{head}<style>{STYLE}{strengths.STYLE}</style></head><body>
+<div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
+<main>{intro}
+<section aria-labelledby="productItems">
+<h2 id="productItems">{heading}</h2>
+<p class="sc-help">登録した品目の供給区分の変更は「監視」で確認できます。</p>
+{strengths.comparison_list(product['label'], rows, entries, package_search_link)}
+<p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
+</section>
+<div class="sc-tools">{jan_link}{ingredient_link}{share_control("比較を共有")}</div>
+{strengths.package_references(product, rows, evidence)}
+{snapshot}
+<nav class="sc-tools" aria-label="ほかの品目を確認">{status_links}<a href="../categories/index.html">薬効分類別の供給状況</a><a href="{MHLW_SUPPLY_URL}" data-dsn-event="official-source-open">厚労省の公式システム</a></nav>
+</main><footer><p>厚生労働省公表データとメーカー資料に基づく非公式情報です。</p>
+<a href="../guides/{GUIDE_SLUG}.html">供給情報の確認ガイド</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+{WATCH_SCRIPT}{analytics_footer()}</body></html>"""
+    return body, lastmod
+
+
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
                  lifecycle: dict[str, dict], *, package_brief=("", "", ""),
                  source_date="", package_snapshot="", package_keys=frozenset(),
-                 mhlw_source=None, ingredient_link="") -> tuple[str, str]:
+                 mhlw_source=None, ingredient_link="", evidence=None) -> tuple[str, str]:
     slug, label = product["slug"], product["label"]
     if slug == "zictor-tape-75mg":
         label = unicodedata.normalize("NFKC", label)
@@ -1069,6 +1156,9 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
         {"@type": "ListItem", "position": 1, "name": "医薬品供給ナビ", "item": SITE_ROOT},
         {"@type": "ListItem", "position": 2, "name": "注目製品", "item": SITE_ROOT + "products/index.html"},
         {"@type": "ListItem", "position": 3, "name": label, "item": canonical}]}
+    if slug in STRENGTH_SLUGS:
+        return strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
+                                        package_snapshot, evidence or {}, ingredient_link, collection, breadcrumb)
     query_link = "../#q=" + quote(product["query"], safe="")
     if slug == "caduet":
         lede = f"1〜4番の{len(rows)}品目を、規格ごとの現在の供給区分と更新日でまとめています。"
@@ -1607,6 +1697,9 @@ def list_page(kind: str, records: list[dict], updated_at: str, generated_keys: s
             links.append('<a href="../items/3179106F1039.html">ノイロビタン配合錠<small>包装別のメーカー案内</small></a>')
     for record in records:
         slug = record["slug"]
+        if not topic and slug in STRENGTH_SLUGS and record.get("summary"):
+            primary.append(f'<a href="{esc(slug)}.html">{esc(record["label"])}<small>{esc(record["summary"])}</small></a>')
+            continue
         if topic:
             label, meta = record["title"], f"{record['date']}｜{record['tag']}"
         else:
@@ -1780,7 +1873,8 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
     newest_row = max((normalize_date(row.get("更新日")) for row in rows), default="")
     lastmod = max(newest_row, INGREDIENT_TEMPLATE_UPDATED_AT)
     if product_links:
-        lastmod = max(lastmod, NAVIGATION_EDIT_DATE)
+        lastmod = max(lastmod, COMPARISON_EDIT_DATE if any(s in STRENGTH_SLUGS for s, _ in product_links)
+                      else NAVIGATION_EDIT_DATE)
     brands = ingredient_brand_names(name, rows)
     brand_text = f"（{'・'.join(brands)}など）" if brands else ""
     title = f"{name}の供給状況・出荷調整｜医薬品供給ナビ"
@@ -2223,6 +2317,20 @@ def main() -> int:
     hilnamin_rows = [row for row in rows if norm(row.get("商品名")).startswith("ヒルナミン")]
     if hilnamin_rows and not any(p["slug"] == "hilnamin" for p in products):
         products.append(HILNAMIN_PRODUCT)
+    # 既存のWeb専用比較と同様に、iOS共通の注目製品リストは変更しない。
+    comparison_rows = {}
+    for product in STRENGTH_PRODUCTS:
+        # コンサータ錠など共通リストにある製品は、既存URLのまま比較表を掲載する。
+        shared = [p for p in products if p["slug"] == product["slug"]]
+        if shared and (len(shared) != 1 or any(shared[0].get(k) != v for k, v in product.items())):
+            raise ValueError(f"{product['slug']}: 規格比較と共有製品の定義が一致しません")
+        matched = strength_rows(product, rows)
+        if matched:
+            comparison_rows[product["slug"]] = matched
+            if not shared:
+                products.append(dict(product))
+        elif shared or (site / "products" / f"{product['slug']}.html").exists():
+            raise ValueError(f"{product['label']}の品目が照合できません。比較対象のYJと販売名を確認してください")
     groups = category_groups(rows)
     if len(topics) + len(products) + len(STRENGTH_HUBS) + len(groups) + 3 > args.max_pages:
         raise ValueError("生成対象が安全上限を超えています")
@@ -2274,7 +2382,11 @@ def main() -> int:
     guide_date = source_date if isinstance(mhlw_source, dict) and mhlw_source.get("excel_date") == source_date else ""
     write_guide(site, rows, notice_index, bulletins, guide_date)
     for product in products:
-        matched = hilnamin_rows if product["slug"] == "hilnamin" else search_rows(rows, product.get("query"))
+        slug = product["slug"]
+        if slug in comparison_rows:
+            matched = comparison_rows[slug]
+        else:
+            matched = hilnamin_rows if slug == "hilnamin" else search_rows(rows, product.get("query"))
         if not matched:
             raise ValueError(f"{product['slug']}: CSVに一致する品目がありません")
         brief = ("", "", "")
@@ -2287,21 +2399,27 @@ def main() -> int:
                 trusted = False
             brief = zictor_package_overview(matched[0], notices, bulletins, trusted=trusted,
                                             latest_listing=load_zictor_listing(site))
+        evidence = {} if slug in comparison_rows else None
         snapshot, package_keys = (product_package_snapshot(
             matched, notice_index, bulletins, generated_keys,
             show_notice_details=product["slug"] == "kenacort-a-injection",
-            link_comparison=product["slug"] == "hilnamin", show_package_notes=product["slug"] in {"hilnamin", "juvela-ointment"})
-            if product["slug"] in SUPPLY_COMPARISONS else ("", set()))
+            link_comparison=slug == "hilnamin" or evidence is not None,
+            show_package_notes=slug in {"hilnamin", "juvela-ointment", "levotomin", "candesartan-towa"},
+            include_details=evidence is not None, comparison_evidence=evidence)
+            if slug in SUPPLY_COMPARISONS or evidence is not None else ("", set()))
         ingredient_link = ingredient_navigation(product, matched, ingredient_slugs, product_links)
         axis = comparison_axis(product["slug"], matched)
         product["summary"] = f"{axis}の供給状況" if axis else "製品の供給状況"
         page, lastmod = product_page(product, matched, generated_keys, lifecycle,
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
                                      package_keys=package_keys, mhlw_source=mhlw_source,
-                                     ingredient_link=ingredient_link)
+                                     ingredient_link=ingredient_link, evidence=evidence)
+        if evidence is not None:
+            product["summary"] = strengths.strength_names(product["label"], matched) + "の供給状況"
         (product_dir / f"{product['slug']}.html").write_text(page, encoding="utf-8")
         curated_date = normalize_date(products_doc.get("updated_at"))
-        product_dates[product["slug"]] = max(lastmod, curated_date, TEMPLATE_UPDATED_AT, PRODUCT_TEMPLATE_UPDATED_AT)
+        product_dates[slug] = (lastmod if slug in STRENGTH_SLUGS else
+                               max(lastmod, curated_date, TEMPLATE_UPDATED_AT, PRODUCT_TEMPLATE_UPDATED_AT))
         if product["slug"] == "lulicon-cream":
             product_dates[product["slug"]] = max(product_dates[product["slug"]], "2026-09-11")
     invega_rows = [row for row in rows if item_key(row) in INVEGA_STRENGTHS]

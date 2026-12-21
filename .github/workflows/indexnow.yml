@@ -62,7 +62,11 @@ jobs:
           echo "live=$live" >> "$GITHUB_OUTPUT"
       - name: 対象URLの確認（試運転）
         if: steps.mode.outputs.live != 'true'
-        run: python3 scripts/indexnow_submit.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python3 scripts/indexnow_submit.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: IndexNowへ送信
         if: steps.mode.outputs.live == 'true'
-        run: python3 scripts/indexnow_submit.py --submit | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python3 scripts/indexnow_submit.py --submit | tee -a "$GITHUB_STEP_SUMMARY"
