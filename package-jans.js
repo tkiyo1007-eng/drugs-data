@@ -6,6 +6,7 @@
   const normalize = text => String(text ?? '').normalize('NFKC').trim();
   const families = [
     [/^インヴェガ錠/, 'invega'],
+    [/^アゼプチン錠1mg$/, 'azeptin'],
     [/^モビコール配合内用剤/, 'movicol'],
     [/^ユベラ軟膏$/, 'juvela-ointment'],
     [/^ヒルナミン(?:散|細粒|錠)/, 'hilnamin'],
@@ -204,13 +205,44 @@
     return link;
   }
 
+  // The dated manufacturer index establishes a historical notice, not a current
+  // supply status. The comparison page preserves the archive link and its limits.
+  const azeptinPacks = new Map([
+    ['4987028234692', 'PTP280錠'],
+    ['4987028234739', 'バラ500錠'],
+  ]);
+  function renderAzeptinHistory(host, fields) {
+    host.replaceChildren();
+    const pack = azeptinPacks.get(fields.jan);
+    // Direct JAN results carry the matched presentation on the adjacent copy control.
+    const control = host.parentElement?.querySelector('dsn-copy-jan');
+    const label = fields.pack ?? (control?.dataset.jan === fields.jan ? control.dataset.pack : '');
+    const normal = value => (value || '').normalize('NFKC').trim();
+    if (!pack || label !== pack || fields.yj !== '4490004F2028'
+        || normal(fields.name) !== 'アゼプチン錠1mg' || normal(fields.spec) !== '1mg1錠'
+        || normal(fields.maker) !== 'エーザイ' || normal(fields.seller) !== 'エーザイ') return;
+    const title = '販売中止の案内（2021年2月9日掲載）';
+    const link = element('a');
+    link.append(element('b', title));
+    link.href = new URL('../products/azeptin.html#azeptin-1mg-history', root).href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', 'アゼプチン錠1mg ' + pack + 'の' + title + '（新しいタブで開く）');
+    const body = element('div');
+    body.className = 'box-notice-body';
+    body.append(link, element('span', 'この包装の販売終了日は未確認です。'));
+    host.append(body);
+  }
+
   // The guide ties an independently verified sales JAN to a specific notice.
   // A quantity, the item's MHLW status or another JAN never establishes coverage.
   class BoxNotice extends HTMLElement {
     async connectedCallback() {
       const fields = this.dataset;
       const guide = globalThis.featuredPackageGuide;
-      if (!guide?.slugFor(fields.name) || !validJan(fields.jan)) return;
+      const slug = guide?.slugFor(fields.name);
+      if (!slug || !validJan(fields.jan)) return;
+      if (slug === 'azeptin') return renderAzeptinHistory(this, fields);
       const request = Symbol();
       this.request = request;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.sourceDate || '')) {
@@ -299,7 +331,7 @@
         yj: fields.yj, name: record.name, maker: record.maker, seller: record.seller, spec: record.spec,
         // Static item pages carry the generation-time MHLW source date in their dataset note.
         // An explicitly empty date from the live search means its snapshot could not be verified.
-        jan: box.jan, sourceDate: fields.sourceDate ?? document.querySelector('.dataset-context .mhlw-excel-date')?.textContent.trim() ?? ''
+        jan: box.jan, pack: box.package, sourceDate: fields.sourceDate ?? document.querySelector('.dataset-context .mhlw-excel-date')?.textContent.trim() ?? ''
       });
       line.append(notice);
     }

@@ -161,7 +161,41 @@ async function checkFeaturedNotice() {
   assert.deepEqual(codes(live, true), [small]);
 }
 
+async function checkArchivedNotice() {
+  const yj = '4490004F2028';
+  const record = records[yj];
+  const Notice = components(() => { throw Error('historical notice does not use live guide'); })['dsn-box-notice'];
+  async function read(fields) {
+    const el = new Notice();
+    el.dataset = {...record, yj, ...fields};
+    el.isConnected = true;
+    await el.connectedCallback();
+    return descendants(el, 'a');
+  }
+  for (const box of record.boxes) {
+    const fields = {jan:box.jan, pack:box.package};
+    const links = await read(fields);
+    const target = ['4987028234692','4987028234739'].includes(box.jan);
+    assert.equal(links.length, target ? 1 : 0, box.package);
+    if (!target) continue;
+    assert.match(links[0].href, /products\/azeptin\.html#azeptin-1mg-history$/);
+    assert(links[0].attrs['aria-label'].includes(box.package));
+    for (const mismatch of [{pack:'PTP500錠'}, {yj:'4490004F1021'}, {name:'アゼプチン錠0.5mg'},
+          {maker:'別企業'}, {seller:'別企業'}, {spec:'0.5mg1錠'}, {jan:'4987028234708'}]) {
+      assert.equal((await read({...fields,...mismatch})).length, 0);
+    }
+  }
+  for (const view of ['list','detail']) {
+    const boxes = record.boxes.map(b => b.jan);
+    const host = await render(yj, boxes, view);
+    assert.deepEqual(codes(host).sort(), [...boxes].sort());
+    assert.deepEqual(descendants(host, 'dsn-box-notice').map(n => n.dataset.pack),
+      record.boxes.map(box => box.package));
+  }
+}
+
 async function check() {
+  await checkArchivedNotice();
   await checkFeaturedNotice();
   // アレンドロン酸錠35mg「サワイ」: reverse source order to separate quantity from JAN order.
   const box20 = '4987080231011', box40 = '4987080231028', box50 = '4987080231035';

@@ -166,6 +166,29 @@ class StrengthComparisonTests(unittest.TestCase):
         self.assertIn("注腸1g　100mLボトル×7本", full)
         self.assertNotIn("100mLボトル", partial)
 
+    def test_azeptin_archived_announcement_is_not_a_current_status_or_end_date(self):
+        product = self.products["azeptin"]
+        half, one = self.rows["azeptin"]
+        page, _ = product_page(product, [half, one], set(), {})
+        link = 'href="#azeptin-1mg-history"'
+        small, rest = page.split('id="comparison-4490004F2028"')
+        self.assertNotIn(link, small)
+        self.assertIn("包装別案内は未確認", small)
+        self.assertIn(link, rest)
+        self.assertNotIn("包装別案内は未確認", rest)
+        self.assertIn('id="azeptin-1mg-history"', rest)
+        self.assertIn("PTP500錠はこの案内の対象外", re.sub(r"<[^>]+>", "", rest))
+        for text in ("PTP280錠（28錠×10）", "バラ500錠（ボトル）",
+                     "2021年2月9日掲載", "販売終了日", "web.archive.org/", "medical.eisai.jp/news/"):
+            self.assertIn(text, rest)
+        self.assertNotIn("販売中止", small.split("</head>")[0])
+        self.assertIn("1mg　PTP100錠・500錠・1,000錠", rest)
+        for rows in ([half], [one, one], [dict(one, 製造メーカー="別企業")],
+                     [dict(one, 規格="0.5mg1錠")], [dict(one, 販売メーカー="別企業")]):
+            page, _ = product_page(product, rows, set(), {})
+            self.assertNotIn("azeptin-1mg-history", page)
+            self.assertNotIn("PTP280錠", page)
+
     def test_withdraw_changed_manufacturer_source_from_search_and_body_together(self):
         row = self.rows["bonzol"][0]
         key = row["YJコード"]
