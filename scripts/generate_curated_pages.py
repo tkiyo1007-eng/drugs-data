@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import strength_comparisons as strengths
-from strength_pack_history import levotomin_history
+from strength_pack_history import MHLW_SUPPLY_GUIDANCE_URL, item_context, levotomin_history
 from comparison_watch import WATCH_SCRIPT
 from jst_time import jst_today
 from featured_package_guide import write_guide
@@ -38,7 +38,6 @@ SITE_ROOT = "https://kyokyu-navi.jp/"
 APP_ID = "6777696446"
 APP_STORE = f"https://apps.apple.com/jp/app/id{APP_ID}"
 MHLW_SUPPLY_URL = "https://iyakuhin-kyokyu.mhlw.go.jp/public/supply-status-list"
-MHLW_SUPPLY_GUIDANCE_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
 MHLW_PRICE_LIST_URL = "https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html"
 PMDA_SEARCH_URL = "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/"
 PMDA_RECALL_URL = "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/recall-info/0002.html"
@@ -854,6 +853,28 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
 {analytics_footer()}</body></html>"""
 
 
+def item_scope_html(key, notice, target):
+    """日付が異なる品目単位の資料と、旧案内の対象包装を分けて示す。"""
+    labels = []
+    source = None
+    for field in ("packages", "reference_packages"):
+        for box in target.get(field, []):
+            if not isinstance(box, dict):
+                continue
+            code = (box.get("unified_product_code") or "").replace("-", "")
+            label = box.get("package", "")
+            scope = item_context(key, notice, code, label, field == "reference_packages")
+            if scope:
+                labels.append(label)
+                source = scope
+    if not source:
+        return ""
+    return (f'<p class="sc-past"><strong>{esc("・".join(labels))}<br>現在の出荷状況は未確認です。</strong><br>'
+            f'品目全体（{esc(source["issuer"])}・{esc(notice_date_label(source["date"]))}版）<br>'
+            f'{esc(source["finding"])}<br>'
+            f'<a href="{esc(source["url"])}" data-dsn-event="official-source-open">{esc(source["link"])}</a></p>')
+
+
 def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                              include_details=False, show_notice_details=False,
                              link_comparison=False, show_package_notes=False, lead_evidence=False,
@@ -966,9 +987,10 @@ def product_package_snapshot(rows, notice_index, bulletins, generated_keys, *,
                     link_text = "出荷一覧（Excel・随時更新）"
                     if target.get("summary"):
                         note_html += f'<p class="note">{esc(target["summary"])}</p>'
-                if target.get("reference_packages") and not partial_end:
+                scope_html = item_scope_html(key, notice, target)
+                if target.get("reference_packages") and not partial_end and not scope_html:
                     note_html += '<p class="note">この中止案内から、ほかの包装の現在の出荷状況は判断できません。</p>'
-                context = (f'<p class="sc-context">{esc(seller or notice["maker"])}・{day}の案内時点　'
+                context = (scope_html + f'<p class="sc-context">{esc(seller or notice["maker"])}・{day}の案内時点　'
                            f'<a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
                            f'{link_text}</a></p>')
             listing = f'<ul>{"".join(packages)}</ul>'
@@ -1066,7 +1088,8 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
         more = '<div class="sc-tools"><a href="#levotomin-500g">散・顆粒10％の500g包装について</a></div>'
     elif snapshot and product["slug"] in {"ludiomil", "pentasa"}:
         more = '<div class="sc-tools"><a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
-    lastmod = max([COMPARISON_EDIT_DATE, "2026-12-22" if reviewed else ""] +
+    has_context = any(item_scope_html(key, m["notice"], m["target"]) for key, m in evidence.items())
+    lastmod = max([COMPARISON_EDIT_DATE, "2026-12-22" if reviewed or has_context else ""] +
                   [strengths.row_date(row) for row in rows] +
                   [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
     collection.update(name=title, description=description, dateModified=lastmod)

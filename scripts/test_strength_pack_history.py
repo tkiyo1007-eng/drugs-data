@@ -7,7 +7,7 @@ from pathlib import Path
 from featured_package_guide import supplement_comparison, box_matches
 from product_navigation import STRENGTH_PRODUCTS, strength_rows
 from generate_curated_pages import manufacturer_notice_index, product_package_snapshot
-from strength_pack_history import levotomin_history
+from strength_pack_history import item_context, levotomin_history
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTICES = [n for n in json.loads((ROOT / "manufacturer_notices.json").read_bytes())["notices"]
@@ -152,3 +152,20 @@ class StrengthPackHistoryTests(unittest.TestCase):
             packs = []
             supplement_comparison(key, packs, [])
             self.assertEqual(packs, [])
+
+    def test_item_context_requires_the_reviewed_pack_and_document(self):
+        documents = {n["id"]: n for n in json.loads((ROOT / "manufacturer_notices.json").read_bytes())["notices"]}
+        notice = documents["tanabe-levotomin-p20615-202607"]
+        key, code, label = "1172014F2120", "128012312", "バラ1,000錠（ボトル）"
+        self.assertEqual(item_context(key, notice, code, label, False)["date"], "2026-12-21")
+        for change in ({"sha256": "1"*64}, {"announced_at": "2027-01"}, {"id": "new-notice"}):
+            self.assertIsNone(item_context(key, dict(notice, **change), code, label, False))
+        self.assertIsNone(item_context(key, notice, code, "PTP1,000錠（10錠×100）", False))
+        self.assertIsNone(item_context(key, notice, "128012305", label, False))
+        self.assertIsNone(item_context("1172014F3070", notice, code, label, False))
+        sawai = documents["sawai-rosuvastatin-4613-ptp140-202305"]
+        for ref in sawai["targets"][0]["reference_packages"]:
+            args = ("2189017F1154", sawai, ref["unified_product_code"], ref["package"])
+            self.assertEqual(item_context(*args, True)["date"], "2026-12-08")
+            self.assertIsNone(item_context(*args, False))
+        self.assertIsNone(item_context("2189017F1154", sawai, "080359173", "PTP140錠", True))

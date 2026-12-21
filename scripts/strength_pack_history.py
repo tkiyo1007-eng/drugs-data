@@ -1,5 +1,43 @@
-"""旧包装の資料は現在の出荷案内と別に扱う。"""
+"""旧包装の資料と、包装を特定しない品目別の記録を区別する。"""
 from product_navigation import strength_rows
+
+
+MHLW_SUPPLY_GUIDANCE_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
+
+# 2026-12-22 照合。どちらも品目の記載であり、包装の status や停止日は補わない。
+# 沢井の一覧 p.14（SHA256 f7ab0725e84542530f15ab4a3301d2388665cf9251139a12a31b6d527e41e10e）。
+_SAWAI = dict(issuer="沢井製薬", date="2026-12-08", finding="通常出荷・出荷量減少",
+              historyNote="当時は販売継続と案内されました。",
+              url="https://med.sawai.co.jp/pdf/announce/announce20.pdf#page=14",
+              link="沢井製薬の供給一覧（随時更新）")
+# 厚労省 261221iyakuhinkyoukyu.xlsx 9123・9124行 ⑫⑯。改版でExcelが撤去されるため掲載元へ。
+_TANABE = dict(issuer="厚労省", date="2026-12-21", finding="供給停止・在庫消尽済み",
+               historyNote="この包装の実際の在庫消尽日は未確認です。",
+               url=MHLW_SUPPLY_GUIDANCE_URL, link="厚労省の供給状況報告（随時更新）")
+_SAWAI_HISTORY = ("sawai-rosuvastatin-4613-ptp140-202305", "2023-05",
+                  "10eb39ca618cc315adfaa59229a6b3c33fba18c33ab2b451cccc649529312d70", True)
+_TANABE_HISTORY = ("tanabe-levotomin-p20615-202607", "2026-07",
+                   "b0a6025caac737866fa8e1008546dc4ccb9c852b5df0707de995a5a122cd7f41", False)
+_REVIEWED = {
+    "2189017F1154": (_SAWAI_HISTORY, _SAWAI, {
+        "080359111": "PTP100錠", "080359128": "PTP500錠", "080359142": "バラ200錠"}),
+    "1172014F2120": (_TANABE_HISTORY, _TANABE, {
+        "128012312": "バラ1,000錠（ボトル）"}),
+    "1172014F3070": (_TANABE_HISTORY, _TANABE, {
+        "128012350": "バラ1,000錠（ボトル）"}),
+}
+
+
+def item_context(key, notice, code, label, reference):
+    """確認した旧案内の該当包装だけに添える。続報には引き継がない。"""
+    reviewed = _REVIEWED.get(key)
+    if not reviewed:
+        return None
+    history, context, labels = reviewed
+    if (history == (notice.get("id"), notice.get("announced_at"), notice.get("sha256"), reference)
+            and code in labels and labels[code] == label):
+        return context
+    return None
 
 
 def levotomin_history(product, rows):
