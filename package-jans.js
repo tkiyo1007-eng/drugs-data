@@ -7,6 +7,7 @@
   const families = [
     [/^インヴェガ錠/, 'invega'],
     [/^アゼプチン錠1mg$/, 'azeptin'],
+    [/^ペンタサ注腸1g$/, 'pentasa'],
     [/^モビコール配合内用剤/, 'movicol'],
     [/^ユベラ軟膏$/, 'juvela-ointment'],
     [/^ヒルナミン(?:散|細粒|錠)/, 'hilnamin'],
@@ -205,32 +206,40 @@
     return link;
   }
 
-  // The dated manufacturer index establishes a historical notice, not a current
-  // supply status. The comparison page preserves the archive link and its limits.
-  const azeptinPacks = new Map([
-    ['4987028234692', 'PTP280錠'],
-    ['4987028234739', 'バラ500錠'],
+  // These dated documents do not establish current package availability.
+  const packageHistory = new Map([
+    ['azeptin', {
+      yj: '4490004F2028', name: 'アゼプチン錠1mg', spec: '1mg1錠', maker: 'エーザイ', seller: 'エーザイ',
+      packs: new Map([['4987028234692', 'PTP280錠'], ['4987028234739', 'バラ500錠']]),
+      section: 'azeptin-1mg-history', title: '販売中止の案内（2021年2月9日掲載）',
+      note: 'この包装の販売終了日は未確認です。'
+    }],
+    ['pentasa', {
+      yj: '2399715X1023', name: 'ペンタサ注腸1g', spec: '1g1個', maker: 'フェリング・ファーマ', seller: '杏林製薬',
+      packs: new Map([['4987060005816', '1g 100mL×7']]),
+      section: 'pentasa-enema-transfer', title: '製造販売元の変更（2025年7月1日）',
+      note: '製造販売元は杏林製薬からフェリング・ファーマに変わりました。販売元は引き続き杏林製薬です。この包装の出荷状況は未確認です。'
+    }]
   ]);
-  function renderAzeptinHistory(host, fields) {
+  function renderPackageHistory(host, fields, slug) {
     host.replaceChildren();
-    const pack = azeptinPacks.get(fields.jan);
+    const history = packageHistory.get(slug);
+    const pack = history.packs.get(fields.jan);
     // Direct JAN results carry the matched presentation on the adjacent copy control.
     const control = host.parentElement?.querySelector('dsn-copy-jan');
     const label = fields.pack ?? (control?.dataset.jan === fields.jan ? control.dataset.pack : '');
     const normal = value => (value || '').normalize('NFKC').trim();
-    if (!pack || label !== pack || fields.yj !== '4490004F2028'
-        || normal(fields.name) !== 'アゼプチン錠1mg' || normal(fields.spec) !== '1mg1錠'
-        || normal(fields.maker) !== 'エーザイ' || normal(fields.seller) !== 'エーザイ') return;
-    const title = '販売中止の案内（2021年2月9日掲載）';
+    if (!pack || label !== pack || fields.yj !== history.yj
+        || ['name', 'spec', 'maker', 'seller'].some(key => normal(fields[key]) !== history[key])) return;
     const link = element('a');
-    link.append(element('b', title));
-    link.href = new URL('../products/azeptin.html#azeptin-1mg-history', root).href;
+    link.append(element('b', history.title));
+    link.href = new URL('../products/' + slug + '.html#' + history.section, root).href;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.setAttribute('aria-label', 'アゼプチン錠1mg ' + pack + 'の' + title + '（新しいタブで開く）');
+    link.setAttribute('aria-label', history.name + ' ' + pack + 'の' + history.title + '（新しいタブで開く）');
     const body = element('div');
     body.className = 'box-notice-body';
-    body.append(link, element('span', 'この包装の販売終了日は未確認です。'));
+    body.append(link, element('span', history.note));
     host.append(body);
   }
 
@@ -242,7 +251,7 @@
       const guide = globalThis.featuredPackageGuide;
       const slug = guide?.slugFor(fields.name);
       if (!slug || !validJan(fields.jan)) return;
-      if (slug === 'azeptin') return renderAzeptinHistory(this, fields);
+      if (packageHistory.has(slug)) return renderPackageHistory(this, fields, slug);
       const request = Symbol();
       this.request = request;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.sourceDate || '')) {

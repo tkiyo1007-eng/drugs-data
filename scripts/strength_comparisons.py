@@ -98,11 +98,42 @@ def sales_history(current, matches, bulletins):
     return "".join(sections)
 
 
-def archived_package_notices(product, rows):
-    """メーカーの掲載記録のみ。現行の供給区分・販売終了日・案内件数に転用しない。"""
-    key = "4490004F2028"
-    if product["slug"] != "azeptin" or key not in {item_key(r) for r in strength_rows(product, rows)}:
+def archived_package_notices(product, rows, evidence):
+    """過去の回収と包装の記録。現在の出荷案内の件数や品目区分に転用しない。"""
+    if product["slug"] not in ("azeptin", "pentasa"):
         return {}
+    matched = {item_key(r): r for r in strength_rows(product, rows)}
+    notices = {}
+    if "4490004F2028" in matched:
+        notices["4490004F2028"] = azeptin_end_notice()
+    half = matched.get("4490004F1021")
+    if half:
+        # 回収情報は比較表の出荷案内欄や検索結果には出さない。
+        note = ("この回収と現在の供給停止との関係は未確認です。"
+                if strict_status(half.get("供給状況")) == "stopped"
+                else "この回収記録から現在の包装別の出荷状況は判断できません。")
+        notices["4490004F1021"] = ("", f"""<section class="intent sc-reference" id="azeptin-05mg-recall" tabindex="-1">
+<h2>過去の回収（アゼプチン錠0.5mg）</h2>
+<p>2019年1月8日、エーザイはPTP100錠とPTP500錠のうち、当時使用期限内だった全ロットの自主回収を開始しました。</p>
+<p><strong>{note}</strong></p>
+<a href="https://www.mhlw.go.jp/topics/bukyoku/iyaku/kaisyu/2018/kaisyuu2018-2-8643.html" data-dsn-event="official-source-open">厚生労働省の回収概要・対象ロット</a></section>""")
+    if "2399715X1023" in matched:
+        # 新しい出荷案内が登録されてもJAN欄から参照する履歴のリンク先は残す。
+        has_notice = "2399715X1023" in evidence
+        note = "" if has_notice else "<strong>この包装の現在の出荷状況は未確認です。</strong>"
+        link = ('<a class="sc-source" href="#pentasa-enema-transfer">'
+                '<span>製造販売元の変更</span><span>包装別の出荷状況は未確認 <span aria-hidden="true">↓</span></span></a>')
+        section = f"""<section class="intent sc-reference" id="pentasa-enema-transfer" tabindex="-1">
+<h2>ペンタサ注腸1gの製造販売元変更</h2>
+<p><strong>注腸1g　100mLボトル×7本</strong></p>
+<p>2025年7月1日、製造販売元が杏林製薬からフェリング・ファーマに変わりました。販売元は引き続き杏林製薬です。</p>
+<p>資料の「2025年10月」は、新しい表示の製品の出荷開始予定です。{note}</p>
+<a href="https://www.kyorin-medicalbridge.jp/product/information/files/202508pentasa_eneindicate.pdf" data-dsn-event="official-source-open">杏林製薬の表示変更案内（2025年8月・PDF）</a></section>"""
+        notices["2399715X1023"] = ("" if has_notice else link, section)
+    return notices
+
+
+def azeptin_end_notice():
     # The original PDF (000008177) is no longer served. The dated index names both packs.
     # Wayback's rewritten view can redirect to a different year. Link the exact source HTML.
     url = ("https://web.archive.org/web/20210307121027id_/https://medical.eisai.jp/news/?clicklog=footer"
@@ -115,23 +146,18 @@ def archived_package_notices(product, rows):
 <p><strong>PTP500錠</strong>はこの案内の対象外です。</p>
 <p class="note">エーザイが2021年2月9日にお知らせ一覧に掲載しました。PDF本文と実際の販売終了日は未確認です。</p>
 <a href="{esc(url)}" rel="noreferrer" data-dsn-event="official-source-open">エーザイのお知らせ一覧（保存版）</a></section>"""
-    return {key: (link, section)}
+    return link, section
 
 
 def package_references(product, rows, evidence):
     """包装を特定できる資料。出荷案内の集計・リンク判定には含めない。"""
-    keys = {item_key(r) for r in strength_rows(product, rows)} - evidence.keys()
-    if product["slug"] == "azeptin":
-        details = {"4490004F1021": "0.5mg　PTP100錠・500錠",
-                   "4490004F2028": "1mg　PTP100錠・500錠・1,000錠"}
-        title = "エーザイの電子添文（2024年6月改訂・2ページ）"
-        url = "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/170033_4490004F1021_1_05#page=2"
-    elif product["slug"] == "pentasa":
-        details = {"2399715X1023": "注腸1g　100mLボトル×7本"}
-        title = "杏林製薬の製造販売元変更に伴う表示変更案内（2025年8月）"
-        url = "https://www.kyorin-medicalbridge.jp/product/information/files/202508pentasa_eneindicate.pdf"
-    else:
+    if product["slug"] != "azeptin":
         return ""
+    keys = {item_key(r) for r in strength_rows(product, rows)} - evidence.keys()
+    details = {"4490004F1021": "0.5mg　PTP100錠・500錠",
+               "4490004F2028": "1mg　PTP100錠・500錠・1,000錠"}
+    title = "エーザイの電子添文（2024年6月改訂・2ページ）"
+    url = "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/170033_4490004F1021_1_05#page=2"
     lines = "".join(f"<li>{esc(text)}</li>" for key, text in details.items() if key in keys)
     if not lines:
         return ""
