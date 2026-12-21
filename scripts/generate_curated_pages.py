@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import strength_comparisons as strengths
+from strength_pack_history import levotomin_history
 from comparison_watch import WATCH_SCRIPT
 from jst_time import jst_today
 from featured_package_guide import write_guide
@@ -1059,7 +1060,13 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     """同一ブランドの剤形・規格を見比べ、同じYJだけを監視リストに保存する。"""
     title, description = strengths.comparison_metadata(product['label'], rows, evidence)
     # 原表基準日の繰り上がりだけで毎日改訂扱いにしない。
-    lastmod = max([COMPARISON_EDIT_DATE] +
+    reviewed = levotomin_history(product, rows)
+    more = ""
+    if reviewed:
+        more = '<div class="sc-tools"><a href="#levotomin-500g">散・顆粒10％の500g包装について</a></div>'
+    elif snapshot and product["slug"] in {"ludiomil", "pentasa"}:
+        more = '<div class="sc-tools"><a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
+    lastmod = max([COMPARISON_EDIT_DATE, "2026-12-22" if reviewed else ""] +
                   [strengths.row_date(row) for row in rows] +
                   [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
     collection.update(name=title, description=description, dateModified=lastmod)
@@ -1084,7 +1091,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     body = f"""<!DOCTYPE html><html lang="ja"><head>
 {head}<style>{STYLE}{strengths.STYLE}</style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
-<main>{intro}
+<main>{intro}{more}
 <section aria-labelledby="productItems">
 <h2 id="productItems">{heading}</h2>
 <p class="sc-help">登録した品目の供給区分の変更は「監視」で確認できます。</p>
@@ -1092,7 +1099,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
 <div class="sc-tools">{jan_link}{ingredient_link}{share_control("比較を共有")}</div>
-{"".join(section for _, section in archived.values())}{strengths.package_references(product, rows, evidence)}
+{"".join(section for _, section in archived.values())}{strengths.package_references(product, rows, evidence)}{reviewed}
 {snapshot}
 <nav class="sc-tools" aria-label="ほかの品目を確認">{status_links}<a href="../categories/index.html">薬効分類別の供給状況</a><a href="{MHLW_SUPPLY_URL}" data-dsn-event="official-source-open">厚労省の公式システム</a></nav>
 </main><footer><p>厚生労働省公表データとメーカー資料に基づく非公式情報です。</p>
@@ -2406,7 +2413,7 @@ def main() -> int:
             matched, notice_index, bulletins, generated_keys,
             show_notice_details=product["slug"] == "kenacort-a-injection",
             link_comparison=slug == "hilnamin" or evidence is not None,
-            show_package_notes=slug in {"hilnamin", "juvela-ointment", "levotomin", "candesartan-towa"},
+            show_package_notes=slug in {"pentasa", "ludiomil", "hilnamin", "juvela-ointment", "levotomin", "candesartan-towa"},
             include_details=evidence is not None, comparison_evidence=evidence)
             if slug in SUPPLY_COMPARISONS or evidence is not None else ("", set()))
         ingredient_link = ingredient_navigation(product, matched, ingredient_slugs, product_links)

@@ -1,4 +1,4 @@
-"""検索用の6製品について、原文の対象包装と既存の販売包装JANとの照合結果を生成。"""
+"""検索・規格比較の対象製品について、原文の対象包装と既存の販売包装JANとの照合結果を生成。"""
 from __future__ import annotations
 
 import calendar
@@ -14,6 +14,7 @@ from generate_item_pages import (
     MOVICOL_LD_KEY, PACKAGE_PLAN_LABELS, manufacturer_notice_needs_review,
     matching_manufacturer_notices, teramuro_strength, valid_package_supply,
 )
+from product_navigation import STRENGTH_PRODUCTS, strength_rows
 from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS, INVEGA_1000_JANS, INSERT_V6, MAKER as INVEGA_MAKER
 
 MOVICOL = {MOVICOL_LD_KEY, "2359110B2025"}
@@ -29,6 +30,22 @@ STATES = {"normal": "通常出荷", "limited": "限定出荷", "stopped": "出�
 
 # 同一YJ・同一統一商品コードの両方を検証した場合にのみ、この書き方の違いを許可する。
 PACKAGE_ALIASES = {
+    "1179008F1022": {"ptp100錠": "10錠×10", "ptp100錠(10錠×10)": "10錠×10"},
+    "1179008F2029": {"ptp100錠(10錠×10)": "ptp100錠"},
+    **dict.fromkeys(("2399009F1149", "2399009F2030"), {
+        "ptp100錠(10錠×10)": "ptp100錠", "ptp500錠(10錠×50)": "ptp500錠",
+    }),
+    "2399715J1020": {"sp50個": "50個", "sp100個": "100個", "50個(sp10個×5)": "50個", "100個(sp10個×10)": "100個"},
+    "2399009D2020": {"500mg分包(0.53g×100包)": "100包", "1,000mg分包(1.06g×100包)": "1.06g×100包",
+                     "2,000mg分包(2.12g×100包)": "2.12g×100包"},
+    "3999001Q2058": {"300ml(プラスチック容器)": "300ml", "10ml分包×84包(21包×4)": "10ml(分包)x84包(21包×4)"},
+    "1172014B1033": {"100g(アルミ袋)": "バラ100g"},
+    "1172014D1077": {"100g(アルミ袋)": "バラ100g"},
+    "1172014B2048": {"500g(アルミ袋)": "バラ500g"},
+    **dict.fromkeys(("1172014F1043", "1172014F2120", "1172014F3070"), {
+        "ptp100錠(10錠×10)": "ptp100錠", "ptp1,000錠(10錠×100)": "ptp1000錠",
+        "バラ1,000錠(ボトル)": "バラ1000錠",
+    }),
     JUVELA_KEY: {"280g[56gチューブ×5]": "56g×5本", "500gボトル": "500g"},
     HILNAMIN_POWDER_KEY: {"瓶500g": "バラ500g"},
     HILNAMIN_GRANULES_KEY: {"アルミ袋500g": "500g×1袋"},
@@ -275,11 +292,68 @@ def read_boxes(site, keys):
     return boxes
 
 
+# 掲載がない包装の補足。出荷区分は補わず、別包装の実績も引き継がない。
+_LEVO = "https://kyokyu-navi.jp/products/levotomin.html#levotomin-500g"
+_TOWA = "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480235_2149040F1301_1_13#page=7"
+_TOWA_NOTE = "この規格の普通錠は、電子添文の包装欄にPTP100錠のみ記載されています。バラ300錠の販売終了と出荷状況は未確認です。"
+_REFERENCES = {
+    "1172014B1033": ("128002641", "バラ500g", "2016-05", _LEVO,
+                      "2016年5月に在庫限りで販売中止と案内。実際の販売終了日と現在の出荷状況は未確認です。"),
+    "1172014D1077": ("128301263", "500g", "2019-07", _LEVO,
+                      "2016年の包装一覧に500gの記載があります。2019年7月保存の製品ページは100gのみ。販売中止の有無と出荷状況は未確認です。"),
+    "2149040F1301": ("155221091", "バラ300錠", "2026-05", _TOWA, _TOWA_NOTE),
+    "2149040F4300": ("155224115", "バラ300錠", "2026-05", _TOWA, _TOWA_NOTE),
+}
+
+
+def comparison_keys(rows):
+    slugs = {}
+    for product in STRENGTH_PRODUCTS:
+        if product["slug"] not in {"levotomin", "bonzol", "pentasa", "ludiomil",
+                                   "rosuvastatin-sawai", "candesartan-towa", "concerta-tablets"}:
+            continue
+        for row in strength_rows(product, rows):
+            key = row["YJコード"].strip()
+            if key != "2399715X1023":  # 注腸の移管は供給案内とは別に扱う
+                slugs[key] = product["slug"]
+    for row in rows:
+        if (row.get("YJコード") == "3999001Q2058" and
+                [text(row.get(f)) for f in IDENTITY.values()] == ["モニラック・シロップ65%", "65%1mL", "丸石製薬", "丸石製薬"]):
+            slugs["3999001Q2058"] = "monilac"
+    return slugs
+
+
+def supplement_comparison(key, packages, matches):
+    """発表当時の予定・旧包装の記載を、現在の出荷可否と取り違えないようにする。"""
+    for code, pack in packages:
+        if (key, code) in {("1172014F2120", "128012312"), ("1172014F3070", "128012350")} and pack["date"] == "2026-07":
+            pack["note"] = "当時の予定です。10月末頃の在庫消尽予定後、この包装の出荷状況は未確認です。"
+        if key == "2189017F1154" and pack.get("referenceOnly") and pack["date"] == "2023-05":
+            pack["note"] = "2023年5月の資料では販売継続。現在の出荷状況は未確認です。"
+        if key in {"2499007F1021", "2499007F2028"} and not pack["status"] and pack["date"] == "2026-11":
+            pack["note"] = "在庫消尽後に販売中止の予定です。実際の終了日と現在の出荷状況は未確認です。"
+    if key not in _REFERENCES:
+        return
+    code, label, day, url, note = _REFERENCES[key]
+    # 未審査の案内や競合する包装があれば、古い資料も表示しない。
+    for match in matches:
+        target = match["target"]
+        for raw in target.get("packages", []) + target.get("reference_packages", []):
+            box = {"package": raw} if isinstance(raw, str) else raw
+            if (text(box.get("unified_product_code")).replace("-", "") == code or
+                    compact(box.get("package")) == compact(label)):
+                return
+    packages.append((code, dict(label=label, seller="", date=day, url=url, notice="包装欄の記載",
+                                sourceKind="package-reference", referenceOnly=True, shipmentStopped=False,
+                                status="", plans=[], change="", note=note)))
+
+
 def write_guide(site: Path, rows, notice_index, bulletins, source_date):
     groups = defaultdict(list)
+    comparisons = comparison_keys(rows)
     for row in rows:
         key = row.get("YJコード", "").strip()
-        slug = PRODUCTS.get(key) or ("teramuro" if teramuro_strength(row.get("商品名")) else "")
+        slug = comparisons.get(key) or PRODUCTS.get(key) or ("teramuro" if teramuro_strength(row.get("商品名")) else "")
         if slug and re.fullmatch(r"[0-9A-Z]{12}", key):
             groups[key].append((slug, row))
     boxes = read_boxes(site, groups.keys())
@@ -292,8 +366,17 @@ def write_guide(site: Path, rows, notice_index, bulletins, source_date):
         matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
         packages = applicable_packages(row, matches, bulletins)
         add_insert_reference(key, item, matches, packages, boxes.get(key))
-        items[key] = dict(slug=slug, **item, packages=[p for _, p in packages],
-                          jans=match_jans(key, item, packages, boxes.get(key)))
+        if key in comparisons:
+            supplement_comparison(key, packages, matches)
+        jans = match_jans(key, item, packages, boxes.get(key))
+        if key in comparisons and jans:
+            for box in boxes[key]["boxes"]:
+                if box["jan"] in jans:
+                    package = packages[jans[box["jan"]]][1]
+                    package["boxLabel"] = box["package"]
+                    if key == "2399009D2020" or (key == "1179008F1022" and "PTP" in package["label"]):
+                        package["displayLabel"] = package["label"]
+        items[key] = dict(slug=slug, **item, packages=[p for _, p in packages], jans=jans)
     document = {"schema": 1, "sourceDate": source_date, "items": items}
     (site / "featured-package-guide.json").write_text(
         json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")

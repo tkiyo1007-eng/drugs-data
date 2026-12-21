@@ -96,16 +96,19 @@ ANSWERS = {
     PENTASA: Answer(
         "ペンタサ坐剤1g", "フェリング・ファーマ", "杏林製薬", "limited", "",
         "出荷調整の理由と50個・100個の出荷状況",
-        "杏林製薬はSP100個の特約店向け出荷を2025年10月3日から限定出荷で再開すると案内しました。SP50個は限定出荷を継続。厚労省の解除見込みは未定です。",
-        "2025年7月の案内によると、一部ロットの品質試験で問題が見つかり、その後の出荷時期が定まらず、出荷調整となりました。9月の再開案内では安定供給に必要な在庫が不足していました。",
-        (Source("杏林製薬の限定出荷での再開案内（2025年9月）",
+        "杏林製薬の2026年7月3日付一覧では、SP50個・SP100個とも限定出荷で、出荷量は通常です。厚労省の解除見込みは未定です。",
+        "2025年7月の案内によると、一部ロットの品質試験で問題が見つかり、その後の出荷時期が定まらず、出荷調整となりました。同年9月には100個包装を10月3日から限定出荷で再開し、50個包装は限定出荷を続けると案内しました。",
+        (Source("杏林製薬の限定出荷製品一覧（2026年7月3日）",
+                "https://www.kyorin-medicalbridge.jp/product/information/files/202607_01all_product_apology.pdf",
+                "f0d98dad775e0c4b467beb64e968a4a119194841c58f1035d0d8e189061a0dd2"),
+         Source("杏林製薬の限定出荷での再開案内（2025年9月）",
                 "https://www.kyorin-medicalbridge.jp/product/information/files/202509pentasa_spapology.pdf",
                 "028a329926c42ccce1bf71e0aa109b96d2f94c4b5b586fffac8e7ebfce3552c9"),
          Source("限定出荷の理由（2025年7月）",
                 "https://www.kyorin-medicalbridge.jp/product/information/files/202507pentasa_spapology.pdf",
                 "f2c3c22d4cc88d49d21b3a4ad7fe7e80cbdf1edae17fdcbe05a4e2419a50677f")),
-        "kyorin-ferring-pentasa-suppositories-resumption-202509", ("SP100個",),
-        headline="100個は限定出荷での再開を案内、50個は限定出荷を継続"),
+        "kyorin-pentasa-supply-20260703", ("50個（SP10個×5）", "100個（SP10個×10）"),
+        headline="50個・100個とも限定出荷（杏林製薬の2026年7月3日付一覧）"),
     MENTAX: Answer(
         "メンタックスクリーム1%", "科研製薬", "科研製薬", "limited", "",
         "出荷調整の理由と10g×50本の販売中止予定",
@@ -418,7 +421,7 @@ ADDITIONAL_NOTICES = {
 
 # 同じPDFでもYJごとに対象包装が異なる。複数品目を含む資料は品目IDも照合する。
 REVIEWED_FACTS = {
-    (PENTASA, "kyorin-ferring-pentasa-suppositories-resumption-202509"): "5872bd955779a3c6e8cf2e8bcb570a8c36010d001379715c29a682fa9e580210",
+    (PENTASA, "kyorin-pentasa-supply-20260703"): "2065685f046cfa2483c406d3633f23b0351a66f1657563d4a7ca1dcb05540374",
     (MENTAX, "kaken-mentax-cream-package-discontinuation-202610"): "d76ee5161364d6f3e8aa6698ce731cd21b4cf0e9e7a2f693ad487fa50dd5f6de",
     (ASTAT, "maruho-astat-cream-ointment-limited-202602"): "2002f8ce1f3ca65960ebf442feca6969a7885fbaff65806799edea3f03ce054c",
     (ILUAMIX, "sawai-irbe-amlo-202609"): "80ffa9fe80e91e3f471ed33bad7169919e6d40e046f5dd8e0d7b0369831f0a72",
@@ -503,6 +506,7 @@ REVIEWED_HANDLING = {
 # URL・原文のハッシュ・当該YJの記載内容を、資料単位で照合する。
 REVIEWED_HISTORY = {
     PENTASA: {
+        "kyorin-ferring-pentasa-suppositories-resumption-202509": "111598e9e02db0978a9f82eea011c4c9015e8ab4c74bc916d8ee55d706019647",
         "kyorin-ferring-pentasa-suppositories-limited-202507": "37bb35c1bcd0bbbc0bc2341e01edc92d3c45fdac345e3e87f69df2c8cd74a8b9",
     },
     MENTAX: {
