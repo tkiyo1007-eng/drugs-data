@@ -194,8 +194,38 @@ async function checkArchivedNotice() {
   }
 }
 
+async function checkEnemaTransfer() {
+  const yj = '2399715X1023', jan = '4987060005816', pack = '1g 100mL×7';
+  const Notice = components(() => assert.fail('transfer is not live supply'))['dsn-box-notice'];
+  async function links(overrides = {}, control) {
+    const el = new Notice();
+    el.dataset = {...records[yj], yj, jan, pack, ...overrides};
+    if (control) el.parentElement = {querySelector: () => ({dataset:control})};
+    el.isConnected = true;
+    await el.connectedCallback();
+    return descendants(el, 'a');
+  }
+  for (const view of ['list','detail']) {
+    const host = await render(yj, [jan], view);
+    assert.deepEqual(codes(host), [jan]);
+    const [notice] = descendants(host, 'dsn-box-notice');
+    const [link] = await links(notice.dataset);
+    assert.match(link.href, /products\/pentasa\.html#pentasa-enema-transfer$/);
+    assert(link.attrs['aria-label'].includes(pack));
+    assert.equal(descendants(await render('4490004F1021', ['4987028234616','4987028234630'], view),
+      'dsn-box-notice').length, 0);
+  }
+  assert.equal((await links({pack:undefined}, {jan,pack})).length, 1);
+  assert.equal((await links({pack:undefined}, {jan:'4987248414515',pack})).length, 0);
+  for (const bad of [{jan:'4987248414515'}, {yj:'2399715J1020'}, {name:'ペンタサ坐剤1g'},
+                     {pack:'1g 100mL×1'}, {pack:undefined}, {seller:'別企業'}, {maker:'杏林製薬'}, {spec:'1g1錠'}]) {
+    assert.equal((await links(bad)).length, 0);
+  }
+}
+
 async function check() {
   await checkArchivedNotice();
+  await checkEnemaTransfer();
   await checkFeaturedNotice();
   // アレンドロン酸錠35mg「サワイ」: reverse source order to separate quantity from JAN order.
   const box20 = '4987080231011', box40 = '4987080231028', box50 = '4987080231035';

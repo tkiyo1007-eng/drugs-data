@@ -1066,7 +1066,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     head = common_head(title, description, collection["url"], 'website', [collection, breadcrumb])
     # 厚労省は改版時に旧Excelを撤去するため、掲載元に誘導する。
     intro = strengths.comparison_intro(product, rows, source_date, MHLW_SUPPLY_GUIDANCE_URL)
-    archived = strengths.archived_package_notices(product, rows)
+    archived = strengths.archived_package_notices(product, rows, evidence)
     entries = []
     for row in rows:
         key = item_key(row)

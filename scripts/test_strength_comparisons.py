@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from generate_curated_pages import (load_rows, manufacturer_notice_index, product_page,
                                     product_package_snapshot, row_link)
+from strength_comparisons import archived_package_notices
 from product_navigation import COMPARISON_EDIT_DATE, STRENGTH_PRODUCTS, strength_rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +166,49 @@ class StrengthComparisonTests(unittest.TestCase):
         partial, _ = product_page(pentasa, rows[:-1], set(), {})
         self.assertIn("注腸1g　100mLボトル×7本", full)
         self.assertNotIn("100mLボトル", partial)
+
+    def test_half_mg_recall_stays_in_past_section_and_tracks_current_status(self):
+        product = self.products["azeptin"]
+        half, one = self.rows["azeptin"]
+        key = 'id="azeptin-05mg-recall"'
+        stopped = dict(half, 供給状況="⑤供給停止")
+        page, _ = product_page(product, [stopped, one], set(), {})
+        before, rest = page.split(key)
+        recall, after = rest.split("</section>", 1)
+        self.assertNotIn("自主回収", before + after)
+        self.assertNotIn("kaisyuu2018-2-8643", before + after)
+        for text in ("過去の回収", "アゼプチン錠0.5mg", "2019年1月8日", "PTP100錠", "PTP500錠",
+                     "当時使用期限内", "全ロット", "現在の供給停止との関係は未確認",
+                     "https://www.mhlw.go.jp/topics/bukyoku/iyaku/kaisyu/2018/kaisyuu2018-2-8643.html"):
+            self.assertIn(text, recall)
+        for rows in ([one], [half, half], [dict(half, 製造メーカー="別企業")]):
+            self.assertNotIn(key, product_page(product, rows, set(), {})[0])
+        changed, _ = product_page(product, [dict(half, 供給状況="①通常出荷")], set(), {})
+        self.assertIn(key, changed)
+        self.assertNotIn("現在の供給停止", changed)
+
+    def test_pentasa_transfer_is_only_for_enema_and_not_a_release(self):
+        product = self.products["pentasa"]
+        rows = self.rows["pentasa"]
+        page, _ = product_page(product, rows, set(), {})
+        before, rest = page.split('id="comparison-2399715X1023"')
+        link = 'href="#pentasa-enema-transfer"'
+        self.assertNotIn(link, before)
+        self.assertIn(link, rest.split("</li>", 1)[0])
+        self.assertEqual(page.count(link), 1)
+        self.assertEqual(page.count("202508pentasa_eneindicate.pdf"), 1)
+        info = rest.split('id="pentasa-enema-transfer"')[1].split("</section>", 1)[0]
+        for text in ("注腸1g　100mLボトル×7本", "2025年7月1日", "杏林製薬からフェリング・ファーマ",
+                     "販売元は引き続き杏林製薬", "2025年10月", "新しい表示", "出荷状況は未確認"):
+            self.assertIn(text, info)
+        self.assertNotIn("供給再開", info)
+        yj = "2399715X1023"
+        current_link, history = archived_package_notices(product, rows, {yj: {}})[yj]
+        self.assertEqual("", current_link)
+        self.assertIn('id="pentasa-enema-transfer"', history)
+        self.assertNotIn("出荷状況は未確認", history)
+        for cases in (rows[:-1], rows + rows[-1:], [dict(rows[-1], 販売メーカー="別企業")]):
+            self.assertNotIn("pentasa-enema-transfer", product_page(product, cases, set(), {})[0])
 
     def test_azeptin_archived_announcement_is_not_a_current_status_or_end_date(self):
         product = self.products["azeptin"]
