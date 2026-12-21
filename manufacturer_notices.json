@@ -2,6 +2,238 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sun-ludiomil-supply-20261202",
+      "maker": "サンファーマ",
+      "source_issuer": "サンファーマ",
+      "title": "ルジオミール錠10mg・25mgの供給状況",
+      "url": "https://jp.sunpharma.com/null/b5571c80eb2fcd5e21e85fde1b82a56798a01596.pdf",
+      "announced_at": "2026-12-02",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "9609db923859fd83d2e966be59444b05f5df1b76fa93dd654446f99627f5321d",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "サンファーマは他社品の影響による限定出荷としています。",
+      "summary": "2026年12月2日現在の一覧では両規格とも限定出荷で、解除見込みは未定です。品目欄の更新日は2026年6月3日です。",
+      "targets": [
+        {
+          "yj_code": "1179008F1022",
+          "product_name": "ルジオミール錠１０ｍｇ",
+          "maker": "サンファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "047211537",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）",
+                "note": "出荷量通常・解除見込み未定"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1179008F2029",
+          "product_name": "ルジオミール錠２５ｍｇ",
+          "maker": "サンファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "047211568",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）",
+                "note": "出荷量通常・解除見込み未定"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "資料に記載された包装と日付での出荷対応です。現在の入荷可否は卸にご確認ください。"
+      ]
+    },
+    {
+      "id": "kyorin-pentasa-supply-20260703",
+      "maker": "杏林製薬",
+      "source_issuer": "杏林製薬",
+      "title": "ペンタサ錠・顆粒・坐剤の限定出荷製品一覧",
+      "url": "https://www.kyorin-medicalbridge.jp/product/information/files/202607_01all_product_apology.pdf",
+      "announced_at": "2026-07-03",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "f0d98dad775e0c4b467beb64e968a4a119194841c58f1035d0d8e189061a0dd2",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "杏林製薬は自社の事情による限定出荷としています。",
+      "summary": "2026年7月3日の一覧では、対象包装は出荷量通常の場合も限定出荷です。",
+      "targets": [
+        {
+          "yj_code": "2399009F1149",
+          "product_name": "ペンタサ錠２５０ｍｇ",
+          "maker": "フェリング・ファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "杏林製薬",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "060007278",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            },
+            {
+              "package": "PTP500錠（10錠×50）",
+              "unified_product_code": "060007285",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2399009F2030",
+          "product_name": "ペンタサ錠５００ｍｇ",
+          "maker": "フェリング・ファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "杏林製薬",
+          "packages": [
+            {
+              "package": "PTP100錠（10錠×10）",
+              "unified_product_code": "060007292",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            },
+            {
+              "package": "PTP500錠（10錠×50）",
+              "unified_product_code": "060007308",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2399009D2020",
+          "product_name": "ペンタサ顆粒９４％",
+          "maker": "フェリング・ファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "杏林製薬",
+          "packages": [
+            {
+              "package": "250mg分包（0.265g×100包）",
+              "unified_product_code": "060008183",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            },
+            {
+              "package": "500mg分包（0.53g×100包）",
+              "unified_product_code": "060008190",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            },
+            {
+              "package": "1,000mg分包（1.06g×100包）",
+              "unified_product_code": "060008206",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量減少"
+              }
+            },
+            {
+              "package": "2,000mg分包（2.12g×100包）",
+              "unified_product_code": "060008213",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量減少"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2399715J1020",
+          "product_name": "ペンタサ坐剤１ｇ",
+          "maker": "フェリング・ファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "杏林製薬",
+          "packages": [
+            {
+              "package": "50個（SP10個×5）",
+              "unified_product_code": "060007902",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            },
+            {
+              "package": "100個（SP10個×10）",
+              "unified_product_code": "060007919",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）",
+                "note": "出荷量通常"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "資料に記載された包装と日付での出荷対応です。現在の入荷可否は卸にご確認ください。"
+      ]
+    },
+    {
       "id": "sawai-rosuvastatin-4613-ptp140-202305",
       "maker": "沢井製薬",
       "title": "ロスバスタチン錠2.5mg「サワイ」 一部包装販売中止（PTP140錠）",

@@ -109,6 +109,11 @@ async function checkFeaturedNotice() {
     await box.connectedCallback();
     return box;
   }
+  pack.boxLabel = 'PTP100錠';
+  assert.equal(descendants(await read(small, {pack:'PTP1000錠'}), 'a').length, 0);
+  assert.equal(descendants(await read(small), 'a').length, 0);
+  assert.equal(descendants(await read(small, {pack:'PTP100錠'}), 'a').length, 1);
+  delete pack.boxLabel;
   const result = await read(small);
   const [only] = descendants(result, 'a');
   assert.equal(only.href, pack.url);

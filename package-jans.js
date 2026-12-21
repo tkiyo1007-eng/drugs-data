@@ -7,7 +7,14 @@
   const families = [
     [/^インヴェガ錠/, 'invega'],
     [/^アゼプチン錠1mg$/, 'azeptin'],
-    [/^ペンタサ注腸1g$/, 'pentasa'],
+    [/^ペンタサ(?:注腸1g|坐剤1g|顆粒94%|錠(?:250|500)mg)$/, 'pentasa'],
+    [/^ルジオミール錠(?:10|25)mg$/, 'ludiomil'],
+    [/^レボトミン(?:散(?:10|50)%|顆粒10%|錠(?:5|25|50)mg)$/, 'levotomin'],
+    [/^ボンゾール錠(?:100|200)mg$/, 'bonzol'],
+    [/^コンサータ錠(?:18|27|36)mg$/, 'concerta-tablets'],
+    [/^モニラック・シロップ65%$/, 'monilac'],
+    [/^カンデサルタン(?:OD)?錠(?:2|4|8|12)mg「トーワ」$/, 'candesartan-towa'],
+    [/^ロスバスタチン(?:OD)?錠(?:2[.]5|5)mg「サワイ」$/, 'rosuvastatin-sawai'],
     [/^モビコール配合内用剤/, 'movicol'],
     [/^ユベラ軟膏$/, 'juvela-ointment'],
     [/^ヒルナミン(?:散|細粒|錠)/, 'hilnamin'],
@@ -49,6 +56,7 @@
   }
   function sourceLabel(pack) {
     const issuer = pack.sourceIssuer;
+    if (pack.sourceKind === 'package-reference') return '包装の記録と参照資料';
     if (pack.sourceKind === 'archived-insert') return '旧添付文書（転載）';
     if (pack.sourceKind === 'rolling-list') return (issuer || 'メーカー') + 'の供給一覧（随時更新）';
     return issuer ? issuer + 'の案内原文' : '案内原文';
@@ -251,7 +259,9 @@
       const guide = globalThis.featuredPackageGuide;
       const slug = guide?.slugFor(fields.name);
       if (!slug || !validJan(fields.jan)) return;
-      if (packageHistory.has(slug)) return renderPackageHistory(this, fields, slug);
+      if (packageHistory.has(slug) && (slug !== 'pentasa' || fields.name.normalize('NFKC').trim() === 'ペンタサ注腸1g')) {
+        return renderPackageHistory(this, fields, slug);
+      }
       const request = Symbol();
       this.request = request;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.sourceDate || '')) {
@@ -271,12 +281,15 @@
         const pack = Number.isInteger(index) ? item.packages[index] : null;
         const dateLabel = noticeDateLabel(pack?.date);
         const href = guide.sourceHref(pack);
-        if (!pack?.label || !dateLabel || !href) {
+        const control = this.parentElement?.querySelector('dsn-copy-jan');
+        const boxLabel = fields.pack ?? (control?.dataset.jan === fields.jan ? control.dataset.pack : '');
+        if (!pack?.label || !dateLabel || !href || (pack.boxLabel && boxLabel !== pack.boxLabel)) {
           this.textContent = 'この包装を対象とするメーカー案内は未確認です。';
           return;
         }
         const body = element('div');
         body.className = 'box-notice-body';
+        if (pack.displayLabel) body.append(element('b', pack.displayLabel));
         if (pack.change) body.append(element('span', '前の案内からの変更　' + pack.change));
         if (pack.seller) body.append(element('span', '対象の販売元　' + pack.seller));
         if (pack.status) body.append(element('span', '案内時の出荷対応　' + pack.status));
