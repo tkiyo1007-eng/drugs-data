@@ -7,6 +7,7 @@ import datetime as dt
 from http.client import HTTPException
 import json
 import os
+import re
 from pathlib import Path
 import time
 from urllib.parse import quote, urlsplit
@@ -138,7 +139,7 @@ def report_changes(source_id, label, rows):
     return result
 
 
-def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep):
+def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, on_failure=None):
     sources = {s["id"]: s for s in feeds.validate_config(config)["sources"]}
     now = now.astimezone(feeds.JST).replace(microsecond=0)
     stamp = now.isoformat()
@@ -169,7 +170,14 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep):
             except NETWORK:
                 problem = "通信失敗"
             except feeds.CollectionError as exc:
-                problem = "robots.txtの許可を確認できません" if "robots" in str(exc) else "取得不可・転送・一覧形式の変更"
+                if "robots" in str(exc):
+                    problem = "robots.txtの許可を確認できません"
+                elif re.fullmatch(r"取得失敗 HTTP [0-9]{3}", str(exc)):
+                    problem = str(exc)
+                elif "自動通過しない" in str(exc):
+                    problem = "転送先や確認画面を手動で確認してください"
+                else:
+                    problem = "取得不可・一覧形式の変更"
             except LookupError:
                 problem = "公式ページから供給案内を読み取れません。公式一覧をご確認ください"
             except (ValueError, TypeError, RecursionError):
@@ -187,6 +195,9 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep):
                     lines += report_changes(key, "改訂候補", revised)
                 continue
         failed += 1
+        # Only the approved maker and a bounded reason, never remote text or a redirect URL.
+        if on_failure:
+            on_failure(f"::warning::{maker}　{problem}。差分未確認です。")
         lines.append(f"**未確認**　{problem}。差分は未算出です。")
     lines += ["", "### 毎時の確認対象外", ""]
     for key, reason in MANUAL.items():
@@ -214,7 +225,7 @@ def main():
     except ValueError:
         print("::warning::比較記録が読み取れません。取得に成功した一覧だけ基準を作り直します。")
         history = {}
-    saved, summary, failed, changed = run(config, history, now=dt.datetime.now(feeds.JST))
+    saved, summary, failed, changed = run(config, history, now=dt.datetime.now(feeds.JST), on_failure=print)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(summary)
@@ -222,8 +233,6 @@ def main():
         print(summary)
     if changed:
         print(f"::warning::メーカー一覧に新規・改訂候補が{changed}本あります。実行概要で確認してください。")
-    if failed:
-        print(f"::warning::メーカー一覧の{failed}社は差分未確認です。")
     if failed == len(APPROVED):
         raise SystemExit("対象一覧を取得できませんでした。前回記録を保持します。")
     path.parent.mkdir(parents=True, exist_ok=True)
