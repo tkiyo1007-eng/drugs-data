@@ -2,8 +2,32 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-22",
+      "last_success_date": "2026-12-23",
       "items": [
+        {
+          "id": "1-2521",
+          "date": "2026-12-22",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2521",
+          "ended": false
+        },
+        {
+          "id": "1-2520",
+          "date": "2026-12-22",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2520",
+          "ended": false
+        },
+        {
+          "id": "1-2519",
+          "date": "2026-12-22",
+          "title": "照射赤血球液‐ＬＲ「日赤」",
+          "maker": "日本赤十字社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2519",
+          "ended": false
+        },
         {
           "id": "1-2518",
           "date": "2026-12-18",
@@ -88,8 +112,16 @@
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-22",
+      "last_success_date": "2026-12-23",
       "items": [
+        {
+          "id": "2-13097",
+          "date": "2026-12-22",
+          "title": "日本薬局方酸素",
+          "maker": "エア・ウォーター株式会社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13097",
+          "ended": false
+        },
         {
           "id": "2-13061",
           "date": "2026-11-30",
@@ -110,7 +142,7 @@
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-22",
+      "last_success_date": "2026-12-23",
       "items": []
     }
   }
