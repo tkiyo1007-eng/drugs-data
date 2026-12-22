@@ -13,7 +13,7 @@ def watch_control(key: str, name: str) -> str:
         '<span data-comparison-watch hidden>'
         f'<button type="button" data-watch-key="{key}" data-watch-name="{escape(name)}">'
         '☆ 監視に追加</button>'
-        '<a data-watch-link href="../#watchDashboard" aria-label="監視リストへ" hidden>リストへ</a>'
+        '<a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a>'
         '<span role="status" aria-atomic="true"></span></span>'
     )
 
@@ -84,7 +84,7 @@ WATCH_SCRIPT = """
     }catch(error){
       return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
     }
-    sync(next, button, adding ? "監視に追加しました。" : "監視を解除しました。");
+    sync(next, button, adding ? "監視に追加しました。次回は「監視」で変更を確認できます。" : "監視を解除しました。");
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
 

@@ -65,7 +65,7 @@ h1{font-size:22px;line-height:1.45;margin-bottom:6px}
 .package-supply-row dd strong{font-size:12px}
 @media(max-width:520px){.package-supply-row{grid-template-columns:minmax(0,1fr)}}
 
-.supp-checked{color:#704700;font-size:12px;font-weight:700;margin:0 0 10px}
+.supp-checked{color:var(--amber,#704700);font-size:12px;font-weight:700;margin:0 0 10px}
 .supp-warning{color:#8A3B12;background:#FFF4E8;border:1px solid #F1C69E;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;margin:0 0 12px}
 .dataset-context{color:var(--sub);font-size:12px;line-height:1.7;margin:-8px 0 14px}
 .dataset-warning{color:#704700;background:#FFF3CF;border:1px solid #E4B662;border-radius:10px;padding:9px 12px;font-size:12px;margin:0 0 14px}
@@ -108,8 +108,8 @@ h2{font-size:16.5px;margin-bottom:12px}
 .sib-note{font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7}
 .links a{display:inline-block;margin:4px 12px 4px 0;color:var(--blue);font-size:14px}
 .hub-links{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
-.hub-links a{display:inline-block;color:var(--blue);background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
-.share{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
+.hub-links a{display:inline-block;color:#174db6;background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
+.share{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:#174db6;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
 .share-status{font-size:12px;color:var(--sub);min-height:1.6em;margin-top:5px}
 .cta{margin-top:30px;background:linear-gradient(135deg,#2F63E8,#4F80F4);border-radius:16px;padding:24px 22px;color:#fff}
 .cta h2{color:#fff}
@@ -121,8 +121,9 @@ footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
 <link rel="stylesheet" href="../top-navigation.css"><style>.strength-switch .strength-ok{color:#227D4F;background:#E7F6EE}.strength-switch .strength-limited{color:#9F5E11;background:#FCF0DF}.strength-switch .strength-stopped{color:#B03434;background:#FBE7E7}.strength-switch .strength-ended{color:#7A5E49;background:#F2EBE4}
-.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
-.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:var(--winter-ink,var(--ink,#132f5a));line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:var(--winter-sub,var(--muted,#455e7f));margin-top:-4px}
+.strength-switch>[aria-current="page"] small{color:#264675}
 .strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -139,7 +140,7 @@ footer a{color:var(--sub)}
 .strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
 .strength-switch b{max-width:100%}
 .strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
-.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>p span{font-weight:500;color:var(--winter-sub,var(--muted,#455e7f));font-variant-numeric:tabular-nums}
 .strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
 .strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
 .strength-switch b{font-size:1.125rem}
@@ -154,6 +155,8 @@ footer a{color:var(--sub)}
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
+.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
 .watch-quick:not([hidden]){gap:4px 8px}
 #watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
@@ -173,8 +176,8 @@ footer a{color:var(--sub)}
     <h1>マキサカルシトール静注透析用１０μｇ「ニプロ」<span class="tag status-ok">厚労省：通常出荷</span><span class="tag supplemental discontinuation">メーカー：販売中止の案内（ニプロ・1mL×10管）</span></h1>
     <div class="watch-heading"><p class="maker">ニプロ｜１０μｇ１ｍＬ１管</p><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
-<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
-</div><p id="watchQuickStatus" role="status"></p></div><nav class="strength-switch" data-layout="three" aria-label="公開中の規格を切り替える"><p>厚労省の品目区分<span>2026-12-22 基準</span></p><small>個別ページのある規格のみ表示</small><a href="3112401A1050.html" data-dsn-event="related-item-open"><b>2.5μg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><a href="3112401A2057.html" data-dsn-event="related-item-open"><b>5μg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>10μg</b><small>表示中</small><strong class="strength-ok">通常出荷</strong></div></nav>
+<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
+</div><p id="watchQuickStatus" role="status"></p><small class="watch-purpose">追加すると「監視」でこの品目の供給区分の変更を確認できます。</small></div><nav class="strength-switch" data-layout="three" aria-label="公開中の規格を切り替える"><p>規格を選ぶ<span>厚労省 2026-12-22 基準</span></p><small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small><a href="3112401A1050.html" data-dsn-event="related-item-open"><b>2.5μg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><a href="3112401A2057.html" data-dsn-event="related-item-open"><b>5μg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>10μg</b><small>表示中</small><strong class="strength-ok">通常出荷</strong></div></nav>
 <dsn-package-jans data-yj="3112401A3053" data-name="マキサカルシトール静注透析用１０μｇ「ニプロ」" data-maker="シオノギファーマ" data-seller="ニプロ" data-spec="１０μｇ１ｍＬ１管" data-detail></dsn-package-jans>    <div class="stbox status-ok">
       <p>厚労省基準日　<time>2026-12-22</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-07-22。</p>
     </div>
@@ -316,7 +319,7 @@ footer a{color:var(--sub)}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){

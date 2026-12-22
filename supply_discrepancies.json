@@ -7,8 +7,8 @@
     "manufacturer_checked_through": "2026-12-22"
   },
   "counts": {
-    "high": 3,
-    "review": 5,
+    "high": 1,
+    "review": 7,
     "total": 8
   },
   "products": {
@@ -27,17 +27,17 @@
         "maker": "日本ケミファ",
         "title": "2026年12月22日 ナルフラフィン塩酸塩カプセル2.5μg「ケミファ」 出荷調整に関するお知らせ",
         "url": "https://www.nc-medical.com/product_topics/bfk4so00000008vf-att/bfk4so00000008w3.pdf",
-        "scope": "product"
+        "scope": "package"
       },
-      "confidence": "high",
-      "reason": "メーカー・製品規格・公表日の一致を確認",
-      "badge": "情報差異あり",
+      "confidence": "review",
+      "reason": "包装単位のメーカー案内です。製品全体の供給区分は原文で確認してください",
+      "badge": "メーカー案内あり・原文確認",
       "evidence": {
         "maker_match": true,
         "exact_product_in_title": true,
         "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
+        "verified_target_source": "manufacturer_notices",
+        "verified_target_scope": "package"
       }
     },
     "2189017F2240": {
@@ -55,17 +55,17 @@
         "maker": "ニプロ",
         "title": "2026年12月22日 ロスバスタチン錠5mg｢ニプロ｣500錠バラ　他社品販売中止に伴う新規ご注文辞退および限定出荷(出荷数割当運用)のお願い",
         "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001byLoYIAU",
-        "scope": "product"
+        "scope": "package"
       },
-      "confidence": "high",
-      "reason": "メーカー・製品規格・公表日の一致を確認",
-      "badge": "情報差異あり",
+      "confidence": "review",
+      "reason": "包装単位のメーカー案内です。製品全体の供給区分は原文で確認してください",
+      "badge": "メーカー案内あり・原文確認",
       "evidence": {
         "maker_match": true,
         "exact_product_in_title": true,
         "manufacturer_notice_is_newer": true,
-        "verified_target_source": "",
-        "verified_target_scope": ""
+        "verified_target_source": "manufacturer_notices",
+        "verified_target_scope": "package"
       }
     },
     "2325003F4163": {

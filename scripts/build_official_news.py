@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the Web news feed from sources already verified or attributed separately."""
 import argparse
+import csv
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 import json
@@ -9,7 +10,8 @@ import re
 from urllib.parse import urlsplit
 
 from fetch_pmda_recalls import CLASSES, JST, PMDA
-from generate_item_pages import load_manufacturer_bulletins, manufacturer_notice_changed, manufacturer_notice_needs_review
+from generate_item_pages import (load_manufacturer_bulletins, manufacturer_notice_changed,
+                                 manufacturer_notice_needs_review, matching_manufacturer_notices)
 from invega_notices import matching_invega_targets
 from validate_manufacturer_notices import companion_document_errors, is_official_maker_source, valid_date
 
@@ -158,6 +160,86 @@ def recall_news(snapshot, explanations):
                        url=expected_url, date_label="掲載")
 
 
+def reviewed_packages(site, today):
+    """A separate stream of human-reviewed package evidence, never auto headlines.
+
+    Window and ordering use the review day. Preserve a month-only issue date
+    as such. Match the same published YJ, name and manufacturer as item pages.
+    """
+    notices = read(site, "manufacturer_notices.json")["notices"]
+    bulletins = load_manufacturer_bulletins(site / "manufacturer_bulletins.json")
+    csv_path = site / "drugs_app_ready.csv"
+    if not csv_path.is_file() or not bulletins or bulletins.get("status") not in ("ok", "partial"):
+        return None
+    by_yj = defaultdict(list)
+    with csv_path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            by_yj[row["YJコード"]].append(row)
+
+    first = (today - timedelta(days=29)).isoformat()
+    end = today.isoformat()
+    rows, skipped = [], set()
+    latest = {}
+    for n in notices:
+        if n.get("event_type") not in ("supply", "stopped", "limited", "resumed", "resumption_planned"):
+            continue
+        checked = n.get("verified_at")
+        issued = n.get("listed_at") or n.get("announced_at")
+        if not (valid_date(checked) and first <= checked <= end
+                and valid_date(issued, month=True) and first[:len(issued)] <= issued <= end):
+            continue
+        # A changed file is not the original even if the URL still resolves.
+        url = n.get("url", "")
+        if (not re.fullmatch(r"[0-9a-f]{64}", n.get("sha256", ""))
+                or not is_official_maker_source(n["maker"], urlsplit(url))
+                or manufacturer_notice_changed(n, bulletins)
+                or manufacturer_notice_needs_review(n, bulletins)
+                or any(check.get("url") == url and
+                       (check.get("status") != "ok" or check.get("sha256") != n["sha256"])
+                       for check in bulletins.get("document_checks", []))):
+            skipped.add(url)
+        for t in n["targets"]:
+            yj = t.get("yj_code", "")
+            if not t.get("packages") or len(by_yj[yj]) != 1:
+                continue
+            row = by_yj[yj][0]
+            if not any(m["target"] is t for m in matching_manufacturer_notices(row, [n], bulletins)):
+                continue
+            packages = []
+            for p in t["packages"]:
+                code = (p.get("unified_product_code") or "").replace("-", "")
+                identity = (yj, t.get("maker") or n["maker"], t.get("seller", ""),
+                            code if re.fullmatch(r"[0-9]{9}", code) else p["package"])
+                # Track even an unconfirmed replacement so older restrictions
+                # are never promoted when the latest document needs review.
+                if identity not in latest or issued > latest[identity]:
+                    latest[identity] = issued
+                detail = p.get("supply") or {}
+                status = detail.get("status")
+                if status not in ("normal", "limited", "stopped") or not detail.get("status_text"):
+                    continue  # a plan is not evidence of a current restriction or resumption
+                packages.append(dict(identity=identity, name=p["package"], status=status, text=detail["status_text"],
+                                     note=detail.get("note", ""), plans=detail.get("plans", [])))
+            if packages:
+                rows.append(dict(id=n["id"], yj=yj, name=row["商品名"], maker=t.get("maker") or n["maker"],
+                                 issuer=n.get("source_issuer") or n["maker"], url=url, verified=checked,
+                                 issued=issued, label="掲載" if n.get("listed_at") else "案内",
+                                 seller=t.get("seller", ""), packages=packages))
+    # Only replace an earlier record when the order is unambiguous.
+    # A month and a day in the same month cannot be ordered.
+    for row in rows:
+        visible = []
+        for package in row["packages"]:
+            newer = latest[package.pop("identity")]
+            day = row["issued"]
+            if day == newer or (len(day) == 7 and newer.startswith(day)):
+                visible.append(package)
+        row["packages"] = visible
+    rows = [row for row in rows if row["packages"] and row["url"] not in skipped]
+    rows.sort(key=lambda r: (r["verified"], r["issued"]), reverse=True)
+    return dict(start=first, end=end, pending=len(skipped), rows=rows)
+
+
 def build(site, today):
     explanations = read(site, "official_news_explanations.json")
     recall = read(site, "pmda_recalls.json")["classes"]
@@ -172,7 +254,8 @@ def build(site, today):
                     first <= recall[key]["last_success_date"] <= today.isoformat() and
                     (today - date.fromisoformat(recall[key]["last_success_date"])).days <= 2
                     for key in CLASSES.values())
-    return dict(schema_version=1, pmda_status="ok" if recall_ok else "stale", items=recent)
+    return dict(schema_version=1, pmda_status="ok" if recall_ok else "stale", items=recent,
+                reviewed_packages=reviewed_packages(site, today))
 
 
 if __name__ == "__main__":

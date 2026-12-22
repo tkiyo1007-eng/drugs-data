@@ -13,6 +13,11 @@ from urllib.parse import quote
 EDITED = "2026-12-19"
 MONILAC = "3999001Q2058"
 ECLAR = "2646729M1048"
+ECLAR_PATCH = "2646729S2035"
+ECLAR_LOTION = "2646729Q1031"
+NEOMEDROL = "1319807M1025"
+FLUMETA = "2646731Q1020"
+DEC22_REVIEWS = {ECLAR_PATCH, ECLAR_LOTION, NEOMEDROL, FLUMETA}
 BREDININ = "3999002F4020"
 CLEARAMIN = "1149109F1034"
 REMICUT = "4490013M2034"
@@ -60,6 +65,48 @@ class Answer(NamedTuple):
 
 
 ANSWERS = {
+    ECLAR_PATCH: Answer(
+        "エクラープラスター20μg/cm2", "久光製薬", "久光製薬", "limited", "",
+        "50枚の出荷状況と解除見込み",
+        "久光製薬は50枚包装（1枚入り×50袋）を2026年7月27日から限定出荷と案内しました。解除時期は未定です。",
+        "7月の案内に具体的な理由の記載はありません。軟膏・クリーム・ローションの販売中止案内とは対象が異なります。",
+        (Source("久光製薬の限定出荷案内（2026年7月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260727.pdf",
+                "0a2c59c77b399900923e918b0f9cc2ecdf66736c0a50b86af687b2dd1a50ce82"),),
+        "hisamitsu-eclar50-limited-202607", ("50枚（1枚/1袋×50袋）",),
+        headline="50枚は7月27日から限定出荷。解除時期は未定"),
+    NEOMEDROL: Answer(
+        "ネオメドロールEE軟膏", "ファイザー", "ファイザー", "limited", "",
+        "限定出荷の理由と通常出荷の再開予定",
+        "ファイザーは3gチューブ×10本の限定出荷を継続し、通常出荷の再開は2027年中頃を予定しています（2026年9月の案内）。",
+        "海外の原薬製造の遅れが理由です。出荷量は「減少」から「通常」に変わりましたが、受注の制限は続くとの案内です。再開日は確定していません。",
+        (Source("ファイザーの限定出荷継続の案内（2026年9月）",
+                "https://www.pfizermedicalinformation.jp/sites/default/files/announcement/NEM27Q002A.pdf",
+                "7895e7b2d95f7032ccd5b63b3d40b113c06c4d1c3cb6e28d8a11a579456daab4"),),
+        "pfizer-neomedrol-limited-202609", ("3gチューブ×10本",),
+        headline="3g×10本は限定出荷継続。通常出荷は2027年中頃の予定"),
+    ECLAR_LOTION: Answer(
+        "エクラーローション0.3%", "久光製薬", "久光製薬・鳥居薬品", "limited", "",
+        "販売中止の対象包装と経過措置期限",
+        "久光製薬が販売中止を案内したのは10g×10本です。経過措置期間は2027年3月31日に満了します。",
+        "9月の案内では2026年11月が最終供給の予定でした。実際に販売を終了した日と具体的な中止理由は未確認です。",
+        (Source("久光製薬の販売中止案内（2026年4月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260403.pdf",
+                "e31f085027aa2ed41bfbbfebce48c5f8d1e81fb80a478b3de8f890ec4327a12b"),
+         Source("最終供給予定（2026年9月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260901.pdf",
+                "cf46e588a4ecd8a7324f6538f8a6547ec77ff5610977a5ac982cdffd3d72afaf"),
+         Source("経過措置満了日（2026年11月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/261118.pdf",
+                "9543a3620367dfc5034b4ed4cc62193f2aa00b014a5ad168743db15687a33a43")),
+        "hisamitsu-topical-discontinued-202604", ("10g×10本",),
+        headline="10g×10本は販売中止の案内あり。経過措置は2027年3月31日まで"),
+    FLUMETA: Answer(
+        "フルメタローション", "シオノギファーマ", "塩野義製薬", "limited", "",
+        "出荷調整の理由と解除見込み",
+        "厚労省の公表理由は需要増で、限定出荷の解除時期は未定です。塩野義製薬は2026年9月1日に限定出荷のお知らせを掲載しました。",
+        "出荷量は「出荷量増加」です。受注への対応状況は「限定出荷（他社品の影響）」です。販売中止の有無は未確認です。",
+        (Source("塩野義製薬の限定出荷のお知らせ（2026年9月）",
+                "https://med.shionogi.co.jp/news/package/2026/260901-1_pdf.html",
+                "c371cd089c4f02f0984ace3c5f402b8cc9ff02ee8b44dfd8b6121d4794a0ea35"),),
+        "shionogi-flumeta-lotion-limited-202609", ("10g瓶×10本",),
+        headline="需要増により限定出荷。解除時期は未定"),
     FENLASE: Answer(
         "フェンラーゼ配合カプセル", "日医工ファーマ", "日医工", "stopped", "R9.3.31まで",
         "販売中止の包装と経過措置期限",
@@ -421,6 +468,10 @@ ADDITIONAL_NOTICES = {
 
 # 同じPDFでもYJごとに対象包装が異なる。複数品目を含む資料は品目IDも照合する。
 REVIEWED_FACTS = {
+    (ECLAR_PATCH, "hisamitsu-eclar50-limited-202607"): "3b4157e3eb55fb05c421147f987eb6c45196b066c0685b1892973adb64b05471",
+    (NEOMEDROL, "pfizer-neomedrol-limited-202609"): "61511438ed4788b029fc68d1a315cd2fa27623f7b73987c78c390badaf5b11de",
+    (ECLAR_LOTION, "hisamitsu-topical-discontinued-202604"): "5b0568e1f84bc49dbce06f884cdd5c72070c22fb1a1d313c9bcacf8b219a73d1",
+    (FLUMETA, "shionogi-flumeta-lotion-limited-202609"): "9f786836c2018afe96f917f085af1a37b7dd1c4f75442f671c09c0de0444f353",
     (PENTASA, "kyorin-pentasa-supply-20260703"): "2065685f046cfa2483c406d3633f23b0351a66f1657563d4a7ca1dcb05540374",
     (MENTAX, "kaken-mentax-cream-package-discontinuation-202610"): "d76ee5161364d6f3e8aa6698ce731cd21b4cf0e9e7a2f693ad487fa50dd5f6de",
     (ASTAT, "maruho-astat-cream-ointment-limited-202602"): "2002f8ce1f3ca65960ebf442feca6969a7885fbaff65806799edea3f03ce054c",
@@ -455,6 +506,9 @@ def notice_signature(notice, target):
 
 # 薬価削除予定以外の資料は、公表理由・見込み・出荷量も確認時と一致する場合だけ併記。
 SUPPLY_FACTS = {
+    ECLAR_PATCH: ("８．その他の理由", "A．出荷量通常"),
+    NEOMEDROL: ("３．製造トラブル（製造委託を含む）", "A．出荷量通常"),
+    FLUMETA: ("１．需要増", "Aプラス．出荷量増加"),
     PENTASA: ("４．品質トラブル（製造委託を含む）", "A．出荷量通常"),
     MENTAX: ("１．需要増", "Aプラス．出荷量増加"),
     ASTAT: ("１．需要増", "A．出荷量通常"),
@@ -484,6 +538,10 @@ REVIEW_THROUGH = {
 
 # 限定出荷の内訳が変わった場合も、旧理由を検索結果に残さない。
 REVIEWED_HANDLING = {
+    ECLAR_PATCH: "②限定出荷（自社の事情）",
+    NEOMEDROL: "②限定出荷（自社の事情）",
+    ECLAR_LOTION: "②限定出荷（自社の事情）",
+    FLUMETA: "③限定出荷（他社品の影響）",
     MONILAC: "②限定出荷（自社の事情）",
     FENLASE: "⑤供給停止",
     PASTARON_CREAM: "⑤供給停止",
@@ -531,7 +589,7 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
     if key in REVIEWED_HANDLING and row.get("供給状況") != REVIEWED_HANDLING[key]:
         return None
     if key in SUPPLY_FACTS:
-        outlook = "エ. －" if a.status == "ok" else "ウ. 未定"
+        outlook = "ア. あり" if key == NEOMEDROL else "エ. －" if a.status == "ok" else "ウ. 未定"
         reason, volume = SUPPLY_FACTS[key]
         if row.get("理由") != reason or row.get("代替候補") != f"解除/解消見込み: {outlook} / 出荷量状況: {volume}":
             return None

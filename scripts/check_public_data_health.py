@@ -186,6 +186,7 @@ def validate_discrepancy_bundle(
         announcements if isinstance(announcements, dict) else None,
         announcement_events if isinstance(announcement_events, dict) else None,
         manual_groups if isinstance(manual_groups, list) else None,
+        documents.get("manufacturer_notices.json"),
     )
 
 

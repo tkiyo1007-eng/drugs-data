@@ -1,0 +1,46 @@
+name: メーカー公式一覧の新規・改訂候補を確認
+
+on:
+  schedule:
+    - cron: '13 0-10,23 * * *' # 日本時間 8:13〜19:13。原表の毎時37分、日次取込とは分離
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-manufacturer-lists
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: 直近の取得記録を復元
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/manufacturer-lists
+          key: manufacturer-lists-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            manufacturer-lists-v1-
+      - name: 公式一覧を照合し、確認先を実行概要に表示
+        id: hourly
+        run: python3 scripts/check_manufacturer_lists.py --state-dir "$RUNNER_TEMP/manufacturer-lists"
+      - name: 日次取得で採用した保存案内の差分を確認（追加の通信なし）
+        id: daily
+        if: ${{ !cancelled() && steps.hourly.outcome != 'skipped' }}
+        run: python3 scripts/review_daily_maker_cache.py "$RUNNER_TEMP/manufacturer-lists/daily.json"
+      - name: 掲載情報のハッシュと成功日時だけを保存
+        if: ${{ !cancelled() && (steps.hourly.outcome == 'success' || steps.daily.outcome == 'success') }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/manufacturer-lists
+          key: manufacturer-lists-v1-${{ github.run_id }}-${{ github.run_attempt }}
