@@ -36,6 +36,14 @@ class CollectionError(ValueError):
     pass
 
 
+class EmptySandozPage(CollectionError):
+    """Only the known, unprotected Japanese listing with an empty page body."""
+    reason = "公式ページから供給案内を読み取れません（HTTP 200・一覧本文が空）"
+
+    def __init__(self):
+        super().__init__(self.reason)
+
+
 def digest(value):
     if not isinstance(value, bytes):
         value = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -338,6 +346,34 @@ def parse_html(text, source):
     return [row for _, row in found.values()]
 
 
+def empty_sandoz_page(data, source, markup):
+    """An empty table, an unknown route or an access gate must not trigger a retry."""
+    if (source.get("id") != "sandoz" or source.get("parser") != "sandoz_next"
+            or source.get("index_url") != "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2"):
+        return False
+    props = data["props"]
+    page = props["pageProps"]
+    if page.get("pageBlocks") != [] or re.search(
+            r"""<table\b|<meta\b[^>]*http-equiv\s*=\s*["']?refresh\b|<input\b[^>]*type\s*=\s*["']?password\b""",
+            markup, re.I):
+        return False
+    if (data.get("page") != "/[...slug]" or data.get("locale") != "jp-ja"
+            or data.get("query") != {"tab": "tab2", "slug": ["medical", "product-notice"]}
+            or data.get("isFallback") is not False or page.get("pageAlias") != "medical/product-notice"
+            or page.get("nid") != "" or page.get("renderHcpModalPopUp") != {}
+            or page.get("paywallRoles") not in ("", []) or page.get("paywallText") != ""
+            or page.get("pinProtectionFallbackPageUrl", "/") != "/"):
+        return False
+    if any(page.get(k) is not False for k in
+           ("paywall", "paywallNotice", "isPinProtectionEnabled", "isInvalidToken", "isHomepage")):
+        return False
+    seo = page.get("seoData")
+    if not isinstance(seo, dict) or seo.get("title") != "" or seo.get("canonical") != "":
+        return False
+    return not any(value and re.search(r"login|redirect|auth|accessDenied|requireHcp|^err(?:or)?$|notFound", key, re.I)
+                   for block in (data, props, page) for key, value in block.items())
+
+
 def parse_index(raw, source):
     text = raw.decode("utf-8", errors="replace")
     if source["parser"] == "html":
@@ -374,6 +410,8 @@ def parse_index(raw, source):
         elif isinstance(value, str) and "<table" in value and any(w in value for w in SUPPLY_WORDS):
             tables.append(value)
     walk(data["props"]["pageProps"])
+    if not tables and empty_sandoz_page(data, source, text[:m.start()] + text[m.end():]):
+        raise EmptySandozPage()
     return parse_html("\n".join(tables), source)
 
 
@@ -426,6 +464,10 @@ def manual_pdf_allowed(notice, source):
 
 def failure_type(error):
     """Return fixed phrases only, never include a server response in Markdown."""
+    if error == EmptySandozPage.reason:
+        return "HTTP 200・一覧本文が空"
+    if error == "一覧件数が前回成功時の半数未満":
+        return "一覧件数が前回成功時の半数未満"
     if "医療関係者の確認画面" in error:
         return "医療関係者の確認が必要"
     if "robots" in error:
@@ -457,6 +499,11 @@ def source_diagnostics(document, notices, sources, day):
         if state["status"] == "failed":
             last = iso_day(state.get("last_success_at")) or "記録なし"
             why = failure_type(state.get("error") or "")
+            if sid == "sandoz" and iso_day(state.get("last_success_at")):
+                stamp = dt.datetime.fromisoformat(state["last_success_at"]).astimezone(JST)
+                last = f"{stamp:%Y-%m-%d %H:%M} 日本時間"
+                if type(state.get("count")) is int and state["count"] > 0:
+                    last += f"・当時のリンク {state['count']}本"
             lines.append(f"{maker}｜一覧未確認（{why}、最終成功 {last}） [公式一覧を確認]({definition['index_url']})")
         elif sid == "sandoz":
             if (iso_day(state.get("last_success_at")) == day
@@ -555,7 +602,7 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
                 state["index_sha256"] = digest(rows)
             else:
                 raw, robots_status = reader.get(source["index_url"], source)
-                rows = parse_index(raw, source); state["index_sha256"] = digest(raw)
+                rows = parse_index(raw, source)
                 state["robots_status"] = robots_status
                 state["status"] = "ok" if robots_status == "ok" else "partial"
                 state["coverage"] = "official_index"
@@ -563,17 +610,18 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
                     state["warning"] = "robots.txtは4xxで取得不能。禁止規則の有無は未確認"
                 else:
                     state.pop("warning", None)
-                state["last_success_at"] = stamp
             rows = list({row["url"]: row for row in rows}.values())
             if not rows:
                 raise CollectionError("供給案内を1件も確認できない。該当なしではなく要確認")
-            state["count"] = len(rows); state["error"] = None
             if source["parser"] == "sandoz_next":
                 # A single notice can have separate PDFs for wholesalers and clinicians.
                 # Retain the old public records. Only aggregate new index entries.
                 dates = [r["posted_at"] for r in rows if valid_date(r["posted_at"]) and r["posted_at"] <= day]
                 if not dates:
                     raise CollectionError("公式一覧の掲載日を確認できない")
+                if (old.get("index_url") == source["index_url"] and iso_day(old.get("last_success_at"))
+                        and type(old.get("count")) is int and len(rows) * 2 < old["count"]):
+                    raise CollectionError("一覧件数が前回成功時の半数未満")
                 state["latest_listing_date"] = max(dates)
                 state["recent_unregistered_links"] = sum(
                     recent_listing(r["posted_at"], today) and (source["maker"], r["url"]) not in registry_keys
@@ -581,6 +629,11 @@ def collect(config, registry, previous=None, *, cache_dir=".", transport=fetch_h
             else:
                 for row in rows:
                     merge_row(source, row, "legacy_cache" if source["parser"] == "legacy_cache" else "official_index")
+            # The count and fingerprint describe the last validated listing, never a failed attempt.
+            if source["parser"] != "legacy_cache":
+                state["index_sha256"] = digest(raw)
+                state["last_success_at"] = stamp
+            state["count"] = len(rows); state["error"] = None
         except (CollectionError, OSError, ValueError, KeyError) as e:
             state.update(status="failed", coverage="index_unavailable", error=str(e)[:300])
             state["last_success_at"] = old.get("last_success_at")

@@ -8,6 +8,7 @@ from http.client import HTTPException
 import json
 import os
 import re
+import sys
 from pathlib import Path
 import time
 from urllib.parse import quote, urlsplit
@@ -41,13 +42,36 @@ NETWORK = (OSError, HTTPException)
 MAX_ROWS = 5000
 
 
-def read_index(source, transport, sleep):
-    # One delayed retry for a transient read error only. A gate, rate limit,
-    # robots denial or malformed response is not a reason to retry or follow a redirect.
+def daily_reference(path, now):
+    """The last successful daily count is context, never a link-by-link comparison baseline."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rows = [s for s in data["sources"] if s["id"] == "sandoz"]
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        maker, _, index, _ = APPROVED["sandoz"]
+        if (row["maker"] != maker or row["index_url"] != index
+                or row["status"] not in ("ok", "failed") or not feeds.iso_day(row["last_success_at"])
+                or type(row["count"]) is not int or not 0 < row["count"] <= MAX_ROWS):
+            return None
+        last = dt.datetime.fromisoformat(row["last_success_at"]).astimezone(feeds.JST)
+        return (last, row["count"]) if last <= now else None
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        return None
+
+
+def read_index(source, transport, sleep, report):
+    # Shared budget for transient I/O and an explicitly identified empty public page.
     retried = False
 
-    def get(url, limit):
+    def retry(reason):
         nonlocal retried
+        retried = True
+        report(f"{reason}。15秒後に1回だけ再試行します。")
+        sleep(15)
+
+    def get(url, limit):
         try:
             response = transport(url, limit)
             if response[0] not in (408, 500, 502, 504) or retried:
@@ -55,12 +79,22 @@ def read_index(source, transport, sleep):
         except NETWORK:
             if retried:
                 raise
-        retried = True
-        sleep(15)
+        retry("一時的な通信障害")
         return transport(url, limit)
 
-    raw, _ = feeds.Reader(get).get(source["index_url"], source, require_robots=True)
-    rows = feeds.parse_index(raw, source)
+    reader = feeds.Reader(get)
+
+    def read():
+        raw, _ = reader.get(source["index_url"], source, require_robots=True)
+        return feeds.parse_index(raw, source)
+
+    try:
+        rows = read()
+    except feeds.EmptySandozPage:
+        if retried:
+            raise
+        retry("HTTP 200で一覧本文が空")
+        rows = read()
     if not rows:
         raise LookupError("一覧を読み取れません")
     return rows, retried
@@ -139,7 +173,8 @@ def report_changes(source_id, label, rows):
     return result
 
 
-def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, on_failure=None):
+def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, on_failure=None,
+        daily=None, log=None):
     sources = {s["id"]: s for s in feeds.validate_config(config)["sources"]}
     now = now.astimezone(feeds.JST).replace(microsecond=0)
     stamp = now.isoformat()
@@ -156,17 +191,36 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
         except ValueError:
             lines.append("**比較用の記録が不正です。** 今回の取得に成功した場合は基準を作り直します。")
             previous = None
+
+        def report(message):
+            lines.append(message)
+            if log:
+                log(f"{maker}　{message}")
+
+        recovering = key == "sandoz" and history.get("sandoz_gap") is True
+        reference = None
         if previous:
             saved[key] = previous
             last = dt.datetime.fromisoformat(previous["success"]).astimezone(feeds.JST)
-            lines += [f"前回成功 {last:%Y/%m/%d %H:%M}（日本時間）", ""]
+            reference = (last, len(previous["seen"]), "毎時")
+        if key == "sandoz" and daily and (not reference or daily[0] > reference[0]):
+            reference = (*daily, "日次")
+        prior_note = "前回成功の記録なし"
+        if reference:
+            last, total, origin = reference
+            prior_note = f"前回成功 {last:%Y/%m/%d %H:%M}（日本時間・{origin}）{total}本"
+            lines += [prior_note, ""]
         if not source or (source["maker"], source["parser"], source["index_url"]) != (maker, parser, index):
             problem = "登録先の変更。取得範囲を再確認してください"
         else:
             try:
-                rows, retried = read_index(source, transport, sleep)
+                rows, retried = read_index(source, transport, sleep, report)
                 entries = snapshot(rows, source, now.date().isoformat())
+                if reference and len(entries) * 2 < reference[1]:
+                    raise ValueError("一覧件数が大幅に減少")
                 added, revised = changes(entries, previous)
+            except feeds.EmptySandozPage as exc:
+                problem = str(exc)
             except NETWORK:
                 problem = "通信失敗"
             except feeds.CollectionError as exc:
@@ -185,19 +239,28 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
             else:
                 saved[key] = {"success": stamp, "seen": {k: v[0] for k, v in entries.items()}}
                 if retried:
-                    lines.append("再試行で取得しました。")
-                if not previous:
-                    lines.append("比較元がないため基準を保存しました。差分は未算出です。")
+                    report("再試行で取得しました。")
+                if key == "sandoz":
+                    latest = max(day for _, day, _ in entries.values()
+                                 if feeds.valid_date(day) and day <= now.date().isoformat())
+                    report(f"取得 {len(entries)}本　最新掲載日 {latest}")
+                if not previous or recovering:
+                    cause = "復旧後の初回のため" if recovering else "比較元がないため"
+                    report(f"{cause}基準を保存しました。差分は未算出です。")
                 else:
                     changed += len(added) + len(revised)
-                    lines += [f"新規 **{len(added)}本**　改訂候補 **{len(revised)}本**", ""]
+                    report(f"比較完了　新規 **{len(added)}本**　改訂候補 **{len(revised)}本**")
+                    lines.append("")
                     lines += report_changes(key, "新規", added)
                     lines += report_changes(key, "改訂候補", revised)
                 continue
         failed += 1
+        if key == "sandoz":
+            saved["sandoz_gap"] = True
+            lines.append("次の定期監視で再確認します。復旧時は比較基準を保存し、次の取得から差分を確認します。")
         # Only the approved maker and a bounded reason, never remote text or a redirect URL.
         if on_failure:
-            on_failure(f"::warning::{maker}　{problem}。差分未確認です。")
+            on_failure(f"::warning::{maker}　{problem}。差分未確認です。{prior_note}。手動確認先 {index}")
         lines.append(f"**未確認**　{problem}。差分は未算出です。")
     lines += ["", "### 毎時の確認対象外", ""]
     for key, reason in MANUAL.items():
@@ -225,7 +288,15 @@ def main():
     except ValueError:
         print("::warning::比較記録が読み取れません。取得に成功した一覧だけ基準を作り直します。")
         history = {}
-    saved, summary, failed, changed = run(config, history, now=dt.datetime.now(feeds.JST), on_failure=print)
+    now = dt.datetime.now(feeds.JST)
+    daily = daily_reference(ROOT / "manufacturer_bulletins.json", now)
+
+    def write_log(line):
+        sys.stdout.write(line + "\n")
+        sys.stdout.flush()
+
+    saved, summary, failed, changed = run(config, history, now=now, daily=daily, on_failure=print,
+                                          log=write_log if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(summary)
@@ -234,6 +305,9 @@ def main():
     if changed:
         print(f"::warning::メーカー一覧に新規・改訂候補が{changed}本あります。実行概要で確認してください。")
     if failed == len(APPROVED):
+        if saved.get("sandoz") and saved.get("sandoz_gap"):
+            # Keep all prior hashes on total failure, but do not diff across an outage.
+            path.write_text(json.dumps(saved, sort_keys=True), encoding="utf-8")
         raise SystemExit("対象一覧を取得できませんでした。前回記録を保持します。")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(saved, sort_keys=True), encoding="utf-8")
