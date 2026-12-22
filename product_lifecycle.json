@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T07:06:03+09:00",
+  "generated_at": "2026-12-22T19:16:55+09:00",
   "products": {
     "1124007F1143": {
       "product_name": "トリアゾラム錠０．１２５ｍｇ「ＣＨ」",
@@ -9,7 +9,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ トリアゾラム錠0.125mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/TRIAX0.125_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1124023F2050": {
       "product_name": "アルプラゾラム錠０．８ｍｇ「トーワ」",
@@ -120,7 +120,7 @@
       "announced_at": "2025-10-24",
       "source_title": "2025/10/24 供給に関するお知らせ アセトアミノフェン細粒20%「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ACEJP_CHUUSHI_2510.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1141007R1060": {
       "product_name": "アセトアミノフェンＤＳ小児用２０％「タカタ」",
@@ -534,7 +534,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ クエチアピン錠25mg/100mg/200mg「JG」 販売中止のご案内（経過措置期間等更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/QUET00_CHUUSHI_2501.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1179042F3073": {
       "product_name": "クエチアピン錠２００ｍｇ「ＪＧ」",
@@ -543,7 +543,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ クエチアピン錠25mg/100mg/200mg「JG」 販売中止のご案内（経過措置期間等更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/QUET00_CHUUSHI_2501.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1179043F3027": {
       "product_name": "ルーラン錠１６ｍｇ",
@@ -732,7 +732,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ アリピプラゾールOD錠12mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ARIPD12_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1179045F6068": {
       "product_name": "アリピプラゾールＯＤ錠１２ｍｇ「杏林」",
@@ -1038,7 +1038,7 @@
       "announced_at": "2025-12-17",
       "source_title": "2025/12/17 供給に関するお知らせ タルチレリン錠5mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/TALTI_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1190017F1207": {
       "product_name": "プレガバリンＯＤ錠２５ｍｇ「ニプロ」",
@@ -1218,7 +1218,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ケトチフェン点眼液0.05%「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/KETOO_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "1319730Q1362": {
       "product_name": "ケトチフェン点眼液０．０５％「杏林」",
@@ -1430,7 +1430,7 @@
       "announced_at": "2025-12-05",
       "source_title": "2025/12/05 供給に関するお知らせ エナラプリルマレイン酸塩錠2.5mg/5mg/10mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ENALJ00_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2144002F2292": {
       "product_name": "エナラプリルマレイン酸塩錠５ｍｇ「ＪＧ」",
@@ -1439,7 +1439,7 @@
       "announced_at": "2025-12-05",
       "source_title": "2025/12/05 供給に関するお知らせ エナラプリルマレイン酸塩錠2.5mg/5mg/10mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ENALJ00_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2144002F3205": {
       "product_name": "エナラプリルマレイン酸塩錠１０ｍｇ「ＪＧ」",
@@ -1448,7 +1448,7 @@
       "announced_at": "2025-12-05",
       "source_title": "2025/12/05 供給に関するお知らせ エナラプリルマレイン酸塩錠2.5mg/5mg/10mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ENALJ00_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2144003F2238": {
       "product_name": "アラセプリル錠２５ｍｇ「サワイ」",
@@ -1685,7 +1685,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ドキサゾシン錠0.5mg/1mg/2mg/4mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/DOXAJ00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149026F2243": {
       "product_name": "ドキサゾシン錠１ｍｇ「ＪＧ」",
@@ -1694,7 +1694,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ドキサゾシン錠0.5mg/1mg/2mg/4mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/DOXAJ00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149026F3240": {
       "product_name": "ドキサゾシン錠２ｍｇ「ＪＧ」",
@@ -1703,7 +1703,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ドキサゾシン錠0.5mg/1mg/2mg/4mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/DOXAJ00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149026F4203": {
       "product_name": "ドキサゾシン錠４ｍｇ「ＪＧ」",
@@ -1712,7 +1712,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ドキサゾシン錠0.5mg/1mg/2mg/4mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/DOXAJ00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149031F1086": {
       "product_name": "ベタキソロール塩酸塩錠５ｍｇ「サワイ」",
@@ -1910,7 +1910,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ バルサルタン錠20mg/40mg/80mg/160mg「JG」 販売中止のご案内（経過措置期間等更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/VALSA00_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149041F3082": {
       "product_name": "バルサルタン錠８０ｍｇ「ＪＧ」",
@@ -1919,7 +1919,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ バルサルタン錠20mg/40mg/80mg/160mg「JG」 販売中止のご案内（経過措置期間等更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/VALSA00_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149041F4089": {
       "product_name": "バルサルタン錠１６０ｍｇ「ＪＧ」",
@@ -1928,7 +1928,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ バルサルタン錠20mg/40mg/80mg/160mg「JG」 販売中止のご案内（経過措置期間等更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/VALSA00_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2149041F5034": {
       "product_name": "バルサルタンＯＤ錠２０ｍｇ「トーワ」",
@@ -2275,7 +2275,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ アムロジピン錠2.5mg/5mg/10mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/AMLOC00_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2171022F5199": {
       "product_name": "アムロジピン錠１０ｍｇ「タカタ」",
@@ -2293,7 +2293,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ アムロジピン錠2.5mg/5mg/10mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/AMLOC00_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2171701S6040": {
       "product_name": "ニトログリセリンテープ２７ｍｇ「トーワ」",
@@ -2311,7 +2311,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ベザフィブラート徐放錠100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/BEZAX00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2183005G2150": {
       "product_name": "ベザフィブラート徐放錠１００ｍｇ「ＪＧ」",
@@ -2320,7 +2320,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ ベザフィブラート徐放錠100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/BEZAX00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2189008F1465": {
       "product_name": "プロブコール錠２５０ｍｇ「サワイ」",
@@ -2338,7 +2338,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ プラバスタチンNa錠5mg/10mg「チョーセイ」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/PRAVC00_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2189010F2272": {
       "product_name": "プラバスタチンＮａ錠１０ｍｇ「チョーセイ」",
@@ -2347,7 +2347,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ プラバスタチンNa錠5mg/10mg「チョーセイ」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/PRAVC00_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2189011F3184": {
       "product_name": "シンバスタチン錠２０ｍｇ「トーワ」",
@@ -2428,7 +2428,7 @@
       "announced_at": "2025-12-17",
       "source_title": "2025/12/17 供給に関するお知らせ 炭酸ランタン顆粒分包250mg/500mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/LANTHGR00_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2190029F3053": {
       "product_name": "炭酸ランタンＯＤ錠２５０ｍｇ「ＪＧ」",
@@ -2437,7 +2437,7 @@
       "announced_at": "2025-09-19",
       "source_title": "2025/09/19 供給に関するお知らせ 炭酸ランタンOD錠250mg/500mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/LANTHOD00_CHUUSHI_2509.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2190029F4050": {
       "product_name": "炭酸ランタンＯＤ錠５００ｍｇ「ＪＧ」",
@@ -2446,7 +2446,7 @@
       "announced_at": "2025-09-19",
       "source_title": "2025/09/19 供給に関するお知らせ 炭酸ランタンOD錠250mg/500mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/LANTHOD00_CHUUSHI_2509.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2190101F1063": {
       "product_name": "アマルエット配合錠１番「ＴＣＫ」",
@@ -2714,7 +2714,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ アニスーマ坐剤 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ANYSU_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2260700B1119": {
       "product_name": "アズレン含嗽用散０．４％「トーワ」",
@@ -2786,7 +2786,7 @@
       "announced_at": "2025-08-22",
       "source_title": "2025/08/22 供給に関するお知らせ ファモチジン錠10mg/20mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/FAMTJ00_CHUUSHI_2508.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2325003F2322": {
       "product_name": "ファモチジン錠２０ｍｇ「トーワ」",
@@ -2813,7 +2813,7 @@
       "announced_at": "2025-08-22",
       "source_title": "2025/08/22 供給に関するお知らせ ファモチジン錠10mg/20mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/FAMTJ00_CHUUSHI_2508.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2325004M2075": {
       "product_name": "ロキサチジン酢酸エステル塩酸塩徐放カプセル３７．５ｍｇ「サワイ」",
@@ -2921,7 +2921,7 @@
       "announced_at": "2025-12-16",
       "source_title": "2025/12/16 供給に関するお知らせ 酸化マグネシウム「JG」 販売中止のご案内（経過措置期間更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/MAGOX_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "2349101D1245": {
       "product_name": "マーレッジ懸濁用配合ＤＳ",
@@ -3524,7 +3524,7 @@
       "announced_at": "2025-12-17",
       "source_title": "2025/12/17 供給に関するお知らせ サルポグレラート塩酸塩錠50mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/SARPO50_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "3399006F1174": {
       "product_name": "サルポグレラート塩酸塩錠５０ｍｇ「ケミファ」",
@@ -3740,7 +3740,7 @@
       "announced_at": "2025-12-17",
       "source_title": "2025/12/17 供給に関するお知らせ ピオグリタゾン錠15mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/PIOGL15_CHUUSHI_2512.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "3969007F1288": {
       "product_name": "ピオグリタゾン錠１５ｍｇ「ケミファ」",
@@ -4099,7 +4099,7 @@
       "announced_at": "2025-10-24",
       "source_title": "2025/10/24 供給に関するお知らせ トラニラストカプセル100mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/TRANCCA_CHUUSHI_2510.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "4490002R1193": {
       "product_name": "トラニラストＤＳ５％「ＣＨ」",
@@ -4108,7 +4108,7 @@
       "announced_at": "2025-10-24",
       "source_title": "2025/10/24 供給に関するお知らせ トラニラストDS5%「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/TRANCDS_CHUUSHI_2510.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "4490005F1573": {
       "product_name": "オキサトミド錠３０ｍｇ「ケミファ」",
@@ -4144,7 +4144,7 @@
       "announced_at": "2026-02-20",
       "source_title": "2026/02/20 供給に関するお知らせ エピナスチン塩酸塩錠10mg/20mg「JG」 販売中止のご案内（経過措置期間更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/EPINJ00_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "4490014F2315": {
       "product_name": "エピナスチン塩酸塩錠２０ｍｇ「ＪＧ」",
@@ -4153,7 +4153,7 @@
       "announced_at": "2026-02-20",
       "source_title": "2026/02/20 供給に関するお知らせ エピナスチン塩酸塩錠10mg/20mg「JG」 販売中止のご案内（経過措置期間更新版）を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/EPINJ00_CHUUSHI_2504.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "4490016M1040": {
       "product_name": "スプラタストトシル酸塩カプセル５０ｍｇ「サワイ」",
@@ -4387,7 +4387,7 @@
       "announced_at": "2025-10-24",
       "source_title": "2025/10/24 供給に関するお知らせ モンテルカスト細粒4mg「JG」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/MNTLP_CHUUSHI_2510.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "4490026C1099": {
       "product_name": "モンテルカスト細粒４ｍｇ「サワイ」",
@@ -4484,7 +4484,7 @@
       "announced_at": "2026-01-23",
       "source_title": "2026/01/23 供給に関するお知らせ セフジトレンピボキシル小児用細粒10%「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/CEFDP_CHUUSHI_2601.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "6132015F1045": {
       "product_name": "セフジトレンピボキシル錠１００ｍｇ「ＣＨ」",
@@ -4493,7 +4493,7 @@
       "announced_at": "2026-10-16",
       "source_title": "2026/10/16 供給に関するお知らせ セフジトレンピボキシル錠100mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/CEFDC_CHUUSHI_2610.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "6132700J1022": {
       "product_name": "エポセリン坐剤１２５",
@@ -4552,7 +4552,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ レボフロキサシン錠250mg/500mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/LEVOC00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "6241013F3043": {
       "product_name": "レボフロキサシン錠５００ｍｇ「ＣＨ」",
@@ -4561,7 +4561,7 @@
       "announced_at": "2026-11-13",
       "source_title": "2026/11/13 供給に関するお知らせ レボフロキサシン錠250mg/500mg「CH」 販売中止のご案内を掲載いたしました",
       "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/LEVOC00_CHUUSHI_2611.pdf",
-      "verified_at": "2026-12-21"
+      "verified_at": "2026-12-22"
     },
     "6250019F1098": {
       "product_name": "バラシクロビル錠５００ｍｇ「ＪＧ」",
