@@ -31,6 +31,11 @@ STATES = {"normal": "通常出荷", "limited": "限定出荷", "stopped": "出�
 
 # 同一YJ・同一統一商品コードの両方を検証した場合にのみ、この書き方の違いを許可する。
 PACKAGE_ALIASES = {
+    "6141001R1120": {"100g(瓶)": "100g", "500g(瓶)": "500g", "1g×500包": "1g×500"},
+    "6141001R2053": {"100g(瓶)": "100g×1瓶", "500g(瓶)": "500g", "1g×500包": "1g×500"},
+    "6141400D1031": {"10バイアル": "10瓶"},
+    "3999451G1030": {"1シリンジ": "1筒"},
+    "3999001Q6029": {"12g×84包": "84包"},
     "1179008F1022": {"ptp100錠": "10錠×10", "ptp100錠(10錠×10)": "10錠×10"},
     "1179008F2029": {"ptp100錠(10錠×10)": "ptp100錠"},
     **dict.fromkeys(("2399009F1149", "2399009F2030"), {
@@ -314,7 +319,8 @@ def comparison_keys(rows):
     slugs = {}
     for product in STRENGTH_PRODUCTS:
         if product["slug"] not in {"levotomin", "bonzol", "pentasa", "ludiomil",
-                                   "rosuvastatin-sawai", "candesartan-towa", "concerta-tablets"}:
+                                   "rosuvastatin-sawai", "candesartan-towa", "concerta-tablets",
+                                   "erythrocin", "etanercept-nichiiko"}:
             continue
         for row in strength_rows(product, rows):
             key = row["YJコード"].strip()
@@ -324,6 +330,10 @@ def comparison_keys(rows):
         if (row.get("YJコード") == "3999001Q2058" and
                 [text(row.get(f)) for f in IDENTITY.values()] == ["モニラック・シロップ65%", "65%1mL", "丸石製薬", "丸石製薬"]):
             slugs["3999001Q2058"] = "monilac"
+        if (row.get("YJコード") == "3999001Q6029" and text(row.get("一般名")) == "ラクツロース"
+                and [text(row.get(f)) for f in IDENTITY.values()] ==
+                ["ラグノスNF経口ゼリー分包12g", "54.167%12g1包", "三和化学研究所", "三和化学研究所"]):
+            slugs["3999001Q6029"] = "lagnos-nf"
     return slugs
 
 

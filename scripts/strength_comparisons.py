@@ -21,6 +21,13 @@ def short_name(label, row):
 
 def split_strength(label, row):
     name = short_name(label, row)
+    # 容量が同じでもデバイスが違う。販売名の末尾まで検証済みの規格から分ける。
+    if label == "エタネルセプトBS皮下注「日医工」":
+        device = re.fullmatch(r"(\d+mg)(シリンジ|ペン)\d+[.]\d+mL", name)
+        if device:
+            return device[2], device[1]
+    if label == "エリスロシン" and name.startswith("ドライシロップ"):
+        return "ドライシロップ", name.removeprefix("ドライシロップ")
     form = re.match(r'[^0-9]*', name)[0]
     return ("普通錠" if "「" in label and form == "錠" else form), name[len(form):]
 
@@ -42,6 +49,14 @@ def status_text(row):
 def notice_label(match):
     event = match["notice"]["event_type"]
     notice_id = match["notice"].get("id")
+    if notice_id in {"viatris-erythro-reopening-202612", "viatris-erythro-iv-202604",
+                     "nichiiko-etanercept-50-pen-202611", "nichiiko-etanercept-50-syringe-202609"}:
+        packs = match["target"].get("packages", [])
+        statuses = {p.get("supply", {}).get("status") for p in packs if isinstance(p, dict)}
+        if statuses == {"normal"}:
+            return "通常出荷へ"
+        if statuses == {"limited"}:
+            return "出荷再開・限定出荷" if notice_id == "nichiiko-etanercept-50-pen-202611" else "限定出荷継続"
     if notice_id == SAWAI_OD_RELEASE:
         return "限定出荷解除"
     if notice_id == TOWA_STRENGTH_LIST:
@@ -197,7 +212,8 @@ def comparison_metadata(label, rows, evidence):
             note = f'{rows[0]["販売メーカー"]}の資料で包装別の案内も確認できます。'
         else:
             note = f'{rows[0]["販売メーカー"]}の原文で、{scope}の案内を確認できます。'
-    description = f'{label}（{rows[0]["一般名"]}）。厚労省の公表では{status}。{note}'
+    ingredient = f'（{rows[0]["一般名"]}）' if len({r["一般名"] for r in rows}) == 1 else ""
+    description = f'{label}{ingredient}。厚労省の公表では{status}。{note}'
     return title, description
 
 
@@ -247,7 +263,8 @@ def comparison_list(label, rows, entries, package_link):
               '<span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div>')
     def listing(items):
         return f'{labels}<ul class="sc-list" role="list">{"".join(items)}</ul>'
-    if "「" not in label:
+    erythrocin = label == "エリスロシン"
+    if "「" not in label and not erythrocin:
         return listing(entries)
     groups = {}
     for row, entry in zip(rows, entries):
@@ -257,13 +274,21 @@ def comparison_list(label, rows, entries, package_link):
     for form, items in groups.items():
         # 成分名だけの検索は、他の成分も含む配合剤に一致する。販売名の剤形まで含める。
         base, _, house = label.partition("「")
-        query = base + ("錠" if form == "普通錠" else form) + " " + house.removesuffix("」")
+        qualifier = ("錠" if form == "普通錠" else form)
+        if form in {"シリンジ", "ペン"}:
+            qualifier = " " + form
+        query = (base + qualifier + " " + house.removesuffix("」")).strip()
         jan = package_link(query, f"{form}のJANを見る")
-        anchor = "form-" + ("od" if form == "OD錠" else "standard")
+        anchor = "form-" + {"普通錠": "standard", "OD錠": "od", "シリンジ": "syringe", "ペン": "pen",
+                            "錠": "tablet", "W顆粒": "granules", "ドライシロップ": "dry", "点滴静注用": "iv"}[form]
+        generic = ""
+        if erythrocin:
+            names = dict.fromkeys(r["一般名"] for r in rows if split_strength(label, r)[0] == form)
+            generic = f'<p class="sc-help">一般名　{esc("・".join(names))}</p>'
         tabs.append(f'<a href="#{anchor}">{esc(form)}へ<span aria-hidden="true">↓</span></a>')
         sections.append(f'<section aria-labelledby="{anchor}"><div class="sc-bar">'
                         f'<h3 class="sc-form" id="{anchor}" tabindex="-1">{esc(form)}<small>{len(items)}規格</small></h3>'
-                        f'{jan}</div>{listing(items)}</section>')
+                        f'{jan}</div>{generic}{listing(items)}</section>')
     nav = f'<nav class="sc-jump" aria-label="剤形から選ぶ">{"".join(tabs)}</nav>' if len(tabs) > 1 else ""
     return nav + "".join(sections)
 
@@ -271,7 +296,7 @@ def comparison_list(label, rows, entries, package_link):
 def comparison_intro(product, rows, source_date, source_page):
     label = product["label"]
     first = rows[0]
-    generic = first["一般名"]
+    generic = "剤形ごとの一般名を各欄に表示" if product["slug"] == "erythrocin" else first["一般名"]
     maker, seller = first["製造メーカー"], first["販売メーカー"]
     route = maker if maker == seller else f"製造 {maker} ／ 販売 {seller}"
     ref = (f'厚労省 {esc(source_date)}基準' if source_date else '厚労省の基準日未確認')
@@ -307,7 +332,7 @@ STYLE = """
 .sc .sc-bar a{display:inline-flex;align-items:center;font-size:14px;font-weight:700;min-height:44px}
 .sc-form:before{content:"";background:#4f80f4;width:4px;height:1.1em;border-radius:2px}
 .sc-form small{font-size:14px;color:var(--sub);font-weight:500}
-.sc-jump{display:flex;gap:10px}.sc-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:center;
+.sc-jump{display:flex;flex-wrap:wrap;gap:10px}.sc-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:center;
  min-height:44px;min-width:110px;font-size:15px;color:var(--blue);background:var(--sc-sheet);border:1px solid var(--line);
  border-radius:10px;font-weight:700;text-decoration:none}.sc-jump a:hover{text-decoration:underline}
 .sc .sc-caution>span{font-weight:700;color:#854505;background:#fff0d5;border-radius:4px;padding:1px 5px}
@@ -341,7 +366,7 @@ STYLE = """
  .wrap.sc{padding:12px 12px 40px}.sc-labels{display:none}
  .sc .site{margin-bottom:6px}.sc-intro{padding:11px 14px 2px}.sc-intro p{font-size:13px;margin-bottom:0}
  .sc-row .sc-source{align-self:center}.sc-name .sc-house{font-size:14px;font-weight:600}
- .sc-jump a{flex:1}.sc .sc-form{font-size:17px}
+ .sc-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sc-jump a{min-width:0;gap:4px}.sc .sc-form{font-size:17px}
  .sc-row{grid-template-columns:minmax(0,1fr) minmax(108px,auto);grid-template-areas:'name status' 'date date' 'source watch';padding:6px 13px 10px;gap:3px 5px}
  .sc-drug{display:contents}.sc-name{grid-area:name;font-size:16px}.sc-source{grid-area:source}
  .sc-status{grid-area:status;text-align:end}.sc-date{grid-area:date;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}

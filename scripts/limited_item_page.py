@@ -69,9 +69,8 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
         details_item_date = ""
     workbook_link = ""
     if link_to_listing and not item_release_outlook:
-        workbook_link = (f'<p><a class="source-link" href="{MHLW_SUPPLY_PAGE}" '
-                         'data-dsn-event="official-source-open" style="display:inline-flex;align-items:center;'
-                         'min-height:44px">厚労省の原表掲載ページ</a></p>')
+        workbook_link = (f'<p class="workbook-listing"><a class="source-link" href="{MHLW_SUPPLY_PAGE}" '
+                         'data-dsn-event="official-source-open">厚労省の原表掲載ページ</a></p>')
     elif source_workbook and not item_release_outlook:
         workbook_link = (f'<p><a href="{escape(source_workbook)}" data-dsn-event="official-source-open">'
                          '厚労省原表（Excel）</a></p>')

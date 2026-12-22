@@ -10,6 +10,7 @@ from product_navigation import (
 
 
 PRODUCTS = {p["slug"]: p for p in STRENGTH_PRODUCTS}
+DECEMBER_22 = {"erythrocin", "etanercept-nichiiko"}
 
 
 def fixture(key, name, spec, ingredient, maker, seller, status):
@@ -27,6 +28,11 @@ def example_rows():
     can = ("カンデサルタンシレキセチル", "東和薬品", "東和薬品", "②限定出荷（自社の事情）")
     con = ("メチルフェニデート塩酸塩", "ヤンセンファーマ", "ヤンセンファーマ", "①通常出荷")
     aze = ("アゼラスチン塩酸塩", "エーザイ", "エーザイ", "⑤供給停止")
+    via = ("ヴィアトリス・ヘルスケア合同会社", "ヴィアトリス製薬合同会社")
+    tab = ("エリスロマイシンステアリン酸塩", *via, "③限定出荷（他社品の影響）")
+    oral = ("エリスロマイシンエチルコハク酸エステル", *via, "①通常出荷")
+    iv = ("エリスロマイシンラクトビオン酸塩", *via, "①通常出荷")
+    eta = ("エタネルセプト（遺伝子組換え）［エタネルセプト後続２］", "日医工", "日医工", "②限定出荷（自社の事情）")
     return {
         "levotomin": [
             fixture("1172014F1043", "レボトミン錠５ｍｇ", "５ｍｇ１錠", *lev),
@@ -76,6 +82,20 @@ def example_rows():
             fixture("4490004F1021", "アゼプチン錠0.5mg", "0.5mg1錠", *aze),
             fixture("4490004F2028", "アゼプチン錠1mg", "1mg1錠", *aze),
         ],
+        "erythrocin": [
+            fixture("6141004F1038", "エリスロシン錠100mg", "100mg1錠", *tab),
+            fixture("6141004F2042", "エリスロシン錠200mg", "200mg1錠", *tab),
+            fixture("6141001D1033", "エリスロシンＷ顆粒２０％", "200mg1g", *oral),
+            fixture("6141001R1120", "エリスロシンドライシロップ10%", "100mg1g", *oral),
+            fixture("6141001R2053", "エリスロシンドライシロップW20%", "200mg1g", *oral),
+            fixture("6141400D1031", "エリスロシン点滴静注用500mg", "500mg1瓶", *iv),
+        ],
+        "etanercept-nichiiko": [
+            fixture("3999451G1030", "エタネルセプトＢＳ皮下注１０ｍｇシリンジ１．０ｍＬ「日医工」", "10mg1mL1筒", *eta),
+            fixture("3999451G2037", "エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」", "25mg0.5mL1筒", *eta),
+            fixture("3999451G3033", "エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」", "50mg1mL1筒", *eta),
+            fixture("3999451G4030", "エタネルセプトBS皮下注50mgペン1.0mL「日医工」", "50mg1mL1キット", *eta),
+        ],
     }
 
 
@@ -118,15 +138,35 @@ class StrengthNavigationTests(unittest.TestCase):
 
     def test_same_quantity_does_not_merge_different_forms(self):
         for slug, left, right in (("pentasa", -2, -1), ("levotomin", 3, 5),
-                                  ("rosuvastatin-sawai", 1, 3), ("candesartan-towa", 1, 5)):
+                                  ("rosuvastatin-sawai", 1, 3), ("candesartan-towa", 1, 5),
+                                  ("erythrocin", 2, 4)):
             first, second = self.groups[slug][left], self.groups[slug][right]
             self.assertEqual(first["規格"], second["規格"])
             self.assertFalse(strength_rows(PRODUCTS[slug], [dict(first, 商品名=second["商品名"])]))
 
+    def test_erythrocin_requires_the_correct_salt_or_ester_per_yj(self):
+        rows = self.groups["erythrocin"]
+        for row in rows:
+            for other in {r["一般名"] for r in rows} - {row["一般名"]}:
+                with self.subTest(yj=row["YJコード"], ingredient=other):
+                    self.assertFalse(strength_rows(PRODUCTS["erythrocin"], [dict(row, 一般名=other)]))
+
+    def test_etanercept_checks_biosimilar_company_and_device(self):
+        product = PRODUCTS["etanercept-nichiiko"]
+        syringe, pen = self.groups["etanercept-nichiiko"][-2:]
+        for wrong in (dict(pen, 商品名=syringe["商品名"]), dict(pen, 規格=syringe["規格"]),
+                      dict(pen, 商品名=pen["商品名"].replace("日医工", "他社")),
+                      dict(pen, 一般名=pen["一般名"].replace("後続２", "後続１")),
+                      dict(pen, 製造メーカー="他社"), dict(pen, 販売メーカー="他社")):
+            with self.subTest(wrong=wrong):
+                self.assertEqual(strength_rows(product, [wrong, syringe]), [syringe])
+                self.assertFalse(matching_product(product, [wrong, syringe]))
+
     def test_only_published_items_get_a_single_link_watch_explanation_and_edit_date(self):
         links = featured_item_links(self.site, self.rows, self.keys)
         self.assertEqual(set(links), self.keys)
-        self.assertEqual(len(links), 29)
+        self.assertEqual(sum(link[0] not in DECEMBER_22 for link in links.values()), 29)
+        self.assertEqual(sum(link[0] in DECEMBER_22 for link in links.values()), 10)
         self.assertEqual(sum(link[0] in {"pentasa", "levotomin", "bonzol", "ludiomil"}
                              for link in links.values()), 14)
         for slug, rows in self.groups.items():
@@ -143,7 +183,12 @@ class StrengthNavigationTests(unittest.TestCase):
                     self.assertIn(f'const watchKey = "{key}"', page)
                     hint = "次回このブラウザで供給区分の変更を確認できます"
                     self.assertLess(page.index(hint), page.index('class="item-freshness"'))
-                    self.assertRegex(page, rf'"dateModified":\s*"{COMPARISON_EDIT_DATE}"')
+                    edit = "2026-12-22" if slug in DECEMBER_22 else COMPARISON_EDIT_DATE
+                    self.assertEqual(item_page_lastmod(row, comparison_link=links[key]), edit)
+                    self.assertRegex(page, rf'"dateModified":\s*"{edit}"')
+                    self.assertIn('class="supply-navigation"', page)
+                    self.assertIn('class="watch-purpose"', page)
+                    self.assertNotIn(' style="', page)
                     self.assertLess(item_page_lastmod(row), COMPARISON_EDIT_DATE)
                     later = dict(row, 更新日="2027/01/05")
                     self.assertEqual(item_page_lastmod(later, comparison_link=links[key]), "2027-01-05")

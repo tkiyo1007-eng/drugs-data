@@ -2,6 +2,563 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "viatris-erythro-reopening-202612",
+      "maker": "ヴィアトリス製薬合同会社",
+      "source_issuer": "ヴィアトリス製薬合同会社",
+      "title": "エリスロシンの通常出荷再開（W顆粒20％・ドライシロップ10％）と限定出荷継続（錠・ドライシロップW20％）",
+      "url": "https://www.jrs.or.jp/information/file/4803774a802fcfeb69c22e12e7fde83c0994e16f.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "d5f4df41e7e9d954e36a02d8d185bbbe9dab3279e025a2e36b42fc9c80884ead",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "W顆粒20％とドライシロップ10％は、安定供給の見通しが立ったため通常出荷に戻りました。",
+      "summary": "2026年12月4日に通常受注を再開したのはW顆粒20％の1g×500包とドライシロップ10％の100g瓶です。錠100mg・200mgの各PTP100錠とドライシロップW20％の100g瓶は限定出荷が続いています。",
+      "targets": [
+        {
+          "yj_code": "6141001D1033",
+          "product_name": "エリスロシンＷ顆粒２０％",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1g×500包",
+              "unified_product_code": "901111805",
+              "gs1_sales": "14987901111802",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": [],
+                "note": "2026年12月4日から特約店の通常受注を再開。出荷量通常。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141001R1120",
+          "product_name": "エリスロシンドライシロップ１０％",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "100g（瓶）",
+              "unified_product_code": "901111201",
+              "gs1_sales": "14987901111208",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": [],
+                "note": "2026年12月4日から特約店の通常受注を再開。出荷量通常。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141001R2053",
+          "product_name": "エリスロシンドライシロップＷ２０％",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "100g（瓶）",
+              "unified_product_code": "901111508",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷継続",
+                "plans": [],
+                "note": "12月の案内では限定出荷を継続。解除日の記載はありません。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141004F1038",
+          "product_name": "エリスロシン錠１００ｍｇ",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "901111904",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷継続",
+                "plans": [],
+                "note": "12月の案内では限定出荷を継続。解除日の記載はありません。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141004F2042",
+          "product_name": "エリスロシン錠２００ｍｇ",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "901112109",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷継続",
+                "plans": [],
+                "note": "12月の案内では限定出荷を継続。解除日の記載はありません。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本呼吸器学会に掲載されたヴィアトリス製薬の12月の案内（ERY27Q005A）です。",
+        "12月4日は2包装の通常受注開始日です。卸への入荷日は各卸にご確認ください。"
+      ]
+    },
+    {
+      "id": "sanwa-lagnos-nf-202612",
+      "maker": "三和化学研究所",
+      "source_issuer": "三和化学研究所",
+      "title": "ラグノスNF経口ゼリー分包12gの供給状況（12月更新）",
+      "url": "https://med.skk-net.com/significant/item/LAGNF2612i.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "7be0984f90812c9ee2fc4e5fd94b1f065e204b53b5705de7c9cf7230eae76395",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "2025年11月頃から増産していますが、他社製品の限定出荷などで想定を大きく上回る注文が続き、需要を満たせないと説明しています。",
+      "summary": "12g×84包は限定出荷が続き、解除日は未定です。メーカーの「出荷量増加」は、2025年4月から2026年3月までの卸向け月平均出荷量と出荷予定数量を比べたものです。",
+      "listed_at": "2026-12-01",
+      "source_index_url": "https://med.skk-net.com/significant/083786.html",
+      "date_precision": "month",
+      "manufacturer_status": "③限定出荷（他社品の影響）",
+      "manufacturer_volume": "Aプラス 出荷量増加",
+      "resumption": "限定出荷解除日 未定",
+      "targets": [
+        {
+          "yj_code": "3999001Q6029",
+          "product_name": "ラグノスＮＦ経口ゼリー分包１２ｇ",
+          "maker": "三和化学研究所",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "12g×84包",
+              "unified_product_code": "086220569",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）",
+                "plans": [],
+                "note": "出荷量増加。限定出荷の解除日は未定です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "indication": "慢性便秘症（器質的疾患による便秘を除く）",
+          "type": "別成分・浸透圧下剤をメーカーが参考として提示",
+          "products": [
+            {
+              "name": "マグミット錠200mg",
+              "yj_code": "2344009F3038",
+              "scope": ""
+            },
+            {
+              "name": "マグミット錠250mg",
+              "yj_code": "2344009F1035",
+              "scope": ""
+            },
+            {
+              "name": "マグミット錠330mg",
+              "yj_code": "2344009F2031",
+              "scope": ""
+            },
+            {
+              "name": "マグミット錠500mg",
+              "yj_code": "2344009F4034",
+              "scope": ""
+            },
+            {
+              "name": "酸化マグネシウム錠250mg「ケンエー」",
+              "yj_code": "2344009F1086",
+              "scope": ""
+            },
+            {
+              "name": "酸化マグネシウム錠330mg「ケンエー」",
+              "yj_code": "2344009F2082",
+              "scope": ""
+            },
+            {
+              "name": "酸化マグネシウム錠500mg「ケンエー」",
+              "yj_code": "2344009F4050",
+              "scope": ""
+            }
+          ],
+          "cautions": [
+            "便秘症の効能・効果を有する酸化マグネシウム製剤を参考として記載",
+            "腎障害患者・高齢患者への投与を検討する際は各剤電子添文を確認とメーカーが注意",
+            "販売業者等欄の丸石製薬に続いて「※200mg錠は未販売」。200mgの全販売経路が未販売とは解釈しない",
+            "包装は参考表に記載された内容で、現在の各販売経路・納入可否を保証しない"
+          ]
+        },
+        {
+          "indication": "高アンモニア血症に伴う症候（精神神経障害、脳波異常、手指振戦）の改善",
+          "type": "同一般名・異剤形/濃度/承認適応の候補",
+          "products": [
+            {
+              "name": "ラクツロース・シロップ60%「コーワ」",
+              "yj_code": "3999001Q1051",
+              "scope": ""
+            }
+          ],
+          "cautions": [
+            "先発品、薬剤料、成分含有量の差から処方元への確認が必要という原文",
+            "慢性便秘症の場合は変更調剤できないと明示",
+            "産婦人科術後の排ガス・排便促進（ラグノス側の別効能）について今回案内に候補記載なし"
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカーは既存患者への供給を優先し、新規採用を辞退しています。他社製品からの切り替えや新規処方を見合わせるよう依頼しています。",
+        "地域によって在庫に偏りがあるため、医療機関への納入量はメーカーの出荷量区分と異なる場合があります。",
+        "参考代替品は原文2ページに適応別に記載されています。処方元にご確認ください。"
+      ]
+    },
+    {
+      "id": "nichiiko-etanercept-50-pen-202611",
+      "maker": "日医工",
+      "source_issuer": "日医工",
+      "title": "エタネルセプトBS皮下注50mgペン1.0mL「日医工」出荷再開の続報（限定出荷継続）",
+      "url": "https://www.nichiiko.co.jp/medicine/file/03890/information/20261118cI1.pdf",
+      "announced_at": "2026-11",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "5bdf46f14dbdd70c6d27f90c650867e3e3abccba5761062b194e8d520096aef8",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "再開後の安定供給を図るため、当面は限定出荷を継続すると案内しています。",
+      "summary": "50mgペンは2026年11月24日にメーカー出荷を再開。出荷量は通常で、受注は引き続き制限されています。",
+      "targets": [
+        {
+          "yj_code": "3999451G4030",
+          "product_name": "エタネルセプトＢＳ皮下注５０ｍｇペン１．０ｍＬ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1キット",
+              "unified_product_code": "376038904",
+              "gs1_sales": "14987376038901",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（自社の事情）",
+                "plans": [],
+                "note": "2026年11月24日にメーカー出荷を再開。限定出荷継続、出荷量通常。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "11月24日はメーカー出荷日です。50mgシリンジの限定出荷解除とは別の案内です。"
+      ]
+    },
+    {
+      "id": "nichiiko-etanercept-50-syringe-202609",
+      "maker": "日医工",
+      "source_issuer": "日医工",
+      "title": "エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」限定出荷解除",
+      "url": "https://www.nichiiko.co.jp/medicine/file/03880/information/20260916cI5.pdf",
+      "announced_at": "2026-09",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "01422044a5833e5906b5e4cd0f8d65e509c8fcbae62ab924e1926b31af38b7e9",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "安定供給の見通しが立ったため、限定出荷を解除しました。",
+      "summary": "50mgシリンジは2026年9月17日から通常出荷です。出荷量は増加と公表しています。",
+      "targets": [
+        {
+          "yj_code": "3999451G3033",
+          "product_name": "エタネルセプトＢＳ皮下注５０ｍｇシリンジ１．０ｍＬ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1シリンジ",
+              "unified_product_code": "376038805",
+              "gs1_sales": "14987376038802",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": [],
+                "note": "2026年9月17日に限定出荷を解除。出荷量増加。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "対象は50mgシリンジです。50mgペンは別の案内をご確認ください。"
+      ]
+    },
+    {
+      "id": "nichiiko-etanercept-10-syringe-202609",
+      "maker": "日医工",
+      "source_issuer": "日医工",
+      "title": "エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」販売中止",
+      "url": "https://www.nichiiko.co.jp/medicine/file/03860/information/II1651-01.pdf",
+      "announced_at": "2026-09",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "3dbda5829e734fc1668726ccf561ccc633cfe7c0ae1e20cf7c9dad05bd78def3",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "日医工は10mgシリンジの販売中止を発表しました。具体的な理由は案内に記載されていません。",
+      "summary": "2026年9月の案内でメーカー在庫は消尽済みです。経過措置の満了日は2028年3月31日の予定です。",
+      "targets": [
+        {
+          "yj_code": "3999451G1030",
+          "product_name": "エタネルセプトＢＳ皮下注１０ｍｇシリンジ１．０ｍＬ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1シリンジ",
+              "unified_product_code": "376038607",
+              "gs1_sales": "14987376038604",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売中止（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true,
+                "note": "経過措置満了は2028年3月31日予定。実際の在庫消尽日は記載されていません。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "type": "メーカー記載の代替品（剤形が異なります）",
+          "products": [
+            {
+              "name": "エタネルセプトBS皮下注用10mg「MA」",
+              "yj_code": "3999448D1024",
+              "maker": "持田製薬",
+              "scope": "4バイアル"
+            }
+          ],
+          "cautions": [
+            "原文には剤形の違いについて注意書きがあります。"
+          ]
+        }
+      ],
+      "cautions": [
+        "メーカー記載の代替品は剤形が異なります。処方元にご確認ください。"
+      ]
+    },
+    {
+      "id": "viatris-erythro-iv-202604",
+      "maker": "ヴィアトリス製薬合同会社",
+      "source_issuer": "ヴィアトリス製薬合同会社",
+      "title": "エリスロシン点滴静注用500mgの通常出荷再開",
+      "url": "https://www.jrs.or.jp/information/file/202604_ERY27Q010A.pdf",
+      "announced_at": "2026-04",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "e498091bddb40e04d5c8257d3a03e94d5f2a4b52f528e0cecceae2b9f572e393",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "海外製造所での製造トラブルにより2025年10月から出荷を停止していましたが、安定供給の見通しが立ったと案内しています。",
+      "summary": "点滴静注用500mgの10バイアル包装は、2026年4月1日に特約店からの通常受注を再開しました。",
+      "targets": [
+        {
+          "yj_code": "6141400D1031",
+          "product_name": "エリスロシン点滴静注用５００ｍｇ",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "10バイアル",
+              "unified_product_code": "901112307",
+              "gs1_sales": "14987901112304",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": [],
+                "note": "2026年4月1日から特約店の通常受注を再開。出荷量通常。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本呼吸器学会に掲載されたヴィアトリス製薬の4月の案内（ERY27Q010A）です。内服薬の供給状況は別の案内をご確認ください。"
+      ]
+    },
+    {
+      "id": "viatris-erythro-pack-ends-202508",
+      "maker": "ヴィアトリス製薬合同会社",
+      "source_issuer": "ヴィアトリス製薬合同会社",
+      "title": "エリスロシン 一部包装の販売終了（在庫消尽済み）",
+      "url": "https://www.jrs.or.jp/information/file/f7c571463e8069015e77b0969cd678fc730e3975.pdf",
+      "announced_at": "2025-08",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "4d4c022f7d4e65149ee7fcda0812815110bd77d0f151eb52d7a7fa78d0371d14",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "ヴィアトリス製薬は包装単位の集約に伴い、次の6包装の販売を終了しました。",
+      "summary": "2025年8月の資料で、錠100mg・200mgの各PTP500錠とドライシロップ10％・W20％の各500g瓶、各1g×500包の在庫消尽を確認できます。",
+      "targets": [
+        {
+          "yj_code": "6141004F1038",
+          "product_name": "エリスロシン錠１００ｍｇ",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "901112000",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141004F2042",
+          "product_name": "エリスロシン錠２００ｍｇ",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "901112208",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141001R1120",
+          "product_name": "エリスロシンドライシロップ１０％",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "500g（瓶）",
+              "unified_product_code": "901111300",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            },
+            {
+              "package": "1g×500包",
+              "unified_product_code": "901111409",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6141001R2053",
+          "product_name": "エリスロシンドライシロップＷ２０％",
+          "maker": "ヴィアトリス・ヘルスケア合同会社",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "500g（瓶）",
+              "unified_product_code": "901111607",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            },
+            {
+              "package": "1g×500包",
+              "unified_product_code": "901111706",
+              "supply": {
+                "status": "stopped",
+                "status_text": "販売終了（在庫消尽済み）",
+                "plans": [],
+                "sales_end_confirmed": true
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本呼吸器学会に掲載されたヴィアトリス製薬の2025年8月の案内（ERY27P010A）1ページの注記です。各包装の販売終了日は記載されていません。",
+        "錠剤のPTP100錠、ドライシロップの100g瓶、W顆粒20％はこの販売終了の対象外です。"
+      ]
+    },
+    {
       "id": "sun-ludiomil-supply-20261202",
       "maker": "サンファーマ",
       "source_issuer": "サンファーマ",
@@ -30832,6 +31389,7 @@
           "packages": [
             {
               "package": "1キット",
+              "unified_product_code": "376038904",
               "supply": {
                 "status": "unconfirmed",
                 "plans": [

@@ -7,6 +7,10 @@ import unicodedata
 NAVIGATION_EDIT_DATE = "2026-12-19"
 COMPARISON_EDIT_DATE = "2026-12-21"
 
+
+def comparison_edit_date(slug):
+    return "2026-12-22" if slug in {"erythrocin", "etanercept-nichiiko"} else COMPARISON_EDIT_DATE
+
 # 厚労省CSVの販売名・規格をYJごとに突き合わせる。供給区分や更新日は固定しない。
 # 同じ1gの坐剤と注腸、同じ10%の散と顆粒も別の品目として掲載する。
 _STRENGTH_CATALOG = {
@@ -58,6 +62,28 @@ _STRENGTH_CATALOG = {
         "4490004F1021": ("錠0.5mg", "0.5mg1錠"),
         "4490004F2028": ("錠1mg", "1mg1錠"),
     }),
+    "erythrocin": ("エリスロシン", {
+        "6141004F1038": "エリスロマイシンステアリン酸塩",
+        "6141004F2042": "エリスロマイシンステアリン酸塩",
+        "6141001D1033": "エリスロマイシンエチルコハク酸エステル",
+        "6141001R1120": "エリスロマイシンエチルコハク酸エステル",
+        "6141001R2053": "エリスロマイシンエチルコハク酸エステル",
+        "6141400D1031": "エリスロマイシンラクトビオン酸塩",
+    }, "ヴィアトリス・ヘルスケア合同会社", "ヴィアトリス製薬合同会社", {
+        "6141004F1038": ("錠100mg", "100mg1錠"),
+        "6141004F2042": ("錠200mg", "200mg1錠"),
+        "6141001D1033": ("W顆粒20%", "200mg1g"),
+        "6141001R1120": ("ドライシロップ10%", "100mg1g"),
+        "6141001R2053": ("ドライシロップW20%", "200mg1g"),
+        "6141400D1031": ("点滴静注用500mg", "500mg1瓶"),
+    }),
+    "etanercept-nichiiko": ("エタネルセプトBS皮下注「日医工」",
+                           "エタネルセプト(遺伝子組換え)[エタネルセプト後続2]", "日医工", "日医工", {
+        "3999451G1030": ("10mgシリンジ1.0mL", "10mg1mL1筒"),
+        "3999451G2037": ("25mgシリンジ0.5mL", "25mg0.5mL1筒"),
+        "3999451G3033": ("50mgシリンジ1.0mL", "50mg1mL1筒"),
+        "3999451G4030": ("50mgペン1.0mL", "50mg1mL1キット"),
+    }),
 }
 STRENGTH_SLUGS = frozenset(_STRENGTH_CATALOG)
 STRENGTH_PRODUCTS = tuple(
@@ -83,7 +109,9 @@ def strength_rows(product, rows):
     fields = ("商品名", "規格", "一般名", "製造メーカー", "販売メーカー")
     for key, (suffix, spec) in strengths.items():
         row = by_yj.get(key)
-        expected = (base + suffix + quote + house, spec, ingredient, maker, seller)
+        # 同一ブランドでも塩・エステルの異なる製品は規格ごとに一般名を照合する。
+        generic = ingredient[key] if isinstance(ingredient, dict) else ingredient
+        expected = (base + suffix + quote + house, spec, generic, maker, seller)
         if row and all(compact_name(row.get(field) or "") == compact_name(value)
                        for field, value in zip(fields, expected)):
             matched.append(row)
@@ -136,18 +164,26 @@ def compact_name(value):
     return "".join(unicodedata.normalize("NFKC", value).lower().split())
 
 
-def navigation_html(folder, links):
+_NAV_STYLE = "display:flex;flex-wrap:wrap;gap:0 20px"
+_LINK_STYLE = ("display:inline-flex;align-items:center;min-height:44px;max-width:100%;"
+               "font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere")
+_SUMMARY_STYLE = "padding:10px 0;cursor:pointer;font-weight:700"
+NAVIGATION_CSS = (f"nav.supply-navigation{{{_NAV_STYLE}}}nav.supply-navigation a{{{_LINK_STYLE}}}"
+                  f"summary.supply-navigation-title{{{_SUMMARY_STYLE}}}")
+
+
+def navigation_html(folder, links, *, use_classes=False):
     if not links:
         return ""
+    nav_attr = 'class="supply-navigation"' if use_classes else f'style="{_NAV_STYLE}"'
+    link_attr = "" if use_classes else f' style="{_LINK_STYLE}"'
     anchors = "".join(
-        f'<a href="../{folder}/{html.escape(slug)}.html" data-dsn-event="related-item-open" '
-        'style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;'
-        'font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">'
+        f'<a href="../{folder}/{html.escape(slug)}.html" data-dsn-event="related-item-open"{link_attr}>'
         f'{html.escape(text)}</a>' for slug, text in links)
     label = "製品の供給状況" if folder == "products" else "成分の供給状況"
-    nav = (f'<nav aria-label="{label}" style="display:flex;flex-wrap:wrap;gap:0 20px">'
-           f'{anchors}</nav>')
+    nav = f'<nav aria-label="{label}" {nav_attr}>{anchors}</nav>'
     if len(links) > 2:
-        return (f'<details><summary style="padding:10px 0;cursor:pointer;font-weight:700">'
+        title_attr = 'class="supply-navigation-title"' if use_classes else f'style="{_SUMMARY_STYLE}"'
+        return (f'<details><summary {title_attr}>'
                 f'製品ごとの供給状況を見る（{len(links)}件）</summary>{nav}</details>')
     return nav

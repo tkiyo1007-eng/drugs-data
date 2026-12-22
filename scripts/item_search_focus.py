@@ -40,11 +40,23 @@ REVIEWS = {
         "販売中止の理由と4包装の予定・経過措置期限",
         "三笠製薬は2026年1月、原薬の安定調達が難しいため4包装を在庫消尽後に販売中止と案内。経過措置期限は2027年3月末予定。実際の販売終了日は未確認です。"),
     LAG: Review(
-        "sanwa-lagnos-nf-202610", "016f1e44483890bb976a7bf53fa22e1f8094cb7d73d881971e07754b8c350332",
-        "2026-10", "三和化学研究所", "limited", (("12g×84包", "limited"),),
+        "sanwa-lagnos-nf-202612", "7be0984f90812c9ee2fc4e5fd94b1f065e204b53b5705de7c9cf7230eae76395",
+        "2026-12", "三和化学研究所", "limited", (("12g×84包", "limited"),),
         "出荷調整の理由と解除見込み",
-        "三和化学研究所は2026年10月、増産後も需要を満たせず12g×84包の限定出荷を継続と案内。案内時点で解除日は未定です。"),
+        "三和化学研究所は2026年12月、他社品の限定出荷などで増産後も注文に応じきれず、12g×84包の限定出荷を継続と案内。解除日は未定です。"),
 }
+
+
+def lagnos_december(match):
+    notice = match["notice"]
+    return (notice.get("collection_mode") == "manual"
+            and notice.get("id") == REVIEWS[LAG].notice_id and notice.get("sha256") == REVIEWS[LAG].digest
+            and notice.get("url") == "https://med.skk-net.com/significant/item/LAGNF2612i.pdf"
+            and notice.get("listed_at") == "2026-12-01" and notice.get("verified_at") == "2026-12-22"
+            and notice.get("manufacturer_status") == "③限定出荷（他社品の影響）"
+            and notice.get("manufacturer_volume") == "Aプラス 出荷量増加"
+            and [(p.get("package"), p.get("unified_product_code")) for p in match["target"]["packages"]]
+                == [("12g×84包", "086220569")])
 
 
 def reviewed(key, match, seller, status):
