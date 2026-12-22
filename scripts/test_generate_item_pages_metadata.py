@@ -764,6 +764,21 @@ class ItemPageMetadataTests(unittest.TestCase):
         self.assertIn("<title>医薬品の出荷調整・限定出荷一覧", limited)
         self.assertIn("<h1>限定出荷一覧 <small>1品目</small></h1>", limited)
 
+    def test_hub_transition_preserves_destination_and_distinguishes_detection_day(self):
+        for slug, status, previous, current in (
+            ("recent-restrictions", "limited", "通常出荷", "限定出荷"),
+            ("recent-restrictions", "stopped", "限定出荷", "供給停止"),
+            ("resumed", "ok", "供給停止", "通常出荷"),
+        ):
+            with self.subTest(status=status):
+                entry = {"key": "1234567F1234", "name": "対象錠", "maker": "対象製薬",
+                         "status": status, "updated": "2026-08-23", "hubs": [slug],
+                         "latest_change": {"iso_date": "2026-08-24"},
+                         "transition": ("2026-08-24", previous, current)}
+                output = hub_html(slug, [entry], "2026-08-26")
+                text = re.sub(r"<[^>]+>", "", output)
+                self.assertIn(f"{previous}から{current}へ変更 2026-08-24 検知｜品目行更新 2026-08-23", text)
+
     def test_hub_membership_uses_current_status_supplements_and_verified_recovery(self):
         entry = {"status": "ok", "delist": False, "supplements": [],
                  "recent_recovery": True}

@@ -56,7 +56,7 @@ h1{font-size:22px;line-height:1.45;margin-bottom:6px}
 .supp-notice h3{font-size:15px;line-height:1.6;margin:0 0 8px}
 .supp-notice h4{font-size:14px;margin:10px 0 5px}
 .supp-notice ul{padding-left:20px;margin:5px 0 10px}
-.supp-checked{color:#704700;font-size:12px;font-weight:700;margin:0 0 10px}
+.supp-checked{color:var(--amber,#704700);font-size:12px;font-weight:700;margin:0 0 10px}
 .supp-warning{color:#8A3B12;background:#FFF4E8;border:1px solid #F1C69E;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;margin:0 0 12px}
 .dataset-context{color:var(--sub);font-size:12px;line-height:1.7;margin:-8px 0 14px}
 .dataset-warning{color:#704700;background:#FFF3CF;border:1px solid #E4B662;border-radius:10px;padding:9px 12px;font-size:12px;margin:0 0 14px}
@@ -99,8 +99,8 @@ h2{font-size:16.5px;margin-bottom:12px}
 .sib-note{font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7}
 .links a{display:inline-block;margin:4px 12px 4px 0;color:var(--blue);font-size:14px}
 .hub-links{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
-.hub-links a{display:inline-block;color:var(--blue);background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
-.share{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
+.hub-links a{display:inline-block;color:#174db6;background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
+.share{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:#174db6;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
 .share-status{font-size:12px;color:var(--sub);min-height:1.6em;margin-top:5px}
 .cta{margin-top:30px;background:linear-gradient(135deg,#2F63E8,#4F80F4);border-radius:16px;padding:24px 22px;color:#fff}
 .cta h2{color:#fff}
@@ -116,6 +116,8 @@ footer a{color:var(--sub)}
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
+.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
 .watch-quick:not([hidden]){gap:4px 8px}
 #watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
@@ -135,8 +137,8 @@ footer a{color:var(--sub)}
     <h1>亜鉛華デンプン<span class="tag status-stopped">厚労省：供給停止</span><span class="tag delist">薬価削除予定</span></h1>
     <div class="watch-heading"><p class="maker">日興製薬販売・山善製薬｜１０ｇ</p><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
-<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
-</div><p id="watchQuickStatus" role="status"></p></div>
+<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
+</div><p id="watchQuickStatus" role="status"></p><small class="watch-purpose">追加すると「監視」で通常出荷への変更も確認できます。</small></div>
 <dsn-package-jans data-yj="2649705X1164" data-name="亜鉛華デンプン" data-maker="山善製薬" data-seller="日興製薬販売・山善製薬" data-spec="１０ｇ" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-22</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>６．薬価削除</strong>」です。品目行の更新日：2026-08-18。</p><p><strong>解消見込み（厚労省の公表区分）</strong>　エ. －</p>
     </div>
@@ -276,7 +278,7 @@ footer a{color:var(--sub)}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){

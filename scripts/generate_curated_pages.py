@@ -21,6 +21,7 @@ from featured_package_guide import write_guide
 from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, MAKER as INVEGA_MAKER, reviewed_invega
 from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
+    load_status_changes, latest_changes_by_key, verified_transitions,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
     load_zictor_listing, zictor_package_overview,
     manufacturer_notice_index, matching_manufacturer_notices, package_reference_only,
@@ -1078,7 +1079,7 @@ def ingredient_navigation(product, matched, ingredient_slugs, product_links):
 
 
 def strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
-                             snapshot, evidence, ingredient_link, collection, breadcrumb):
+                             snapshot, evidence, ingredient_link, collection, breadcrumb, transitions):
     """同一ブランドの剤形・規格を見比べ、同じYJだけを監視リストに保存する。"""
     title, description = strengths.comparison_metadata(product['label'], rows, evidence)
     # 原表基準日の繰り上がりだけで毎日改訂扱いにしない。
@@ -1090,6 +1091,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
         more = '<div class="sc-tools"><a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
     has_context = any(item_scope_html(key, m["notice"], m["target"]) for key, m in evidence.items())
     lastmod = max([comparison_edit_date(product["slug"]), "2026-12-22" if reviewed or has_context else ""] +
+                  [transitions[item_key(row)][0] for row in rows if item_key(row) in transitions] +
                   [strengths.row_date(row) for row in rows] +
                   [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
     collection.update(name=title, description=description, dateModified=lastmod)
@@ -1105,6 +1107,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
                                   else row, lifecycle.get(key, {}), show_issuer=True)
         entries.append(strengths.comparison_row(
             row, row_link(row, generated_keys), evidence.get(key), badges,
+            transition=transitions.get(key),
             history_link=archived[key][0] if key in archived else ""))
     heading = "剤形・規格別の供給区分" if len(rows) > 1 else "品目の供給区分"
     jan_link = "" if "「" in product["label"] or product["slug"] == "erythrocin" else package_search_link(product["query"])
@@ -1117,7 +1120,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 <main>{intro}{more}
 <section aria-labelledby="productItems">
 <h2 id="productItems">{heading}</h2>
-<p class="sc-help">登録した品目の供給区分の変更は「監視」で確認できます。</p>
+<p class="sc-help">使っている規格を追加すると、通常出荷への変更もこのブラウザの「監視」で確認できます。</p>
 {strengths.comparison_list(product['label'], rows, entries, package_search_link)}
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -1134,7 +1137,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
                  lifecycle: dict[str, dict], *, package_brief=("", "", ""),
                  source_date="", package_snapshot="", package_keys=frozenset(),
-                 mhlw_source=None, ingredient_link="", evidence=None) -> tuple[str, str]:
+                 mhlw_source=None, ingredient_link="", evidence=None, transitions=None) -> tuple[str, str]:
     slug, label = product["slug"], product["label"]
     if slug == "zictor-tape-75mg":
         label = unicodedata.normalize("NFKC", label)
@@ -1190,7 +1193,8 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
         {"@type": "ListItem", "position": 3, "name": label, "item": canonical}]}
     if slug in STRENGTH_SLUGS:
         return strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
-                                        package_snapshot, evidence or {}, ingredient_link, collection, breadcrumb)
+                                        package_snapshot, evidence or {}, ingredient_link, collection, breadcrumb,
+                                        transitions or {})
     query_link = "../#q=" + quote(product["query"], safe="")
     if slug == "caduet":
         lede = f"1〜4番の{len(rows)}品目を、規格ごとの現在の供給区分と更新日でまとめています。"
@@ -2407,6 +2411,11 @@ def main() -> int:
     ingredient_slugs = {group["name"]: slug for slug, group in ingredients.items()}
     product_links: dict[str, list[tuple[str, str]]] = {}
     source_date = mhlw_excel_date(version_doc, dataset_date)
+    transitions = {}
+    if dataset_date and source_date and (site / "status_changes.json").is_file():
+        events = load_status_changes(site / "status_changes.json")
+        latest = latest_changes_by_key(events, {item_key(row): row for row in rows})
+        transitions = verified_transitions(rows, latest, dataset_date)
     try:
         mhlw_source = load_json(site / "mhlw_source.json")
     except (OSError, ValueError):
@@ -2446,7 +2455,7 @@ def main() -> int:
         page, lastmod = product_page(product, matched, generated_keys, lifecycle,
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
                                      package_keys=package_keys, mhlw_source=mhlw_source,
-                                     ingredient_link=ingredient_link, evidence=evidence)
+                                     ingredient_link=ingredient_link, evidence=evidence, transitions=transitions)
         if evidence is not None:
             product["summary"] = strengths.strength_names(product["label"], matched) + "の供給状況"
         (product_dir / f"{product['slug']}.html").write_text(page, encoding="utf-8")

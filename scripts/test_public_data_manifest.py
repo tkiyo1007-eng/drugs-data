@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import copy
+import tempfile
 import unittest
 from pathlib import Path
 
-from public_data_manifest import PUBLIC_FILES, build_manifest, validate_manifest
+from public_data_manifest import GENERATED_NEWS, PUBLIC_FILES, build_manifest, fingerprint, validate_manifest
 
 
 class PublicDataManifestTests(unittest.TestCase):
@@ -32,6 +33,24 @@ class PublicDataManifestTests(unittest.TestCase):
     def test_generator_requires_immutable_commit(self):
         with self.assertRaises(ValueError):
             build_manifest(Path("."), "main")
+
+    def test_news_generated_during_deployment_without_changing_required_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in PUBLIC_FILES:
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_bytes(b"[]")
+            legacy = build_manifest(root, "a" * 40)
+            self.assertNotIn("generated", legacy)
+            self.assertEqual(validate_manifest(legacy), [])
+            content = b'{"items":[]}\n'
+            (root / GENERATED_NEWS).write_bytes(content)
+            current = build_manifest(root, "a" * 40)
+            self.assertEqual(current["files"], legacy["files"])
+            self.assertEqual(current["generated"], {GENERATED_NEWS: fingerprint(content)})
+            self.assertEqual(validate_manifest(current), [])
+            for bad in [None, [], {}, {"other.json": fingerprint(content)}, {GENERATED_NEWS: {"bytes": 10}}]:
+                self.assertTrue(validate_manifest({**current, "generated": bad}))
 
 
 if __name__ == "__main__":

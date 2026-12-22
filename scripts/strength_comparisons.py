@@ -10,7 +10,7 @@ from product_navigation import strength_rows
 from generate_item_pages import (
     SAWAI_OD_RELEASE, STRENGTH_PACKAGE_SOURCES, TOWA_STRENGTH_LIST, confirmed_end_label,
     esc, is_mixed_sawai_notice, is_sawai_partial_end, item_key, manufacturer_notice_needs_review,
-    notice_date_label, notice_package_names, strict_status, supply_metadata_values, towa_od_end,
+    notice_date_label, notice_package_names, strict_status, supply_metadata_values, towa_od_end, transition_html,
 )
 
 
@@ -224,7 +224,7 @@ def row_date(row):
         return ""
 
 
-def comparison_row(row, href, evidence, badges, *, history_link=""):
+def comparison_row(row, href, evidence, badges, *, history_link="", transition=None):
     name = unicodedata.normalize("NFKC", row["商品名"])
     key = item_key(row)
     status = strict_status(row.get('供給状況'))
@@ -252,7 +252,7 @@ def comparison_row(row, href, evidence, badges, *, history_link=""):
 <div class="sc-drug"><a class="sc-name" href="{esc(href)}" data-dsn-event="related-item-open">{esc(base)}{house_html}</a>
 {source}</div>
 <div class="sc-status"><strong class="sc-badge sc-{status}">{esc(short)}</strong>{qualifier}{badges}</div>
-<div class="sc-date{emphasis}"><span>{esc(volume)}</span><small>公表行更新 {stamp}</small></div>
+<div class="sc-date{emphasis}"><span>{esc(volume)}</span><small>公表行更新 {stamp}</small>{transition_html(transition)}</div>
 {watch_control(key, name)}
 </li>"""
 
@@ -351,6 +351,7 @@ STYLE = """
 .sc-status,.sc-date{font-size:14px}.sc-badge{display:inline-block;font-size:15px;background:var(--sc-hint);
  border-radius:6px;padding:3px 10px;font-weight:800}
 .sc-status .tag{display:block;width:fit-content;max-width:100%;margin-top:4px;white-space:normal}
+.sc-row .recent-transition{display:flex;align-items:baseline;flex-wrap:wrap;flex-basis:100%;gap:0 10px;margin-top:3px;font-size:13px;color:var(--ink)}
 .sc-ok{background:#dff6ec;color:#125c3f}.sc-limited{background:#fff0d5;color:#7d4600}
 .sc-stopped,.sc-ended{background:#ffe6e8;color:#97232c}
 .sc .intent{background:var(--sc-sheet);margin-top:20px}.sc .intent .sc-context{font-size:14px;color:var(--sub);margin:0}.sc .intent h2{margin-top:0}

@@ -2,6 +2,105 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "kemifa-nalfurafine-14-202612",
+      "maker": "日本ケミファ",
+      "title": "ナルフラフィン塩酸塩カプセル2.5μg「ケミファ」14カプセルの出荷調整",
+      "url": "https://www.nc-medical.com/product_topics/bfk4so00000008vf-att/bfk4so00000008w3.pdf",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-22",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "d458d1ec28f9cf4aed53d7cc0a1252446dc7db1e85ccdc8ec0c112ce2bf80c3f",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の限定出荷で需要が増え、増産しても供給できる量に限りがあるためです。",
+      "summary": "日本ケミファは14カプセル包装の新規採用を辞退し、出荷を調整しています。解除時期の記載はありません。",
+      "targets": [
+        {
+          "yj_code": "1190015M1088",
+          "product_name": "ナルフラフィン塩酸塩カプセル２．５μｇ「ケミファ」",
+          "maker": "日本薬品工業",
+          "seller": "日本ケミファ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "14カプセル",
+              "unified_product_code": "171801109",
+              "gs1_sales": "14987171801106",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）",
+                "plans": [],
+                "note": "新規採用を辞退。出荷量は増加。解除時期の記載はありません。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.nc-medical.com/product/information/"
+    },
+    {
+      "id": "nipro-rosuvastatin-5-bulk-202612",
+      "maker": "ニプロ",
+      "title": "ロスバスタチン錠5mg「ニプロ」バラ500錠の限定出荷と新規注文の辞退",
+      "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001byLoYIAU",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-22",
+      "verified_at": "2026-12-22",
+      "content_updated_at": "2026-12-22",
+      "sha256": "f8395096f6fbf6d7b83356c77e243d3dcaa877d92ab287639e92c9376a5f5921",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社の同一成分のバラ包装が販売中止となり、見込まれる需要増に対応できないためです。",
+      "summary": "ニプロはバラ500錠の新規注文を辞退し、特約店への出荷数量を割り当てています。普通錠5mgのPTP100錠とPTP500錠は通常出荷と案内しています。",
+      "targets": [
+        {
+          "yj_code": "2189017F2240",
+          "product_name": "ロスバスタチン錠５ｍｇ「ニプロ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "190-09104-8",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）",
+                "plans": [],
+                "note": "新規注文を辞退し、特約店ごとに出荷数量を割り当て。出荷量は通常。解除時期は確定後に案内予定です。"
+              }
+            },
+            {
+              "package": "PTP100錠",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP500錠",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
       "id": "viatris-erythro-reopening-202612",
       "maker": "ヴィアトリス製薬合同会社",
       "source_issuer": "ヴィアトリス製薬合同会社",

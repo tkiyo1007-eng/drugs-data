@@ -73,6 +73,7 @@
 .sc-status,.sc-date{font-size:14px}.sc-badge{display:inline-block;font-size:15px;background:var(--sc-hint);
  border-radius:6px;padding:3px 10px;font-weight:800}
 .sc-status .tag{display:block;width:fit-content;max-width:100%;margin-top:4px;white-space:normal}
+.sc-row .recent-transition{display:flex;align-items:baseline;flex-wrap:wrap;flex-basis:100%;gap:0 10px;margin-top:3px;font-size:13px;color:var(--ink)}
 .sc-ok{background:#dff6ec;color:#125c3f}.sc-limited{background:#fff0d5;color:#7d4600}
 .sc-stopped,.sc-ended{background:#ffe6e8;color:#97232c}
 .sc .intent{background:var(--sc-sheet);margin-top:20px}.sc .intent .sc-context{font-size:14px;color:var(--sub);margin:0}.sc .intent h2{margin-top:0}
@@ -133,19 +134,19 @@
 </section>
 <section aria-labelledby="productItems">
 <h2 id="productItems">剤形・規格別の供給区分</h2>
-<p class="sc-help">登録した品目の供給区分の変更は「監視」で確認できます。</p>
+<p class="sc-help">使っている規格を追加すると、通常出荷への変更もこのブラウザの「監視」で確認できます。</p>
 <div class="sc-labels" aria-hidden="true"><span>販売名・メーカー案内</span><span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div><ul class="sc-list" role="list"><li class="sc-row" id="comparison-2499007F1021" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2499007F1021.html" data-dsn-event="related-item-open">ボンゾール錠100mg</a>
 <a class="sc-source" href="#packages-2499007F1021" aria-label="ボンゾール錠100mgの販売中止の案内、2026年11月"><span>販売中止の案内</span><span>2026年11月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date"><span>薬価削除予定</span><small>公表行更新 <time datetime="2026-07-30">2026-07-30</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2499007F1021" data-watch-name="ボンゾール錠100mg">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="監視リストへ" hidden>リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2499007F1021" data-watch-name="ボンゾール錠100mg">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li><li class="sc-row" id="comparison-2499007F2028" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2499007F2028.html" data-dsn-event="related-item-open">ボンゾール錠200mg</a>
 <a class="sc-source" href="#packages-2499007F2028" aria-label="ボンゾール錠200mgの販売中止の案内、2026年11月"><span>販売中止の案内</span><span>2026年11月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date"><span>薬価削除予定</span><small>公表行更新 <time datetime="2026-07-30">2026-07-30</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2499007F2028" data-watch-name="ボンゾール錠200mg">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="監視リストへ" hidden>リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2499007F2028" data-watch-name="ボンゾール錠200mg">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li></ul>
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -208,7 +209,7 @@
     }catch(error){
       return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
     }
-    sync(next, button, adding ? "監視に追加しました。" : "監視を解除しました。");
+    sync(next, button, adding ? "監視に追加しました。次回は「監視」で変更を確認できます。" : "監視を解除しました。");
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
 

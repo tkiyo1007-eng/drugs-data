@@ -771,14 +771,15 @@ ITEM_HUBS = {
         "description": ("直近30日以内に厚生労働省公表データ上で限定出荷・供給停止から"
                         "通常出荷へ戻った医療用医薬品を確認できます。"),
         "intro": ("直近30日以内の公表区分変更で、限定出荷・供給停止から「通常出荷」へ戻り、"
-                  "現在も通常出荷の品目を掲載しています。流通在庫への反映には時間差があります。"),
+                  "現在も通常出荷の品目を掲載しています。検知日はサイトが変更を確認した日です。"
+                  "包装別の出荷再開日や卸の在庫はメーカー・卸にご確認ください。"),
     },
     "recent-restrictions": {
         "label": "最近の限定出荷・供給停止",
         "h1": "最近、限定出荷・供給停止になった医薬品一覧",
         "description": ("直近30日以内に厚生労働省公表データ上で限定出荷または供給停止へ変更され、"
                         "現在もその区分にある医療用医薬品を確認できます。"),
-        "intro": ("公表データ上で新たに確認された区分変更を掲載しています。"
+        "intro": ("公表データ上で新たに確認された区分変更を掲載しています。検知日はサイトが変更を確認した日です。"
                   "実際の制限開始日、受注可否、流通在庫を示す一覧ではありません。"),
     },
 }
@@ -1032,17 +1033,38 @@ def strength_switch(current, choices, excel_date):
                if current in MOVICOL_STRENGTHS else "")
     size = "three" if len(choices) == 3 else ("many" if len(choices) > 3 else "two")
     return (f'<nav class="strength-switch" data-layout="{size}" aria-label="公開中の規格を切り替える">'
-            f'<p>厚労省の品目区分<span>{esc(excel_date)} 基準</span></p>'
-            '<small>個別ページのある規格のみ表示</small>'
+            f'<p>規格を選ぶ<span>厚労省 {esc(excel_date)} 基準</span></p>'
+            '<small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small>'
             + "".join(buttons) + compare + '</nav>')
+
+
+def other_strength_links(choices, generated_keys):
+    """同じ製品・剤形で個別URLのない規格だけ、YJ指定で検索画面内の詳細に移動。"""
+    links = [
+        f'<a href="../#item={key}" data-dsn-event="related-item-open">{esc(label)}を開く</a>'
+        for key, label, _ in choices if key not in generated_keys and FORMAL_YJ_RE.fullmatch(key)
+    ]
+    if not links:
+        return ""
+    return ('<nav class="other-strengths" aria-label="同じ剤形のほかの規格">'
+            '<span>サイト内検索でほかの規格を確認</span>' + "".join(links) + '</nav>')
+
+
+OTHER_STRENGTH_STYLE = """<style>
+.other-strengths{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;font-size:.9rem;line-height:1.5;margin:.4rem 0;overflow-wrap:anywhere}
+.other-strengths>span{flex-basis:100%}
+.other-strengths a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.other-strengths a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+</style>"""
 
 
 STRENGTH_SWITCH_CSS = "<style>" + "".join(
     f'.strength-switch .strength-{key}{{color:{info["color"]};background:{info["bg"]}}}'
     for key, info in STATUSES.items()
 ) + """
-.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:#132f5a;line-height:1.4}
-.strength-switch>small{grid-column:1/-1;color:#455e7f;margin-top:-4px}
+.strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:var(--winter-ink,var(--ink,#132f5a));line-height:1.4}
+.strength-switch>small{grid-column:1/-1;color:var(--winter-sub,var(--muted,#455e7f));margin-top:-4px}
+.strength-switch>[aria-current="page"] small{color:#264675}
 .strength-switch{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .strength-switch[data-layout=three]{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:600px){.strength-switch[data-layout=many]{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1059,7 +1081,7 @@ STRENGTH_SWITCH_CSS = "<style>" + "".join(
 .strength-switch[data-layout=many] strong,.strength-switch[data-layout=two] strong{margin-right:auto}
 .strength-switch b{max-width:100%}
 .strength-switch>p{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;margin:0;font-size:.875rem;font-weight:700}
-.strength-switch>p span{font-weight:500;color:#455e7f;font-variant-numeric:tabular-nums}
+.strength-switch>p span{font-weight:500;color:var(--winter-sub,var(--muted,#455e7f));font-variant-numeric:tabular-nums}
 .strength-switch>:is(div,a:not(.strength-compare)){box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:8px 10px;border:1px solid #a7bee5;border-radius:12px;background:#fff;color:#163d8e;text-decoration:none}
 .strength-switch>div[aria-current="page"]{background:#edf4ff;box-shadow:inset 0 0 0 2px #2f63e8}
 .strength-switch b{font-size:1.125rem}
@@ -1159,7 +1181,7 @@ body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-rep
 .mvc-logo{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:linear-gradient(150deg,#5396fa,#285fd9);color:white}
 @media(min-width:960px){.mvc .mvc-pack dsn-package-jans:not(:empty){width:44%;border:0;border-left:1px solid #cad9f1;padding:0 0 0 22px;margin:0}}
 .mvc .package-jan-line>span:first-child{font-size:14px}
-.mvc .mvc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.mvc .mvc-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;--winter-sub:#455b7b}
 .mvc .mvc-pair h2{border-left:4px solid #4f80f4;padding-left:9px}
 .mvc .mvc-pair p{margin:6px 0;font-size:15px}
 .mvc .mvc-pair a{font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
@@ -2729,6 +2751,31 @@ def lifecycle_discontinuation_label(lifecycle: dict, current: bool) -> str:
     return f"{kind}の案内あり" if current else f"{kind}案内あり（要原文確認）"
 
 
+def reviewed_scope_rows(row, discrepancy, notices, bulletins):
+    """確認済みの同じ原文がある場合は、見出しの自動判定を包装別の記載に置き換える。"""
+    if not discrepancy or (discrepancy.get("evidence") or {}).get("verified_target_source") != "manufacturer_notices":
+        return []
+    linked = discrepancy.get("manufacturer") or {}
+    if linked.get("scope") != "package" or not bulletins or bulletins.get("status") not in ("ok", "partial"):
+        return []
+    matches = matching_manufacturer_notices(row, notices, bulletins)
+    if len(matches) != 1:
+        return []
+    match = matches[0]
+    n, target = match["notice"], match["target"]
+    if (not n.get("url") or n["url"] != linked.get("url") or n.get("maker") != linked.get("maker")
+            or n.get("listed_at") != linked.get("announced_at") or not iso_publication_date(n.get("listed_at"))
+            or match["source_changed"] or manufacturer_notice_needs_review(n, bulletins)
+            or target.get("scope") not in {"package", "seller_route_and_package"}
+            or (target.get("seller") and target["seller"] != row.get("販売メーカー"))):
+        return []
+    packs = target.get("packages", [])
+    if not all(p.get("package") and valid_package_supply(p.get("supply")) and p["supply"].get("status_text")
+               for p in packs):
+        return []
+    return [(p["package"], p["supply"]["status_text"]) for p in packs]
+
+
 def supplemental_labels(row: dict, lifecycle=None, discrepancy=None,
                         reference_date="", trusted=True) -> list:
     """検索・共有・一覧にも出す、検証済みメーカー補足ラベルを返す。"""
@@ -2960,7 +3007,7 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
     if item_key(row) in focus.REVIEWS:
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
-        dates.append(answers.EDITED)
+        dates.append("2026-12-22" if item_key(row) in answers.DEC22_REVIEWS else answers.EDITED)
     if item_key(row) == answers.MONILAC:
         dates.append("2026-12-21")  # 出荷停止の対象と掲載日、監視の説明
     if comparison_link:
@@ -3172,6 +3219,33 @@ def recent_restriction_keys(latest_changes: dict, by_key: dict,
     return restricted
 
 
+def verified_transitions(rows, latest_changes, dataset_date):
+    """原表の品目区分と一致した直近の変更。実施日や包装別の状況には転用しない。"""
+    from collections import Counter
+    counts = Counter(item_key(row) for row in rows)
+    reference = date.fromisoformat(dataset_date)
+    result = {}
+    for row in rows:
+        key = item_key(row)
+        event = latest_changes.get(key)
+        if not event or counts[key] != 1 or event["to"] != row.get("供給状況"):
+            continue
+        before, after = (STRENGTH_STATUS.get(event[k]) for k in ("from", "to"))
+        day = event["iso_date"]
+        if not before or not after or before == after or not 0 <= (reference - date.fromisoformat(day)).days <= 30:
+            continue
+        result[key] = (day, STATUSES[before]["label"], STATUSES[after]["label"])
+    return result
+
+
+def transition_html(change):
+    if not change:
+        return ""
+    day, previous, current = change
+    return (f'<span class="recent-transition"><strong>{esc(previous)} → {esc(current)}</strong> '
+            f'<span><time datetime="{esc(day)}">{esc(day)}</time> 検知</span></span>')
+
+
 def item_hub_slugs(entry: dict, dataset_date: str) -> list:
     """現在区分と検証済み履歴だけから、品目が属する状態別ハブを返す。"""
     slugs = []
@@ -3335,13 +3409,15 @@ def package_jan_markup(row, key):
 
 WATCH_CONTROL = """<div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
-<a id="watchQuickLink" href="../#watchDashboard" aria-label="監視リストを見る" hidden>リストへ</a>
+<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
 </div><p id="watchQuickStatus" role="status"></p>"""
 
 WATCH_STYLE = """<style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
+.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
 .watch-quick:not([hidden]){gap:4px 8px}
 #watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
@@ -3360,7 +3436,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               ingredient_slugs=None, manufacturer_notices=(), catalog_yj_codes=None,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
-              mhlw_source=None, has_package_jan=False, strength_choices=(), comparison_link=None):
+              mhlw_source=None, has_package_jan=False, strength_choices=(), comparison_link=None,
+              other_strengths=(), transition=None):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -3396,6 +3473,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     lifecycle = lifecycle_for_display(lifecycle, manufacturer_notices, manufacturer_bulletins)
     lifecycle_match = lifecycle if supplemental_matches(row, lifecycle) else None
     discrepancy_match = discrepancy if discrepancy_matches(row, discrepancy) else None
+    scoped = reviewed_scope_rows(row, discrepancy_match, manufacturer_notices, manufacturer_bulletins) if supplemental_trusted else []
     discontinuation_labels = manufacturer_discontinuation_labels(
         row, manufacturer_notices, manufacturer_bulletins)
     if (key in BONZOL_KEYS or key == SAWAI_ROSUVA_OD5
@@ -3406,7 +3484,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     shown_lifecycle = (lifecycle_match if not discontinuation_labels
                        or (lifecycle_match or {}).get("source_changed") else None)
     supplements = discontinuation_labels + supplemental_labels(
-        row, shown_lifecycle, discrepancy_match, supplemental_checked_date, supplemental_trusted)
+        row, shown_lifecycle, None if scoped else discrepancy_match, supplemental_checked_date, supplemental_trusted)
     if not discontinuation_labels:
         notice_label = manufacturer_notice_label(row, manufacturer_notices, manufacturer_bulletins)
         if notice_label:
@@ -3534,6 +3612,16 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 "対象包装・出典と供給状況を確認できます。")
     # 原文が新しくなった場合・同月の資料が複数ある場合は標準の表示に戻す。
     early_packages = ""
+    if scoped:
+        source = discrepancy_match["manufacturer"]
+        lines = "".join(f'<p><strong>{esc(pack)}</strong>　{esc(label)}</p>' for pack, label in scoped)
+        early_packages = (f'<section class="official-packages"><h2>{esc(source["maker"])}の包装別案内</h2>'
+                          f'{lines}<p>記載のない包装は未確認です。</p>'
+                          f'<a href="{esc(source["url"])}" target="_blank" rel="noopener" '
+                          f'data-dsn-event="official-source-open">メーカー原文（{esc(source["announced_at"])} 掲載）</a></section>')
+        scope_text = "、".join(f'{pack}は{label}' for pack, label in scoped)
+        desc = (f'{search_name}の厚労省公表区分は品目全体で「{st["label"]}」。'
+                f'{source["maker"]}の{source["announced_at"]}掲載分では{scope_text}。')
     if key in {"2189017F3149", SAWAI_ROSUVA_OD5} and status == "ok" and supplemental_trusted:
         release = package_overview_notice(
             key, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
@@ -3646,7 +3734,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             lifecycle_box += (f'''</p>{end_details}<p>案内の最終確認日：{verified_at}。{"案内の確認状態が完全でない、確認日が古い、または確認日を取得できません。現在の扱いは必ず原文で再確認してください。" if not lifecycle_current else "厚労省の現在の供給区分と、メーカーの販売中止案内は別の情報として併記しています。"}</p>{lifecycle_link}<p><a href="{DISCONTINUATION_GUIDE}">販売中止・製造中止・薬価削除の確認方法</a></p></div>''')
 
     discrepancy_box = ""
-    if discrepancy_match:
+    if discrepancy_match and not scoped:
         official = discrepancy_match.get("official") or {}
         manufacturer = discrepancy_match.get("manufacturer") or {}
         high = (supplemental_trusted and discrepancy_match.get("confidence") == "high"
@@ -3840,9 +3928,24 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     comparison_nav = ""
     comparison_style = ""
     watch_control = WATCH_CONTROL
+    if transition:
+        if not limited_layout:
+            watch_control += '<span class="change-label">厚労省の品目区分</span>'
+        watch_control += transition_html(transition)
+        comparison_style = """<style>
+.watch-heading .change-label{flex-basis:100%;font-size:.85rem}
+.watch-heading .recent-transition{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%;border-inline-start:3px solid #4f80f4;padding-inline-start:10px;margin-bottom:4px}
+.recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
+</style>"""
     if key == answers.MONILAC:
-        watch_control += ('<small class="watch-purpose">'
-                          '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。</small>')
+        purpose = '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。'
+    elif comparison_link and comparison_link[0] in STRENGTH_SLUGS:
+        purpose = 'この規格を監視に追加すると、次回このブラウザで供給区分の変更を確認できます。'
+    elif status in {"limited", "stopped"}:
+        purpose = '追加すると「監視」で通常出荷への変更も確認できます。'
+    else:
+        purpose = '追加すると「監視」でこの品目の供給区分の変更を確認できます。'
+    watch_control += f'<small class="watch-purpose">{purpose}</small>'
     if teramuro_strength(name):
         comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
@@ -3851,10 +3954,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         )
     elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega:
         comparison_nav = navigation_html("products", [comparison_link], use_classes=True)
-        comparison_style = f"<style>{NAVIGATION_CSS}</style>"
-        if comparison_link[0] in STRENGTH_SLUGS:
-            watch_control += ('<small class="watch-purpose">'
-                              '監視に追加すると、次回このブラウザで供給区分の変更を確認できます。</small>')
+        comparison_style += f"<style>{NAVIGATION_CSS}</style>"
     if key in PRODUCT_SUPPLY_LINKS:
         slug, text = PRODUCT_SUPPLY_LINKS[key]
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
@@ -3867,6 +3967,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     elif limited_layout and key in MOVICOL_STRENGTHS:
         overview_link, product_supply_link = product_supply_link, ""
     strength_selector = "" if switch else bonzol_strength_selector(row, product_variants, generated_keys)
+    search_links = other_strength_links(other_strengths, generated_keys)
+    if search_links:
+        comparison_style += OTHER_STRENGTH_STYLE
 
     topic_box = related_topics_html(related_topics)
     main_attr = ""
@@ -3921,7 +4024,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
                      official_row_date(row), delist, matched_notices,
                      shortcuts, spec_difference_html + gas_spec_note, headline_labels, package_overview,
-                     strength_selector or switch, product_supply_link=overview_link,
+                     (strength_selector or switch) + search_links, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
                      if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product or comparison_item else "",
@@ -3930,7 +4033,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                                       if ingredient_slug and invega_product else ""),
                      source_workbook=item_workbook_url(excel_date, mhlw_source), link_to_listing=comparison_item,
                      notice_status=notice_status, maker_lead=maker_lead, watch_control=watch_control,
-                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX} or comparison_item))
+                     group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX} or comparison_item or bool(search_links)))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
                              + manufacturer_box + hospital_box + topic_box + '<h2 id="itemDetails">品目の詳細</h2>')
@@ -3970,7 +4073,7 @@ h1{{font-size:22px;line-height:1.45;margin-bottom:6px}}
 .supp-notice h3{{font-size:15px;line-height:1.6;margin:0 0 8px}}
 .supp-notice h4{{font-size:14px;margin:10px 0 5px}}
 .supp-notice ul{{padding-left:20px;margin:5px 0 10px}}{package_styles}
-.supp-checked{{color:#704700;font-size:12px;font-weight:700;margin:0 0 10px}}
+.supp-checked{{color:var(--amber,#704700);font-size:12px;font-weight:700;margin:0 0 10px}}
 .supp-warning{{color:#8A3B12;background:#FFF4E8;border:1px solid #F1C69E;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;margin:0 0 12px}}
 .dataset-context{{color:var(--sub);font-size:12px;line-height:1.7;margin:-8px 0 14px}}
 .dataset-warning{{color:#704700;background:#FFF3CF;border:1px solid #E4B662;border-radius:10px;padding:9px 12px;font-size:12px;margin:0 0 14px}}
@@ -4013,8 +4116,8 @@ h2{{font-size:16.5px;margin-bottom:12px}}
 .sib-note{{font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7}}
 .links a{{display:inline-block;margin:4px 12px 4px 0;color:var(--blue);font-size:14px}}
 .hub-links{{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}}
-.hub-links a{{display:inline-block;color:var(--blue);background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}}
-.share{{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}}
+.hub-links a{{display:inline-block;color:#174db6;background:#EEF3FF;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;text-decoration:none}}
+.share{{min-height:44px;border:1px solid #B9C9EA;border-radius:999px;background:#fff;color:#174db6;font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}}
 .share-status{{font-size:12px;color:var(--sub);min-height:1.6em;margin-top:5px}}
 .cta{{margin-top:30px;background:linear-gradient(135deg,#2F63E8,#4F80F4);border-radius:16px;padding:24px 22px;color:#fff}}
 .cta h2{{color:#fff}}
@@ -4043,10 +4146,10 @@ footer a{{color:var(--sub)}}
             intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
                      f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
-                     f'<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{comparison_nav}')
+                     f'<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{comparison_nav}')
         else:
             heading = esc(display_name)
-            if comparison_link and comparison_link[0] in STRENGTH_SLUGS:
+            if search_links or (comparison_link and comparison_link[0] in STRENGTH_SLUGS):
                 # 同じ規格で普通錠とOD錠が並ぶ場合も、剤形や小数点・単位を途中で切らない。
                 heading = re.sub(r"(?:(?:ＯＤ|OD)?錠|顆粒|散|坐剤|注腸)?[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm]?[ｇg])|「[^」]+」",
                                  r'<span class="sc-unit">\g<0></span>', heading)
@@ -4057,15 +4160,13 @@ footer a{{color:var(--sub)}}
 .wrap .card h1 .tag.discontinuation{border-radius:8px;text-wrap:balance}
 </style>"""
             intro = f"""    <h1>{heading}{status_tags}{delist_tag}</h1>
-    <div class="watch-heading">{maker_line}{watch_control}</div>{switch}{maker_lead}{comparison_nav}
+    <div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
     styles += comparison_style
-    if watch_control != WATCH_CONTROL:
-        styles += '<style>.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem}</style>'
     if key == answers.MONILAC:
         styles += """<style>
 .wrap .intro h1{word-break:keep-all;overflow-wrap:anywhere}
@@ -4081,13 +4182,6 @@ footer a{{color:var(--sub)}}
 </style>"""
     if switch:
         styles += STRENGTH_SWITCH_CSS
-        if key in {answers.BREDININ, answers.REMICUT} or key in answers.REVIEWED_HANDLING or invega_product:
-            # 見出し・基準日はページの暗い背景上、「表示中」は明るい規格ボタン上。
-            styles += """<style>@media(prefers-color-scheme:dark){
-.strength-switch>p{color:#eff4ff}
-.strength-switch>p span,.strength-switch>small{color:#c5d7f5}
-.strength-switch>[aria-current="page"] small{color:#264675}
-}</style>"""
     if answer:
         styles += answers.STYLE
         if answer.headline:
@@ -4134,7 +4228,7 @@ footer a{{color:var(--sub)}}
                 intro = intro[:intro.index('<div class="intro">')]
             else:
                 official = ('<section><div class="watch-heading"><h2>厚労省の供給状況</h2>'
-                            + WATCH_CONTROL + '</div>' + supply_answer + package_jump + '</section>')
+                            + watch_control + '</div>' + supply_answer + package_jump + '</section>')
                 status_panel = intro = tail = ""
                 header = header.replace("💊", '<span class="mvc-logo" aria-hidden="true">✚</span>')
             intro += movicol_intro(row, MOVICOL_STRENGTHS[key], switch, jan_component, reviewed, official) + tail
@@ -4285,7 +4379,7 @@ footer a{{color:var(--sub)}}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }}
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。" : "監視リストから解除しました。", quick);
+    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }}
   if(watchButton && watchQuick){{
@@ -4749,7 +4843,11 @@ def hub_html(slug, entries, dataset_date, version_metadata=None):
     for entry in group:
         change = entry.get("latest_change") or {}
         change_note = ""
-        if slug == "resumed" and change.get("iso_date"):
+        if slug in {"resumed", "recent-restrictions"} and entry.get("transition"):
+            day, previous, current = entry["transition"]
+            change_note = (f'｜{esc(previous)}から{esc(current)}へ変更 '
+                           f'<time datetime="{esc(day)}">{esc(day)}</time> 検知')
+        elif slug == "resumed" and change.get("iso_date"):
             change_note = f'｜通常出荷へ変更 {esc(change["iso_date"])}'
         elif slug == "recent-restrictions" and change.get("iso_date"):
             change_note = (f'｜{esc(STATUSES[entry["status"]]["label"])}へ変更 '
@@ -5124,6 +5222,9 @@ def main():
 
     generated_keys = set(targets)
     switches = strength_groups(rows, generated_keys)
+    # 同じ判定で全原表を照合した上で、未掲載の規格は検索画面への導線だけを作る。
+    all_strengths = strength_groups(rows, set(by_key))
+    transitions = verified_transitions(rows, latest_changes, dataset_date) if excel_date else {}
     comparison_links = featured_item_links(site, rows, generated_keys)
     catalog_yj_codes = set(by_key)
     identities = build_item_identities(targets, by_key)
@@ -5161,10 +5262,15 @@ def main():
                 r, lifecycle, discrepancy, supplemental_state["checked"],
                 supplemental_state["trusted"]),
             "latest_change": latest_changes.get(k),
+            "transition": transitions.get(k),
             "recent_recovery": k in recovery_keys,
             "recent_restriction": k in restriction_keys,
             "manufacturer_notices": matching_manufacturer_notices(r, notice_index.get(k, []), manufacturer_bulletins),
         }
+        if (supplemental_state["trusted"] and reviewed_scope_rows(
+                r, entry["discrepancy"], notice_index.get(k, []), manufacturer_bulletins)):
+            entry["supplements"] = supplemental_labels(
+                r, lifecycle, None, supplemental_state["checked"], supplemental_state["trusted"])
         if entry["manufacturer_notices"]:
             entry["supplements"].append(manufacturer_notice_label(r, notice_index.get(k, []), manufacturer_bulletins))
         outlook = official_item_outlook(r, k, entry["release"], excel_date, mhlw_source)
@@ -5199,6 +5305,8 @@ def main():
                 version_metadata=version_doc,
                 product_variants=by_gen.get(g, []),
                 strength_choices=switches.get(k, ()),
+                other_strengths=all_strengths.get(k, ()),
+                transition=transitions.get(k),
                 comparison_link=comparison_links.get(k),
                 related_topics=topic_index.get(k, []),
                 specification_comparison=specification_comparison,

@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 MANIFEST_NAME = "public-data-manifest.json"
+GENERATED_NEWS = "official_news.json"
 JSON_FILES: dict[str, type] = {
     "mhlw_source.json": dict,
     "specification_differences.json": dict,
@@ -45,11 +46,15 @@ def fingerprint(body: bytes) -> dict[str, str | int]:
 def build_manifest(root: Path, commit: str) -> dict:
     if not COMMIT_RE.fullmatch(commit):
         raise ValueError("公開対象commitは完全なSHAで指定してください")
-    return {
+    document = {
         "schema_version": 1,
         "source_commit": commit,
         "files": {name: fingerprint((root / name).read_bytes()) for name in PUBLIC_FILES},
     }
+    # 公開時にのみ作る一覧。旧配信表と共通の必須ファイル集合は変えない。
+    if (root / GENERATED_NEWS).is_file():
+        document["generated"] = {GENERATED_NEWS: fingerprint((root / GENERATED_NEWS).read_bytes())}
+    return document
 
 
 def validate_manifest(document: object) -> list[str]:
@@ -63,7 +68,10 @@ def validate_manifest(document: object) -> list[str]:
     files = document.get("files")
     if not isinstance(files, dict) or set(files) != set(PUBLIC_FILES):
         return errors + ["配信整合性表の対象ファイルが一致しません"]
-    for name, entry in files.items():
+    generated = document.get("generated", {})
+    if not isinstance(generated, dict) or ("generated" in document and set(generated) != {GENERATED_NEWS}):
+        return errors + ["配信整合性表の生成ファイルが一致しません"]
+    for name, entry in {**files, **generated}.items():
         if (not isinstance(entry, dict)
                 or not isinstance(entry.get("sha256"), str)
                 or not HASH_RE.fullmatch(entry["sha256"])

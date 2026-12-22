@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from build_supply_discrepancies import OFFICIAL_STATES, official_date
+from build_supply_discrepancies import OFFICIAL_STATES, official_date, reviewed_package_limits
 from fetch_maker_announcements import maker_matches_row
 from verified_targets import verified_target_registry
 
@@ -29,7 +29,7 @@ def load_csv(path: Path) -> dict[str, dict[str, str]]:
 def validate(document: object, rows: dict[str, dict[str, str]],
              announcements: dict[str, object] | None = None,
              events: dict[str, object] | None = None,
-             manual_groups: object | None = None) -> list[str]:
+             manual_groups: object | None = None, notices: object | None = None) -> list[str]:
     if not isinstance(document, dict):
         return ["ルートはオブジェクトである必要があります"]
     errors: list[str] = []
@@ -60,6 +60,7 @@ def validate(document: object, rows: dict[str, dict[str, str]],
                 if isinstance(value, dict) and value.get("url")
             )
     verified_targets = verified_target_registry(list(rows.values()), manual_groups or [])
+    package_limits = reviewed_package_limits(rows.values(), notices)
     for yj, entry in products.items():
         prefix = f"products.{yj}"
         if not YJ_RE.fullmatch(str(yj)) or yj not in rows:
@@ -121,6 +122,12 @@ def validate(document: object, rows: dict[str, dict[str, str]],
             or manufacturer.get("scope") != registry_target.get("scope")
         ):
             errors.append(f"{prefix}: 確認済み手動対象の根拠が登録内容と一致しません")
+        if isinstance(evidence, dict) and evidence.get("verified_target_source") == "manufacturer_notices":
+            if (confidence != "review" or manufacturer.get("scope") != "package"
+                    or evidence.get("verified_target_scope") != "package"
+                    or (yj, url, str(manufacturer.get("maker")), str(manufacturer.get("status")),
+                        str(manufacturer.get("announced_at"))) not in package_limits):
+                errors.append(f"{prefix}: 確認済み包装の根拠がメーカー案内の登録内容と一致しません")
         if confidence == "high" and (
             not isinstance(evidence, dict)
             or evidence.get("maker_match") is not True
@@ -144,6 +151,7 @@ def main() -> int:
     parser.add_argument("--announcements", default="maker_announcements.json")
     parser.add_argument("--events", default="maker_announcement_events.json")
     parser.add_argument("--manual-groups", default="manual_announcement_groups.json")
+    parser.add_argument("--notices", default="manufacturer_notices.json")
     args = parser.parse_args()
     document = json.loads(Path(args.path).read_text(encoding="utf-8"))
     announcements = json.loads(Path(args.announcements).read_text(encoding="utf-8"))
@@ -154,8 +162,10 @@ def main() -> int:
         json.loads(manual_groups_path.read_text(encoding="utf-8"))
         if manual_groups_path.exists() else []
     )
+    notices_path = Path(args.notices)
+    notices = json.loads(notices_path.read_text(encoding="utf-8")) if notices_path.exists() else None
     errors = validate(
-        document, load_csv(Path(args.csv)), announcements, events, manual_groups,
+        document, load_csv(Path(args.csv)), announcements, events, manual_groups, notices,
     )
     if errors:
         for error in errors:

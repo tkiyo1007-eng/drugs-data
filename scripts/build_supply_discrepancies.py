@@ -14,9 +14,11 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fetch_maker_announcements import base_name_and_specs, maker_matches_row
 from verified_targets import verified_target_registry
+from validate_manufacturer_notices import is_official_maker_source
 
 
 TRANSIENT_STATES = {
@@ -104,6 +106,40 @@ def manufacturer_state(event_type: str, title: str, official_state: str) -> tupl
     if official_state == "stopped" and "出荷再開" in title_n:
         return ("resumed", "出荷再開（供給区分は原文確認）")
     return None
+
+
+def reviewed_package_limits(rows, document):
+    """公式原文の対象包装が一致する場合だけ、見出しからの製品全体判定を抑える。"""
+    result = set()
+    if (not isinstance(document, dict) or document.get("schema_version") != 1
+            or not isinstance(document.get("notices"), list)):
+        return result
+    by_yj = {}
+    for row in rows:
+        key = row.get("YJコード")
+        if key:
+            by_yj[key] = row if key not in by_yj else None
+    for notice in document["notices"]:
+        if not isinstance(notice, dict):
+            continue
+        url, issuer = notice.get("url", ""), notice.get("maker", "")
+        kind, posted = notice.get("event_type"), notice.get("listed_at")
+        if (kind not in ("limited", "stopped") or not posted
+                or not is_official_maker_source(issuer, urlsplit(url))
+                or not re.fullmatch(r"[0-9a-f]{64}", notice.get("sha256", ""))):
+            continue
+        for target in notice.get("targets", []):
+            yj = target.get("yj_code")
+            row = by_yj.get(yj)
+            if (not row or target.get("scope") not in {"package", "seller_route_and_package"}
+                    or norm(target.get("product_name")) != norm(row.get("商品名"))
+                    or not maker_matches_row(target.get("maker") or issuer, row)
+                    or (target.get("seller") and target["seller"] != row.get("販売メーカー"))):
+                continue
+            if any(p.get("package") and (p.get("supply") or {}).get("status") == kind
+                   for p in target.get("packages", [])):
+                result.add((yj, url, issuer, kind, posted))
+    return result
 
 
 def make_entry(
@@ -221,9 +257,11 @@ def build(rows: list[dict[str, str]], announcements: dict[str, dict[str, object]
           version: dict[str, object] | None = None,
           events: dict[str, list[dict[str, object]]] | None = None,
           manual_groups: object | None = None,
-          maker_health: dict[str, object] | None = None) -> dict[str, object]:
+          maker_health: dict[str, object] | None = None,
+          notices: dict | None = None) -> dict[str, object]:
     products: dict[str, dict[str, object]] = {}
     verified_targets = verified_target_registry(rows, manual_groups or [])
+    package_limits = reviewed_package_limits(rows, notices)
     announcements_by_name = {norm(name): value for name, value in announcements.items()}
     events_by_name = {norm(name): value for name, value in (events or {}).items()}
     for row in rows:
@@ -236,10 +274,15 @@ def build(rows: list[dict[str, str]], announcements: dict[str, dict[str, object]
         )
         if not yj or announcement is None:
             continue
-        entry = make_entry(
-            row, announcement,
-            verified_targets.get((yj, str(announcement.get("url") or "").strip())),
-        )
+        url = str(announcement.get("url") or "").strip()
+        target = verified_targets.get((yj, url))
+        entry = make_entry(row, announcement, target)
+        # タイトルだけで製品全体と推定した場合に限り、確認済みの包装範囲へ絞る。
+        # 手動の代表案内を固定せず、同じ品目の後続の解除・再開を日次収集できる。
+        if (not target and entry and entry["confidence"] == "high"
+                and (yj, url, announcement.get("maker"), announcement.get("event_type"),
+                     announcement.get("announced_at")) in package_limits):
+            entry = make_entry(row, announcement, {"scope": "package", "source": "manufacturer_notices"})
         if entry is not None:
             products[yj] = entry
 
@@ -291,6 +334,7 @@ def main() -> int:
     parser.add_argument("--version", default="version.json")
     parser.add_argument("--manual-groups", default="manual_announcement_groups.json")
     parser.add_argument("--maker-health", default="maker_collection_health.json")
+    parser.add_argument("--notices", default="manufacturer_notices.json")
     parser.add_argument("--output", default="supply_discrepancies.json")
     args = parser.parse_args()
     rows = load_rows(Path(args.csv))
@@ -306,7 +350,9 @@ def main() -> int:
     )
     health_path = Path(args.maker_health)
     maker_health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else None
-    document = build(rows, announcements, version, events, manual_groups, maker_health)
+    notices_path = Path(args.notices)
+    notices = json.loads(notices_path.read_text(encoding="utf-8")) if notices_path.exists() else None
+    document = build(rows, announcements, version, events, manual_groups, maker_health, notices)
     Path(args.output).write_text(
         json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

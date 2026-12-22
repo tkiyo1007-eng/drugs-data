@@ -102,7 +102,7 @@ class ItemSupplyAnswersTest(unittest.TestCase):
             row["供給状況"] = answers.REVIEWED_HANDLING[key]
             if key in answers.SUPPLY_FACTS:
                 reason, volume = answers.SUPPLY_FACTS[key]
-                outlook = "エ. －" if answer.status == "ok" else "ウ. 未定"
+                outlook = "ア. あり" if key == answers.NEOMEDROL else "エ. －" if answer.status == "ok" else "ウ. 未定"
                 row.update(理由=reason, 代替候補=f"解除/解消見込み: {outlook} / 出荷量状況: {volume}")
         row.update(patch or {})
         notices = copy.deepcopy(self.notices)
@@ -203,6 +203,17 @@ class ItemSupplyAnswersTest(unittest.TestCase):
                     other = "③限定出荷（他社品の影響）" if handling.startswith("②") else "②限定出荷（自社の事情）"
                     self.assertNotIn(ANSWERS[key].summary, self.render(key, patch={"供給状況": other}))
         self.assertNotIn(ANSWERS[answers.ILUAMIX].summary, self.render(answers.ILUAMIX, day="2027-02-01"))
+
+    def test_december_strength_specific_answers(self):
+        neo = self.render(answers.NEOMEDROL)
+        self.assertIn("2027年中頃", neo)
+        self.assertNotIn("出荷停止", re.search(r"<title>([^<]+)", neo)[1])
+        self.assertNotIn(ANSWERS[answers.NEOMEDROL].summary, self.render(answers.NEOMEDROL, patch={
+            "代替候補": "解除/解消見込み: ウ. 未定 / 出荷量状況: A．出荷量通常"}))
+        for key in answers.DEC22_REVIEWS:
+            self.assertNotIn(ANSWERS[key].summary, self.render(key, mutate=lambda ns,n,t: t["packages"][0].update(package="別包装")))
+        self.assertNotIn("販売中止", re.search(r"<title>([^<]+)", self.render(answers.ECLAR_PATCH))[1])
+        self.assertIn("2027年3月31日", self.render(answers.ECLAR_LOTION))
 
     def test_manufacturer_and_ministry_are_distinct(self):
         inside = self.render(INSIDE)

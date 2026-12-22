@@ -97,6 +97,11 @@ def strength_rows(product, rows):
     catalog = _STRENGTH_CATALOG.get(product.get("slug"))
     if not catalog or product.get("label") != catalog[0]:
         return []
+    return match_strength_definition(catalog, rows)
+
+
+def match_strength_definition(catalog, rows):
+    """新規の比較候補も、公開生成と同じ照合を通す。"""
     label, ingredient, maker, seller, strengths = catalog
     base, quote, house = label.partition("「")
     by_yj = {}
