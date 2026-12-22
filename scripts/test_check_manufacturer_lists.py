@@ -160,6 +160,22 @@ class ListingWatch(unittest.TestCase):
         self.assertIn("公式ページから供給案内を読み取れません", text)
         self.assertNotIn("新規 **0本**", text.split("### 三和")[0])
 
+    def test_actions_warning_identifies_maker_without_remote_text(self):
+        self.responses[SANDOZ] = (200, b'<html>private ::notice:: missing</html>', None)
+        self.responses[SANWA] = (429, b'', None)
+        with tempfile.TemporaryDirectory() as root:
+            isolated = partial(watch.run, transport=self.transport, sleep=self.sleep)
+            with mock.patch("sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
+                    watch, "run", isolated), mock.patch("builtins.print") as console, mock.patch.dict(
+                    os.environ, GITHUB_STEP_SUMMARY=str(Path(root) / "summary")):
+                with self.assertRaises(SystemExit):
+                    watch.main()
+        self.assertEqual(console.call_count, 2)
+        self.assertIn("::warning::サンド　取得不可・一覧形式の変更", console.call_args_list[0].args[0])
+        self.assertIn("::warning::三和化学研究所　取得失敗 HTTP 429", console.call_args_list[1].args[0])
+        self.assertNotIn("private", str(console.call_args_list))
+        self.sleep.assert_not_called()
+
     def test_cli_reuses_only_hashes_between_runs(self):
         with tempfile.TemporaryDirectory() as root:
             d = Path(root)
