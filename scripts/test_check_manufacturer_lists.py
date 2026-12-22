@@ -8,10 +8,12 @@ import unittest
 from unittest import mock
 
 import check_manufacturer_lists as watch
+from test_sandoz_index_recovery import empty_index, render
 
 CONFIG = json.loads((watch.ROOT / "manufacturer_feed_sources.json").read_text(encoding="utf-8"))
 START = dt.datetime(2026, 12, 22, 8, 13, tzinfo=watch.feeds.JST)
 SANDOZ, SANWA = [watch.APPROVED[k][2] for k in ("sandoz", "sanwa")]
+EMPTY_SANDOZ = (200, render(empty_index(paywallRoles="", pinProtectionFallbackPageUrl="/")), None)
 SANWA_ROBOTS = "https://med.skk-net.com/robots.txt"
 
 
@@ -160,12 +162,116 @@ class ListingWatch(unittest.TestCase):
         self.assertIn("公式ページから供給案内を読み取れません", text)
         self.assertNotIn("新規 **0本**", text.split("### 三和")[0])
 
+    def test_empty_page_recovers_in_same_run_and_diffs_old_snapshot(self):
+        first = self.check()[0]
+        self.calls.clear()
+        self.responses[SANDOZ] = [EMPTY_SANDOZ, listing("sandoz", self.rows + [
+            ("b.pdf", "出荷再開 ::warning:: BAD", "2026/12/22")])]
+        saved, text, failed, changed = self.check(first, 1)
+        self.sleep.assert_called_once_with(15)
+        self.assertEqual(self.calls[:3], ["https://www.sandoz.com/robots.txt", SANDOZ, SANDOZ])
+        self.assertEqual((failed, changed), (0, 1))
+        self.assertIn("再試行で取得", text)
+        self.assertIn("新規 **1本**", text)
+        self.assertNotIn("BAD", text)
+        self.assertNotIn("b.pdf", text)
+        self.assertEqual(len(saved["sandoz"]["seen"]), 2)
+
+    def test_empty_and_network_failure_share_one_retry(self):
+        for pair in [[EMPTY_SANDOZ, TimeoutError()], [(502, b"", None), EMPTY_SANDOZ],
+                     [EMPTY_SANDOZ, (429, b"", None)], [EMPTY_SANDOZ, EMPTY_SANDOZ]]:
+            with self.subTest(pair=pair):
+                self.setUp()
+                self.responses[SANDOZ] = list(pair)
+                after, text, failed, count = self.check()
+                self.assertEqual(self.calls.count(SANDOZ), 2)
+                self.sleep.assert_called_once_with(15)
+                self.assertEqual((failed, count), (1, 0))
+                self.assertNotIn("sandoz", after)
+                self.assertIn("15秒後", text)
+                self.assertNotIn("新規 **0本**", text.split("### 三和")[0])
+
+    def test_sandoz_gap_rebuilds_baseline_once(self):
+        old = self.check()[0]
+        self.responses[SANDOZ] = EMPTY_SANDOZ
+        gap, text, failed, _ = self.check(old, 1)
+        self.assertEqual(failed, 1)
+        self.assertEqual(gap["sandoz"], old["sandoz"])
+        self.assertIn("一覧本文が空", text)
+        self.assertIn("2026/12/22 08:13", text)
+        self.assertIn("1本", text)
+        self.assertIn(SANDOZ, text)
+        plus = self.rows + [("b.pdf", "出荷再開", "2026/12/21")]
+        self.responses[SANDOZ] = listing("sandoz", plus)
+        fresh, result, failed, count = self.check(gap, 2)
+        self.assertEqual((failed, count), (0, 0))
+        self.assertIn("復旧", result)
+        self.assertIn("基準を保存", result)
+        self.assertNotIn("新規 **", result.split("### 三和")[0])
+        self.responses[SANDOZ] = listing("sandoz", plus + [("c.pdf", "試験錠 限定出荷", "2026/12/22")])
+        _, third, failed, count = self.check(fresh, 3)
+        self.assertEqual((failed, count), (0, 1))
+        self.assertIn("新規 **1本**", third)
+
+    def test_outage_on_both_sites_keeps_known_hashes_and_sets_recovery_flag(self):
+        old = self.check()[0]
+        self.responses[SANDOZ] = EMPTY_SANDOZ
+        self.responses[SANWA] = (403, b"", None)
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "listing-hashes.json"
+            path.write_text(json.dumps(old))
+            isolated = partial(watch.run, transport=self.transport, sleep=self.sleep)
+            with mock.patch.object(watch, "daily_reference", return_value=None), mock.patch(
+                    "sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
+                    watch, "run", isolated), mock.patch("builtins.print"), mock.patch.dict(
+                    os.environ, GITHUB_STEP_SUMMARY=str(Path(root) / "summary")), mock.patch("sys.stdout"):
+                with self.assertRaises(SystemExit):
+                    watch.main()
+            self.assertEqual(json.loads(path.read_text()), dict(old, sandoz_gap=True))
+
+    def test_daily_count_is_context_only_and_not_a_diff_baseline(self):
+        ref = (START - dt.timedelta(minutes=10), 2)
+        self.responses[SANDOZ] = EMPTY_SANDOZ
+        reports = []
+        gap, text, failed, _ = watch.run(CONFIG, {}, now=START, transport=self.transport, sleep=self.sleep,
+                                         daily=ref, on_failure=reports.append)
+        self.assertNotIn("sandoz", gap)
+        self.assertEqual(failed, 1)
+        for value in [text, reports[0]]:
+            for word in ["日次", "08:03", "2本", SANDOZ, "未確認"]:
+                self.assertIn(word, value)
+        self.responses[SANDOZ] = listing("sandoz", self.rows)
+        recovered, text, failed, changed = watch.run(CONFIG, gap, now=START, transport=self.transport,
+                                                      sleep=self.sleep, daily=ref)
+        self.assertEqual((failed, changed), (0, 0))
+        self.assertIn("基準を保存", text.split("### 三和")[0])
+        self.assertNotIn("新規 **", text.split("### 三和")[0])
+        stale, text, failed, _ = watch.run(CONFIG, {}, now=START, transport=self.transport, sleep=self.sleep,
+                                            daily=(ref[0], 5))
+        self.assertEqual(failed, 1)
+        self.assertNotIn("sandoz", stale)
+
+    def test_daily_reference_bound_to_source_and_not_future(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "daily.json"
+            src = dict(id="sandoz", maker="サンド", index_url=SANDOZ, status="ok", count=8,
+                       last_success_at=START.isoformat())
+            for change in [{"index_url":"https://other.test/"},{"maker":"別社"},{"count":True},
+                           {"last_success_at":"2026-12-30T00:00:00+09:00"},{"count":0},{"last_success_at":"BAD"}]:
+                path.write_text(json.dumps({"sources":[dict(src, **change)]}))
+                self.assertIsNone(watch.daily_reference(path, START))
+            path.write_text(json.dumps({"sources":[src]}))
+            self.assertEqual(watch.daily_reference(path, START), (START, 8))
+            path.write_text("{")
+            self.assertIsNone(watch.daily_reference(path, START))
+
     def test_actions_warning_identifies_maker_without_remote_text(self):
         self.responses[SANDOZ] = (200, b'<html>private ::notice:: missing</html>', None)
         self.responses[SANWA] = (429, b'', None)
         with tempfile.TemporaryDirectory() as root:
             isolated = partial(watch.run, transport=self.transport, sleep=self.sleep)
-            with mock.patch("sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
+            with mock.patch.object(watch, "daily_reference", return_value=None), mock.patch(
+                    "sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
                     watch, "run", isolated), mock.patch("builtins.print") as console, mock.patch.dict(
                     os.environ, GITHUB_STEP_SUMMARY=str(Path(root) / "summary")):
                 with self.assertRaises(SystemExit):
@@ -181,14 +287,19 @@ class ListingWatch(unittest.TestCase):
             d = Path(root)
             state_path = d / "listing-hashes.json"
             isolated = partial(watch.run, transport=self.transport, sleep=self.sleep)
-            with mock.patch("sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
-                    watch, "run", isolated), mock.patch("builtins.print") as console:
+            with mock.patch.object(watch, "daily_reference", return_value=None), mock.patch(
+                    "sys.argv", ["watch", "--state-dir", root]), mock.patch.object(
+                    watch, "run", isolated), mock.patch("builtins.print") as console, mock.patch("sys.stdout") as log:
                 for i in range(3):
                     if i:
                         self.responses[SANWA] = listing("sanwa", self.rows + [("new.pdf", "出荷調整", "2026/12/20")])
                     with mock.patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(d / str(i))):
                         watch.main()
             self.assertEqual(console.call_count, 1)
+            output = "".join(call.args[0] for call in log.write.call_args_list)
+            self.assertIn("サンド　比較元がない", output)
+            self.assertIn("サンド　比較完了", output)
+            self.assertNotIn(".pdf", output)
             self.assertIn("比較元がない", (d / "0").read_text())
             self.assertIn("/new.pdf", (d / "1").read_text())
             self.assertNotIn("/new.pdf", (d / "2").read_text())
