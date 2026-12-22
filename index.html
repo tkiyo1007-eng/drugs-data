@@ -2067,6 +2067,54 @@ footer a:hover{color:var(--blue)}
 #quickPicks button+button,#makerBrief a{border-top:1px solid rgba(119,147,207,.38)}
 #quickPicks small,#makerBrief small{display:block;font-size:.88rem;color:var(--sub)}
 #quickPicks button:is(:hover,:focus-visible),#makerBrief a:is(:hover,:focus-visible){background:rgba(91,143,240,.12);outline:2px solid var(--blue);outline-offset:-2px;border-radius:12px}
+#supplyReviewCue{display:block;color:var(--blue-deep);font-size:.84rem;font-weight:700}
+#supplyReviewCue[hidden]{display:none}
+#demo #supplyReviews{padding:10px 0 0;background:none;border-radius:0;box-shadow:none;backdrop-filter:none}
+#supplyReviews{margin:14px 0 6px;border-top:1px solid var(--night-line);padding-top:8px;line-height:1.55}
+#supplyReviews .review-heading{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+#supplyReviews h3{font-size:1rem;letter-spacing:0;margin:4px 0;color:var(--ink)}
+#supplyReviews label{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;cursor:pointer}
+#supplyWatchOnly{width:18px;height:18px;margin:0;accent-color:#2355c9}
+#supplyReviews .review-switch{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+#supplyReviews .review-switch button{font-size:.88rem;min-height:44px;border-radius:24px;border:1px solid var(--night-line);background:var(--night-surface);color:var(--ink);padding:6px 14px;font-weight:700}
+#supplyReviews .review-switch [aria-pressed="true"]{color:#fff;background:#2355c9;border-color:#2355c9}
+#supplyReviewState,#watchPriority p{margin:8px 0;color:var(--night-text);font-size:.85rem;font-variant-numeric:tabular-nums}
+#supplyRows{list-style:none;margin:0;padding:0}
+#supplyRows li{padding:7px 0 10px;border-top:1px solid var(--night-line)}
+#supplyRows .paper-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#supplyRows .paper-row a{justify-content:flex-end;font-size:.86rem;min-width:48px}
+#supplyRows .paper-row button,#watchPriority button{display:block;background:none;border:0;text-align:left;color:var(--blue-deep);font-weight:700;font-size:1rem;padding:3px 0;min-height:44px;line-height:1.5;overflow-wrap:anywhere}
+#supplyRows [data-review-item] span{display:inline-block;max-width:100%;text-wrap:pretty}
+#supplyRows button:hover,#watchPriority button:hover{text-decoration:underline}
+#supplyRows small{display:block;color:var(--night-text);font-size:.84rem;line-height:1.55}
+#supplyRows .pack-row{display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin:3px 0 2px}
+#supplyRows .pack-row span{font-weight:600}
+#supplyRows .paper-meta{display:flex;gap:0 12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#supplyRows .paper-meta span{max-width:100%;overflow-wrap:anywhere}
+@media(min-width:880px){
+ #supplyRows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 28px;align-items:center;padding:12px 0}
+ #supplyRows .paper-row{grid-template-columns:minmax(0,auto) auto;justify-content:start;gap:16px}
+ #supplyRows .paper-meta{grid-column:1;align-self:start}
+ #supplyRows .paper-row{align-self:end}
+ #supplyRows .paper-packs{grid-column:2;grid-row:1/3}
+}
+#supplyRows .pack-row b{font-size:.85rem;border-inline-start:3px solid var(--indicator);padding-inline-start:6px}
+#supplyRows [data-state="normal"]{--indicator:#29a676}
+#supplyRows [data-state="limited"]{--indicator:#de8d23}
+#supplyRows [data-state="stopped"]{--indicator:#e45863}
+#supplyReviews #moreReviews{min-height:44px;margin:6px 14px 6px 0}
+#supplyRows em,#shiftList em,#watchPriority em{font-style:normal;display:inline-block;padding:1px 7px;background:color-mix(in srgb,var(--blue-light) 20%,transparent);color:var(--blue-deep);border-radius:6px;font-size:.8rem;margin-right:6px}
+#watchPriority{border-left:3px solid var(--blue-mid);padding:0 10px;margin:10px 0}
+#watchPriority button{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;font-size:.9rem;width:100%;justify-content:space-between}
+#watchPriority button+button{border-top:1px solid var(--night-line)}
+#watchPriority p{margin-bottom:0}
+#watchPriority small{font-size:.84rem;color:var(--ink);font-weight:500}
+#makerHeadlines>summary{cursor:pointer;min-height:44px;line-height:1.5;padding:10px 0;color:var(--blue-deep);font-weight:600}
+@media(max-width:500px){
+ #supplyReviews .review-switch{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:4px}
+ #supplyReviews .review-switch button{padding:5px 1px;font-size:.84rem}
+ #supplyReviews label{font-size:.82rem}
+}
 #makerBrief{padding:10px 0 0}
 #makerBrief>strong,#makerBrief>small{display:block;padding:0 14px 8px}
 #makerBrief a{text-decoration:none}
@@ -2381,6 +2429,7 @@ html.season-autumn .autumn-sky{display:none}
     <a class="mobile-quick-link" href="#daily-update" data-quick-target="daily-update">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M6.1 8.2A7 7 0 0 1 19.8 12M4.2 12a7 7 0 0 0 13.7 3.8"/></svg>
       <span>更新</span>
+      <span class="mobile-quick-badge" id="supplyReviewBadge" hidden>新</span>
     </a>
     <a class="mobile-quick-link" href="#topics" data-quick-target="topics">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
@@ -2532,7 +2581,7 @@ html.season-autumn .autumn-sky{display:none}
         </a>
         <a href="#daily-update" id="pulseUpdates">
           <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5M12 7v5l3 2"/></svg>供給変更の確認</strong>
-          <span>履歴を確認中</span>
+          <span>履歴を確認中</span><small id="supplyReviewCue" hidden>包装別の案内に更新あり</small>
         </a>
       </div>
     </section>
@@ -2599,6 +2648,7 @@ html.season-autumn .autumn-sky{display:none}
           <button type="button" data-review="volume" aria-pressed="false" aria-controls="reviewExtra">出荷量の変化</button>
         </div>
         <div id="reviewLatest">
+          <div id="watchPriority" hidden></div>
           <p id="shiftDate"></p>
           <div id="shiftGroups" role="group" aria-label="変更の内訳から品目を確認" hidden>
             <button type="button" data-shift="stopped" style="--accent:#E14D4D">供給停止へ<strong></strong></button>
@@ -2615,7 +2665,21 @@ html.season-autumn .autumn-sky{display:none}
             <ul aria-label="選択した内訳の品目"></ul>
             <button type="button" class="csv-btn" hidden>さらに表示</button>
           </div>
-          <div id="makerBrief">メーカー案内を確認中…</div>
+          <section id="supplyReviews" aria-labelledby="supplyReviewsHeading">
+            <div class="review-heading">
+              <h3 id="supplyReviewsHeading">包装別のメーカー案内</h3>
+              <label><input type="checkbox" id="supplyWatchOnly">監視中のみ</label>
+            </div>
+            <div class="review-switch" role="group" aria-label="包装別の出荷対応" hidden>
+              <button type="button" data-pack="all" aria-pressed="true">すべて</button>
+              <button type="button" data-pack="restricted" aria-pressed="false">調整・停止</button>
+              <button type="button" data-pack="normal" aria-pressed="false">通常・再開</button>
+            </div>
+            <p id="supplyReviewState" role="status">メーカー案内を確認中…</p>
+            <ul id="supplyRows"></ul>
+            <button class="csv-btn" id="moreReviews" type="button" hidden>さらに表示</button>
+            <a href="#topics">ニュースと原文の一覧へ</a>
+          </section>
         </div>
         <div id="reviewExtra" hidden>
           <div class="review-controls">
@@ -2804,6 +2868,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="official-news" role="group" aria-labelledby="officialNewsTitle">
     <h2 id="officialNewsTitle">供給・販売中止・回収の新着</h2>
     <p class="news-status" id="officialNewsStatus" role="status">公表情報を読み込んでいます。</p>
+    <details id="makerHeadlines">
+      <summary>メーカー案内の最新掲載日を見る</summary>
+      <div id="makerBrief">メーカー案内を確認中…</div>
+    </details>
     <div role="group" aria-label="公表情報の種類" id="newsKinds" hidden>
       <button type="button" data-kind="all" aria-pressed="true">すべて</button>
       <button type="button" data-kind="maker" aria-pressed="false">メーカー</button>
@@ -3361,6 +3429,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.22</div>
+      <div class="news-body"><span class="news-tag">供給変更</span>「更新」で監視中の品目を先に確認できます。包装別のメーカー案内は「調整・停止」と「通常・再開」に絞り込めます。品目名から詳細を、原文から対象包装や時期を確認できます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.22</div>
       <div class="news-body"><span class="news-tag">規格と包装</span>「ほかの製品を見る」から、エリスロシンの剤形別の供給状況と、エタネルセプトBS「日医工」のシリンジ・ペンの違いを確認できます。ラグノスNF経口ゼリーは、84包のメーカー案内を品目ページに掲載しました。</div>
@@ -4718,7 +4790,7 @@ function pairedPackageNotice(record,jan){
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
       || !(isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
-        || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
+        || reviewedJanBindings.has(search.record.yj) || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true){
@@ -4729,6 +4801,7 @@ function janNoticeHtml(record, value, sourceDate, expanded = true){
       <p><a href="https://med.sawai.co.jp/file/pr28_134_1.pdf#page=1" target="_blank" rel="noopener" data-dsn-event="official-source-open">沢井製薬の案内（2020年11月・PDF）</a></p>
     </div>`;
   }
+  if(reviewedJanBindings.has(record.yj)) return reviewedJanNotice(record,value);
   const paired = pairedPackageNotice(record,value);
   if(paired) return paired;
   const reviewed = reviewedPackNotices.matched(record);
@@ -4767,7 +4840,7 @@ function showJan(query){
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
-      + (record.maker==="サンド" ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
+      + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
       + window.comparisonPins.button(item,query.value);
   }).catch(()=>{
@@ -6243,6 +6316,56 @@ function recentDetailSource(date){
 function isHilnaminItem(item){
   return item?.n?.startsWith("ヒルナミン") && supplyReferenceId(item) === "hilnaminSupplyReference";
 }
+// 原文とJAN台帳で照合した販売包装。出荷対応や日付は再確認済みの同じ原文から読む。
+// ケミファのJAN台帳は規格を包装名にも含む。ニプロのバラとPTPは同じ500錠でも別扱い。
+const reviewedJanBindings = new Map([
+  ["1190015M1088", {id:"kemifa-nalfurafine-14-202612", issuer:"日本ケミファ", boxes:[
+    ["4987171801109","2.5μgケミファ PTP14カプセル","14カプセル"]
+  ]}],
+  ["2189017F2240", {id:"nipro-rosuvastatin-5-bulk-202612", issuer:"ニプロ", boxes:[
+    ["4987190091048","バラ500錠","バラ500錠"],
+    ["4987190091000","PTP100錠","PTP100錠"],
+    ["4987190091031","PTP500錠","PTP500錠"]
+  ]}]
+]);
+function reviewedJanNotice(record, jan){
+  const binding = reviewedJanBindings.get(record.yj);
+  if(!binding) return "";
+  const item = findByKey(record.yj);
+  if(!janMatchesItem(record,item) || record.seller !== binding.issuer) return "";
+  if(MANUFACTURER_NOTICES_STATE==="loading" || MANUFACTURER_BULLETINS_STATE==="loading"){
+    return "<p>この包装のメーカー案内を確認中です。</p>";
+  }
+  const unknown = "<p>この包装の出荷状況は未確認です。</p>";
+  if(MANUFACTURER_NOTICES_STATE!=="loaded" || MANUFACTURER_BULLETINS_STATE!=="loaded"
+      || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
+      || !["ok","partial"].includes(MANUFACTURER_BULLETINS?.status) || navigator.onLine===false
+      || !recentDetailSource(MANUFACTURER_BULLETINS.checked_at)){
+    return "<p>包装別の案内を確認できません。原文をご確認ください。</p>";
+  }
+  const current = manufacturerNoticesFor(item,true).filter(({notice})=>
+    ["limited","stopped","resumed","resumption_planned","supply","discontinued"].includes(notice.event_type));
+  const exact = current.filter(({notice})=>notice.id===binding.id && notice.maker===binding.issuer);
+  if(exact.length!==1) return unknown;
+  const {notice,target} = exact[0];
+  const listed = normalizedPublicationDate(notice.listed_at);
+  if(!listed || !normalizedPublicationDate(notice.verified_at) || listed > normalizedPublicationDate(notice.verified_at)
+      || manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice)
+      || current.some(m=>{
+        if(m.notice===notice) return false;
+        const other = m.notice.listed_at || m.notice.announced_at;
+        return !other || other >= listed.slice(0,other.length);
+      })) return unknown;
+  const box = binding.boxes.find(([code,label])=>code===jan && record.package.normalize("NFKC").trim()===label);
+  if(!box) return unknown;
+  const hits = target.packages.filter(p=>p.package===box[2]
+      && (!p.unified_product_code || p.unified_product_code.replace(/-/g,"")===jan.slice(4)));
+  if(hits.length!==1 || !validManufacturerPackageSupply(hits[0].supply) || !hits[0].supply.status_text) return unknown;
+  const {supply} = hits[0];
+  return `<div class="drug-packages pack-review"><strong>${esc(box[2])}　${esc(supply.status_text)}</strong>`
+    + (supply.note ? `<p>${esc(supply.note)}</p>` : "")
+    + `<p><a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}の原文（${esc(listed)} 掲載）</a></p></div>`;
+}
 function manufacturerPackageSummaryHtml(item, includeShipment = false){
   // 同じ品目・規格・メーカーに一致した供給案内のうち、文書に列挙された包装だけを示す。
   // 回収対象ロットや経過措置を出荷対応の対象と読ませない。
@@ -6258,7 +6381,8 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const date = announcementDateLabel(notice.announced_at);
   const verifiedDay = normalizedPublicationDate(notice.verified_at) || "";
   const zictorFourth = notice.id === "hisamitsu-zictor-fourth-202610";
-  const showShipment = includeShipment || hilnamin || zictorFourth;
+  const reviewedBoxes = reviewedJanBindings.get(item.yj)?.id === notice.id;
+  const showShipment = includeShipment || hilnamin || zictorFourth || reviewedBoxes;
   const sourceLink = showShipment
     ? `<a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー原文</a>` : "";
   const outdatedDetail = showShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
@@ -6282,7 +6406,7 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
       const displayStatus = hilnamin && notice.event_type === "discontinued" ? "discontinued" : supply?.status || "unconfirmed";
       return `<div data-package-status="${displayStatus}"><dt>${esc(p.package)}</dt><dd>${esc(supply?.status_text || "出荷対応は未確認")}${plans}</dd></div>`;
     }).join("");
-    const footnote = hilnamin || zictorFourth ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
+    const footnote = reviewedBoxes ? "<small>記載のない包装は未確認です。</small>" : hilnamin || zictorFourth ? "" : "<small>現在の包装別の出荷状況は未確認です。</small>";
     return heading + byline + `<dl class="package-brief-lines">${rows}</dl>${footnote}${sourceLink}</div>`;
   }
   if(notice.companion_document && typeof target.display_title === "string" && target.display_title.trim()){
@@ -6575,7 +6699,7 @@ function loadSupplementalData(){
       }).catch(()=>{}),
   ]).then(()=>{
     // 先にJANを表示した場合も、コピーや検索欄のフォーカスを動かさず補足を反映。
-    if(janRun?.record?.maker === "サンド" && janRun.items === ITEMS){
+    if(janRun?.record && janRun.items === ITEMS && (janRun.record.maker === "サンド" || reviewedJanBindings.has(janRun.record.yj))){
       const panel = janResult.querySelector("[data-paired-package]");
       if(panel) panel.innerHTML = janNoticeHtml(janRun.record,janRun.value,janRun.sourceDate);
     }
@@ -6606,6 +6730,20 @@ let HISTORY_STATE = {phase:"loading", source:null, hasSnapshot:false};
 let historyGeneration = 0;
 let historyOrderPending = false;
 let historyController = null;
+let historyFingerprint = null;
+let officialNewsFingerprint = null;
+let officialNewsLoading = false;
+// 変更履歴と案内は別々に届く。形式検証も通った本文だけを比較の基準にする。
+async function reviewFingerprint(body){
+  if(!globalThis.crypto?.subtle) return null;
+  try{
+    const hash = await crypto.subtle.digest("SHA-256", body);
+    return {bytes:body.byteLength,sha256:Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("")};
+  }catch(error){ return null; }
+}
+function reviewMatches(actual, expected){
+  return !!actual && !!expected && actual.bytes === expected.bytes && actual.sha256 === expected.sha256;
+}
 let historySearchComposing = false;
 let historyViewPending = false;
 let supplementalSearchPending = false;
@@ -6677,23 +6815,29 @@ async function requestStatusHistory(signal){
     if(!response.ok) continue;
     // HTTP成功の不正JSONは、別配信元の内容で覆い隠さず形式不正として扱う。
     let body;
-    try{ body = await response.text(); }
+    try{ body = await response.arrayBuffer(); }
     catch(error){ throw new Error("変更履歴の本文を取得できませんでした"); }
     let value;
-    try{ value = JSON.parse(body); }
+    try{ value = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(body)); }
     catch(error){ throw new TypeError("変更履歴のJSONが不正です"); }
-    return {snapshot:validateStatusHistory(value),source:responseUsesCachedData(response) ? "cache" : "network"};
+    const cached = responseUsesCachedData(response);
+    return {snapshot:validateStatusHistory(value),source:cached ? "cache" : "network",
+      fingerprint:cached ? null : await reviewFingerprint(body)};
   }
   throw new Error("変更履歴を取得できませんでした");
 }
 async function loadStatusHistory(){
+  return refreshStatusHistory(null);
+}
+async function refreshStatusHistory(expected){
   if(!LIVE) return;
   const generation = ++historyGeneration;
   if(historyController) historyController.abort();
   const controller = new AbortController();
   historyController = controller;
+  // 新しい版の照合中は既読に進めず、旧表示は差し替え時まで保つ。
   HISTORY_STATE = {phase:"loading",source:historyHasSnapshot() ? "retained" : null,hasSnapshot:historyHasSnapshot()};
-  refreshHistoryViews();
+  if(!expected || !historyHasSnapshot()) refreshHistoryViews();
   let timer;
   try{
     // Abortに応答しない本文やSWでも画面側は期限内に復帰する。期限は全試行合計。
@@ -6702,9 +6846,12 @@ async function loadStatusHistory(){
     });
     const result = await Promise.race([requestStatusHistory(controller.signal),deadline]);
     if(generation !== historyGeneration || !LIVE) return;
+    if(expected && !reviewMatches(result.fingerprint,expected)) throw new Error("公開中の変更履歴を確認できません");
     commitStatusHistory(result.snapshot,result.source);
+    historyFingerprint = result.fingerprint;
   }catch(error){
     if(generation !== historyGeneration || !LIVE) return;
+    historyFingerprint = null;
     HISTORY_STATE = {phase:error instanceof TypeError ? "invalid" : "failed",source:historyHasSnapshot() ? "retained" : null,hasSnapshot:historyHasSnapshot()};
   }finally{
     clearTimeout(timer);
@@ -6797,7 +6944,12 @@ function historyFocusFallback(previous){
   return target;
 }
 function historyReadingAnchor(active, scrollY){
-  if(document.getElementById("mBack").classList.contains("open") && !active?.closest("#mBack .modal")) return null;
+  if(document.getElementById("mBack").classList.contains("open")){
+    const modal = active?.closest("#mBack .modal");
+    if(!modal) return null;
+    const bounds = modal.getBoundingClientRect(), rect = active.getBoundingClientRect();
+    return rect.bottom > bounds.top && rect.top < bounds.bottom ? active : null;
+  }
   if(active && active !== document.body && !active.closest(".site-nav, .mobile-quick-nav") && !active.closest(".home-return")) return active;
   if(scrollY <= 0) return null;
   // 固定ナビやbodyの焦点は閲覧位置を表さない。今見えている本文を基準にする。
@@ -7115,6 +7267,10 @@ for(const name of ["pointerdown", "keydown", "wheel", "touchstart"]){
   window.addEventListener(name, ()=>{ pendingFeaturedReturn = null; }, {capture:true,passive:true});
 }
 function captureSearchResultFocus(element){
+  if(element?.dataset?.reviewItem){
+    const paper = element.closest("[data-paper]")?.dataset.paper;
+    return {key:element.dataset.reviewItem,control:"supply",paper};
+  }
   if(element?.dataset?.reviewKey) return {key:element.dataset.reviewKey,control:"review"};
   if(element?.dataset?.shiftKey) return {key:element.dataset.shiftKey,control:"shift"};
   if(!element || !$list.contains(element)) return null;
@@ -7124,6 +7280,12 @@ function captureSearchResultFocus(element){
 }
 function searchResultFocusTarget(saved){
   if(!saved) return null;
+  if(saved.control === "supply"){
+    const scope = saved.paper ? "#supplyRows" : "#watchPriority";
+    return [...document.querySelectorAll(scope+" [data-review-item]")].find(el=>
+      el.dataset.reviewItem===saved.key && el.closest("[data-paper]")?.dataset.paper===saved.paper)
+      || document.querySelector('[data-review][aria-pressed="true"]');
+  }
   if(saved.control === "review"){
     return [...document.querySelectorAll("#reviewRows [data-review-key]")].find(el=>el.dataset.reviewKey === saved.key)
       || document.querySelector('[data-review][aria-pressed="true"]');
@@ -7909,7 +8071,9 @@ function updateDetailHistoryNote(item){
   const modal = document.querySelector("#mBack .modal");
   const scrollTop = modal.scrollTop;
   const anchor = modal.contains(document.activeElement) ? document.activeElement : null;
-  const anchorTop = anchor?.getBoundingClientRect().top;
+  // スクロールして画面外に残った焦点には追従しない。更新前の可視範囲で判定する。
+  const rect = anchor?.getBoundingClientRect(), bounds = anchor && modal.getBoundingClientRect();
+  const visible = rect && rect.bottom > bounds.top && rect.top < bounds.bottom;
   // 検知日だけを使う。現在の公表行更新日や出荷量を過去の記録に付けない。
   const id = normalizeYj(item.yj);
   const records = id && historyHasSnapshot() ? CHANGE_EVENTS.filter(event=>event.yj===id) : [];
@@ -7938,8 +8102,8 @@ function updateDetailHistoryNote(item){
   if(note.textContent !== message) note.textContent = message;
   note.setAttribute("aria-busy",String(HISTORY_STATE.phase === "loading"));
   // 履歴だけ遅れて届いても、詳細全体やフォーカス中の操作要素を作り直さない。
-  if(anchor?.isConnected){
-    const offset = anchor.getBoundingClientRect().top - anchorTop;
+  if(visible && anchor.isConnected){
+    const offset = anchor.getBoundingClientRect().top - rect.top;
     modal.scrollTop += offset;
   }else{
     modal.scrollTop = scrollTop;
@@ -8508,7 +8672,7 @@ function openDetail(d, opts={}){
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
   officialPackages.innerHTML = reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
-    + (!winterOverview && isHilnaminItem(d) ? manufacturerPackageSummaryHtml(d, true) : "");
+    + (!winterOverview && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
@@ -8533,7 +8697,12 @@ function openDetail(d, opts={}){
     .map(([h,v])=>`<dt>${esc(h)}</dt><dd${h === "全体データ基準日" ? ' id="mGridDatasetDate"' : h === "厚労省の原Excel基準日" ? ' id="mGridSourceDate"' : ""}>${esc(v)}</dd>`).join("");
   const discrepancy = discrepancyFor(d, true);
   const $mDiscrepancy = document.getElementById("mDiscrepancy");
-  if(discrepancy){
+  // 同じ原文の包装別案内を掲載しているときは、見出しだけの制限表示を重ねない。
+  const scopedNotice = discrepancy?.evidence?.verified_target_source==="manufacturer_notices"
+    && discrepancy.manufacturer?.scope==="package" && reviewedJanBindings.has(d.yj)
+    && manufacturerNoticesFor(d,true).some(({notice})=>notice.id===reviewedJanBindings.get(d.yj).id
+        && notice.url===discrepancy.manufacturer.url);
+  if(discrepancy && !scopedNotice){
     const official = discrepancy.official || {};
     const manufacturer = discrepancy.manufacturer || {};
     const supplementalConfirmed = supplementalReady();
@@ -9600,14 +9769,26 @@ function renderMakerBrief(recent,cached){
     });
   }));
 }
-async function loadOfficialNews(){
+async function loadOfficialNews(expected=null){
+  if(officialNewsLoading) return;
+  officialNewsLoading = true;
   const status = document.getElementById("officialNewsStatus");
   const controller = new AbortController();
-  const timer = setTimeout(()=>controller.abort(),10000);
+  let timer;
   try{
-    const response = await fetch("official_news.json",{cache:"no-store",signal:controller.signal});
-    if(!response.ok) throw new Error("公表情報を取得できません");
-    const data = await response.json();
+    const deadline = new Promise((_,reject)=>{
+      timer = setTimeout(()=>{controller.abort(); reject(new Error("公表情報の取得期限を超えました"));},10000);
+    });
+    const request = (async()=>{
+      const response = await fetch("official_news.json",{cache:"no-store",signal:controller.signal});
+      if(!response.ok) throw new Error("公表情報を取得できません");
+      const body = await response.arrayBuffer();
+      const fingerprint = responseUsesCachedData(response) ? null : await reviewFingerprint(body);
+      return {response,body,fingerprint};
+    })();
+    const {response,body,fingerprint} = await Promise.race([request,deadline]);
+    if(expected && !reviewMatches(fingerprint,expected)) throw new Error("公開中の公表情報を確認できません");
+    const data = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(body));
     if(data?.schema_version !== 1 || !["ok","stale"].includes(data.pmda_status)
       || !Array.isArray(data.items)) throw new TypeError("公表情報の形式が不正です");
     const items = data.items.filter(item=>item && newsDateKey(item.date) === item.date
@@ -9616,6 +9797,9 @@ async function loadOfficialNews(){
       && (item.summary == null || typeof item.summary === "string")
       && (item.detail == null || item.detail === `/updates/${item.date}.html`));
     if(items.length !== data.items.length) throw new TypeError("公表情報の形式が不正です");
+    // 補助欄だけの不正で公的ニュースを消さない。配信表との一致は次回に再確認。
+    const reviews = checkedReviewStream(data.reviewed_packages);
+    officialNewsFingerprint = reviews ? fingerprint : null;
     const recent = newsDateWindow(items).recent;
     const today = jstDayNumber(Date.now());
     const explained = recent.filter(item=>item.kind !== "supply" && item.summary
@@ -9623,6 +9807,9 @@ async function loadOfficialNews(){
     const featured = new Set([...explained,...recent.filter(item=>!explained.includes(item))].slice(0,4));
     const list = document.getElementById("officialNewsList");
     const more = document.getElementById("officialNewsMore");
+    const oldFocus = document.activeElement;
+    const oldUrl = oldFocus?.closest(".official-news") && oldFocus.getAttribute("href");
+    const wasExpanded = more.open;
     const rest = recent.filter(item=>!featured.has(item));
     list.innerHTML = recent.filter(item=>featured.has(item)).map(renderOfficialNewsItem).join("");
     list.hidden = !recent.length;
@@ -9630,6 +9817,14 @@ async function loadOfficialNews(){
     more.hidden = !rest.length;
     setOfficialNewsKinds(recent,featured,list,more);
     renderMakerBrief(recent,responseUsesCachedData(response));
+    window.receiveSupplyReviews(reviews,responseUsesCachedData(response),
+      reviews ? "" : "最新の包装別の案内を確認できません。");
+    more.open = wasExpanded && !more.hidden;
+    if(oldUrl && !oldFocus.isConnected){
+      const target = [...document.querySelectorAll(".official-news a")].find(a=>a.getAttribute("href")===oldUrl);
+      if(target?.closest("#officialNewsMore")) more.open=true;
+      (target || document.querySelector('#newsKinds [aria-pressed="true"]'))?.focus({preventScroll:true});
+    }
     status.textContent = data.pmda_status === "stale"
       ? "PMDAの最新の回収情報を確認できていません。取得済みの情報を表示します。"
       : recent.length ? "" : "取得済みの情報に、直近30日の掲載対象はありません。";
@@ -9638,10 +9833,14 @@ async function loadOfficialNews(){
     }
     status.hidden = !status.textContent;
   }catch(error){
+    officialNewsFingerprint = null;
+    status.hidden = false;
+    window.receiveSupplyReviews(null,true,"最新のメーカー案内を取得できませんでした。");
     document.getElementById("makerBrief").textContent = "メーカー案内を取得できませんでした。再読み込みしてください。";
     status.textContent = "公表情報を読み込めませんでした。時間を置いてページを再読み込みしてください。";
   }finally{
     clearTimeout(timer);
+    officialNewsLoading = false;
   }
 }
 function newsDateWindow(items,now=Date.now()){
@@ -10228,10 +10427,12 @@ function rememberLoadedPublicData(url, body){
     const name = new URL(url, location.href).pathname.split("/").pop();
     if(!UPDATE_DATA_FILES.has(name) || !globalThis.crypto?.subtle) return;
     // 読み込み処理を待たせず、比較が必要なときにだけハッシュの完了を待つ。
-    LOADED_PUBLIC_DATA.set(name, crypto.subtle.digest("SHA-256", body).then(hash=>({
-      sha256:Array.from(new Uint8Array(hash), n=>n.toString(16).padStart(2,"0")).join(""), bytes:body.byteLength,
-    })).catch(()=>null));
+    LOADED_PUBLIC_DATA.set(name, reviewFingerprint(body));
   }catch(error){} // 比較できなくても、既存の検索データ読み込みは妨げない。
+}
+function validPublishedFingerprint(entry){
+  return !!entry && typeof entry.sha256 === "string" && /^[0-9a-f]{64}$/.test(entry.sha256)
+    && Number.isSafeInteger(entry.bytes) && entry.bytes > 0;
 }
 function comparePublishedData(manifest, loaded){
   if(!manifest || manifest.schema_version !== 1 || typeof manifest.source_commit !== "string"
@@ -10241,8 +10442,7 @@ function comparePublishedData(manifest, loaded){
   // 欠落・不正な配信表は変更の証拠にしない。対象は読み込み済みの検索・補足データだけ。
   for(const [name, actual] of loaded){
     const entry = manifest.files[name];
-    if(!actual || !entry || typeof entry.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(entry.sha256)
-      || !Number.isSafeInteger(entry.bytes) || entry.bytes <= 0) return "unknown";
+    if(!actual || !validPublishedFingerprint(entry)) return "unknown";
   }
   return [...loaded].some(([name, actual])=>manifest.files[name].sha256 !== actual.sha256
     || manifest.files[name].bytes !== actual.bytes) ? "different" : "same";
@@ -10255,6 +10455,23 @@ async function readPublishedDataManifest(){
     const response = await fetchFirst(["public-data-manifest.json"]);
     return response && !responseUsesCachedData(response) ? await response.json() : null;
   }catch(error){ return null; }
+}
+async function refreshPublishedFeeds(manifest, loaded){
+  const supply = new Map(["drugs_app_ready.csv","version.json"].map(name=>[name,loaded.get(name)]));
+  const supplyMatch = comparePublishedData(manifest,supply);
+  if(supplyMatch === "unknown" || !globalThis.crypto?.subtle) return false;
+  const history = manifest.files["status_changes.json"];
+  const news = manifest.generated?.["official_news.json"];
+  const pending = [];
+  // 検索結果と履歴は同じ版で照合する。原表も変わっていれば既存の再取得案内を使用。
+  if(supplyMatch === "same" && validPublishedFingerprint(history) && !historyController
+    && !reviewMatches(historyFingerprint,history)) pending.push(refreshStatusHistory(history));
+  // 公式案内だけの更新も反映。旧配信表では案内の一致を断定せず、通常の初回読込を維持する。
+  if(validPublishedFingerprint(news) && !officialNewsLoading
+    && !reviewMatches(officialNewsFingerprint,news)) pending.push(loadOfficialNews(news));
+  await Promise.allSettled(pending);
+  return validPublishedFingerprint(history) && reviewMatches(historyFingerprint,history)
+    && validPublishedFingerprint(news) && reviewMatches(officialNewsFingerprint,news);
 }
 const PUBLIC_UPDATE_INTERVAL_MS = 15*60*1000;
 const PUBLIC_UPDATE_RETURN_GAP_MS = 60*1000;
@@ -10275,15 +10492,19 @@ async function checkForPublishedUpdate(initialManifest, manual=false){
       const loaded = await loadedDataFingerprints(LOADED_PUBLIC_DATA.keys());
       const result = comparePublishedData(manifest, loaded);
       if(result === "different") document.getElementById("dataUpdateNotice").hidden = false;
+      // 初回はCSVと並行して読み込み中。復帰・定期・手動照合時にのみ差分を再取得する。
+      const feedsMatch = initialManifest === undefined && await refreshPublishedFeeds(manifest,loaded);
+      const verdict = result === "same" && !feedsMatch ? "unknown" : result;
       const prior=document.getElementById("publishedResult");
-      if(prior && !manual && result!=="same") prior.textContent="";
-      return result;
+      if(prior && !manual && verdict!=="same") prior.textContent="";
+      return verdict;
     }catch(error){} // 既存の画面・基準日・保存内容を維持する。
   })();
   try{ return await publicUpdatePending; }finally{ publicUpdatePending = null; }
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden) void checkForPublishedUpdate();});
 window.addEventListener("pageshow",()=>{void checkForPublishedUpdate();});
+window.addEventListener("online",()=>{void checkForPublishedUpdate();});
 setInterval(()=>{if(!document.hidden) void checkForPublishedUpdate();}, PUBLIC_UPDATE_INTERVAL_MS);
 document.getElementById("checkPublished")?.addEventListener("click", async event=>{
   const button=event.currentTarget;
@@ -10925,6 +11146,7 @@ function reviewStart(end, days){
     el("Extra").hidden = !extra;
     for(const button of modes) button.setAttribute("aria-pressed", String(button.dataset.review===key));
     if(!extra){
+      globalThis.window?.refreshSupplyReviews?.();
       watch.checked = false;
       period = "7";
       from.value = to.value = "";
@@ -11082,6 +11304,152 @@ function reviewStart(end, days){
     draw();
   };
 })();
+// 確認した原文と実際の包装の組合せだけを扱う。検索語や見出しから出荷対応を推定しない。
+function checkedReviewStream(data){
+  const text = value=>typeof value==="string" && !!value.trim();
+  const day = v=>text(v) && newsDateKey(v)===v;
+  if(!data || !day(data.start) || !day(data.end) || data.start>data.end || publicationDayNumber(data.end)>jstDayNumber(Date.now())
+      || !Number.isSafeInteger(data.pending) || data.pending<0 || !Array.isArray(data.rows)) return null;
+  for(const r of data.rows){
+    if(!r || ![r.id,r.name,r.maker,r.issuer,r.url,r.yj].every(text) || !manufacturerSourceURL(r.url)
+      || !/^[0-9][A-Z0-9]{11}$/.test(r.yj) || typeof r.seller!=="string"
+      || !day(r.verified) || r.verified<data.start || r.verified>data.end
+      || !text(r.issued) || announcementDateLabel(r.issued)!==r.issued
+      || r.issued<data.start.slice(0,r.issued.length) || r.issued>data.end
+      || !["掲載","案内"].includes(r.label) || !Array.isArray(r.packages) || !r.packages.length
+      || r.packages.some(p=>!p || !text(p.name) || !text(p.text) || typeof p.note!=="string"
+        || !["limited","stopped","normal"].includes(p.status) || !Array.isArray(p.plans)
+        || p.plans.some(v=>!v || typeof v.event!=="string" || !Object.hasOwn(MANUFACTURER_PACKAGE_PLAN_LABELS,v.event) || !text(v.timing)))) return null;
+  }
+  return data;
+}
+function reviewIndex(items){
+  const byKey = new Map();
+  for(const d of items){
+    if(d.yj) byKey.set(d.yj,byKey.has(d.yj) ? null : d);
+  }
+  return byKey;
+}
+function selectPackageReviews(rows, byKey, mode, onlyWatch, isWatched){
+  const result = [];
+  for(const r of rows){
+    const d = byKey.get(r.yj);
+    if(!d || norm(r.name)!==norm(d.n) || !lifecycleMakerMatches(r.maker,itemMakerText(d))) continue;
+    const watch = isWatched(d);
+    if(onlyWatch && !watch) continue;
+    const packs = r.packages.filter(p=>mode==="all" || (mode==="normal" ? p.status==="normal" : ["stopped","limited"].includes(p.status)));
+    if(packs.length) result.push({...r,packs,watch});
+  }
+  return result.sort((a,b)=>Number(b.watch)-Number(a.watch) || b.verified.localeCompare(a.verified)
+    || b.issued.localeCompare(a.issued));
+}
+function renderSupplyPaper(r){
+  const blocks = new Map();
+  for(const p of r.packs){
+    const key = JSON.stringify([p.status,p.text,p.note,p.plans]);
+    if(!blocks.has(key)) blocks.set(key,{...p,names:[]});
+    blocks.get(key).names.push(p.name);
+  }
+  const packages = [...blocks.values()].sort((a,b)=>["stopped","limited","normal"].indexOf(a.status)-["stopped","limited","normal"].indexOf(b.status))
+    .map(p=>{
+      const when = p.plans.map(v=>MANUFACTURER_PACKAGE_PLAN_LABELS[v.event]+" "+v.timing);
+      const detail = [p.note,...when].filter(Boolean).map(esc).join("　");
+      return '<div class="pack-row"><b data-state="'+p.status+'">'+esc(p.text)+'</b><span>'+esc(p.names.join("・"))+'</span></div>'
+        + (detail ? '<small>'+detail+'</small>' : "");
+    }).join("");
+  const id = esc(r.id+"/"+r.yj);
+  const day = r.issued.length===7 ? r.issued.replace("-","年")+"月" : r.issued.replaceAll("-","/");
+  return '<li data-paper="'+id+'"><div class="paper-row"><button type="button" data-review-item="'+r.yj+'">'
+    + (r.watch ? "<em>監視中</em>" : "") + '<span>'+esc(r.name) + ' ›</span></button><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" data-dsn-event="official-source-open" aria-label="'+esc(r.name+" "+r.issuer+"の原文（別タブ）")+'">原文 ↗</a></div>'
+    + '<small class="paper-meta"><span>'+esc(r.issuer+(r.seller ? "（販売経路 "+r.seller+"）" : ""))+'</span>'
+    + '<span>'+esc(day+" "+r.label)+'</span><span>'+esc(r.verified.replaceAll("-","/"))+' 確認</span></small>'
+    + '<div class="paper-packs">'+packages+'</div></li>';
+}
+function renderWatchPriority(byKey){
+  const box = document.getElementById("watchPriority");
+  const rows = historyCanConfirm() ? WATCH_UNREAD.filter(e=>e.yj && e.key===normalizeYj(e.yj)
+    && byKey.get(e.key)?.s && byKey.get(e.key).s===mapPublishedStatus(e.to)) : [];
+  box.hidden = !rows.length;
+  const html = rows.length ? '<p>監視中の未確認分（厚労省・検知日順）</p>'+rows.slice(0,3).map(e=>'<button type="button" data-review-item="'+esc(e.key)+'"><span>'
+      +esc(byKey.get(e.key).n)+'</span><small>'+esc(e.date+"　"+watchTransitionLabel(e))+'</small></button>').join("")
+    +(rows.length>3 ? '<a href="#watchDashboard">監視リストで全件を見る</a>' : "") : "";
+  if(box.innerHTML!==html) box.innerHTML=html;
+}
+function setupSupplyReviews(){
+  const panel = document.getElementById("supplyReviews"), list = document.getElementById("supplyRows");
+  const bar = panel.querySelector(".review-switch"), only = document.getElementById("supplyWatchOnly");
+  const more = document.getElementById("moreReviews"), state = document.getElementById("supplyReviewState");
+  let feed, cached=false, error="", mode="all", limit=3, previous="", indexed, byKey;
+  function cue(show){
+    for(const id of ["supplyReviewBadge","supplyReviewCue"]) document.getElementById(id).hidden=!show;
+  }
+  function draw(){
+    if(document.getElementById("shiftBrief").hidden) return;
+    if(indexed!==ITEMS){ byKey=reviewIndex(ITEMS); indexed=ITEMS; }
+    renderWatchPriority(byKey);
+    if(!document.getElementById("reviewLatest").hidden) cue(false);
+    if(feed===undefined && !error) return;
+    const valid = Boolean(feed);
+    const rows = valid ? selectPackageReviews(feed.rows,byKey,mode,only.checked,isFav) : [];
+    bar.hidden = !valid;
+    only.disabled = !valid;
+    for(const button of bar.querySelectorAll("button")) button.setAttribute("aria-pressed",String(button.dataset.pack===mode));
+    const warning = error || (cached ? "前回取得分です。最新の案内は未確認です。" : "");
+    let status = warning+(error && valid ? "前回取得分を表示中です。" : "");
+    if(!valid) status ||= "包装別の案内を確認できません。ニュースから原文をご確認ください。";
+    else{
+      status += feed.start.replaceAll("-","/")+"〜"+feed.end.replaceAll("-","/")+" に確認した原文の内容です。";
+      if(feed.pending) status += "再確認待ちは除外しています。";
+      if(!rows.length) status += only.checked && !FAVS.size ? "気になる品目の「監視に追加」を押すと、ここで絞り込めます。"
+        : " この条件に該当する案内は取得分にありません。";
+    }
+    if(state.textContent!==status) state.textContent=status;
+    const html=rows.slice(0,limit).map(renderSupplyPaper).join("");
+    if(html!==previous){
+      const active = document.activeElement, ref=active?.closest("#supplyRows [data-paper]")?.dataset.paper;
+      list.innerHTML=previous=html;
+      if(ref){
+        const row=[...list.children].find(li=>li.dataset.paper===ref);
+        (row?.querySelector(active.tagName==="A"?"a":"button") || bar.querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+      }
+    }
+    more.hidden=limit>=rows.length;
+  }
+  window.refreshSupplyReviews=draw;
+  window.receiveSupplyReviews=(data,fromCache,message="")=>{
+    if(!message){
+      const next=data;
+      if(!next || fromCache) cue(false);
+      else if(feed && !cached){
+        const previousRows=new Set(feed.rows.map(r=>JSON.stringify(r)));
+        if(next.rows.some(r=>!previousRows.has(JSON.stringify(r)))) cue(true);
+      }
+      feed=next;cached=fromCache;
+    }else cue(false);
+    error=message;
+    draw();
+  };
+  bar.addEventListener("click",event=>{
+    const button=event.target.closest("[data-pack]");
+    if(!button || button.dataset.pack===mode) return;
+    mode=button.dataset.pack;limit=3;draw();
+  });
+  only.addEventListener("change",()=>{limit=3;draw();});
+  more.addEventListener("click",()=>{
+    const next=limit;
+    limit+=6;draw();
+    list.children[next]?.querySelector("button")?.focus();
+  });
+  document.getElementById("reviewLatest").addEventListener("click",event=>{
+    const button=event.target.closest("[data-review-item]");
+    if(!button) return;
+    const d=findByKey(button.dataset.reviewItem);
+    if(d) openDetail(d,{opener:button});
+  });
+}
+
+setupSupplyReviews();
+
 // 「更新」は既存の絞り込み結果のみを集計する。監視の既読範囲と、原表の出荷量は別に扱う。
 function groupShiftRows(hits, date, lookup){
   const groups = {stopped:[], limited:[], ok:[], other:[], decreased:[], missingVolume:[]};
@@ -11117,7 +11485,7 @@ function groupShiftRows(hits, date, lookup){
     const rows = groups?.[group] || [];
     shown = Math.min(limit,rows.length);
     const html = rows.slice(0,shown).map(({item,event}, index)=>
-      `<li><button type="button" data-row="${index}" data-shift-key="${esc(itemKey(item))}"><strong>${esc(item.n)}</strong><span>${esc(event.from)} → ${esc(event.to)}</span></button></li>`
+      `<li><button type="button" data-row="${index}" data-shift-key="${esc(itemKey(item))}"><strong>${FAVS.has(itemKey(item)) ? "<em>監視中</em>" : ""}${esc(item.n)}</strong><span>${esc(event.from)} → ${esc(event.to)}</span></button></li>`
     ).join("");
     const ul = list.querySelector("ul");
     if(renderedHtml !== html) ul.innerHTML = renderedHtml = html;
@@ -11138,6 +11506,7 @@ function groupShiftRows(hits, date, lookup){
     if(row){ button.focus({preventScroll:true}); openDetail(row.item); }
   });
   window.refreshShiftWatch = ()=>{
+    globalThis.window?.refreshSupplyReviews?.();
     const checkpoint = historyDateKey(WATCH_STATE.lastCheckedChangeDate);
     const period = checkpoint ? "前回 " + checkpoint + "分" : "直近30日間";
     const unread = historyCanConfirm() && WATCH_UNREAD.length;
@@ -11165,6 +11534,8 @@ function groupShiftRows(hits, date, lookup){
     }
     if(counts.hidden){ if(selected) showGroup(""); return; }
     groups = groupShiftRows(hits,LATEST_CHANGE_DATE,latestChangeFor);
+    const priority = row=>FAVS.has(itemKey(row.item)) ? 1 : 0;
+    if(FAVS.size) for(const rows of Object.values(groups)) rows.sort((a,b)=>priority(b)-priority(a));
     for(const button of buttons){
       const key = button.dataset.shift, count = groups[key].length;
       button.hidden = key === "other" && !count;
@@ -11185,6 +11556,7 @@ function setOfficialNewsKinds(recent,featured,list,more){
   // 直近の確かめられた公表分だけ。見出しの文言から販売終了を推測しない。
   const bar = document.getElementById("newsKinds");
   const buttons = [...bar.querySelectorAll("button")];
+  const selectedKind = buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.kind;
   const matches = (item,kind)=>kind === "all" || (kind === "ended"
     ? item.kind === "maker" && ["販売・製造中止の案内","包装の販売中止の案内"].includes(item.tag)
     : item.kind === kind);
@@ -11206,6 +11578,8 @@ function setOfficialNewsKinds(recent,featured,list,more){
     more.open = false;
     more.hidden = !rest.length;
   };
+  const active = buttons.find(b=>!b.hidden && b.dataset.kind===selectedKind);
+  if(!bar.hidden && active && active.dataset.kind!=="all") active.click();
 }
 void loadOfficialNews();
 
