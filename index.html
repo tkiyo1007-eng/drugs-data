@@ -1509,6 +1509,9 @@ footer a:hover{color:var(--blue)}
   .aurora .blob{opacity:.12}
   .grain{background-image:radial-gradient(rgba(143,180,255,.06) 1px,transparent 1px)}
 
+  .load-more{background:var(--mix);color:var(--ink);border-color:var(--blue-light)}
+  .load-more:hover{background:#263963}
+
   /* ガラス面（.glass を使うカード類はここで一括して暗色化される） */
   .glass{
     background:linear-gradient(165deg,rgba(32,47,89,.72),rgba(20,31,62,.62));
@@ -3359,6 +3362,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.22</div>
+      <div class="news-body"><span class="news-tag">規格と包装</span>「ほかの製品を見る」から、エリスロシンの剤形別の供給状況と、エタネルセプトBS「日医工」のシリンジ・ペンの違いを確認できます。ラグノスNF経口ゼリーは、84包のメーカー案内を品目ページに掲載しました。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.19</div>
       <div class="news-body"><span class="news-tag">メーカー案内</span>サンドのアジルサルタン錠について、販売中止予定の包装と供給が続く包装をJANから確認できます。ニュースと品目詳細では、医療関係者向けと特約店向けの原文をそれぞれ開けます。</div>
     </div>
@@ -4064,7 +4071,7 @@ function splitSupplySearch(query){
   let search = query.trim().slice(maker?.[0].length || 0).normalize("NFKC");
   const compactQuery = norm(search).replace(/\s+/g, "");
   if(Object.values(featuredComparisonTitles).some(name=>compactQuery.includes(norm(name)))){
-    // 停止予定は現在の停止と分ける。包装別案内を照合する6製品の検索に限る。
+    // 停止予定は現在の停止と分ける。包装別案内を照合する製品の検索に限る。
     search = search.replace(/(?:一時\s*)?(?:供給|出荷)\s*(?:一時\s*)?停止(?:中)?(?=\s|$)/g, ()=>{
       supplyTerms.push("供給停止");
       return " ";
@@ -4114,6 +4121,18 @@ function saleSearchAvailability(){
 // 語を分けて再検索し、その旨を画面に明示する。
 const RELAXED_FORM_WORDS = ["ドライシロップ","シロップ","カプセル","od錠","錠","細粒","顆粒","内用液","散","テープ","パップ","軟膏","クリーム","ローション","点眼液","注射液"];
 const RELAXED_SALTS = [["na","ナトリウム"],["k","カリウム"],["ca","カルシウム"],["mg","マグネシウム"]];
+// 問い合わせで使われる略称。入力語全体・YJ・販売名を照合し、他社品や別規格に広げない。
+const RELAXED_PRODUCT_ALIASES = [
+  {query:/^エタネルセプト(?:bs)?(?:日医工|「日医工」)$/u,label:"エタネルセプトBS皮下注「日医工」",
+   names:new Map([
+     ["3999451G1030","エタネルセプトbs皮下注10mgシリンジ1.0ml「日医工」"],
+     ["3999451G2037","エタネルセプトbs皮下注25mgシリンジ0.5ml「日医工」"],
+     ["3999451G3033","エタネルセプトbs皮下注50mgシリンジ1.0ml「日医工」"],
+     ["3999451G4030","エタネルセプトbs皮下注50mgペン1.0ml「日医工」"],
+   ])},
+  {query:/^ラグノス(?:nf)?ゼリー(?:12g)?$/u,label:"ラグノスNF経口ゼリー分包12g",
+   names:new Map([["3999001Q6029","ラグノスnf経口ゼリー分包12g"]])},
+];
 // 一般的な呼び方 → 厚労省公表データの薬効分類名（完全一致で照合。部分一致だと「下剤」が「血圧降下剤」に当たる）
 const RELAXED_CATEGORY_WORDS = [
   {words:["咳止め","せき止め","鎮咳薬"], cats:["鎮咳剤","鎮咳去たん剤"]},
@@ -4160,7 +4179,15 @@ function splitRelaxedTerm(term){
 function relaxedSearchPlan(rawTerms){
   let changed = false;
   const terms = [], categoryLabels = [];
+  let productLabel = "";
   for(const raw of rawTerms){
+    const alias = RELAXED_PRODUCT_ALIASES.find(entry=>entry.query.test(raw));
+    if(alias){
+      changed = true;
+      productLabel = alias.label;
+      terms.push({t:raw,test:d=>alias.names.has(d.yj) && alias.names.get(d.yj) === norm(d.n)});
+      continue;
+    }
     const category = RELAXED_CATEGORY_WORDS.find(entry=>entry.words.has(raw));
     if(category){
       changed = true;
@@ -4205,7 +4232,7 @@ function relaxedSearchPlan(rawTerms){
       terms.push({t:part, test:d=>alts.some(alt=>searchIndexMatchesTerm(d.q, alt, dosage))});
     }
   }
-  return changed ? {terms, categoryLabels} : null;
+  return changed ? {terms, categoryLabels, productLabel} : null;
 }
 // 外部JSON（news.json 等）に null や数値が混ざっても描画全体が例外で止まらないよう文字列化してから処理する
 function esc(s){return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -4764,6 +4791,7 @@ janResult.addEventListener("click", e=>{
 const featuredComparisonTitles = {
   invega:"インヴェガ", movicol:"モビコール", "juvela-ointment":"ユベラ軟膏",
   hilnamin:"ヒルナミン", teramuro:"テラムロ", "kenacort-a-injection":"ケナコルト",
+  erythrocin:"エリスロシン", "etanercept-nichiiko":"エタネルセプトBS「日医工」",
 };
 let featuredSearchEvidence = null;
 let featuredSearchLoadedAt = 0;
@@ -5109,7 +5137,8 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     || (!$q.value.trim() && filter === "all"));
   const src = LIVE ? `全 ${ITEMS.length.toLocaleString()} 品目中` : `サンプル ${ITEMS.length} 品目中`;
   $meta.innerHTML = !hits.length && noticeAvailability ? noticeAvailability : `<strong class="result-label">検索結果</strong> <strong class="num">${hits.length.toLocaleString()}</strong> 件ヒット<span class="result-total">（${src}）</span>`
-    + (relaxed ? `<span class="search-relaxed-note">「${esc($q.value.trim())}」に一致する品目がないため、${relaxed.categoryLabels.length
+    + (relaxed?.productLabel ? `<span class="search-relaxed-note">略称を「${esc(relaxed.productLabel)}」として検索しました。</span>`
+      : relaxed ? `<span class="search-relaxed-note">「${esc($q.value.trim())}」に一致する品目がないため、${relaxed.categoryLabels.length
       ? `薬効分類「${esc(relaxed.categoryLabels.join("／"))}」として`
       : "用量・剤形の区切りや塩の略記（Na・Mgなど）の表記ゆれを考慮して"}検索した結果です。</span>` : "")
     + (noticeAvailability ? `<span class="search-relaxed-note">${noticeAvailability}</span>` : "");
@@ -9240,12 +9269,16 @@ function renderTrending(){
     ["zictor-tape-75mg", "products/zictor-tape-75mg.html"],
     ["kenacort-a-injection", "products/kenacort-a-injection.html"],
     ["hilnamin", "products/hilnamin.html"],
+    ["erythrocin", "products/erythrocin.html"],
+    ["etanercept-nichiiko", "products/etanercept-nichiiko.html"],
+    ["lagnos-nf", "items/3999001Q6029.html"],
   ]);
   const shortLabels = {
     movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ",
     "zictor-tape-75mg":"ジクトル", "kenacort-a-injection":"ケナコルト", hilnamin:"ヒルナミン",
   };
   const details = {
+    "lagnos-nf":"3999001Q6029",
     'juvela-ointment':'2649805M1026',
     'zictor-tape-75mg':'1147700S1028',
     'lulicon-cream':'2655712N1020',
@@ -9270,6 +9303,9 @@ function renderTrending(){
     {slug:"teramuro",label:"テラムロ配合錠",q:"テラムロ"},
     {slug:"antebate-lotion",label:"アンテベートローション０．０５％",q:"アンテベートローション"},
     {slug:"daiphen",label:"ダイフェン配合錠・配合顆粒",q:"ダイフェン"},
+    {slug:"erythrocin",label:"エリスロシン",q:"エリスロシン"},
+    {slug:"etanercept-nichiiko",label:"エタネルセプトBS「日医工」",q:"エタネルセプト 日医工"},
+    {slug:"lagnos-nf",label:"ラグノスNF経口ゼリー分包12g",q:"ラグノスNF"},
     {slug:"pentasa",label:"ペンタサ",q:"ペンタサ"},
     {slug:"eperisone-towa",label:"エペリゾン塩酸塩錠50mg「トーワ」",q:"エペリゾン トーワ"},
     {slug:"memantine-od-towa",label:"メマンチン塩酸塩OD錠「トーワ」",q:"メマンチン OD トーワ"},
@@ -9282,7 +9318,8 @@ function renderTrending(){
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
   const featuredFirst = ["invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
-    "ludiomil", "zictor-tape-75mg", "daiphen", "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
+    "ludiomil", "zictor-tape-75mg", "daiphen", "erythrocin", "etanercept-nichiiko", "lagnos-nf",
+    "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
     "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
     const aIndex=featuredFirst.indexOf(a.slug), bIndex=featuredFirst.indexOf(b.slug);
@@ -9302,6 +9339,8 @@ function renderTrending(){
     "rinderon-injection":/^リンデロン注/,
     teramuro:/^テラムロ配合錠/,
     daiphen:/^ダイフェン配合(?:錠|顆粒)$/,
+    erythrocin:/^エリスロシン(?:錠(?:100|200)mg|W顆粒20%|ドライシロップ(?:10%|W20%)|点滴静注用500mg)$/,
+    "etanercept-nichiiko":/^エタネルセプトBS皮下注(?:10mgシリンジ1\.0mL|25mgシリンジ0\.5mL|50mg(?:シリンジ|ペン)1\.0mL)「日医工」$/,
     pentasa:/^ペンタサ(?:錠|顆粒|坐剤|注腸)/,
     "memantine-od-towa":/^メマンチン塩酸塩OD錠[\d.]+mg「トーワ」$/,
     "tamsulosin-towa":/^タムスロシン塩酸塩OD錠[\d.]+mg「トーワ」$/,
