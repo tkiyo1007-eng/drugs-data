@@ -54,7 +54,7 @@
 .sc .sc-bar a{display:inline-flex;align-items:center;font-size:14px;font-weight:700;min-height:44px}
 .sc-form:before{content:"";background:#4f80f4;width:4px;height:1.1em;border-radius:2px}
 .sc-form small{font-size:14px;color:var(--sub);font-weight:500}
-.sc-jump{display:flex;gap:10px}.sc-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:center;
+.sc-jump{display:flex;flex-wrap:wrap;gap:10px}.sc-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:center;
  min-height:44px;min-width:110px;font-size:15px;color:var(--blue);background:var(--sc-sheet);border:1px solid var(--line);
  border-radius:10px;font-weight:700;text-decoration:none}.sc-jump a:hover{text-decoration:underline}
 .sc .sc-caution>span{font-weight:700;color:#854505;background:#fff0d5;border-radius:4px;padding:1px 5px}
@@ -88,7 +88,7 @@
  .wrap.sc{padding:12px 12px 40px}.sc-labels{display:none}
  .sc .site{margin-bottom:6px}.sc-intro{padding:11px 14px 2px}.sc-intro p{font-size:13px;margin-bottom:0}
  .sc-row .sc-source{align-self:center}.sc-name .sc-house{font-size:14px;font-weight:600}
- .sc-jump a{flex:1}.sc .sc-form{font-size:17px}
+ .sc-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sc-jump a{min-width:0;gap:4px}.sc .sc-form{font-size:17px}
  .sc-row{grid-template-columns:minmax(0,1fr) minmax(108px,auto);grid-template-areas:'name status' 'date date' 'source watch';padding:6px 13px 10px;gap:3px 5px}
  .sc-drug{display:contents}.sc-name{grid-area:name;font-size:16px}.sc-source{grid-area:source}
  .sc-status{grid-area:status;text-align:end}.sc-date{grid-area:date;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}

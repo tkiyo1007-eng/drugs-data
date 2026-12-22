@@ -5,6 +5,9 @@
   const url = new URL('featured-package-guide.json', document.currentScript.src);
   const normalize = text => String(text ?? '').normalize('NFKC').trim();
   const families = [
+    [/^エリスロシン(?:錠(?:100|200)mg|W顆粒20%|ドライシロップ(?:10|W20)%|点滴静注用500mg)$/, 'erythrocin'],
+    [/^エタネルセプトBS皮下注(?:(?:10|50)mgシリンジ1[.]0|25mgシリンジ0[.]5|50mgペン1[.]0)mL「日医工」$/, 'etanercept-nichiiko'],
+    [/^ラグノスNF経口ゼリー分包12g$/, 'lagnos-nf'],
     [/^インヴェガ錠/, 'invega'],
     [/^アゼプチン錠1mg$/, 'azeptin'],
     [/^ペンタサ(?:注腸1g|坐剤1g|顆粒94%|錠(?:250|500)mg)$/, 'pentasa'],

@@ -16,7 +16,7 @@ class SearchFocusTest(unittest.TestCase):
         ids = {v.notice_id for v in focus.REVIEWS.values()}
         cls.notices = {n["id"]: n for n in json.loads(path.read_text())["notices"] if n["id"] in ids}
 
-    def render(self, key, extra=(), mutate=None, trusted=True, **kwargs):
+    def render(self, key, extra=(), mutate=None, trusted=True, today="2026-12-19", **kwargs):
         spec = focus.REVIEWS[key]
         # 日次の供給区分が変わっても同じ条件で編集対象を検査する。
         notice = copy.deepcopy(self.notices[spec.notice_id])
@@ -26,7 +26,7 @@ class SearchFocusTest(unittest.TestCase):
                "代替候補": "出荷量状況: D．薬価削除予定" if key in {focus.ZES, focus.ACT} else ""}
         if mutate:
             mutate(notice, target, row)
-        return pages.page_html(row, key, pages.map_status(row["供給状況"]), "2026-12-19", [], {key},
+        return pages.page_html(row, key, pages.map_status(row["供給状況"]), today, [], {key},
                                manufacturer_notices=[notice, *extra], manufacturer_bulletins={"items": []},
                                supplemental_trusted=trusted, **kwargs)
 
@@ -70,3 +70,16 @@ class SearchFocusTest(unittest.TestCase):
                 for date in (spec.month + "-21", "2027-02"):
                     other = dict(self.notices[spec.notice_id], id="later", announced_at=date)
                     assert_standard(self.render(key, extra=[other]))
+
+    def test_lagnos_archived_manual_report_has_strict_scope(self):
+        def render(mutate=None):
+            return self.render(focus.LAG, trusted=False, today="2026-12-22", mutate=mutate)
+        answer = focus.REVIEWS[focus.LAG].answer
+        self.assertIn(answer, render())
+        self.assertIn("メーカーの包装別報告", render())
+        for changes in ({"verified_at": "2026-12-23"}, {"manufacturer_volume": "不明"},
+                        {"collection_mode": "auto"}, {"url": "https://example.org/other.pdf"},
+                        {"sha256": "1"*64}, {"resumption": "未記載"}):
+            with self.subTest(changes=changes):
+                self.assertNotIn(answer, render(lambda n, t, r: n.update(changes)))
+        self.assertNotIn(answer, render(lambda n,t,r: t["packages"][0].update(unified_product_code="123456789")))

@@ -30,7 +30,7 @@ from generate_item_pages import (
 )
 from validate_shared_content import valid_topic_publisher_http_source
 from product_navigation import (
-    COMPARISON_EDIT_DATE, STRENGTH_PRODUCTS, STRENGTH_SLUGS, strength_rows,
+    comparison_edit_date, STRENGTH_PRODUCTS, STRENGTH_SLUGS, strength_rows,
     NAVIGATION_EDIT_DATE, comparison_axis, matching_product, navigation_html, product_link,
 )
 
@@ -1089,7 +1089,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     elif snapshot and product["slug"] in {"ludiomil", "pentasa"}:
         more = '<div class="sc-tools"><a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
     has_context = any(item_scope_html(key, m["notice"], m["target"]) for key, m in evidence.items())
-    lastmod = max([COMPARISON_EDIT_DATE, "2026-12-22" if reviewed or has_context else ""] +
+    lastmod = max([comparison_edit_date(product["slug"]), "2026-12-22" if reviewed or has_context else ""] +
                   [strengths.row_date(row) for row in rows] +
                   [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
     collection.update(name=title, description=description, dateModified=lastmod)
@@ -1107,7 +1107,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
             row, row_link(row, generated_keys), evidence.get(key), badges,
             history_link=archived[key][0] if key in archived else ""))
     heading = "剤形・規格別の供給区分" if len(rows) > 1 else "品目の供給区分"
-    jan_link = "" if "「" in product["label"] else package_search_link(product["query"])
+    jan_link = "" if "「" in product["label"] or product["slug"] == "erythrocin" else package_search_link(product["query"])
     status_links = "".join(f'<a href="../items/{kind}.html">{name}の品目一覧</a>'
                            for kind, name in (("limited", "限定出荷"), ("stopped", "供給停止"))
                            if any(strict_status(r.get("供給状況")) == kind for r in rows))
@@ -1905,8 +1905,8 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
     newest_row = max((normalize_date(row.get("更新日")) for row in rows), default="")
     lastmod = max(newest_row, INGREDIENT_TEMPLATE_UPDATED_AT)
     if product_links:
-        lastmod = max(lastmod, COMPARISON_EDIT_DATE if any(s in STRENGTH_SLUGS for s, _ in product_links)
-                      else NAVIGATION_EDIT_DATE)
+        lastmod = max(lastmod, *(comparison_edit_date(s) if s in STRENGTH_SLUGS else NAVIGATION_EDIT_DATE
+                                  for s, _ in product_links))
     brands = ingredient_brand_names(name, rows)
     brand_text = f"（{'・'.join(brands)}など）" if brands else ""
     title = f"{name}の供給状況・出荷調整｜医薬品供給ナビ"
@@ -2436,7 +2436,8 @@ def main() -> int:
             matched, notice_index, bulletins, generated_keys,
             show_notice_details=product["slug"] == "kenacort-a-injection",
             link_comparison=slug == "hilnamin" or evidence is not None,
-            show_package_notes=slug in {"pentasa", "ludiomil", "hilnamin", "juvela-ointment", "levotomin", "candesartan-towa"},
+            show_package_notes=slug in {"pentasa", "ludiomil", "hilnamin", "juvela-ointment", "levotomin", "candesartan-towa",
+                                        "erythrocin", "etanercept-nichiiko"},
             include_details=evidence is not None, comparison_evidence=evidence)
             if slug in SUPPLY_COMPARISONS or evidence is not None else ("", set()))
         ingredient_link = ingredient_navigation(product, matched, ingredient_slugs, product_links)

@@ -115,6 +115,10 @@ MAKER_MANUAL_SOURCE_URLS = {
     'ヴィアトリス製薬合同会社': {
         # 日本感染症学会掲載のヴィアトリス製薬の原文 NBZ27Q122A のみ。
         'https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_viatris_261210_2.pdf',
+        # 日本呼吸器学会掲載のエリスロシン原文 ERY27Q005A、ERY27Q010A、ERY27P010A。
+        'https://www.jrs.or.jp/information/file/4803774a802fcfeb69c22e12e7fde83c0994e16f.pdf',
+        'https://www.jrs.or.jp/information/file/202604_ERY27Q010A.pdf',
+        'https://www.jrs.or.jp/information/file/f7c571463e8069015e77b0969cd678fc730e3975.pdf',
     },
     '富士製薬工業': {
         'https://www.j-circ.or.jp/cms/wp-content/uploads/2024/07/C01CE02.pdf',

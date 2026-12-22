@@ -39,7 +39,7 @@ import item_supply_answers as answers
 import limited_item_page
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
-from product_navigation import (COMPARISON_EDIT_DATE, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
+from product_navigation import (comparison_edit_date, NAVIGATION_CSS, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
                                 STRENGTH_SLUGS, matching_product, navigation_html, product_link,
                                 strength_rows)
 from source_specification import load_comparison
@@ -1894,7 +1894,7 @@ def towa_od_end(notice):
 
 
 def society_listing(notice):
-    return urlsplit(notice.get("source_index_url") or "").hostname == "www.js-adhd.org"
+    return urlsplit(notice.get("source_index_url") or "").hostname in {"www.js-adhd.org", "www.jrs.or.jp"}
 
 
 def is_mixed_sawai_notice(match):
@@ -2270,6 +2270,10 @@ def package_overview_content(key, match, display_name, status_label, official_re
         if isinstance(resumption, str) and resumption.strip():
             body += f'<p><strong>案内時点の解除見通し　</strong>{esc(resumption)}</p>'
         if key == LAGNOS_NF_KEY:
+            if focus.lagnos_december(match):
+                body += ('<p>メーカーの包装別報告　<strong>限定出荷（他社品の影響）・出荷量増加</strong></p>'
+                         '<p>出荷予定数量を前年度の卸向け月平均と比較したものです。'
+                         '厚労省の品目全体の出荷量とは集計の時点が異なります。</p>')
             body += '<details><summary>出荷量・統一商品コードなど</summary>'
             codes = [p["unified_product_code"] for p in target["packages"] if p.get("unified_product_code")]
             if codes:
@@ -2960,7 +2964,7 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
     if item_key(row) == answers.MONILAC:
         dates.append("2026-12-21")  # 出荷停止の対象と掲載日、監視の説明
     if comparison_link:
-        dates.append(COMPARISON_EDIT_DATE if comparison_link[0] in STRENGTH_SLUGS else NAVIGATION_EDIT_DATE)
+        dates.append(comparison_edit_date(comparison_link[0]) if comparison_link[0] in STRENGTH_SLUGS else NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
         if is_invega_item(row):
             dates.append("2026-12-19")  # 品目の出荷量・成分ページと包装別の停止予定を明示
@@ -3556,6 +3560,15 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                           f'<p>{SAWAI_PARTIAL_END_SCOPE}。現在の出荷状況はこの資料では確認できません。</p>'
                           f'<a href="{SAWAI_PARTIAL_END_URL}" data-dsn-event="official-source-open">'
                           '沢井製薬の一部包装販売中止のお知らせ（PDF）</a></section>')
+    # 自動収集の警告は保持する。別途手動で照合した日付付き原文だけを当時の情報として表示。
+    if (key == LAGNOS_NF_KEY and not supplemental_trusted and not (mhlw_package or title_qualifier or delist)
+            and not (row.get("経過措置期限") or "").strip()):
+        manual = package_overview_notice(key, matching_manufacturer_notices(
+            row, manufacturer_notices, manufacturer_bulletins), manufacturer_bulletins)
+        if (focus.reviewed(key, manual, row.get("販売メーカー"), status)
+                and focus.lagnos_december(manual) and manual["notice"]["verified_at"] <= jst_today):
+            _, _, package_overview = package_overview_content(key, manual, search_name, st["label"])
+            title, desc = focus.metadata(key, name, st["label"])
     if (key in focus.REVIEWS and supplemental_trusted and not (mhlw_package or title_qualifier)
             and delist == (key in {focus.ACT, ZESTAC_KEY}) and not (row.get("経過措置期限") or "").strip()):
         candidate = package_overview_notice(
@@ -3825,9 +3838,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         )
     product_supply_link = ""
     comparison_nav = ""
+    comparison_style = ""
     watch_control = WATCH_CONTROL
     if key == answers.MONILAC:
-        watch_control += ('<small style="flex-basis:100%;font-size:.875rem">'
+        watch_control += ('<small class="watch-purpose">'
                           '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。</small>')
     if teramuro_strength(name):
         comparison_nav = (
@@ -3836,9 +3850,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             'テラムロの供給状況を販売元別に比較</a></nav>'
         )
     elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega:
-        comparison_nav = navigation_html("products", [comparison_link])
+        comparison_nav = navigation_html("products", [comparison_link], use_classes=True)
+        comparison_style = f"<style>{NAVIGATION_CSS}</style>"
         if comparison_link[0] in STRENGTH_SLUGS:
-            watch_control += ('<small style="flex-basis:100%;font-size:.875rem">'
+            watch_control += ('<small class="watch-purpose">'
                               '監視に追加すると、次回このブラウザで供給区分の変更を確認できます。</small>')
     if key in PRODUCT_SUPPLY_LINKS:
         slug, text = PRODUCT_SUPPLY_LINKS[key]
@@ -3899,6 +3914,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         if key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
         comparison_item = key == answers.MONILAC or bool(comparison_link and comparison_link[0] in STRENGTH_SLUGS)
+        if comparison_item and not item_release_outlook:
+            styles += '<style>.workbook-listing .source-link{display:inline-flex;align-items:center;min-height:44px}</style>'
         intro = ('<nav class="trail" aria-label="パンくず"><a href="index.html">品目別の供給状況</a> / 品目詳細</nav>'
                  + limited_item_page.overview_html(
                      row, display_name, maker, release, excel_date, reference_import, reference_version,
@@ -4046,6 +4063,9 @@ footer a{{color:var(--sub)}}
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    styles += comparison_style
+    if watch_control != WATCH_CONTROL:
+        styles += '<style>.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem}</style>'
     if key == answers.MONILAC:
         styles += """<style>
 .wrap .intro h1{word-break:keep-all;overflow-wrap:anywhere}
