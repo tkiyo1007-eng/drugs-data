@@ -1767,6 +1767,10 @@ footer a:hover{color:var(--blue)}
 #demo .drug-card :is(.delist-badge,.maker-supply-badge,.discontinued-badge,.discrepancy-badge){font-size:.8rem;white-space:normal}
 #demo .delist-badge{color:#834007}
 :root[data-color-scheme="dark"] #demo .delist-badge{color:#ffd498}
+#demo .new-listing{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;
+  color:var(--desk-link);background:var(--desk-tint);border:1px solid var(--desk-edge);
+  font-size:.84rem;font-weight:700;line-height:1.5;border-radius:16px}
+#demo #listingNotice,
 #demo #supplementalAvailability{color:var(--desk-sub);text-align:left;margin:6px 0;font-size:.9rem}
 #demo .drug-card .drug-source span{display:inline-block}
 #demo .drug-card .drug-packages small{font-size:.825rem;color:var(--desk-sub)}
@@ -2673,7 +2677,9 @@ html.season-autumn .autumn-sky{display:none}
           <div class="pulse-sub" id="pulseSub">全国の医療用医薬品の供給ステータスを毎日集計</div>
         </div>
       </div>
-      <p>全体データ基準日：当サイトが供給データを取り込んだ日です。厚労省の原Excel基準日は、取り込んだ原資料の基準日として別に表示します。※各カードの日付は「その品目行の最終変更日」です。</p>
+      <p>全体データ基準日：当サイトが供給データを取り込んだ日です。厚労省の原Excel基準日は、取り込んだ原資料の基準日として別に表示します。</p>
+      <p>検索前の「すべて」では、原表で供給区分の変更や初回掲載を確認できた品目を新しい日から並べます。同じ日は供給停止、限定出荷、通常出荷への回復、初回掲載の順です。</p>
+      <p>「初回掲載」は保存した厚労省の供給一覧を前の版と照合し、初めて掲載を確認した日です。発売日や薬価収載日とは異なります。原表基準日からさかのぼって7日以内のものに「新規掲載」が付きます。「公表行更新」はその品目行の最終変更日です。供給区分が変わった日とは限りません。</p>
       <p>メーカー補足の確認日：当サイトが選定したメーカー・公表案内の確認日です。メーカーの発表日ではなく、補足の表示がないことは「差異なし」を保証しません。</p>
       <p>この画面での取得日時は、公開ファイルを読み込んだ時刻です。情報提供元の更新日時や、最新情報であることを示すものではありません。</p>
     </details>
@@ -2784,6 +2790,7 @@ html.season-autumn .autumn-sky{display:none}
     <p class="demo-note" id="historyNotice" role="status" tabindex="-1" hidden></p>
     <button type="button" class="csv-btn" id="historyRetry" aria-describedby="historyNotice" hidden>変更履歴を再取得</button>
     <p class="demo-note" id="supplementalAvailability" role="status" hidden></p>
+    <p class="demo-note" id="listingNotice" role="status" hidden>初回掲載日を確認できないため、従来の順で表示しています。</p>
     <details id="pinnedComparison" hidden>
       <summary>選んだ品目を比較　<span id="pinCount"></span><small>このタブのみ</small></summary>
       <p><strong id="pinSource"></strong>　供給区分と出荷量は品目全体の情報です。包装の出荷可否や卸の在庫は別途ご確認ください。</p>
@@ -3472,6 +3479,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.23</div>
+      <div class="news-body"><span class="news-tag">検索</span>検索前の「すべて」で、同じ日に供給区分が変わった品目と新たに掲載された品目がある場合は、区分が変わった品目を先に表示します。「新規掲載」の目印は7日間、その後も初回掲載日を確認できます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.23</div>
       <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの承認取消しについて、ホームの「重要」欄、「更新」、検索結果から<a href="items/3999056M1026.html">取消日・回収方針と原文</a>を確認できます。</div>
@@ -5127,6 +5138,7 @@ function showComparisonRows(group, cards, stoppedByItem, saved){
 function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   if(shouldSyncHash) cancelPendingPageAnchorRestore();
   syncSearchPriority();
+  if(filter !== "all" || $q.value.trim()) listingOrderDeferred = false;
   globalThis.window?.comparisonPins?.sync();
   renderedSearchState = null;
   const jan = janQuery($q.value);
@@ -5258,7 +5270,9 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     }else if(filter!=="all" && d.s!==filter) return false;
     return true;
   };
-  const {hits, relaxed} = outlookSearch && filter === "outlook" ? outlookSearch : findSearchMatches(passesFilter);
+  const {hits:matches, relaxed} = outlookSearch && filter === "outlook" ? outlookSearch : findSearchMatches(passesFilter);
+  const hits = filter === "all" && !$q.value.trim() && !listingOrderDeferred
+    ? orderHomeHits(matches,listingHistory) : matches;
   RELAXED_SEARCH = !!relaxed;
   // 絞り込み中に0件なら、全区分での件数を案内する（品目自体は存在する場合が多い）
   let allFilterCount = 0;
@@ -5359,7 +5373,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     // 差異バッジが付く品目は同じ案内を指すため重ねない
     const makerSupplyBadge = discrepancyBadge ? "" : makerSupplyBadgeHtml(d);
     const packageInfo = manufacturerPackageSummaryHtml(d);
-    const changeBadge = historyBadgeHtml(d);
+    const changeBadge = historyBadgeHtml(d) + firstListingBadge(d,listingHistory);
     const volumeBadge = shipmentVolumeBadgeHtml(d);
     const specText = d.price
       ? (d.spec ? `${d.spec}＝${d.price}円` : `薬価${d.price}円`)
@@ -5420,7 +5434,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ${supplyOutlookHtml(d)}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${delistBadge}</div>
       <div class="drug-dates">
-        ${d.sd ? `<p class="drug-date">区分更新 <span class="num">${esc(d.sd)}</span></p>` : ""}
+        ${listingDates(d,listingHistory)}
         ${d.d ? `<p class="drug-date drug-row-date">公表行更新 <span class="num">${esc(d.d)}${ago}</span></p>` : '<p class="drug-date">公表行更新 未確認</p>'}
       </div>
       ${packageInfo}
@@ -5622,6 +5636,7 @@ $q.addEventListener("input", ()=>{
   const scheduledAtPageAnchorGeneration = pageAnchorGeneration;
   searchTimer = setTimeout(()=>{
     searchJumpPending = false;
+    listingOrderDeferred = false;
     visibleCount = PAGE_SIZE;
     applyPendingHistoryOrder();
     // 入力待ちの間にFAQ等へ移動した場合、結果は更新してもそのアンカーをURLから消さない。
@@ -6624,10 +6639,92 @@ let RESOLUTION_STATS = {};
 // 初期表示で不要な4リクエストが帯域を競合すると、低速回線ほど肝心の供給状況が
 // 実データへ切り替わるまで長くなる。CSVの読込・描画後にまとめて開始する
 let supplementalDataLoading = null;
+let listingHistory = null;
+let listingOrderDeferred = false;
+let sourceComparisonLoading;
+function verifiedListingHistory(raw,items,proof,sourceDate){
+  const record = v=>!!v && typeof v === "object" && !Array.isArray(v);
+  const iso = day=>!!historyDateKey(day) && day.includes("-");
+  const sameHash = (value,expected)=>typeof value === "string" && /^[a-f0-9]{64}$/.test(value) && value === expected;
+  if(raw?.schema !== 1 || !record(raw.first) || !record(raw.changes) || !iso(sourceDate)
+      || !iso(raw.since) || raw.since >= sourceDate || raw.current?.date !== sourceDate
+      || proof?.source_date !== sourceDate || !sameHash(raw.current.csv,proof.csv_sha256)
+      || !sameHash(raw.current.source,proof.source_sha256)) throw new Error("listing edition mismatch");
+
+  const rows = new Map(items.map(item=>[item.yj,item]));
+  if(rows.size !== items.length) throw new Error("duplicate listing key");
+  const valid = (yj,day)=>FORMAL_ITEM_YJ.test(yj) && rows.has(yj) && iso(day) && raw.since < day && day <= sourceDate;
+  const first = new Map(Object.entries(raw.first));
+  const events = new Map();
+  for(const [yj,date] of first){
+    if(!valid(yj,date)) throw new Error("invalid first listing");
+    events.set(yj,{date,priority:3});
+  }
+  for(const [yj,event] of Object.entries(raw.changes)){
+    if(!Array.isArray(event) || event.length !== 3) throw new Error("invalid listing change");
+    const [date,from,to] = event;
+    const status = mapPublishedStatus(to);
+    if(!valid(yj,date) || (first.has(yj) && first.get(yj) >= date)
+        || !SUPPLY_ALLOWED_STATUSES.has(from) || !SUPPLY_ALLOWED_STATUSES.has(to)
+        || mapPublishedStatus(from) === status || status !== rows.get(yj).s) throw new Error("listing status mismatch");
+    events.set(yj,{date,priority:status === "stopped" ? 0 : status === "limited" ? 1 : 2});
+  }
+  // 原表基準日を含む7日間。端末の時計、サイト取込日、履歴の検知日は使わない。
+  const cutoff = new Date(Date.parse(sourceDate)-6*86400000).toISOString().slice(0,10);
+  return {first,events,cutoff};
+}
+function orderHomeHits(hits,history){
+  if(!history) return hits;
+  const ranked = [], others = [];
+  for(const item of hits) (history.events.has(item.yj) ? ranked : others).push(item);
+  ranked.sort((a,b)=>{
+    const x = history.events.get(a.yj), y = history.events.get(b.yj);
+    return y.date.localeCompare(x.date) || x.priority - y.priority;
+  });
+  return ranked.concat(others);
+}
+function firstListingBadge(item,history){
+  const first = history?.first.get(item.yj);
+  return first && first >= history.cutoff ? '<span class="new-listing">新規掲載</span>' : "";
+}
+function listingDates(item,history){
+  const first = history?.first.get(item.yj);
+  const line = (label,day)=>'<p class="drug-date listing-date">'+label+' <span class="num">'+day+'</span></p>';
+  // 初回掲載後に原表の日付だけが動くこともある。区分が実際に変わったときだけ両方を記す。
+  const changed = !first || history.events.get(item.yj).date > first;
+  return (changed && item.sd && (!first || item.sd > first) ? line("区分更新",esc(item.sd)) : "")
+    + (first ? line("初回掲載",first) : "");
+}
+async function applyListingHistory(request){
+  try{
+    const [response] = await Promise.all([request,sourceComparisonLoading]);
+    if(!response || responseUsesCachedData(response)) throw new Error("listing history unavailable");
+    listingHistory = verifiedListingHistory(await response.json(),ITEMS,SPECIFICATION_COMPARISON,SOURCE_DATE);
+  }catch{
+    document.getElementById("listingNotice").hidden = false;
+    return;
+  }
+  // 一覧を操作中なら表示位置とフォーカスを守り、次の検索か絞り込みまで順序を固定する。
+  const home = filter === "all" && !$q.value.trim();
+  listingOrderDeferred = home && !!(searchJumpPending || historySearchComposing || searchJumpComposing
+    || currentDetailKey || visibleCount > PAGE_SIZE || $list.contains(document.activeElement)
+    || $list.querySelector("details[open]") || (window.scrollY > 0 && $list.getBoundingClientRect().top < innerHeight));
+  if(home && !listingOrderDeferred){
+    refreshIncomingSearchData(false);
+    return;
+  }
+  for(const card of $list.querySelectorAll(".drug-card")){
+    const item = SHOWN[Number(card.dataset.i)];
+    if(!item || !listingHistory.first.has(item.yj)) continue;
+    card.querySelectorAll(".listing-date").forEach(line=>line.remove());
+    card.querySelector(".drug-dates")?.insertAdjacentHTML("afterbegin",listingDates(item,listingHistory));
+    card.querySelector(".drug-tags")?.insertAdjacentHTML("beforeend",firstListingBadge(item,listingHistory));
+  }
+}
+
 function loadSupplementalData(){
   if(supplementalDataLoading) return supplementalDataLoading;
-  supplementalDataLoading = Promise.all([
-    Promise.all([fetchFirst(["specification_differences.json"]), fetchFirst(["mhlw_source.json"]),
+  sourceComparisonLoading = Promise.all([fetchFirst(["specification_differences.json"]), fetchFirst(["mhlw_source.json"]),
       fetchFirst(["public-data-manifest.json?source_comparison=1"])])
       .then(async ([comparisonResponse, sourceResponse, manifestResponse])=>{
         if(!sourceResponse || !manifestResponse || responseUsesCachedData(sourceResponse)
@@ -6683,7 +6780,9 @@ function loadSupplementalData(){
               || comparableSpec(entry.retained) === comparableSpec(entry.source)) throw new Error("invalid comparison entry");
         }
         SPECIFICATION_COMPARISON = comparison;
-      }).catch(()=>{ SPECIFICATION_COMPARISON = null; }),
+      }).catch(()=>{ SPECIFICATION_COMPARISON = null; });
+  supplementalDataLoading = Promise.all([
+    sourceComparisonLoading,
     fetchFirst(["maker_links.json", "https://kyokyu-navi.jp/maker_links.json"])
       .then(res => res && res.json()).then(data => {
         if(Array.isArray(data) && data.length) MAKER_LINKS = data;
@@ -9420,6 +9519,7 @@ document.getElementById("mRelated").addEventListener("click", e=>{
 document.getElementById("pills").addEventListener("click", e=>{
   const btn = e.target.closest(".pill");
   if(!btn) return;
+  listingOrderDeferred = false;
   setFilter(btn.dataset.f);
 });
 
@@ -10859,6 +10959,7 @@ function failDataLoad(message){
   visibleCount = PAGE_SIZE;
   restoreFeaturedListSize();
   loadSupplementalData();
+  const listingRequest = fetchFirst(["listing_history.json"]);
 
   renderHistoryNotice();
 
@@ -10926,6 +11027,7 @@ function failDataLoad(message){
     refreshIncomingSearchData(false);
   }
   initialSupplyCheckFinished = true;
+  void applyListingHistory(listingRequest);
   const checkButton=document.getElementById("checkPublished");
   if(checkButton) checkButton.hidden=false;
   // 原表の基準日が履歴やメーカー資料より遅れて届いた場合も、開いている確認欄を更新する。
