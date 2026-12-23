@@ -910,6 +910,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   .watch-status{grid-column:1}.watch-detail{grid-column:2}
 }
 .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--sub);font-size:14px}
+.empty:has(.spelling-suggestion){padding:18px 12px;color:var(--ink)}
+.spelling-suggestion{gap:8px;margin-top:6px;padding:8px 12px;border-radius:9px;background:var(--desk-paper);border:1px solid var(--desk-edge);font-size:1rem;color:var(--desk-link)}
 .empty-icon{width:64px;height:64px;margin:0 auto 16px;color:var(--blue-light);opacity:.9}
 .empty-icon svg{width:100%;height:100%;display:block;animation:emptyFloat 3.2s ease-in-out infinite}
 @keyframes emptyFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
@@ -2639,7 +2641,7 @@ html.season-autumn .autumn-sky{display:none}
         <small>即時出荷停止の発表ではありません。</small>
       </div>
       <div class="recall-actions">
-        <a href="items/3999056M1026.html">品目詳細・返品手順</a>
+        <a href="items/3999056M1026.html">タブネオスの返品手順</a>
         <a href="https://med.kissei.co.jp/information/info160.pdf" target="_blank" rel="noopener noreferrer">回収原文（PDF）</a>
       </div>
     </div>
@@ -3496,7 +3498,7 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.23</div>
-      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの<a href="items/3999056M1026.html">自主回収の対象・返品手順と製造販売承認の取消日</a>を掲載しました。ホームの「重要」欄からキッセイ薬品工業の回収案内を直接開けます。</div>
+      <div class="news-body"><span class="news-tag">重要情報</span><a href="items/3999056M1026.html">タブネオスカプセル10mgの自主回収</a>について、回収対象と返品期限・手順を掲載しました。製造番号の一覧はキッセイ薬品工業の回収案内で確認できます。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.22</div>
@@ -4705,10 +4707,17 @@ function clearJanResult(){
   document.getElementById("demo").classList.remove("jan-search");
 }
 // 発表日の事実を表示し、時刻や供給区分から出荷停止・回収の実施を推定しない。
+const TAVNEOS_YJ = "3999056M1026";
 function isTavneos(item){
-  return item?.yj === "3999056M1026" && doseKey(item.n) === "タブネオスカプセル10mg"
+  return item?.yj === TAVNEOS_YJ && doseKey(item.n) === "タブネオスカプセル10mg"
     && doseKey(item.g) === "アバコパン" && doseKey(item.spec) === "10mg1カプセル"
     && doseKey(item.manufacturer) === "キッセイ薬品工業" && doseKey(item.salesMaker) === "キッセイ薬品工業";
+}
+// 既存の略称検索とは異なり、入力を置換せずに正式名の確認を促す。別規格や複合条件は除外。
+function tavneosSpellingCandidate(query){
+  if(!/^ダブネオス(?:\s*カプセル)?(?:\s*10\s*mg)?$/u.test(norm(query.trim()))) return null;
+  const rows = ITEMS.filter(d=>d.yj === TAVNEOS_YJ);
+  return rows.length === 1 && isTavneos(rows[0]) ? rows[0] : null;
 }
 function tavneosRegulatoryHtml(item, view){
   const update = view === "updates";
@@ -5322,8 +5331,15 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   $csvBtn.hidden = !LIVE || !hits.length;
   $searchShareBtn.hidden = (!LIVE || !hits.length
     || (!$q.value.trim() && filter === "all"));
+  let suggestion = !hits.length && LIVE && filter === "all" ? tavneosSpellingCandidate($q.value) : null;
+  if(suggestion && searchJumpComposing){
+    // 確定時に input が来ない IME でも、変換中の候補を出さず確定後に再描画する。
+    supplementalSearchPending = true;
+    suggestion = null;
+  }
   const src = LIVE ? `全 ${ITEMS.length.toLocaleString()} 品目中` : `サンプル ${ITEMS.length} 品目中`;
   $meta.innerHTML = !hits.length && noticeAvailability ? noticeAvailability : `<strong class="result-label">検索結果</strong> <strong class="num">${hits.length.toLocaleString()}</strong> 件ヒット<span class="result-total">（${src}）</span>`
+    + (suggestion ? `<span class="search-visually-hidden">候補に${esc(doseText(suggestion.n))}があります。</span>` : "")
     + (relaxed?.productLabel ? `<span class="search-relaxed-note">略称を「${esc(relaxed.productLabel)}」として検索しました。</span>`
       : relaxed ? `<span class="search-relaxed-note">「${esc($q.value.trim())}」に一致する品目がないため、${relaxed.categoryLabels.length
       ? `薬効分類「${esc(relaxed.categoryLabels.join("／"))}」として`
@@ -5334,7 +5350,9 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     const isFavEmpty = filter==="fav" && !FAVS.size;
     const canDropSupply = filter === "all" && !noticeAvailability && supplyTerms.length && terms.length
       && (ITEMS.some(nameMatch) || (plan && ITEMS.some(d=>matchesMaker(d) && plan.terms.every(x=>x.test(d)))));
-    const msg = isFavEmpty
+    const msg = suggestion
+      ? `こちらの品目をお探しですか？<br><a class="drug-compare-link spelling-suggestion" href="items/${suggestion.yj}.html">${esc(doseText(suggestion.n))}<span aria-hidden="true"> ›</span></a>`
+      : isFavEmpty
       ? `監視リストはまだ登録されていません。<br>品目カードの「★ 監視に追加」を押すとこのブラウザに保存され、ここに一覧表示されます。`
       : noticeAvailability ? "メーカー案内の照合が必要です。品名だけでも検索できます。"
       : canDropSupply ? "指定した供給状況に該当する品目が見つかりませんでした。"
@@ -5375,7 +5393,9 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     }
     const conditionNote = isFavEmpty ? "" : `<p class="search-help">現在の絞り込み：${esc(activeFilterLabel)}${terms.length > 1
       ? `<br>空白で区切った${terms.length}語をすべて含む品目に絞り込んでいます。` : ""}</p>`;
-    $list.innerHTML = `<div class="empty"><div class="empty-icon">${icon}</div>${msg}${conditionNote}${plannedStopLink}${allFilterButton}${nameSearchButton}${retryWords}${canReset ? `<br><button type="button" class="empty-reset" id="emptyReset">検索条件をクリア</button>` : ""}</div>`;
+    const emptyHtml = `<div class="empty">${suggestion ? "" : `<div class="empty-icon">${icon}</div>`}${msg}${conditionNote}${plannedStopLink}${allFilterButton}${nameSearchButton}${retryWords}${canReset ? `<br><button type="button" class="empty-reset" id="emptyReset">検索条件をクリア</button>` : ""}</div>`;
+    // 補助情報の遅着時も、同じ候補を選ぼうとしている指やキーボードのフォーカスを保つ。
+    if(!suggestion || $list.innerHTML !== emptyHtml) $list.innerHTML = emptyHtml;
     $loadMore.hidden = true;
     if(shouldSyncHash) syncHashSoon(); // 0件でも検索語をURLに残す（リロード・共有で同じ状態を再現できる）
     else restorePendingPageAnchor();
