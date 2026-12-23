@@ -2,6 +2,48 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "kissei-tavneos-10mg-recall-20261223",
+      "maker": "キッセイ薬品工業",
+      "title": "タブネオスカプセル10mgの自主回収（クラスⅡ）使用期限内の全ロットが対象",
+      "url": "https://med.kissei.co.jp/information/info160.pdf",
+      "announced_at": "2026-12-23",
+      "listed_at": "2026-12-23",
+      "verified_at": "2026-12-23",
+      "content_updated_at": "2026-12-23",
+      "sha256": "9cbb4eae7887c299b20fa41d84e6a1ab5c6381365a31fca82c873acfa7731ac8",
+      "collection_mode": "manual",
+      "event_type": "recall",
+      "recall_class": "Ⅱ",
+      "recall_started_at": "2026-12-23",
+      "recall_scope": "使用期限内の全ロット（開封済み包装を含む）",
+      "reason": "製造販売承認の取消し決定を受け、キッセイ薬品工業は2026年12月23日に使用期限内の全ロットの自主回収（クラスⅡ）を開始しました。",
+      "targets": [
+        {
+          "yj_code": "3999056M1026",
+          "product_name": "タブネオスカプセル１０ｍｇ",
+          "maker": "キッセイ薬品工業",
+          "seller": "キッセイ薬品工業",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2,
+            3
+          ],
+          "packages": [
+            {
+              "package": "60カプセル（PTP6カプセル×10）",
+              "gs1_sales": "14987051356122"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "医療機関等では、服用中の患者さんへの処方を中止した後、開封済み包装を含め、2027年3月31日までに購入先の特約店に返品してください。",
+        "服用中の方は自己判断で服用を中止したり、用量を変えたりせず、主治医にご相談ください。"
+      ]
+    },
+    {
       "id": "kemifa-nalfurafine-14-202612",
       "maker": "日本ケミファ",
       "title": "ナルフラフィン塩酸塩カプセル2.5μg「ケミファ」14カプセルの出荷調整",
