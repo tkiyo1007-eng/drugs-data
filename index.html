@@ -1841,6 +1841,22 @@ footer a:hover{color:var(--blue)}
   color:var(--ink);background:var(--bg);background:linear-gradient(var(--night-surface),var(--night-surface)),var(--bg);
   border:1px solid var(--night-line);border-radius:14px;box-shadow:none;font-variant-numeric:tabular-nums
 }
+/* 承認に関する公表は供給区分・包装の出荷判断から独立させる。 */
+.regulatory-alert{
+  margin:10px 0;padding:10px 14px 4px;min-width:0;
+  background:var(--bg);background:color-mix(in srgb,var(--blue-light) 13%,var(--bg));
+  color:var(--ink);border-inline-start:4px solid var(--blue-mid);border-radius:4px 12px 12px 4px;
+  font-size:.9rem;line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+.regulatory-alert .regulatory-byline{font-size:.83rem;color:var(--blue-deep);font-weight:700}
+.regulatory-alert .regulatory-byline b{display:inline-block;padding:1px 7px;margin-right:8px;border-radius:5px;background:#214aa8;color:white}
+.regulatory-alert summary{padding:10px 0;min-height:44px;cursor:pointer;color:var(--blue-deep);font-weight:700}
+.regulatory-alert .regulatory-title{display:block;font-size:1rem;line-height:1.5;margin:4px 0}
+.regulatory-alert .regulatory-title span{display:inline-block}
+.regulatory-alert .regulatory-links{display:flex;flex-wrap:wrap;column-gap:16px}
+.regulatory-alert .regulatory-links a{display:inline-flex;align-items:center;color:var(--blue-deep);min-height:44px;font-size:.9rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.regulatory-alert :is(a,summary):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.regulatory-alert p{margin:4px 0;color:inherit}
 #shiftBrief[hidden],#shiftBrief [hidden],#shiftBrief [data-shift][hidden],#newsKinds[hidden],#newsKinds button[hidden]{display:none}
 #shiftBrief{flex:1 0 100%;max-width:none;min-width:0;margin:0 0 6px;padding:12px clamp(12px,2vw,22px) 6px;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
 .shift-top,.shift-links,#shiftVolume,#newsKinds{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
@@ -2642,6 +2658,7 @@ html.season-autumn .autumn-sky{display:none}
           <h2 id="shiftTitle">供給変更の確認</h2>
           <a href="#watchDashboard" id="shiftWatch">監視リストへ</a>
         </div>
+        <div id="shiftRegulatory"></div>
         <div class="review-modes" role="group" aria-label="確認する変更">
           <button type="button" data-review="latest" aria-pressed="true" aria-controls="reviewLatest">最新日</button>
           <button type="button" data-review="range" aria-pressed="false" aria-controls="reviewExtra">期間で確認</button>
@@ -3429,6 +3446,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.23</div>
+      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの承認取消しについて、「更新」と検索結果から<a href="items/3999056M1026.html">取消日・回収方針と原文</a>を確認できます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.22</div>
       <div class="news-body"><span class="news-tag">供給変更</span>「更新」で監視中の品目を先に確認できます。包装別のメーカー案内は「調整・停止」と「通常・再開」に絞り込めます。品目名から詳細を、原文から対象包装や時期を確認できます。</div>
@@ -4635,6 +4656,33 @@ function clearJanResult(){
   janResult.hidden = true;
   document.getElementById("demo").classList.remove("jan-search");
 }
+// 発表日の事実を表示し、時刻や供給区分から出荷停止・回収の実施を推定しない。
+function isTavneos(item){
+  return item?.yj === "3999056M1026" && doseKey(item.n) === "タブネオスカプセル10mg"
+    && doseKey(item.g) === "アバコパン" && doseKey(item.spec) === "10mg1カプセル"
+    && doseKey(item.manufacturer) === "キッセイ薬品工業" && doseKey(item.salesMaker) === "キッセイ薬品工業";
+}
+function tavneosRegulatoryHtml(item, view){
+  const update = view === "updates";
+  if(!update && !isTavneos(item)) return "";
+  const detail = view === "detail";
+  const name = update ? "<span>タブネオスカプセル10mg</span>　" : "";
+  return `<div class="regulatory-alert">
+    <div class="regulatory-byline"><b>重要</b>厚労省　2026年12月22日発表</div>
+    <strong class="regulatory-title">${name}<span>製造販売承認の取消し</span> <span>2027年3月31日付</span></strong>
+    <p>即時出荷停止の発表ではありません。キッセイ薬品工業は、取消日までに使用されない製品を回収する方針です。</p>
+    ${detail ? `<p>服用中の方は自己判断で中止や用量変更をせず、主治医にご相談ください。</p>
+    <details><summary>治療の移行と発注・返品の確認先</summary>
+    <p>承認申請資料に、臨床試験の初回解析結果や再判定の経緯など、重要な事実の記載が欠けていました。</p>
+    <p>医療機関には、患者さんごとの病状などを踏まえ、取消日までに中止または代替治療への切替えを完了できるよう計画することが求められています。</p>
+    <p>キッセイの2022年5月資料では「アルフレッサ関連会社による一元流通」とされています。現在の取扱い・発注・返品条件は取引卸の担当支店にご確認ください。</p>
+    <div class="regulatory-links">
+      <a href="https://www.pmda.go.jp/files/000284114.pdf" target="_blank" rel="noopener noreferrer">厚労省通知（PDF）</a>
+      <a href="https://ssl4.eir-parts.net/doc/4547/tdnet/2932245/00.pdf#page=2" target="_blank" rel="noopener noreferrer">キッセイ発表（PDF）</a>
+      <a href="https://www.kissei.co.jp/investor/library/result/uploaded/57954886e1243e09988301acc4bdf2f4.pdf#page=13" target="_blank" rel="noopener noreferrer">流通資料（2022年5月・PDF）</a></div></details>` : ""}
+    <div class="regulatory-links"><a href="items/3999056M1026.html">取消しの理由・回収方針と原文</a></div>
+  </div>`;
+}
 function janMatchesItem(record, item){
   if(!item || !record || record.yj !== item.yj || !record.package || !item.row) return false;
   const field = key=>String(item.row[CSV_HEAD.indexOf(key)] || "").normalize("NFKC").trim();
@@ -4789,7 +4837,7 @@ function pairedPackageNotice(record,jan){
 }
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
-      || !(isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
+      || !(isTavneos(item) || isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
         || reviewedJanBindings.has(search.record.yj) || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
@@ -4840,6 +4888,7 @@ function showJan(query){
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
+      + tavneosRegulatoryHtml(item,"jan")
       + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
       + window.comparisonPins.button(item,query.value);
@@ -5332,6 +5381,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}">${favoriteLabel}</button>
       </div>
       <div class="drug-maker">${esc(d.m)}${spec}</div>
+      ${tavneosRegulatoryHtml(d,"list")}
       ${invegaNotice}
       ${invegaNotice ? `<p class="invega-mhlw">厚労省・品目全体　${esc(st.label)}（${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}）</p>` : `<div class="drug-foot">
         <span class="status-tag">${st.label}</span>
@@ -8652,6 +8702,11 @@ function openDetail(d, opts={}){
   document.getElementById("mDiscontinuation").innerHTML = discontinuationBadgesHtml(d);
   document.getElementById("mDelist").hidden = !d.delist;
   document.getElementById("mTitle").textContent = d.n;
+  const advisory = document.querySelector("#mBack .regulatory-alert");
+  if(!opts.preserveView || !isTavneos(d)) advisory?.remove();
+  if(isTavneos(d) && !advisory?.isConnected){
+    document.getElementById("mMaker").insertAdjacentHTML("afterend",tavneosRegulatoryHtml(d,"detail"));
+  }
   const winterOverview = LIVE && document.documentElement.classList.contains("season-winter");
   const spec = winterOverview && String(d.spec || "").trim();
   document.getElementById("mMaker").textContent = spec ? [d.m, "規格単位 " + spec].filter(Boolean).join("　／　") : d.m;
@@ -9106,7 +9161,7 @@ $list.addEventListener("click", e=>{
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-  }else if(detailLink || e.target.closest(".drug-compare-link") || e.target.closest(".drug-packages a")){
+  }else if(detailLink || e.target.closest(".regulatory-alert a") || e.target.closest(".drug-compare-link") || e.target.closest(".drug-packages a")){
     if(detailLink) dsnTrack("detail-open");
     // 比較へ移動して戻ったとき、直前に入力した検索条件を復元できるようにする。
     if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
@@ -11448,6 +11503,7 @@ function setupSupplyReviews(){
   });
 }
 
+document.getElementById("shiftRegulatory").innerHTML = tavneosRegulatoryHtml(null,"updates");
 setupSupplyReviews();
 
 // 「更新」は既存の絞り込み結果のみを集計する。監視の既読範囲と、原表の出荷量は別に扱う。
