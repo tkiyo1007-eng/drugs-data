@@ -61,6 +61,35 @@ def valid_topic_publisher_http_source(slug: str, source: object) -> bool:
     )
 
 
+def valid_topic_sections(sections: object) -> bool:
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def paragraphs(value):
+        return isinstance(value, list) and all(text(item) for item in value)
+
+    if not isinstance(sections, list) or not sections:
+        return False
+    for section in sections:
+        if not isinstance(section, dict) or not text(section.get("heading")):
+            return False
+        if not paragraphs(section.get("paragraphs", [])) or not paragraphs(section.get("after", [])):
+            return False
+        table = section.get("table")
+        if table is not None:
+            if not isinstance(table, dict) or not text(table.get("caption")):
+                return False
+            headers, rows = table.get("headers"), table.get("rows")
+            if not paragraphs(headers) or not 2 <= len(headers) <= 4:
+                return False
+            if (not isinstance(rows, list) or not rows
+                    or any(not paragraphs(row) or len(row) != len(headers) for row in rows)):
+                return False
+        if not section.get("paragraphs") and not table and not section.get("after"):
+            return False
+    return True
+
+
 def valid_slug(value: object) -> bool:
     slug = str(value or "")
     return bool(SLUG_RE.fullmatch(slug)) and slug not in RESERVED_SLUGS
@@ -227,6 +256,8 @@ def validate(base: Path) -> list[str]:
                     errors.append(f"{prefix}.price_list: 製品・規格単位・薬価の一覧が不正です")
                 if "new_listings" in item and not valid_topic_new_listings(item["new_listings"]):
                     errors.append(f"{prefix}.new_listings: 収載品目のコード・区分・薬価が不正です")
+                if "sections" in item and not valid_topic_sections(item["sections"]):
+                    errors.append(f"{prefix}.sections: 見出し・本文・表の形式が不正です")
                 notes = item.get("notes", [])
                 if not isinstance(notes, list) or any(not isinstance(note, str) or not note.strip() for note in notes):
                     errors.append(f"{prefix}.notes: 空でない文字列の配列にしてください")

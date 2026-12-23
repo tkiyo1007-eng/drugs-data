@@ -763,6 +763,38 @@ def topic_new_listings_html(rows: list[dict]) -> str:
     )
 
 
+TOPIC_SECTION_STYLE = """
+.topic-section{margin-top:24px}.topic-section h2{margin-top:0}
+.topic-section table{width:100%;table-layout:fixed;border-collapse:collapse;margin:16px 0;font-size:14px}
+.topic-section caption{text-align:left;font-weight:700;margin-bottom:8px}
+.topic-section th,.topic-section td{padding:12px 10px;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.topic-section th{font-weight:700}.topic-section thead{background:rgba(79,128,244,.08)}
+.topic-section p{overflow-wrap:anywhere}
+"""
+
+
+def topic_sections_html(sections: list[dict]) -> str:
+    """Render plain editorial text and a small accessible table; never accept raw HTML."""
+    output = []
+    for section in sections:
+        paragraphs = "".join(f"<p>{esc(text)}</p>" for text in section.get("paragraphs", []))
+        table = section.get("table")
+        table_html = ""
+        if table:
+            headers = "".join(f'<th scope="col">{esc(text)}</th>' for text in table["headers"])
+            rows = []
+            for row in table["rows"]:
+                cells = f'<th scope="row">{esc(row[0])}</th>'
+                cells += "".join(f"<td>{esc(text)}</td>" for text in row[1:])
+                rows.append(f"<tr>{cells}</tr>")
+            table_html = (f'<table><caption>{esc(table["caption"])}</caption>'
+                          f'<thead><tr>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+        after = "".join(f"<p>{esc(text)}</p>" for text in section.get("after", []))
+        output.append(f'<section class="intent topic-section"><h2>{esc(section["heading"])}</h2>'
+                      f'{paragraphs}{table_html}{after}</section>')
+    return "".join(output)
+
+
 def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[str],
                lifecycle: dict[str, dict], updated_at: str,
                targets: list[dict[str, str]] | None = None,
@@ -802,11 +834,14 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
     )
     source_details = (f'<details><summary>出典を確認</summary>{extra_sources}</details>'
                       if extra_sources else "")
+    sections = topic.get("sections") or []
+    sections_html = topic_sections_html(sections)
     price_list = topic.get("price_list")
     new_listings = topic.get("new_listings")
     price_style = CATEGORY_STYLE + PRICE_LIST_STYLE if price_list or new_listings else ""
     prices_html = "\n" + topic_price_list_html(price_list) if price_list else ""
-    notes_heading = "保険適用と効能・効果の確認" if price_list else "変更前の確認事項"
+    notes_heading = ("出典と確認事項" if sections else
+                     "保険適用と効能・効果の確認" if price_list else "変更前の確認事項")
     if new_listings:
         price_style += NEW_LISTING_STYLE
         prices_html = "\n" + topic_new_listings_html(new_listings)
@@ -839,14 +874,15 @@ def topic_page(topic: dict, related: list[dict[str, str]], generated_keys: set[s
         related_html += (f'<h2>{esc(label)}の現在の供給状況（{len(related)}品目）</h2>'
                          f'<p class="note">{note}</p>'
                          f'<div class="products">{product_rows_html(related, generated_keys, lifecycle)}</div>')
+    section_style = TOPIC_SECTION_STYLE if sections else ""
     return f"""<!DOCTYPE html><html lang="ja"><head>
-{common_head(title, description, canonical, 'article', [article, breadcrumb])}<style>{STYLE}{price_style}</style><link rel="stylesheet" href="../top-navigation.css"></head><body>
+{common_head(title, description, canonical, 'article', [article, breadcrumb])}<style>{STYLE}{price_style}{section_style}</style><link rel="stylesheet" href="../top-navigation.css"></head><body>
 <div class="wrap"><header class="site site-with-top"><a href="../">💊 医薬品供給ナビ</a><a class="top-link" href="../#top">トップへ</a></header>
 <nav class="crumb"><a href="../">トップ</a> › <a href="index.html">話題のニュース</a> › {esc(topic['tag'])}</nav><main>
 <article class="hero"><p class="eyebrow">{esc(topic['tag'])}｜{esc(topic['date'])}</p><h1>{esc(topic['title'])}</h1>
 <p class="lede">{esc(topic['lede'])}</p>{listing_jump}{product_link}{f'<ul class="points">{points}</ul>' if points else ''}
 {publisher_html}<p class="source">{source_label}：<a href="{esc(source['url'])}" target="_blank" rel="noopener" data-dsn-event="official-source-open">{esc(source['name'])}</a></p>
-{share_control("この記事を共有")}</article>{prices_html}
+{share_control("この記事を共有")}</article>{sections_html}{prices_html}
 {supplement}
 {related_html}
 <div class="cta"><strong>最新の供給状況を検索</strong><p>医薬品名・メーカー名・YJコードから、厚生労働省公表データを確認できます。</p><a href="../" data-dsn-event="topic-to-search">Web版で検索する</a></div>
