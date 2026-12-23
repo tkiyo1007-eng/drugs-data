@@ -2479,6 +2479,9 @@ def zictor_package_overview(row, notices, bulletins, *, trusted, latest_listing)
 def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_codes=None, bulletins=None,
                               *, link_first_alternatives=False, reviewed_history=()) -> str:
     matches = matching_manufacturer_notices(row, notices, bulletins)
+    if matches and tavneos_item.matches(row):
+        # この原文は冒頭と返品手順で案内済み。「一部包装」とする汎用カードには重ねない。
+        matches = [m for m in matches if m["notice"]["id"] != tavneos_item.RECALL_ID or m["source_changed"]]
     if not matches:
         return ""
     if (item_key(row) in HILNAMIN_TABLETS | {HILNAMIN_POWDER_KEY, HILNAMIN_GRANULES_KEY}
@@ -2885,6 +2888,8 @@ def supplemental_entry_html(entry: dict) -> str:
             continue
         parts.append('<span class="reason-tag">確認済みメーカー案内</span>')
         scope = manufacturer_notice_scope_text(target)
+        if notice.get("id") == tavneos_item.RECALL_ID:
+            scope = f'回収対象：{target["packages"][0]["package"]}｜{notice["recall_scope"]}'
         if is_mixed_sawai_notice(match):
             scope = SAWAI_PARTIAL_END_SCOPE if is_sawai_partial_end(match) else "対象包装は再確認待ち"
         parts.append(f'<span>{esc(scope)}</span>')
@@ -2892,6 +2897,9 @@ def supplemental_entry_html(entry: dict) -> str:
                      f'data-dsn-event="official-source-open">{esc(title)}（メーカー原文）</a></span>')
         parts.append(f'<span>原典の案内年月日：{esc(notice["announced_at"])}｜'
                      f'原文確認日：{esc(iso_publication_date(notice["verified_at"]))}</span>')
+        if notice.get("id") == tavneos_item.RECALL_ID:
+            parts.append('<span>回収期限と医療機関等の返品手順は品目ページとメーカー原文でご確認ください。</span>')
+            continue
         if notice.get("event_type") == "resumption_planned":
             parts.append('<span>再開予定の案内です。再開の実施日は確認できていません。</span>')
         parts.append('<span>理由・参考候補の対象適応と条件は品目ページとメーカー原文を確認してください。</span>')
