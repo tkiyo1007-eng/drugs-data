@@ -94,6 +94,8 @@ class TavneosItemTests(unittest.TestCase):
         self.assertEqual((item["kind"], item["source"], item["tag"], item["date"], item["date_label"]),
                          ("maker", "キッセイ薬品工業", "自主回収の案内", "2026-12-23", "掲載"))
         doc = self.render(self.row, [record])
+        self.assertIn("<h1>タブネオスカプセル10mg</h1>", doc)
+        self.assertIn("確認済みメーカー案内", doc)
         self.assertIn("①通常出荷", doc)
         self.assertIn("2026年12月23日", doc)
         self.assertIn("回収期限", doc)
@@ -105,6 +107,42 @@ class TavneosItemTests(unittest.TestCase):
         self.assertNotIn("参考候補", hub)
         self.assertNotIn("⑤供給停止", doc)
         self.assertNotIn("販売中止予定", doc)
+
+    def test_recall_search_and_section_links_are_consistent(self):
+        for state in ("①通常出荷", "②限定出荷（自社の事情）", "⑤供給停止"):
+            with self.subTest(state=state):
+                doc = self.render(dict(self.row, 供給状況=state))
+                head, main = doc.split("<main", 1)
+                metadata = next(json.loads(v) for v in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head)
+                                if json.loads(v)["@type"] == "WebPage")
+                canonical = "https://kyokyu-navi.jp/items/3999056M1026.html"
+                self.assertIn(f'<link rel="canonical" href="{canonical}">', head)
+                self.assertIn(f'<title>{metadata["name"]}</title>', head)
+                self.assertEqual(head.count(f'content="{metadata["name"]}"'), 2)
+                self.assertEqual(head.count(f'content="{metadata["description"]}"'), 3)
+                for key in ("タブネオスカプセル10mg", "自主回収", "返品期限", "承認取消し"):
+                    self.assertIn(key, metadata["name"])
+                for key in ("アバコパン", "製造番号", "開封済み", "2027年3月31日", "供給状況"):
+                    self.assertIn(key, metadata["description"])
+                self.assertNotIn("ダブネオス", doc)
+                self.assertNotIn("通常出荷", metadata["description"])
+                self.assertLess(main.index('info160.pdf#page=3'), main.index('id="watchQuick"'))
+                for target in ("return-steps", "supply-status", "approval-reason"):
+                    self.assertEqual(main.count(f'id="{target}"'), 1)
+                    self.assertLess(main.index(f'href="#{target}"'), main.index(f'id="{target}"'))
+                self.assertLess(main.index("使用期限内の全ロット"), main.index('href="#supply-status"'))
+                self.assertLess(main.index('id="return-steps"'), main.index('info160.pdf#page=2'))
+                self.assertLess(main.index('id="approval-reason"'), main.index("ADVOCATE"))
+                self.assertLess(main.index("主治医"), main.index('id="watchQuick"'))
+                supply = main.split('id="supply-status"', 1)[1].split("</section>", 1)[0]
+                self.assertIn(f'供給区分（品目全体）<strong>{state[1:5]}</strong>', supply)
+                self.assertIn("2024-03-07", supply)
+                self.assertIn("取引卸", supply)
+                if "限定" not in state:
+                    self.assertLess(main.index('id="supply-status"'), main.index('id="watchQuick"'))
+                    self.assertIn("2026-12-22", main.split('id="supply-status"')[1].split('id="watchQuick"')[0])
+                self.assertEqual(main.count('id="watchQuick"'), 1)
+                self.assertEqual(main.count('<dsn-package-jans'), 1)
 
     def test_new_supply_data_never_rewrites_the_dated_decision(self):
         for status in ("②限定出荷（自社の事情）", "⑤供給停止"):
