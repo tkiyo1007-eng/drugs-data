@@ -882,10 +882,13 @@ def quick_answers_html(row: dict, status: str, display_name: str, *,
     </section>'''
 
 
-def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, *, has_brief=False):
+def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, *, has_brief=False, compact=False):
     """現在区分・公表理由とメーカーの説明を分離し、終了理由を推測しない。"""
     reason = str(row.get("理由") or "").strip() or "記載なし"
-    parts = [f'<p>厚生労働省公表データ上の供給区分は「<strong>{STATUSES[status]["label"]}</strong>」です。'
+    label = STATUSES[status]["label"]
+    heading = (f'<p class="supply-class">供給区分（品目全体）<strong>{label}</strong></p><p>' if compact else
+               f'<p>厚生労働省公表データ上の供給区分は「<strong>{label}</strong>」です。')
+    parts = [heading
              + (f'公表理由は「<strong>{esc(reason)}</strong>」です。' if status != "ok" else "")
              + f'品目行の更新日：{esc(official_row_date(row) or "確認できません")}。</p>']
     if status == "ended":
@@ -3704,6 +3707,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         title, desc, maker_lead, invega_history = invega
     if tavneos:
         title, desc, maker_lead = tavneos_item.TITLE, tavneos_item.DESCRIPTION, tavneos_item.LEAD
+        tags = "" if limited_layout else supplemental_tags
+        maker_lead = (f'<div class="tavneos-ingredient"><span>一般名　{esc(gen)}</span>{tags}</div>'
+                      + maker_lead)
     url = f"{SITE_ROOT}items/{key}.html"
     # 商品名は同名品目があるため、LPの詳細リンクも一意な品目キーを使う。
     lp_link = SITE_ROOT + "#item=" + quote(key, safe="")
@@ -3901,8 +3907,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
-                                       has_brief=bool(answer))
-    if not limited_layout:
+                                       has_brief=bool(answer), compact=tavneos)
+    if not limited_layout or tavneos:
         supply_answer = f'<p>厚労省基準日　<time>{esc(excel_date or "確認できません")}</time></p>' + supply_answer
     if status == "stopped" and item_release_outlook:
         period, source_url = item_release_outlook
@@ -3989,6 +3995,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         comparison_style += OTHER_STRENGTH_STYLE
 
     topic_box = related_topics_html(related_topics)
+    status_panel = f"""    <div class="stbox status-{status}">
+      {supply_answer}{package_jump}
+    </div>"""
+    if tavneos:
+        status_panel = (f'<section class="stbox status-{status}" id="supply-status" tabindex="-1" '
+                        f'aria-label="品目全体の供給状況">{supply_answer}{package_jump}'
+                        '<small>在庫や受注可否は取引卸にご確認ください。</small></section>')
     main_attr = ""
     promoted_sections = ""
     if limited_layout:
@@ -4154,9 +4167,10 @@ footer a{{color:var(--sub)}}
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
         if tavneos:
-            intro = (f'<h1>{esc(display_name)}{delist_tag}{supplemental_tags}</h1>'
-                     f'{maker_line}{maker_lead}<div class="watch-heading">{watch_control}</div>'
+            intro = (f'<h1>{esc(display_name)}{delist_tag}</h1>'
+                     f'{maker_line}{maker_lead}{status_panel}<div class="watch-heading">{watch_control}</div>'
                      f'{switch}{search_links}{comparison_nav}')
+            status_panel = ""
         elif answer:
             # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
             heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
@@ -4232,9 +4246,6 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
-    status_panel = f"""    <div class="stbox status-{status}">
-      {supply_answer}{package_jump}
-    </div>"""
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
         reviewed = movicol_pack(row, matching_manufacturer_notices(
