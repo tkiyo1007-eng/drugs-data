@@ -147,13 +147,13 @@ main .card #package-supply{margin:12px 0 16px;padding:12px clamp(10px,2vw,18px);
 #item-jans{scroll-margin-top:16px}
 main .summary p>a[data-dsn-event="official-source-open"],main .summary p>a[href="limited.html?outlook=1"]{display:inline-flex;align-items:center;min-height:44px}
 .card #package-supply .pack-source+ h2+table th:first-child{width:51%}
-@media(prefers-color-scheme:dark){main .card .stbox.delist-box,main .card .stbox.delist-box strong{color:#ffdfb4}}
+html.season-winter[data-winter-appearance="dark"] main .card .stbox.delist-box{color:#ffdfb4}
 #package-supply .pack-source sup{display:inline-block}
 #package-supply .pack-source a{vertical-align:middle}
 #package-supply table tbody :is(td,th):not(:first-child){text-align:left}
 #package-supply .pack-source a:focus-visible,#package-supply .pack-jan-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media(max-width:480px){main .card #package-supply{margin-inline:-6px}#package-supply table :is(td,th){padding-inline:3px}}
-@media(prefers-color-scheme:dark){main .card #package-supply,#package-supply table :is(td,th){border-color:#486388}}
+html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply,#package-supply table :is(td,th)){border-color:#486388}
 </style><link rel="stylesheet" href="../package-jans.css">
 <script defer src="../package-jans.js"></script><style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
