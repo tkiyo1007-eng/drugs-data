@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-23",
+      "last_success_date": "2026-12-24",
       "items": [
         {
           "id": "1-2521",
@@ -99,21 +99,21 @@
           "maker": "日本赤十字社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2510",
           "ended": false
-        },
-        {
-          "id": "1-2509",
-          "date": "2026-11-24",
-          "title": "照射赤血球液‐ＬＲ「日赤」",
-          "maker": "日本赤十字社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2509",
-          "ended": false
         }
       ]
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-23",
+      "last_success_date": "2026-12-24",
       "items": [
+        {
+          "id": "2-13099",
+          "date": "2026-12-23",
+          "title": "タブネオスカプセル１０ｍｇ",
+          "maker": "キッセイ薬品工業株式会社",
+          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13099",
+          "ended": false
+        },
         {
           "id": "2-13097",
           "date": "2026-12-22",
@@ -129,20 +129,12 @@
           "maker": "株式会社毒掃丸",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13061",
           "ended": false
-        },
-        {
-          "id": "2-13051",
-          "date": "2026-11-24",
-          "title": "オランザピンＯＤ錠２．５ｍｇ「明治」",
-          "maker": "Ｍｅｉｊｉ Ｓｅｉｋａ ファルマ株式会社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13051",
-          "ended": false
         }
       ]
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-23",
+      "last_success_date": "2026-12-24",
       "items": []
     }
   }
