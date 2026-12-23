@@ -1,5 +1,47 @@
 [
  {
+  "date": "2026/12/23",
+  "title": "新医薬品の承認品目一覧（2026年12月18日承認分まで）を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0040.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "医薬品の適応判定を目的として承認されたコンパニオン診断薬等（2026年12月14日版）を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/cd/0001.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "使用上の注意の改訂指示通知（医薬品）2026年12月23日付（厚生労働省より発出）を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/revision-of-precautions/0375.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "「再生医療等製品に関する評価中のリスク等の情報について」を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/ctp/0016.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "[イベント]MID-NET Update 2027の受付を開始しました",
+  "url": "https://www.pmda.go.jp/safety/symposia/0032.html",
+  "tag": "安全対策"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "2月の簡易相談実施予定を掲載しました（医療機器等）",
+  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0015.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/23",
+  "title": "外国製造業者認定・登録番号を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/foreign-mfr/0003.html",
+  "tag": "承認審査"
+ },
+ {
   "date": "2026/12/22",
   "title": "「タブネオスカプセル10mgに係る製造販売承認の取消し等について」を掲載しました",
   "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/mhlw-released/0001.html",
@@ -15,48 +57,6 @@
   "date": "2026/12/22",
   "title": "[イベント]「PMDA信頼性保証部説明会2027早春」を開催します",
   "url": "https://www.pmda.go.jp/review-services/symposia/0214.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/22",
-  "title": "「治験エコシステムに関する情報発信協力機関の一覧」を更新しました",
-  "url": "https://www.pmda.go.jp/relief-services/0011.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/22",
-  "title": "「不具合が疑われる症例報告に関する情報（コンビネーション製品）」に2026年8月分の情報を追加しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/adr-info/malfunctions-combination-drugs/0001.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/22",
-  "title": "「不具合が疑われる症例報告に関する情報（再生医療等製品）」に2026年8月分の情報を追加しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/ctp/0006.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/22",
-  "title": "「不具合が疑われる症例報告に関する情報（医療機器）」に2026年8月分の情報を追加しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/devices/0090.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/22",
-  "title": "「製薬企業からの適正使用等に関するお知らせ」に「エドルミズ錠50mgの適正使用に関するお願い」を掲載しました",
-  "url": "https://www.pmda.go.jp/safety/info-services/drugs/calling-attention/properly-use-alert/0004.html",
-  "tag": "安全対策"
- },
- {
-  "date": "2026/12/21",
-  "title": "2026年度 新再生医療等製品の承認品目一覧（2026年11月30日承認分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/ctp/0018.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/18",
-  "title": "医薬品の最適使用推進ガイドラインを掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0028.html",
   "tag": "承認審査"
  }
 ]
