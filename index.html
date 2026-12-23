@@ -1847,22 +1847,26 @@ footer a:hover{color:var(--blue)}
 }
 /* 承認に関する公表は供給区分・包装の出荷判断から独立させる。 */
 #tavneosHome{
-  display:flex;flex-wrap:wrap;align-items:center;gap:3px 16px;position:relative;
-  margin-top:12px;padding:10px 34px 10px 14px;min-height:44px;
-  background:var(--desk-tint);border:1px solid var(--desk-edge);border-left:4px solid var(--blue-mid);
-  border-radius:10px;color:var(--ink);font-size:.93rem;line-height:1.5;text-decoration:none;
+  display:flex;align-items:center;justify-content:space-between;gap:4px 16px;
+  margin-top:12px;padding:10px 14px;background:var(--desk-tint);
+  border:1px solid var(--desk-edge);border-left:4px solid var(--blue-mid);
+  border-radius:10px;color:var(--ink);font-size:.93rem;line-height:1.55;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
+#tavneosHome strong,#tavneosHome span,#tavneosHome time{display:inline-block}
+#tavneosHome strong{margin-right:10px}
 #tavneosHome b{display:inline-block;background:#214aa8;color:white;font-size:.82rem;border-radius:5px;padding:1px 7px;margin-right:8px}
 #tavneosHome span{color:var(--desk-link);font-weight:700}
-#tavneosHome time{display:inline-block}
-#tavneosHome small{font-size:.875rem;color:var(--desk-sub)}
-#tavneosHome::after{content:"";position:absolute;right:16px;width:8px;height:8px;top:50%;border:solid var(--desk-link);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
-#tavneosHome:is(:hover,:focus-visible){border-color:var(--desk-link)}
-#tavneosHome:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:640px){
-  #tavneosHome{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-top:9px;padding:9px 24px 9px 10px;font-size:.9rem}
-  #tavneosHome::after{right:11px}
+#tavneosHome small{display:block;font-size:.875rem;color:var(--desk-sub)}
+#tavneosHome .recall-actions{display:flex;align-items:center;flex-shrink:0;gap:8px}
+#tavneosHome a{min-height:44px;display:flex;align-items:center;justify-content:center;
+  padding:5px 12px;font-weight:700;font-size:.9rem;color:var(--desk-link);border-radius:9px;
+  background:var(--desk-paper);border:1px solid var(--desk-edge);text-decoration:none}
+#tavneosHome a:is(:hover,:focus-visible){outline:2px solid var(--desk-link);outline-offset:1px}
+@media(max-width:850px){
+  #tavneosHome{display:block;margin-top:9px;padding:9px 10px;font-size:.9rem}
+  #tavneosHome .recall-actions{margin-top:7px}
+  #tavneosHome a{flex:1 1 auto;padding-inline:4px}
 }
 /* 結果に同じ案内がある時だけ省く。閉じたJAN欄と「更新」は対象外。 */
 #demo:has(#list [data-tavneos],#janResult:not([hidden]) [data-tavneos]) #tavneosHome{display:none}
@@ -1876,7 +1880,7 @@ footer a:hover{color:var(--blue)}
 .regulatory-alert .regulatory-byline b{display:inline-block;padding:1px 7px;margin-right:8px;border-radius:5px;background:#214aa8;color:white}
 .regulatory-alert summary{padding:10px 0;min-height:44px;cursor:pointer;color:var(--blue-deep);font-weight:700}
 .regulatory-alert .regulatory-title{display:block;font-size:1rem;line-height:1.5;margin:4px 0}
-.regulatory-alert .regulatory-title span{display:inline-block}
+.regulatory-alert .regulatory-byline span,.regulatory-alert .regulatory-title span{display:inline-block}
 .regulatory-alert .regulatory-links{display:flex;flex-wrap:wrap;column-gap:16px}
 .regulatory-alert .regulatory-links a{display:inline-flex;align-items:center;color:var(--blue-deep);min-height:44px;font-size:.9rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .regulatory-alert :is(a,summary):focus-visible{outline:3px solid currentColor;outline-offset:2px}
@@ -2627,11 +2631,18 @@ html.season-autumn .autumn-sky{display:none}
     </section>
     <template id="searchContextHome"></template>
     <div id="searchContext" data-checking-news>
-    <a id="tavneosHome" href="items/3999056M1026.html">
-      <strong><b>重要</b>タブネオスカプセル10mg</strong>
-      <span>製造販売承認取消し　<time datetime="2027-03-31">2027年3月31日付</time></span>
-      <small>即時出荷停止の発表ではありません。</small>
-    </a>
+    <div id="tavneosHome">
+      <div>
+        <strong><b>重要</b>タブネオスカプセル10mg</strong><span><time datetime="2026-12-23">12月23日</time> 自主回収開始（クラスⅡ）</span>
+        <div>使用期限内の全ロット（開封済みを含む）</div>
+        <div>回収期限・製造販売承認取消し　<time datetime="2027-03-31">2027年3月31日</time></div>
+        <small>即時出荷停止の発表ではありません。</small>
+      </div>
+      <div class="recall-actions">
+        <a href="items/3999056M1026.html">品目詳細・返品手順</a>
+        <a href="https://med.kissei.co.jp/information/info160.pdf" target="_blank" rel="noopener noreferrer">回収原文（PDF）</a>
+      </div>
+    </div>
     <aside class="pinned-alerts" id="pinnedAlerts" aria-labelledby="pinnedAlertsTitle" hidden></aside>
     <div class="pinned-loading" aria-hidden="true"></div>
     <button type="button" id="trendingSearchToggle" class="trending-toggle" aria-expanded="false" aria-controls="trending" hidden>問い合わせの多い製品を開く</button>
@@ -3485,7 +3496,7 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.23</div>
-      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの承認取消しについて、ホームの「重要」欄、「更新」、検索結果から<a href="items/3999056M1026.html">取消日・回収方針と原文</a>を確認できます。</div>
+      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの<a href="items/3999056M1026.html">自主回収の対象・返品手順と製造販売承認の取消日</a>を掲載しました。ホームの「重要」欄からキッセイ薬品工業の回収案内を直接開けます。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.22</div>
@@ -4705,19 +4716,33 @@ function tavneosRegulatoryHtml(item, view){
   const detail = view === "detail";
   const name = update ? "<span>タブネオスカプセル10mg</span>　" : "";
   return `<div class="regulatory-alert" data-tavneos>
-    <div class="regulatory-byline"><b>重要</b>厚労省　2026年12月22日発表</div>
-    <strong class="regulatory-title">${name}<span>製造販売承認の取消し</span> <span>2027年3月31日付</span></strong>
-    <p>即時出荷停止の発表ではありません。キッセイ薬品工業は、取消日までに使用されない製品を回収する方針です。</p>
-    ${detail ? `<p>服用中の方は自己判断で中止や用量変更をせず、主治医にご相談ください。</p>
-    <details><summary>治療の移行と発注・返品の確認先</summary>
+    <div class="regulatory-byline"><b>重要</b>キッセイ薬品工業 <span>2026年12月23日 回収開始</span></div>
+    <strong class="regulatory-title">${name}<span>自主回収（クラスⅡ）</span></strong>
+    <p>60カプセル包装の<strong>使用期限内の全ロット</strong>が対象です。開封済みも含みます。</p>
+    <p><strong>回収期限　2027年3月31日</strong></p>
+    <p class="regulatory-date">厚労省は2026年12月22日、2027年3月31日付での製造販売承認の取消しを発表しました。即時出荷停止の発表ではありません。</p>
+    ${detail ? `<p><strong>服用中の方へ</strong>　自己判断で中止や用量変更をせず、主治医にご相談ください。</p>
+    <div class="regulatory-links">
+      <a href="https://med.kissei.co.jp/information/info161.pdf" target="_blank" rel="noopener noreferrer">患者さん向けのご案内（PDF）</a>
+    </div>
+    <details><summary>医療機関・薬局の返品手順と製造番号</summary>
+    <p>対象はPTP 6カプセル×10です。服用中の患者さんへの処方を中止した後、開封済みの包装も含めて2027年3月31日までに購入先の特約店へ返品してください。手順は購入先にご確認ください。</p>
+    <div class="regulatory-links">
+      <a href="https://med.kissei.co.jp/information/info160.pdf#page=3" target="_blank" rel="noopener noreferrer">対象製造番号一覧（PDF 3ページ）</a>
+    </div>
+    </details>
+    <details><summary>承認取消しの理由・治療の移行・流通</summary>
     <p>承認申請資料に、臨床試験の初回解析結果や再判定の経緯など、重要な事実の記載が欠けていました。</p>
     <p>医療機関には、患者さんごとの病状などを踏まえ、取消日までに中止または代替治療への切替えを完了できるよう計画することが求められています。</p>
-    <p>キッセイの2022年5月資料では「アルフレッサ関連会社による一元流通」とされています。現在の取扱い・発注・返品条件は取引卸の担当支店にご確認ください。</p>
+    <p>キッセイの2022年5月資料では「アルフレッサ関連会社による一元流通」とされています。現在の取扱い・発注条件は取引卸の担当支店にご確認ください。</p>
     <div class="regulatory-links">
       <a href="https://www.pmda.go.jp/files/000284114.pdf" target="_blank" rel="noopener noreferrer">厚労省通知（PDF）</a>
-      <a href="https://ssl4.eir-parts.net/doc/4547/tdnet/2932245/00.pdf#page=2" target="_blank" rel="noopener noreferrer">キッセイ発表（PDF）</a>
+      <a href="https://ssl4.eir-parts.net/doc/4547/tdnet/2932245/00.pdf#page=2" target="_blank" rel="noopener noreferrer">キッセイ発表（12月22日・PDF）</a>
       <a href="https://www.kissei.co.jp/investor/library/result/uploaded/57954886e1243e09988301acc4bdf2f4.pdf#page=13" target="_blank" rel="noopener noreferrer">流通資料（2022年5月・PDF）</a></div></details>` : ""}
-    <div class="regulatory-links"><a href="items/3999056M1026.html">取消しの理由・回収方針と原文</a></div>
+    <div class="regulatory-links">
+      <a href="https://med.kissei.co.jp/information/info160.pdf" target="_blank" rel="noopener noreferrer">自主回収の原文（PDF）</a>
+      <a href="items/3999056M1026.html">品目詳細・返品手順</a>
+    </div>
   </div>`;
 }
 function janMatchesItem(record, item){
@@ -11741,9 +11766,12 @@ function setOfficialNewsKinds(recent,featured,list,more){
   const bar = document.getElementById("newsKinds");
   const buttons = [...bar.querySelectorAll("button")];
   const selectedKind = buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.kind;
-  const matches = (item,kind)=>kind === "all" || (kind === "ended"
-    ? item.kind === "maker" && ["販売・製造中止の案内","包装の販売中止の案内"].includes(item.tag)
-    : item.kind === kind);
+  const matches = (item,kind)=>{
+    if(kind === "all" || item.kind === kind) return true;
+    if(item.kind !== "maker") return false;
+    if(kind === "recall") return item.tag === "自主回収の案内";
+    return kind === "ended" && ["販売・製造中止の案内","包装の販売中止の案内"].includes(item.tag);
+  };
   for(const button of buttons){
     button.hidden = !recent.some(item=>matches(item,button.dataset.kind));
     button.setAttribute("aria-pressed",String(button.dataset.kind === "all"));
