@@ -37,6 +37,7 @@ import item_share_cards
 import item_search_focus as focus
 import item_supply_answers as answers
 import limited_item_page
+import tavneos_item
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
 from product_navigation import (comparison_edit_date, NAVIGATION_CSS, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
@@ -2730,6 +2731,7 @@ def should_generate(row: dict, key: str, existing: set[str],
             or bool(matching_manufacturer_notices(row, manufacturer_notices))
             or key in recent_recovery_keys
             or bool(package_note)
+            or (key == tavneos_item.KEY and tavneos_item.matches(row))
             or key in existing)
 
 
@@ -3004,6 +3006,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
     lifecycle = lifecycle_for_display(lifecycle, manufacturer_notices, manufacturer_bulletins)
     dates = [ITEM_PAGE_TEMPLATE_LASTMOD,
              latest_publication_date(row, lifecycle, discrepancy)]
+    if tavneos_item.matches(row):
+        dates.append(tavneos_item.EDITED)
     if item_key(row) in focus.REVIEWS:
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
@@ -3442,6 +3446,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
     display_name = f"{name}（{title_qualifier}）" if title_qualifier else name
+    tavneos = key == tavneos_item.KEY and tavneos_item.matches(row)
+    if tavneos:
+        display_name = unicodedata.normalize("NFKC", display_name)
     maker = (row.get("販売メーカー") or row.get("製造メーカー") or "").strip()
     gen = (row.get("一般名") or "").strip()
     spec = (row.get("規格") or "").strip()
@@ -3687,6 +3694,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                                  limited_source_date=excel_date if limited_layout else "")
     if invega:
         title, desc, maker_lead, invega_history = invega
+    if tavneos:
+        title, desc, maker_lead = tavneos_item.TITLE, tavneos_item.DESCRIPTION, tavneos_item.LEAD
     url = f"{SITE_ROOT}items/{key}.html"
     # 商品名は同名品目があるため、LPの詳細リンクも一意な品目キーを使う。
     lp_link = SITE_ROOT + "#item=" + quote(key, safe="")
@@ -3937,7 +3946,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .watch-heading .recent-transition{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%;border-inline-start:3px solid #4f80f4;padding-inline-start:10px;margin-bottom:4px}
 .recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
 </style>"""
-    if key == answers.MONILAC:
+    if key == answers.MONILAC or tavneos:
         purpose = '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。'
     elif comparison_link and comparison_link[0] in STRENGTH_SLUGS:
         purpose = 'この規格を監視に追加すると、次回このブラウザで供給区分の変更を確認できます。'
@@ -4136,7 +4145,11 @@ footer a{{color:var(--sub)}}
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
-        if answer:
+        if tavneos:
+            intro = (f'<h1>{esc(display_name)}{delist_tag}{supplemental_tags}</h1>'
+                     f'{maker_line}{maker_lead}<div class="watch-heading">{watch_control}</div>'
+                     f'{switch}{search_links}{comparison_nav}')
+        elif answer:
             # 包装名は直下の要点にまとめ、見出しでは規格の途中で改行させない。
             heading = re.sub(r"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg])",
                              r'<span class="answer-strength">\g<0></span>', esc(display_name))
@@ -4167,6 +4180,8 @@ footer a{{color:var(--sub)}}
 """
 
     styles += comparison_style
+    if tavneos:
+        styles += tavneos_item.STYLE
     if key == answers.MONILAC:
         styles += """<style>
 .wrap .intro h1{word-break:keep-all;overflow-wrap:anywhere}
@@ -4267,7 +4282,7 @@ footer a{{color:var(--sub)}}
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
+{intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{tavneos_item.DETAILS if tavneos else ""}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
@@ -4537,7 +4552,8 @@ def index_html(entries, dataset_date, version_metadata=None):
         lis = "".join(
             f'<li><a href="{e["key"]}.html">{esc(e.get("display_name", e["name"]))}</a>'
             f'<span class="mk">{esc(e["maker"])}｜厚労省：{esc(STATUSES[e["status"]]["label"])}'
-            f'{("／" + esc("／".join(e.get("supplements", [])))) if e.get("supplements") else ""}</span></li>'
+            f'{("／" + esc("／".join(e.get("supplements", [])))) if e.get("supplements") else ""}'
+            f'{("／" + esc(e["regulatory_note"])) if e.get("regulatory_note") else ""}</span></li>'
             for e in group)
         sections.append(
             f'<section><h2>{heads[stk]}（{len(group):,}品目）</h2><ul>{lis}</ul></section>')
@@ -5276,6 +5292,9 @@ def main():
         outlook = official_item_outlook(r, k, entry["release"], excel_date, mhlw_source)
         if outlook:
             entry["release_period"] = outlook[0]
+        # 承認に関する行政判断を販売中止・メーカー補足のハブへ分類しない。
+        if tavneos_item.matches(r):
+            entry["regulatory_note"] = tavneos_item.INDEX_NOTE
         entry["hubs"] = item_hub_slugs(entry, dataset_date)
         entries.append(entry)
 
