@@ -155,13 +155,13 @@ main .card #package-supply{margin:12px 0 16px;padding:12px clamp(10px,2vw,18px);
 #item-jans{scroll-margin-top:16px}
 main .summary p>a[data-dsn-event="official-source-open"],main .summary p>a[href="limited.html?outlook=1"]{display:inline-flex;align-items:center;min-height:44px}
 .card #package-supply .pack-source+ h2+table th:first-child{width:51%}
-@media(prefers-color-scheme:dark){main .card .stbox.delist-box,main .card .stbox.delist-box strong{color:#ffdfb4}}
+html.season-winter[data-winter-appearance="dark"] main .card .stbox.delist-box{color:#ffdfb4}
 #package-supply .pack-source sup{display:inline-block}
 #package-supply .pack-source a{vertical-align:middle}
 #package-supply table tbody :is(td,th):not(:first-child){text-align:left}
 #package-supply .pack-source a:focus-visible,#package-supply .pack-jan-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media(max-width:480px){main .card #package-supply{margin-inline:-6px}#package-supply table :is(td,th){padding-inline:3px}}
-@media(prefers-color-scheme:dark){main .card #package-supply,#package-supply table :is(td,th){border-color:#486388}}
+html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply,#package-supply table :is(td,th)){border-color:#486388}
 </style><style>.strength-switch .strength-ok{color:#227D4F;background:#E7F6EE}.strength-switch .strength-limited{color:#9F5E11;background:#FCF0DF}.strength-switch .strength-stopped{color:#B03434;background:#FBE7E7}.strength-switch .strength-ended{color:#7A5E49;background:#F2EBE4}
 .strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:var(--winter-ink,var(--ink,#132f5a));line-height:1.4}
 .strength-switch>small{grid-column:1/-1;color:var(--winter-sub,var(--muted,#455e7f));margin-top:-4px}
