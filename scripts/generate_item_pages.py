@@ -3023,8 +3023,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
         dates.append("2026-12-22" if item_key(row) in answers.DEC22_REVIEWS else answers.EDITED)
-    if item_key(row) == answers.MONILAC:
-        dates.append("2026-12-21")  # 出荷停止の対象と掲載日、監視の説明
+    if item_key(row) in answers.PACK_COMPARISONS:
+        dates.append(answers.PACK_EDITED)
     if comparison_link:
         dates.append(comparison_edit_date(comparison_link[0]) if comparison_link[0] in STRENGTH_SLUGS else NAVIGATION_EDIT_DATE)
     if strict_status(row.get("供給状況")) == "limited":
@@ -3960,7 +3960,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .watch-heading .recent-transition{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%;border-inline-start:3px solid #4f80f4;padding-inline-start:10px;margin-bottom:4px}
 .recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
 </style>"""
-    if key == answers.MONILAC or tavneos:
+    if key in answers.PACK_COMPARISONS:
+        purpose = '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。'
+    elif tavneos:
         purpose = '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。'
     elif comparison_link and comparison_link[0] in STRENGTH_SLUGS:
         purpose = 'この規格を監視に追加すると、次回このブラウザで供給区分の変更を確認できます。'
@@ -3968,7 +3970,11 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         purpose = '追加すると「監視」で通常出荷への変更も確認できます。'
     else:
         purpose = '追加すると「監視」でこの品目の供給区分の変更を確認できます。'
-    watch_control += f'<small class="watch-purpose">{purpose}</small>'
+    if key in answers.PACK_COMPARISONS:
+        watch_control = watch_control.replace('aria-describedby="watchNote"', 'aria-describedby="watchScope"')
+        watch_control += f'<small id="watchScope" class="watch-purpose">{purpose}</small>'
+    else:
+        watch_control += f'<small class="watch-purpose">{purpose}</small>'
     if teramuro_strength(name):
         comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
@@ -4040,7 +4046,11 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             headline_labels = [package_headline, *headline_labels]
         if key == focus.ACT and package_overview and 'id="packageBriefTitle"' in package_overview:
             headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
-        if answer and answer.headline:
+        if answer and key in answers.PACK_COMPARISONS:
+            maker_lead = answers.package_panel(key, answer, matched_notices)
+            styles += answers.PACK_COMPARISON_STYLE
+            display_name = answer.name
+        elif answer and answer.headline:
             headline_labels = [answer.headline]
         elif answer and key == answers.ECLAR:
             headline_labels = ["久光製薬から3包装の販売中止案内"]
@@ -4269,6 +4279,12 @@ footer a{{color:var(--sub)}}
             jan_component = ""
             styles += MOVICOL_STYLE
 
+    watch_note = ("このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更やプッシュ通知は対象外です。"
+                  if key in answers.PACK_COMPARISONS else
+                  "このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。")
+    watch_saved = ("このブラウザに登録しました。次回は「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。"
+                   if key in answers.PACK_COMPARISONS else
+                   "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。")
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -4318,7 +4334,7 @@ footer a{{color:var(--sub)}}
 {invega_history}{delist_box}{supplemental_checked}{lifecycle_box}{discrepancy_box}{manufacturer_box}{hospital_box}
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
-      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <p class="watch-note" id="watchNote">{watch_note}</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
       <a href="../#watchDashboard">監視リストを見る</a>
     </div>
@@ -4413,7 +4429,7 @@ footer a{{color:var(--sub)}}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }}
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
+    syncWatchButton(adding ? {json.dumps(watch_saved, ensure_ascii=False)} : "監視リストから解除しました。", quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }}
   if(watchButton && watchQuick){{

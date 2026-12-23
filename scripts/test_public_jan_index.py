@@ -52,6 +52,15 @@ class PublicJanIndexTests(unittest.TestCase):
         self.assertEqual(item_codes, set(manifest["yj_codes"]))
         self.assertEqual(forward, reverse)
         self.assertEqual(filenames, {p.name for p in directory.iterdir()})
+        # 顆粒はどれも100包。包装数の一致だけで別の含量のJANへ誘導しない。
+        for jan, label in {
+            "4987060008183": "250mg分包（0.265g×100包）",
+            "4987060008190": "500mg分包（0.53g×100包）",
+            "4987060008206": "1,000mg分包（1.06g×100包）",
+            "4987060008213": "2,000mg分包（2.12g×100包）",
+        }.items():
+            self.assertEqual(forward[jan]["yj"], "2399009D2020")
+            self.assertEqual(forward[jan]["package"], label)
         self.assertEqual(forward["4987051356125"]["yj"], "3999056M1026")
         self.assertEqual(forward["4987051356125"]["package"], "PTP 6カプセル×10")
         self.assertEqual(forward["4987058682036"]["package"], "PTP100錠")

@@ -267,7 +267,7 @@ class ItemSupplyAnswersTest(unittest.TestCase):
         html = self.render(MONILAC)
         body = html.split("<main", 1)[1]
         lead, summary = body.split('<section class="summary"', 1)
-        self.assertIn("丸石製薬（12月17日掲載）", lead)
+        self.assertIn("丸石製薬　2026年12月17日掲載", lead)
         self.assertIn("2包装とも出荷停止", lead)
         official, rest = summary.split("</section>", 1)
         self.assertIn("②限定出荷（自社の事情）", official)
@@ -280,6 +280,44 @@ class ItemSupplyAnswersTest(unittest.TestCase):
         changed = self.render(MONILAC, patch={"供給状況": "③限定出荷（他社品の影響）"})
         self.assertNotIn("2包装とも出荷停止", changed.split('<section class="summary"', 1)[0])
         self.assertNotIn(ANSWERS[MONILAC].summary, changed)
+
+    def test_package_comparison_precedes_official_status_and_explains_watch(self):
+        for key, expected in {
+                MONILAC: [("300mL", "出荷停止"), ("10mL分包×84包", "出荷停止")],
+                "2399009D2020": [("250mg分包", "限定出荷", "通常"), ("500mg分包", "限定出荷", "通常"),
+                                 ("1,000mg分包", "限定出荷", "減少"), ("2,000mg分包", "限定出荷", "減少")]
+        }.items():
+            html = self.render(key)
+            lead, summary = html.split('<section class="summary"', 1)
+            self.assertEqual(lead.count('id="package-supply"'), 1)
+            box = lead.split('id="package-supply"')[1]
+            rows = re.findall(r"<tr>(.*?)</tr>", box.split("<tbody>")[1], re.S)
+            self.assertEqual(len(rows), len(expected))
+            for line, cells in zip(rows, expected):
+                self.assertIn('scope="row"', line)
+                for cell in cells:
+                    self.assertIn(cell, line)
+            self.assertIn(ANSWERS[key].sources[0].url, box)
+            self.assertIn("品目全体の供給区分の変更", summary)
+            self.assertIn("包装別", summary.split("</section>")[0])
+            self.assertIn('href="../#watchDashboard"', summary)
+            self.assertIn("②限定出荷（自社の事情）", summary)
+            if key != MONILAC:
+                self.assertIn("2026年7月3日", box)
+                self.assertNotIn("通常出荷", box)
+                self.assertIn("2025年12月", summary)
+                self.assertIn("造粒工程", summary)
+                self.assertIn("未定", summary)
+                self.assertNotIn("出荷停止", lead)
+
+    def test_packaging_panel_requires_current_checked_evidence(self):
+        for key in (MONILAC, "2399009D2020"):
+            for options in (dict(patch={"供給状況": "①通常出荷"}),
+                            dict(patch={"理由": "変更"}), dict(supplemental_trusted=False),
+                            dict(mutate=lambda ns,n,t: t["packages"][0]["supply"].update(note="変更")),
+                            dict(mutate=lambda ns,n,t: n.update(observed_source_sha256="0"*64))):
+                self.assertNotIn('id="package-supply"', self.render(key, **options))
+        self.assertNotIn('id="package-supply"', self.render(answers.PENTASA))
 
     def test_stop_notice_and_earlier_plans(self):
         html = self.render(MONILAC)

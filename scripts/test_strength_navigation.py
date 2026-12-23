@@ -182,13 +182,18 @@ class StrengthNavigationTests(unittest.TestCase):
                     self.assertEqual(page.count('id="watchQuick"'), 1)
                     self.assertIn(f'const watchKey = "{key}"', page)
                     hint = "次回このブラウザで供給区分の変更を確認できます"
-                    self.assertLess(page.index(hint), page.index('class="item-freshness"'))
                     edit = "2026-12-22" if slug in DECEMBER_22 else COMPARISON_EDIT_DATE
+                    if key == "2399009D2020":
+                        hint = "次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます"
+                        edit = "2026-12-24"
+                        self.assertEqual(item_page_lastmod(row), edit)
+                    else:
+                        self.assertLess(item_page_lastmod(row), COMPARISON_EDIT_DATE)
+                    self.assertLess(page.index(hint), page.index('class="item-freshness"'))
                     self.assertEqual(item_page_lastmod(row, comparison_link=links[key]), edit)
                     self.assertRegex(page, rf'"dateModified":\s*"{edit}"')
                     self.assertIn('class="supply-navigation"', page)
                     self.assertIn('class="watch-purpose"', page)
                     self.assertNotIn(' style="', page)
-                    self.assertLess(item_page_lastmod(row), COMPARISON_EDIT_DATE)
                     later = dict(row, 更新日="2027/01/05")
                     self.assertEqual(item_page_lastmod(later, comparison_link=links[key]), "2027-01-05")

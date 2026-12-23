@@ -1078,24 +1078,46 @@ def ingredient_navigation(product, matched, ingredient_slugs, product_links):
     return navigation_html("ingredients", [(ingredient_slugs[name], f"一般名「{name}」の供給状況を見る")])
 
 
+def pentasa_granule_link(product, rows, generated_keys, evidence, item_dir):
+    """顆粒の品目ページで4包装の比較を公開できたときだけ、表の先頭から直接案内する。"""
+    key = "2399009D2020"
+    if (product["slug"] != "pentasa" or item_dir is None or key not in generated_keys
+            or key not in evidence or len(evidence[key]["target"]["packages"]) != 4
+            or not any(item_key(row) == key for row in strength_rows(product, rows))):
+        return ""
+    target = item_dir / f"{key}.html"
+    if not target.is_file() or 'id="package-supply"' not in target.read_text(encoding="utf-8"):
+        return ""
+    return (f'<a href="../items/{key}.html#package-supply" data-dsn-event="related-item-open">'
+            'ペンタサ顆粒94%の分包4種類を比較<span aria-hidden="true">　›</span></a>')
+
+
 def strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
-                             snapshot, evidence, ingredient_link, collection, breadcrumb, transitions):
+                             snapshot, evidence, ingredient_link, collection, breadcrumb, transitions, item_dir=None):
     """同一ブランドの剤形・規格を見比べ、同じYJだけを監視リストに保存する。"""
     title, description = strengths.comparison_metadata(product['label'], rows, evidence)
+    granules = pentasa_granule_link(product, rows, generated_keys, evidence, item_dir) if snapshot else ""
+    if granules:
+        description += "顆粒94%の分包4種類は、杏林製薬が示した出荷量の区分を比較できます。"
     # 原表基準日の繰り上がりだけで毎日改訂扱いにしない。
     reviewed = levotomin_history(product, rows)
     more = ""
     if reviewed:
         more = '<div class="sc-tools"><a href="#levotomin-500g">散・顆粒10％の500g包装について</a></div>'
     elif snapshot and product["slug"] in {"ludiomil", "pentasa"}:
-        more = '<div class="sc-tools"><a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
+        more = f'<div class="sc-tools">{granules}<a href="#packageSnapshotTitle">メーカーの包装別一覧を見る</a></div>'
     has_context = any(item_scope_html(key, m["notice"], m["target"]) for key, m in evidence.items())
     lastmod = max([comparison_edit_date(product["slug"]), "2026-12-22" if reviewed or has_context else ""] +
                   [transitions[item_key(row)][0] for row in rows if item_key(row) in transitions] +
                   [strengths.row_date(row) for row in rows] +
                   [normalize_date(m["notice"].get("content_updated_at")) for m in evidence.values()])
+    # 原文の再確認中に直行リンクを外しても、比較ページの編集日は戻さない。
+    if product["slug"] == "pentasa" and item_dir is not None:
+        lastmod = max(lastmod, "2026-12-24")
     collection.update(name=title, description=description, dateModified=lastmod)
     head = common_head(title, description, collection["url"], 'website', [collection, breadcrumb])
+    intro_style = (".sc-intro h1+p span{display:inline-block;max-width:100%;overflow-wrap:anywhere}"
+                   if product["slug"] == "pentasa" else "")
     # 厚労省は改版時に旧Excelを撤去するため、掲載元に誘導する。
     intro = strengths.comparison_intro(product, rows, source_date, MHLW_SUPPLY_GUIDANCE_URL)
     archived = strengths.archived_package_notices(product, rows, evidence)
@@ -1115,7 +1137,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
                            for kind, name in (("limited", "限定出荷"), ("stopped", "供給停止"))
                            if any(strict_status(r.get("供給状況")) == kind for r in rows))
     body = f"""<!DOCTYPE html><html lang="ja"><head>
-{head}<style>{STYLE}{strengths.STYLE}</style></head><body>
+{head}<style>{STYLE}{strengths.STYLE}{intro_style}</style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
 <main>{intro}{more}
 <section aria-labelledby="productItems">
@@ -1137,7 +1159,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
                  lifecycle: dict[str, dict], *, package_brief=("", "", ""),
                  source_date="", package_snapshot="", package_keys=frozenset(),
-                 mhlw_source=None, ingredient_link="", evidence=None, transitions=None) -> tuple[str, str]:
+                 mhlw_source=None, ingredient_link="", evidence=None, transitions=None, item_dir=None) -> tuple[str, str]:
     slug, label = product["slug"], product["label"]
     if slug == "zictor-tape-75mg":
         label = unicodedata.normalize("NFKC", label)
@@ -1194,7 +1216,7 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
     if slug in STRENGTH_SLUGS:
         return strength_comparison_page(product, rows, generated_keys, lifecycle, source_date,
                                         package_snapshot, evidence or {}, ingredient_link, collection, breadcrumb,
-                                        transitions or {})
+                                        transitions or {}, item_dir)
     query_link = "../#q=" + quote(product["query"], safe="")
     if slug == "caduet":
         lede = f"1〜4番の{len(rows)}品目を、規格ごとの現在の供給区分と更新日でまとめています。"
@@ -2455,7 +2477,8 @@ def main() -> int:
         page, lastmod = product_page(product, matched, generated_keys, lifecycle,
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
                                      package_keys=package_keys, mhlw_source=mhlw_source,
-                                     ingredient_link=ingredient_link, evidence=evidence, transitions=transitions)
+                                     ingredient_link=ingredient_link, evidence=evidence, transitions=transitions,
+                                     item_dir=site / "items")
         if evidence is not None:
             product["summary"] = strengths.strength_names(product["label"], matched) + "の供給状況"
         (product_dir / f"{product['slug']}.html").write_text(page, encoding="utf-8")
