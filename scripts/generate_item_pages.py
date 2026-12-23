@@ -1208,10 +1208,11 @@ body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-rep
 }
 @media(prefers-color-scheme:dark){
 body:has(.mvc):has(.summary){background:var(--ground)}
-.wrap:has(.mvc) header.site.site-with-top a:first-child{color:#dceaff}
 .mvc .strength-switch>p,.mvc .strength-switch>small,.mvc .strength-switch>p span,.mvc .strength-switch .strength-compare{color:var(--ink)}
-.mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
 }
+.mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
+html.season-winter[data-winter-appearance="dark"] .wrap:has(.mvc) header.site.site-with-top a:first-child{color:#dceaff}
+html.season-winter[data-winter-appearance="dark"] .mvc .strength-switch>:is(small,.strength-compare){color:var(--winter-ink)}
 </style>"""
 
 
