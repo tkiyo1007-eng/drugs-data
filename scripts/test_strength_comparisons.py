@@ -4,6 +4,7 @@ import re
 import unittest
 from html import unescape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 from generate_curated_pages import (load_rows, manufacturer_notice_index, product_page,
@@ -208,6 +209,46 @@ class StrengthComparisonTests(unittest.TestCase):
         changed, _ = product_page(product, [dict(half, 供給状況="①通常出荷")], set(), {})
         self.assertIn(key, changed)
         self.assertNotIn("現在の供給停止", changed)
+
+    def test_pentasa_granule_shortcut_requires_matching_item_and_visible_comparison(self):
+        product = self.products["pentasa"]
+        rows = self.rows["pentasa"]
+        key = "2399009D2020"
+        row = next(r for r in rows if r["YJコード"] == key)
+        notices = [n for n in json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+                   if n["id"] == "kyorin-pentasa-supply-20260703"]
+        evidence = {}
+        snapshot, _ = product_package_snapshot(
+            rows, manufacturer_notice_index(notices), {}, self.keys,
+            include_details=True, link_comparison=True, comparison_evidence=evidence)
+        href = f'href="../items/{key}.html#package-supply"'
+        with TemporaryDirectory() as temp:
+            item = Path(temp) / f"{key}.html"
+
+            def render(items=rows, keys=self.keys, notices=evidence):
+                return product_page(product, items, keys, {}, package_snapshot=snapshot,
+                                    evidence=notices, item_dir=item.parent)
+
+            self.assertNotIn(href, render()[0])
+            item.write_text('<section id="old"></section>', encoding="utf-8")
+            self.assertNotIn(href, render()[0])
+            item.write_text('<section id="package-supply"></section>', encoding="utf-8")
+            page, modified = render()
+            self.assertEqual(page.count(href), 1)
+            self.assertLess(page.index(href), page.index('href="#packageSnapshotTitle"'))
+            self.assertIn("ペンタサ顆粒94%の分包4種類を比較", page)
+            description = re.search(r'name="description" content="(.*?)"', page)[1]
+            self.assertIn("顆粒94%の分包4種類", description)
+            self.assertIn("出荷量", description)
+            self.assertGreaterEqual(modified, "2026-12-24")
+            missing = [r for r in rows if r != row]
+            incomplete = dict(evidence[key], target=dict(evidence[key]["target"],
+                                                        packages=evidence[key]["target"]["packages"][:2]))
+            for bad in (render(missing), render(rows + [row]), render(keys=set()), render(notices={key: incomplete}),
+                        render(missing + [dict(row, 販売メーカー="別企業")]), render(notices={})):
+                self.assertNotIn(href, bad[0])
+                self.assertNotIn("分包4種類", bad[0])
+                self.assertGreaterEqual(bad[1], "2026-12-24")
 
     def test_pentasa_transfer_is_only_for_enema_and_not_a_release(self):
         product = self.products["pentasa"]

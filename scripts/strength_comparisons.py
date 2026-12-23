@@ -299,10 +299,14 @@ def comparison_intro(product, rows, source_date, source_page):
     generic = "剤形ごとの一般名を各欄に表示" if product["slug"] == "erythrocin" else first["一般名"]
     maker, seller = first["製造メーカー"], first["販売メーカー"]
     route = maker if maker == seller else f"製造 {maker} ／ 販売 {seller}"
+    identity = f"{esc(generic)}　{esc(route)}"
+    if product["slug"] == "pentasa" and maker != seller:
+        identity = (f'<span>{esc(generic)}</span>　<span>製造 {esc(maker)}</span>'
+                    f'　<span>販売 {esc(seller)}</span>')
     ref = (f'厚労省 {esc(source_date)}基準' if source_date else '厚労省の基準日未確認')
     return f"""<section class="sc-intro" aria-labelledby="sc-title">
 <h1 id="sc-title">{esc(label)}<span>の供給状況</span></h1>
-<p>{esc(generic)}　{esc(route)}</p>
+<p>{identity}</p>
 <p class="sc-ref"><strong>{ref}</strong><a href="{esc(source_page)}" data-dsn-event="official-source-open">原表の掲載元<span aria-hidden="true">↗</span></a></p>
 </section>"""
 

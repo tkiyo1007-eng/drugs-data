@@ -12,6 +12,9 @@ from urllib.parse import quote
 
 EDITED = "2026-12-19"
 MONILAC = "3999001Q2058"
+PENTASA_GRANULES = "2399009D2020"
+PACK_COMPARISONS = {MONILAC, PENTASA_GRANULES}
+PACK_EDITED = "2026-12-24"
 ECLAR = "2646729M1048"
 ECLAR_PATCH = "2646729S2035"
 ECLAR_LOTION = "2646729Q1031"
@@ -140,6 +143,20 @@ ANSWERS = {
                 "https://www.yamazen-pharm.co.jp/home/wp-content/uploads/2025/12/" + quote("2511セネガシロップ中止.pdf"),
                 "5f1e21a88218ef8eceae2823820601c00dbbb957148b2289a2512ceeff2ff2b9"),),
         headline="山善製薬の500mLガラス瓶は製造販売中止"),
+    PENTASA_GRANULES: Answer(
+        "ペンタサ顆粒94%", "フェリング・ファーマ", "杏林製薬", "limited", "",
+        "分包4種類の限定出荷・出荷量と解除見込み",
+        "杏林製薬の2026年7月3日付一覧では、分包4種類とも限定出荷です。出荷量は250mg・500mgが通常、1,000mg・2,000mgが減少。解除時期の記載はありません。",
+        "2025年12月の案内では、世界的な需要増に海外製造所の造粒工程の増産が追いつかず、既存の医療機関への供給を優先するとしています。当時の通常供給の再開時期は未定です。",
+        (Source("杏林製薬の限定出荷製品一覧（2026年7月3日）",
+                "https://www.kyorin-medicalbridge.jp/product/information/files/202607_01all_product_apology.pdf",
+                "f0d98dad775e0c4b467beb64e968a4a119194841c58f1035d0d8e189061a0dd2"),
+         Source("出荷調整の理由と発注のお願い（2025年12月）",
+                "https://www.kyorin-medicalbridge.jp/product/information/files/202512pentasa_grapology.pdf",
+                "d2ee767b9b6c00200e1fbaecb60daeb8ab7d8cb64cb7b574e91a0246511f33de")),
+        "kyorin-pentasa-supply-20260703",
+        ("250mg分包（0.265g×100包）", "500mg分包（0.53g×100包）", "1,000mg分包（1.06g×100包）", "2,000mg分包（2.12g×100包）"),
+        headline="分包4種類とも限定出荷"),
     PENTASA: Answer(
         "ペンタサ坐剤1g", "フェリング・ファーマ", "杏林製薬", "limited", "",
         "出荷調整の理由と50個・100個の出荷状況",
@@ -399,7 +416,7 @@ ANSWERS = {
         ("5g×10本（アルミチューブ）", "10g×10本（アルミチューブ）", "100g（瓶）")),
     MONILAC: Answer(
         "モニラック・シロップ65%", "丸石製薬", "丸石製薬", "limited", "",
-        "出荷調整後の出荷停止と再開見通し",
+        "300mL・分包の出荷停止と再開見通し",
         "丸石製薬は2026年12月17日、300mLと10mL分包×84包の出荷停止を公表しました。原薬の一部変更承認申請への対応に時間がかかり、案内時点で再開の見通しは立っていません。",
         "12月17日は案内の掲載日で、出荷停止の実施日は記載されていません。10月の案内で示された再開見込みは変更されています。",
         (Source("丸石製薬の出荷停止案内（2026年12月）",
@@ -409,7 +426,7 @@ ANSWERS = {
                 "https://www.maruishi-pharm.co.jp/medical/media/syukkajokyo_20261216.pdf",
                 "a56275b6ec0c3f942708d62f03dccbef5b912cc33feb32ec987837e024cb34e5")),
         "maruishi-monilac-shipment-stop-202612", ("300mL（プラスチック容器）", "10mL分包×84包（21包×4）"),
-        headline="丸石製薬（12月17日掲載）　2包装とも出荷停止"),
+        headline="2包装とも出荷停止"),
     "3179107F1041": Answer(
         "ビタダン配合錠", "メディサ新薬", "沢井製薬", "stopped", "",
         "販売中止と経過措置の延長見込み",
@@ -468,6 +485,7 @@ ADDITIONAL_NOTICES = {
 
 # 同じPDFでもYJごとに対象包装が異なる。複数品目を含む資料は品目IDも照合する。
 REVIEWED_FACTS = {
+    (PENTASA_GRANULES, "kyorin-pentasa-supply-20260703"): "1875dad3c7933c692fbd5faa2f8ff65b9db6518475f3ca323862133a81433f5e",
     (ECLAR_PATCH, "hisamitsu-eclar50-limited-202607"): "3b4157e3eb55fb05c421147f987eb6c45196b066c0685b1892973adb64b05471",
     (NEOMEDROL, "pfizer-neomedrol-limited-202609"): "61511438ed4788b029fc68d1a315cd2fa27623f7b73987c78c390badaf5b11de",
     (ECLAR_LOTION, "hisamitsu-topical-discontinued-202604"): "5b0568e1f84bc49dbce06f884cdd5c72070c22fb1a1d313c9bcacf8b219a73d1",
@@ -506,6 +524,7 @@ def notice_signature(notice, target):
 
 # 薬価削除予定以外の資料は、公表理由・見込み・出荷量も確認時と一致する場合だけ併記。
 SUPPLY_FACTS = {
+    PENTASA_GRANULES: ("８．その他の理由", "B．出荷量減少"),
     ECLAR_PATCH: ("８．その他の理由", "A．出荷量通常"),
     NEOMEDROL: ("３．製造トラブル（製造委託を含む）", "A．出荷量通常"),
     FLUMETA: ("１．需要増", "Aプラス．出荷量増加"),
@@ -538,6 +557,7 @@ REVIEW_THROUGH = {
 
 # 限定出荷の内訳が変わった場合も、旧理由を検索結果に残さない。
 REVIEWED_HANDLING = {
+    PENTASA_GRANULES: "②限定出荷（自社の事情）",
     ECLAR_PATCH: "②限定出荷（自社の事情）",
     NEOMEDROL: "②限定出荷（自社の事情）",
     ECLAR_LOTION: "②限定出荷（自社の事情）",
@@ -563,6 +583,9 @@ REVIEWED_HANDLING = {
 # 過去の案内と直近の案内では、同じ品目でも対象包装が異なる。
 # URL・原文のハッシュ・当該YJの記載内容を、資料単位で照合する。
 REVIEWED_HISTORY = {
+    PENTASA_GRANULES: {
+        "kyorin-ferring-pentasa-granules94-limited-202512": "cf0630a989f12e0f5ff04e9cb2c1b556cc1717ff5d82d0acad7e5cdd3f0a6221",
+    },
     PENTASA: {
         "kyorin-ferring-pentasa-suppositories-resumption-202509": "111598e9e02db0978a9f82eea011c4c9015e8ab4c74bc916d8ee55d706019647",
         "kyorin-ferring-pentasa-suppositories-limited-202507": "37bb35c1bcd0bbbc0bc2341e01edc92d3c45fdac345e3e87f69df2c8cd74a8b9",
@@ -703,4 +726,51 @@ LEAD_STYLE = """<style>
 .answer-lead{font-size:1rem;color:#783c07;background:#fff3d7;padding:6px 10px;margin:8px 0;
  border-left:3px solid #c67a0b;line-height:1.55;font-weight:700;overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){.answer-lead{color:#ffe6b8;background:#403322;border-color:#f8bf54}}
+</style>"""
+
+
+def package_panel(key, answer, matches):
+    """照合済みのメーカー資料の対象行だけを使う。CSVの品目全体の出荷量を転用しない。"""
+    match = next(m for m in matches if m["notice"]["id"] == answer.notice_id)
+    granules = key == PENTASA_GRANULES
+    if granules:
+        source = "杏林製薬　2026年7月3日付"
+        note = "出荷量が「通常」の分包も、出荷対応は「限定出荷」です。"
+    else:
+        source = "丸石製薬　2026年12月17日掲載"
+        note = "再開の見通しは立っていません。掲載日は停止の実施日を示すものではありません。"
+    rows = []
+    for pack in match["target"]["packages"]:
+        label, _, size = pack["package"].partition("（")
+        supply = pack["supply"]
+        handling = supply["status_text"].split("（")[0]
+        volume = f'<td>{escape(supply["note"].removeprefix("出荷量"))}</td>' if granules else ""
+        rows.append(f'<tr><th scope="row">{escape(label)}<small>{escape(size.rstrip("）"))}</small></th>'
+                    f'<td><strong class="pack-{escape(supply["status"])}">{escape(handling)}</strong></td>{volume}</tr>')
+    volume_head = '<th scope="col">出荷量</th>' if granules else ""
+    return (f'<section id="package-supply" aria-labelledby="packHeading">'
+            f'<div class="pack-source"><span>{source}</span>'
+            f'<a href="{escape(answer.sources[0].url)}" data-dsn-event="official-source-open">原文PDF</a></div>'
+            f'<h2 id="packHeading">{escape(answer.headline)}</h2>'
+            '<table aria-labelledby="packHeading"><thead><tr><th scope="col">包装</th>'
+            f'<th scope="col">出荷対応</th>{volume_head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+            f'<p>{note}</p></section>')
+
+
+PACK_COMPARISON_STYLE = """<style>
+main .intro{margin:1rem 0 .75rem}
+main #package-supply{padding:0 clamp(12px,2.6vw,22px) 12px;scroll-margin-top:12px;border-top:3px solid #4f80f4}
+.pack-source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:.875rem}
+.pack-source a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+#package-supply h2{font-size:1.125rem;line-height:1.45;margin:0 0 .6rem;text-wrap:balance}
+#package-supply table{min-width:0;font-variant-numeric:tabular-nums;line-height:1.4}
+#package-supply :is(th,td){padding:.4rem .2rem;vertical-align:middle}
+#package-supply tbody tr{background:transparent}
+#package-supply thead th{background:var(--tint);font-size:.875rem}
+#package-supply :is(th,td):not(:first-child){text-align:center}
+#package-supply small{display:block;font-size:.825rem}
+#package-supply .pack-limited{color:var(--amber)}
+#package-supply .pack-stopped{color:#a02525}
+#package-supply p{font-size:.9rem;margin:.6rem 0 0}
+@media(prefers-color-scheme:dark){#package-supply .pack-stopped{color:#ffaea9}}
 </style>"""
