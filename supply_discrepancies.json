@@ -2,44 +2,16 @@
   "schema_version": 1,
   "generated_at": "2026-12-23",
   "source": {
-    "mhlw_version": 202612230524,
+    "mhlw_version": 202612232122,
     "mhlw_note": "2026年12月23日厚労省データ反映",
     "manufacturer_checked_through": "2026-12-23"
   },
   "counts": {
     "high": 1,
-    "review": 7,
-    "total": 8
+    "review": 6,
+    "total": 7
   },
   "products": {
-    "1190015M1088": {
-      "product_name": "ナルフラフィン塩酸塩カプセル２．５μｇ「ケミファ」",
-      "maker": "日本ケミファ",
-      "official": {
-        "status": "ok",
-        "label": "通常出荷",
-        "updated_at": "2025-10-06"
-      },
-      "manufacturer": {
-        "status": "limited",
-        "label": "限定出荷",
-        "announced_at": "2026-12-22",
-        "maker": "日本ケミファ",
-        "title": "2026年12月22日 ナルフラフィン塩酸塩カプセル2.5μg「ケミファ」 出荷調整に関するお知らせ",
-        "url": "https://www.nc-medical.com/product_topics/bfk4so00000008vf-att/bfk4so00000008w3.pdf",
-        "scope": "package"
-      },
-      "confidence": "review",
-      "reason": "包装単位のメーカー案内です。製品全体の供給区分は原文で確認してください",
-      "badge": "メーカー案内あり・原文確認",
-      "evidence": {
-        "maker_match": true,
-        "exact_product_in_title": true,
-        "manufacturer_notice_is_newer": true,
-        "verified_target_source": "manufacturer_notices",
-        "verified_target_scope": "package"
-      }
-    },
     "2189017F2240": {
       "product_name": "ロスバスタチン錠５ｍｇ「ニプロ」",
       "maker": "ニプロ",
