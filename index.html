@@ -1808,14 +1808,14 @@ footer a:hover{color:var(--blue)}
 }
 /* 重要なお知らせが届いたときも、下の品目リンクを動かしにくくする。 */
 @media(scripting:enabled){
-#searchContext[data-checking-news]::before{
+#searchContext[data-checking-news] .pinned-loading::before{
   content:"注目の供給情報を確認中";display:flex;align-items:center;
   min-height:3rem;padding-inline:14px;margin:12px 0 4px;
   color:var(--desk-sub);background:var(--desk-tint);border-radius:10px;font-size:.9rem
 }
 }
 @media(max-width:640px){
-  #searchContext[data-checking-news]::before{min-height:6rem;margin-top:9px}
+  #searchContext[data-checking-news] .pinned-loading::before{min-height:6rem;margin-top:9px}
   #legend{min-height:4.35rem}
 }
 #demo #pinnedAlerts{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px 14px}
@@ -1842,6 +1842,26 @@ footer a:hover{color:var(--blue)}
   border:1px solid var(--night-line);border-radius:14px;box-shadow:none;font-variant-numeric:tabular-nums
 }
 /* 承認に関する公表は供給区分・包装の出荷判断から独立させる。 */
+#tavneosHome{
+  display:flex;flex-wrap:wrap;align-items:center;gap:3px 16px;position:relative;
+  margin-top:12px;padding:10px 34px 10px 14px;min-height:44px;
+  background:var(--desk-tint);border:1px solid var(--desk-edge);border-left:4px solid var(--blue-mid);
+  border-radius:10px;color:var(--ink);font-size:.93rem;line-height:1.5;text-decoration:none;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+#tavneosHome b{display:inline-block;background:#214aa8;color:white;font-size:.82rem;border-radius:5px;padding:1px 7px;margin-right:8px}
+#tavneosHome span{color:var(--desk-link);font-weight:700}
+#tavneosHome time{display:inline-block}
+#tavneosHome small{font-size:.875rem;color:var(--desk-sub)}
+#tavneosHome::after{content:"";position:absolute;right:16px;width:8px;height:8px;top:50%;border:solid var(--desk-link);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+#tavneosHome:is(:hover,:focus-visible){border-color:var(--desk-link)}
+#tavneosHome:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){
+  #tavneosHome{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-top:9px;padding:9px 24px 9px 10px;font-size:.9rem}
+  #tavneosHome::after{right:11px}
+}
+/* 結果に同じ案内がある時だけ省く。閉じたJAN欄と「更新」は対象外。 */
+#demo:has(#list [data-tavneos],#janResult:not([hidden]) [data-tavneos]) #tavneosHome{display:none}
 .regulatory-alert{
   margin:10px 0;padding:10px 14px 4px;min-width:0;
   background:var(--bg);background:color-mix(in srgb,var(--blue-light) 13%,var(--bg));
@@ -2603,7 +2623,13 @@ html.season-autumn .autumn-sky{display:none}
     </section>
     <template id="searchContextHome"></template>
     <div id="searchContext" data-checking-news>
+    <a id="tavneosHome" href="items/3999056M1026.html">
+      <strong><b>重要</b>タブネオスカプセル10mg</strong>
+      <span>製造販売承認取消し　<time datetime="2027-03-31">2027年3月31日付</time></span>
+      <small>即時出荷停止の発表ではありません。</small>
+    </a>
     <aside class="pinned-alerts" id="pinnedAlerts" aria-labelledby="pinnedAlertsTitle" hidden></aside>
+    <div class="pinned-loading" aria-hidden="true"></div>
     <button type="button" id="trendingSearchToggle" class="trending-toggle" aria-expanded="false" aria-controls="trending" hidden>問い合わせの多い製品を開く</button>
     <section id="trending" aria-labelledby="trendingHeading">
   <h3 id="trendingHeading">問い合わせが多い品目</h3>
@@ -3448,7 +3474,7 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.23</div>
-      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの承認取消しについて、「更新」と検索結果から<a href="items/3999056M1026.html">取消日・回収方針と原文</a>を確認できます。</div>
+      <div class="news-body"><span class="news-tag">重要情報</span>タブネオスカプセル10mgの承認取消しについて、ホームの「重要」欄、「更新」、検索結果から<a href="items/3999056M1026.html">取消日・回収方針と原文</a>を確認できます。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.22</div>
@@ -4667,7 +4693,7 @@ function tavneosRegulatoryHtml(item, view){
   if(!update && !isTavneos(item)) return "";
   const detail = view === "detail";
   const name = update ? "<span>タブネオスカプセル10mg</span>　" : "";
-  return `<div class="regulatory-alert">
+  return `<div class="regulatory-alert" data-tavneos>
     <div class="regulatory-byline"><b>重要</b>厚労省　2026年12月22日発表</div>
     <strong class="regulatory-title">${name}<span>製造販売承認の取消し</span> <span>2027年3月31日付</span></strong>
     <p>即時出荷停止の発表ではありません。キッセイ薬品工業は、取消日までに使用されない製品を回収する方針です。</p>
