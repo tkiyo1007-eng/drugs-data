@@ -22,7 +22,7 @@
 <meta name="twitter:image:alt" content="医薬品供給ナビの供給状況サマリー">
 <meta name="apple-itunes-app" content="app-id=6777696446, app-argument=drugsupplynavi://search?q=1172014B2056">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"医薬品供給ナビ","item":"https://kyokyu-navi.jp/"},{"@type":"ListItem","position":2,"name":"品目別の供給状況","item":"https://kyokyu-navi.jp/items/index.html"},{"@type":"ListItem","position":3,"name":"ヒルナミン散５０％","item":"https://kyokyu-navi.jp/items/1172014B2056.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ヒルナミン散５０％（５０％１ｇ）｜販売中止の案内（包装別）｜厚労省：通常出荷｜医薬品供給ナビ","description":"ヒルナミン散５０％（５０％１ｇ）。2026年12月1日付の共和薬品工業の販売中止の案内。対象は瓶500g。厚労省の公表区分は「通常出荷」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/1172014B2056.html","inLanguage":"ja","dateModified":"2026-12-02","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ヒルナミン散５０％（５０％１ｇ）｜販売中止の案内（包装別）｜厚労省：通常出荷｜医薬品供給ナビ","description":"ヒルナミン散５０％（５０％１ｇ）。2026年12月1日付の共和薬品工業の販売中止の案内。対象は瓶500g。厚労省の公表区分は「通常出荷」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/1172014B2056.html","inLanguage":"ja","dateModified":"2026-12-24","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
 <script src="../analytics.js"></script>
 <style>
 :root{--blue:#2F63E8;--ink:#1C2A44;--sub:#5A6B8C;--line:#E3EAF6}
@@ -120,7 +120,50 @@ h2{font-size:16.5px;margin-bottom:12px}
 footer{font-size:12px;color:var(--sub);margin-top:34px;text-align:center}
 footer a{color:var(--sub)}
 </style>
-<link rel="stylesheet" href="../top-navigation.css"><style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../package-jans.css">
+<link rel="stylesheet" href="../top-navigation.css"><style>
+main .intro{margin:1rem 0 .75rem}
+main #package-supply{padding:0 clamp(12px,2.6vw,22px) 12px;scroll-margin-top:12px;border-top:3px solid #4f80f4}
+.pack-source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--muted);font-size:.875rem}
+.pack-source a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+#package-supply h2{font-size:1.125rem;line-height:1.45;margin:0 0 .6rem;text-wrap:balance}
+#package-supply table{min-width:0;font-variant-numeric:tabular-nums;line-height:1.4}
+#package-supply :is(th,td){padding:.4rem .2rem;vertical-align:middle}
+#package-supply tbody tr{background:transparent}
+#package-supply thead th{background:var(--tint);font-size:.875rem}
+#package-supply :is(th,td):not(:first-child){text-align:center}
+#package-supply small{display:block;font-size:.825rem}
+#package-supply .pack-limited{color:var(--amber)}
+#package-supply .pack-stopped{color:#a02525}
+#package-supply p{font-size:.9rem;margin:.6rem 0 0}
+@media(prefers-color-scheme:dark){#package-supply .pack-stopped{color:#ffaea9}}
+</style><style>
+main .card #package-supply{margin:12px 0 16px;padding:12px clamp(10px,2vw,18px);border:1px solid #b6cbee;border-top:3px solid #4f80f4;border-radius:12px;overflow-wrap:anywhere}
+#package-supply .pack-source{gap:0 1em;justify-content:flex-start;color:inherit}
+#package-supply .pack-source span{max-width:100%}
+#package-supply .pack-source a{line-height:1.45;padding-block:4px}
+#package-supply table{border-collapse:collapse;width:100%}
+#package-supply table th{white-space:normal;width:36%}
+#package-supply table th+th{width:auto}
+#package-supply table :is(td,th){text-align:left;line-height:1.55;padding:7px 6px;border-bottom:1px solid #bfd1ee}
+#package-supply sup{font-size:.75rem;white-space:nowrap;margin-inline:3px}
+#package-supply small{line-height:1.55;font-size:.875rem}
+#package-supply tbody th small{font-weight:400}
+#package-supply h2{padding:0;border:none}
+#package-supply ul{margin:6px 0 0;list-style:none;padding:0}
+#package-supply li,#package-supply .package-brief-lines>div{border-top:1px solid #b6cbee;padding-block:7px;line-height:1.55}
+#package-supply li::first-line{font-weight:700}
+#package-supply .pack-jan-link{display:flex;align-items:center;min-height:44px;width:fit-content;font-weight:700;font-size:.9375rem}
+#item-jans{scroll-margin-top:16px}
+main .summary p>a[data-dsn-event="official-source-open"],main .summary p>a[href="limited.html?outlook=1"]{display:inline-flex;align-items:center;min-height:44px}
+.card #package-supply .pack-source+ h2+table th:first-child{width:51%}
+@media(prefers-color-scheme:dark){main .card .stbox.delist-box,main .card .stbox.delist-box strong{color:#ffdfb4}}
+#package-supply .pack-source sup{display:inline-block}
+#package-supply .pack-source a{vertical-align:middle}
+#package-supply table tbody :is(td,th):not(:first-child){text-align:left}
+#package-supply .pack-source a:focus-visible,#package-supply .pack-jan-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(max-width:480px){main .card #package-supply{margin-inline:-6px}#package-supply table :is(td,th){padding-inline:3px}}
+@media(prefers-color-scheme:dark){main .card #package-supply,#package-supply table :is(td,th){border-color:#486388}}
+</style><style>.notice-heading-scope{display:block;margin-top:3px;font-size:.9em;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../package-jans.css">
 <script defer src="../package-jans.js"></script><style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
@@ -145,10 +188,10 @@ footer a{color:var(--sub)}
   <div class="card">
     <h1>ヒルナミン散５０％<span class="tag status-ok">厚労省：通常出荷</span><span class="tag supplemental discontinuation">メーカー：販売中止の案内（瓶500g）</span><span class="tag delist">薬価削除予定</span></h1>
     <div class="watch-heading"><p class="maker">共和薬品工業｜５０％１ｇ</p><div class="watch-quick" hidden>
-<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
-</div><p id="watchQuickStatus" role="status"></p><small class="watch-purpose">追加すると「監視」でこの品目の供給区分の変更を確認できます。</small></div>
-<dsn-package-jans data-yj="1172014B2056" data-name="ヒルナミン散５０％" data-maker="共和薬品工業" data-seller="共和薬品工業" data-spec="５０％１ｇ" data-detail></dsn-package-jans><section class="package-brief stbox supp-notice" aria-labelledby="packageBriefTitle"><h2 id="packageBriefTitle">メーカー案内　瓶500gの販売中止案内</h2><p><strong>瓶500g：販売中止（2026年10月に在庫消尽）</strong></p><a class="source-link" data-dsn-event="official-source-open" href="https://www.amel-di.com/medical/di/download/supplystatuslist">2026年12月1日の共和薬品工業の原文</a></section>    <div class="stbox status-ok">
+</div><p id="watchQuickStatus" role="status"></p><small id="watchScope" class="watch-purpose">次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。</small></div>
+<section id="package-supply" class="package-brief stbox supp-notice" aria-labelledby="packageBriefTitle"><h2 id="packageBriefTitle">メーカー案内　瓶500gの販売中止案内</h2><p><strong>瓶500g：販売中止（2026年10月に在庫消尽）</strong></p><a class="source-link" data-dsn-event="official-source-open" href="https://www.amel-di.com/medical/di/download/supplystatuslist">2026年12月1日の共和薬品工業の原文</a></section><dsn-package-jans data-yj="1172014B2056" data-name="ヒルナミン散５０％" data-maker="共和薬品工業" data-seller="共和薬品工業" data-spec="５０％１ｇ" data-detail></dsn-package-jans>    <div class="stbox status-ok">
       <p>厚労省基準日　<time>2026-12-23</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-11-16。</p>
     </div>
 <nav class="hub-links" aria-label="製品の供給状況"><a href="../products/hilnamin.html" data-dsn-event="related-item-open">ヒルナミンの散・細粒・錠剤を比較</a></nav>
@@ -167,7 +210,7 @@ footer a{color:var(--sub)}
 <div class="stbox delist-box">この品目は厚生労働省の公表データ上、<strong>薬価削除予定の区分または経過措置期限</strong>が収録されています。販売・製造の終了や終了日とは別の情報です。薬価の扱い・期限は厚生労働省、販売予定はメーカー原文でそれぞれ確認してください。<a href="../guides/how-to-check-discontinuation-and-delisting.html">販売中止・製造中止・薬価削除の確認方法</a></div><p class="supp-checked">メーカー補足情報の確認日：2026-12-24</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="amel-hilnamin-powder-current-pack-20261201" data-source-sha256="81be3bfdc4cb5161735d78ca83d124e9d00b42ced0eedae3e5cfcffb38e89484"><h3>ヒルナミン散50％　瓶500gは販売中止・在庫消尽<span class="notice-heading-scope">一部包装（瓶500g）</span></h3><p>対象範囲：一部包装｜対象包装：瓶500g</p><p>原典の案内年月日：2026-12-01｜原文確認日：2026-12-02</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：ヒルナミン散50％の瓶500gは販売中止です。共和薬品の12月1日版に、2026年10月に在庫が尽きたと記載されています。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>瓶500g</dt><dd><p><strong>案内時点の出荷対応：</strong>販売中止（2026年10月に在庫消尽）</p><p><strong>案内の補足：</strong>メーカー一覧の出荷対応欄は「①通常出荷」、出荷量欄は「D．薬価削除予定」。同じ一覧に販売中止と在庫消尽月の記載があります。</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>メーカーが示す参考候補</h4><div class="notice-alternatives"><ul><li>メーカー一覧には「ヒルナミン細粒10％」の記載があります。散50％とは濃度が異なります。</li></ul></div><p>候補の在庫・納入可否は未確認です。医薬品の使用・変更は医師・薬剤師が処方元と確認してください。</p></article></section>
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
-      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
+      <p class="watch-note" id="watchNote">このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更やプッシュ通知は対象外です。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
       <a href="../#watchDashboard">監視リストを見る</a>
     </div>
@@ -287,7 +330,7 @@ footer a{color:var(--sub)}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
+    syncWatchButton(adding ? "このブラウザに登録しました。次回は「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。" : "監視リストから解除しました。", quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){

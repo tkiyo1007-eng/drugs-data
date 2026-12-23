@@ -35,7 +35,7 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
                   shipment_volume="", source_workbook="", notice_status="", maker_lead="", watch_control="",
-                  group_od_name=False, ingredient_link="", link_to_listing=False):
+                  group_od_name=False, ingredient_link="", link_to_listing=False, packaging_first=False):
     # Keep strength units together even on narrow screens.
     microgram = r"[μµ][ｇg]" if group_od_name else r"[μµ]g"
     name = re.sub(rf"[０-９0-9]+(?:[．.][０-９0-9]+)?(?:[％%]|[ｍm][ｇg]|{microgram})|(?:ＬＤ|ＨＤ|LD|HD)$",
@@ -53,6 +53,9 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
     if any(m["notice"]["url"].startswith("https://www.torii.co.jp/iyakuDB/") for m in notices):
         source_links.append('<small>鳥居薬品のサイトで職種の確認があります。</small>')
     sources = "" if package_overview else f'<div class="sources">{"".join(source_links)}</div>'
+    lead_packages = ""
+    if packaging_first:
+        lead_packages, package_overview = package_overview, ""
     links = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in shortcuts)
     yj = escape(row.get("YJコード") or "")
     code = f'<span>YJ {yj}</span>' if yj else ''
@@ -83,7 +86,7 @@ def overview_html(row, name, maker, release, source_date, imported, version, upd
                           '<p><a href="limited.html?outlook=1">解除見込みのある限定出荷品を見る</a></p>')
     manufacturer_note = f'<p><small>{escape(notice_status)}</small></p>' if notice_status else ""
     return f'''<div class="intro"><p class="maker">{escape(maker)}</p><h1>{name}</h1>
-<p class="spec">{ingredient_link}<b>{escape(row.get("規格") or "規格の記載なし")}</b> {code}</p>{manufacturer_status}{strength_selector}{spec_note}</div>{maker_lead}{product_supply_link}
+<p class="spec">{ingredient_link}<b>{escape(row.get("規格") or "規格の記載なし")}</b> {code}</p>{manufacturer_status}{strength_selector}{spec_note}</div>{maker_lead}{product_supply_link}{lead_packages}
 <section class="summary" data-version="{escape(version)}" data-spec-note="{int(bool(spec_note))}" data-source="{escape(source_date)}" data-imported="{escape(imported)}">
 <div class="watch-heading"><h2>厚労省の供給状況</h2>{watch_control}</div>
 <div class="statusline"><strong class="status limited">{escape(row["供給状況"])}</strong>{caution}
