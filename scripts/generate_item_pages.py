@@ -38,6 +38,8 @@ import item_search_focus as focus
 import item_supply_answers as answers
 import limited_item_page
 import tavneos_item
+import daiphen_packages
+import item_package_overview as pack_view
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
 from product_navigation import (comparison_edit_date, NAVIGATION_CSS, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
@@ -1206,6 +1208,7 @@ body:has(.mvc){background:linear-gradient(135deg,#e2ecff,transparent 70%) no-rep
 }
 @media(prefers-color-scheme:dark){
 body:has(.mvc):has(.summary){background:var(--ground)}
+.wrap:has(.mvc) header.site.site-with-top a:first-child{color:#dceaff}
 .mvc .strength-switch>p,.mvc .strength-switch>small,.mvc .strength-switch>p span,.mvc .strength-switch .strength-compare{color:var(--ink)}
 .mvc .mvc-pair .facts dd,.mvc .mvc-pair summary{color:#142e55}
 }
@@ -2328,9 +2331,9 @@ def package_overview_content(key, match, display_name, status_label, official_re
         ]
         rows = "".join(f'<div data-package-status="{esc(code)}"><dt>{esc(name)}</dt><dd>{esc(status)}</dd></div>'
                        for name, code, status in pack_status)
-        body = (f'<p>{esc(day)}の案内時点の出荷対応</p>'
-                f'<dl class="package-brief-lines">{rows}</dl>'
-                '<small>現在の包装別の出荷状況は未確認です。</small><br>' + source)
+        body = ('<p><strong>現在の包装別の出荷状況は未確認です。</strong></p>'
+                f'<p>{esc(day)}の案内時点の出荷対応</p>'
+                f'<dl class="package-brief-lines">{rows}</dl>' + source)
         description = (f'{day}の{notice["maker"]}の案内時点では、'
                        + "、".join(f"{name}：{status}" for name, _, status in pack_status) + "。")
     elif key in BONZOL_KEYS:
@@ -2735,6 +2738,7 @@ def should_generate(row: dict, key: str, existing: set[str],
             or supplemental_matches(row, lifecycle_products.get(key))
             or discrepancy_matches(row, discrepancy_products.get(key))
             or bool(matching_manufacturer_notices(row, manufacturer_notices))
+            or (key == row.get("YJコード") and daiphen_packages.matches(row))
             or key in recent_recovery_keys
             or bool(package_note)
             or (key == tavneos_item.KEY and tavneos_item.matches(row))
@@ -3012,13 +3016,17 @@ def featured_item_links(site, rows, generated_keys):
     return {key: link for key, link in links.items() if key not in ambiguous}
 
 
-def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=(), *, comparison_link=None) -> str:
+def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=(), *, comparison_link=None, package_review=False) -> str:
     """品目データまたは静的ページテンプレートの実質改訂日の新しい方。"""
     lifecycle = lifecycle_for_display(lifecycle, manufacturer_notices, manufacturer_bulletins)
     dates = [ITEM_PAGE_TEMPLATE_LASTMOD,
              latest_publication_date(row, lifecycle, discrepancy)]
     if tavneos_item.matches(row):
         dates.append(tavneos_item.EDITED)
+    if package_review:
+        dates.append(pack_view.EDITED)
+    if daiphen_packages.matches(row):
+        dates.append(daiphen_packages.EDITED)
     if item_key(row) in focus.REVIEWS:
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
@@ -3452,7 +3460,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
               mhlw_source=None, has_package_jan=False, strength_choices=(), comparison_link=None,
-              other_strengths=(), transition=None):
+              other_strengths=(), transition=None, package_item=None):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -3710,6 +3718,17 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         tags = "" if limited_layout else supplemental_tags
         maker_lead = (f'<div class="tavneos-ingredient"><span>一般名　{esc(gen)}</span>{tags}</div>'
                       + maker_lead)
+    daiphen = key == row.get("YJコード") and daiphen_packages.matches(row)
+    package_watch = daiphen or package_item is not None or key in answers.PACK_COMPARISONS
+    top_packages = ""
+    if daiphen and not (mhlw_package or manufacturer_notices or title_qualifier or delist):
+        title, desc = daiphen_packages.metadata(row)
+        top_packages = daiphen_packages.panel(row)
+    elif package_item and supplemental_trusted and not mhlw_package:
+        top_packages = pack_view.panel(package_item, package_overview)
+    if top_packages and has_package_jan and limited_layout:
+        top_packages = top_packages.removesuffix("</section>") + (
+            '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a></section>')
     url = f"{SITE_ROOT}items/{key}.html"
     # 商品名は同名品目があるため、LPの詳細リンクも一意な品目キーを使う。
     lp_link = SITE_ROOT + "#item=" + quote(key, safe="")
@@ -3899,7 +3918,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         "@context": "https://schema.org", "@type": "WebPage",
         "name": title, "description": desc, "url": url, "inLanguage": "ja",
         "dateModified": item_page_lastmod(row, lifecycle_match, discrepancy_match, manufacturer_notices, manufacturer_bulletins, related_topics,
-                                          comparison_link=comparison_link),
+                                          comparison_link=comparison_link, package_review=bool(package_item)),
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
     quick_answers = quick_answers_html(row, status, display_name,
@@ -3908,6 +3927,14 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
                                        has_brief=bool(answer), compact=tavneos)
+    if daiphen and top_packages and not limited_layout:
+        volume = public_metadata.get("出荷量状況") or "記載なし"
+        if status == "ok":
+            supply_answer = (f'<p>厚労省・品目全体　<strong>{esc(st["label"])}</strong></p>'
+                             f'<p>出荷量　<strong>{esc(volume)}</strong></p>'
+                             f'<small>品目行の更新日　{esc(official_row_date(row) or "確認できません")}</small>')
+        else:
+            supply_answer += f'<p>出荷量（品目全体）　<strong>{esc(volume)}</strong></p>'
     if not limited_layout or tavneos:
         supply_answer = f'<p>厚労省基準日　<time>{esc(excel_date or "確認できません")}</time></p>' + supply_answer
     if status == "stopped" and item_release_outlook:
@@ -3960,7 +3987,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .watch-heading .recent-transition{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%;border-inline-start:3px solid #4f80f4;padding-inline-start:10px;margin-bottom:4px}
 .recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
 </style>"""
-    if key in answers.PACK_COMPARISONS:
+    if package_watch:
         purpose = '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。'
     elif tavneos:
         purpose = '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。'
@@ -3970,7 +3997,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         purpose = '追加すると「監視」で通常出荷への変更も確認できます。'
     else:
         purpose = '追加すると「監視」でこの品目の供給区分の変更を確認できます。'
-    if key in answers.PACK_COMPARISONS:
+    if package_watch:
         watch_control = watch_control.replace('aria-describedby="watchNote"', 'aria-describedby="watchScope"')
         watch_control += f'<small id="watchScope" class="watch-purpose">{purpose}</small>'
     else:
@@ -4020,7 +4047,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         shortcuts = []
         matched_notices = matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins)
         notice_status = ""
-        if not package_overview:
+        if top_packages:
+            package_overview = top_packages
+        elif not package_overview:
             package_overview, notice_status = limited_manufacturer_overview(
                 matched_notices, manufacturer_bulletins, supplemental_trusted)
         if (notice_status == "メーカーの供給案内は原典の再確認待ちです。"
@@ -4067,12 +4096,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                      (strength_selector or switch) + search_links, product_supply_link=overview_link,
                      item_release_outlook=item_release_outlook,
                      shipment_volume=public_metadata.get("出荷量状況", "")
-                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product or comparison_item else "",
+                     if key in {LAGNOS_NF_KEY, ANTEBATE_LOTION_KEY} or invega_product or comparison_item or top_packages else "",
                      ingredient_link=(f'<a href="../ingredients/{esc(ingredient_slug)}.html" '
                                       f'data-dsn-event="related-item-open">{esc(gen)}</a> '
                                       if ingredient_slug and invega_product else ""),
                      source_workbook=item_workbook_url(excel_date, mhlw_source), link_to_listing=comparison_item,
                      notice_status=notice_status, maker_lead=maker_lead, watch_control=watch_control,
+                     packaging_first=bool(top_packages),
                      group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX} or comparison_item or bool(search_links)))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
         promoted_sections = (delist_box + lifecycle_box + discrepancy_box + supplemental_checked
@@ -4211,6 +4241,14 @@ footer a{{color:var(--sub)}}
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if top_packages:
+        styles += answers.PACK_COMPARISON_STYLE + pack_view.STYLE
+        if not limited_layout:
+            if daiphen:
+                intro += status_panel
+                status_panel = ""
+            intro += top_packages
+            package_overview = ""
     styles += comparison_style
     if tavneos:
         styles += tavneos_item.STYLE
@@ -4256,6 +4294,8 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
+    if top_packages and jan_component and limited_layout:
+        jan_component = jan_component.replace("<dsn-package-jans ", '<dsn-package-jans id="item-jans" ', 1)
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
         reviewed = movicol_pack(row, matching_manufacturer_notices(
@@ -4280,10 +4320,10 @@ footer a{{color:var(--sub)}}
             styles += MOVICOL_STYLE
 
     watch_note = ("このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更やプッシュ通知は対象外です。"
-                  if key in answers.PACK_COMPARISONS else
+                  if package_watch else
                   "このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。")
     watch_saved = ("このブラウザに登録しました。次回は「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。"
-                   if key in answers.PACK_COMPARISONS else
+                   if package_watch else
                    "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。")
     return f"""<!DOCTYPE html>
 <html lang="ja">
@@ -5333,6 +5373,7 @@ def main():
         entry["hubs"] = item_hub_slugs(entry, dataset_date)
         entries.append(entry)
 
+    page_packages = pack_view.for_pages(site, rows, notice_index, manufacturer_bulletins)
     share_cards = item_share_cards.prepare(site, targets, excel_date)
     for entry in entries:
         k = entry["key"]
@@ -5367,7 +5408,7 @@ def main():
                 share_card=share_cards.get(k, item_share_cards.DEFAULT),
                 zictor_listing=zictor_listing,
                 mhlw_source=mhlw_source,
-                has_package_jan=k in jan_keys,
+                has_package_jan=k in jan_keys, package_item=page_packages.get(k),
             ), encoding="utf-8")
 
     limited_item_page.prepare_assets(site)
@@ -5378,7 +5419,7 @@ def main():
             hub_html(slug, entries, dataset_date, version_doc), encoding="utf-8")
     key_dates = {
         k: item_page_lastmod(r, lifecycle_products.get(k), discrepancy_products.get(k), notice_index.get(k, []), manufacturer_bulletins, topic_index.get(k, []),
-                             comparison_link=comparison_links.get(k))
+                             comparison_link=comparison_links.get(k), package_review=k in page_packages)
         for k, (r, _) in targets.items()
     }
     (site / "sitemap-items.xml").write_text(

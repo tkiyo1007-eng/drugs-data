@@ -363,7 +363,7 @@ def supplement_comparison(key, packages, matches):
                                 status="", plans=[], change="", note=note)))
 
 
-def write_guide(site: Path, rows, notice_index, bulletins, source_date):
+def build_items(site: Path, rows, notice_index, bulletins):
     groups = defaultdict(list)
     comparisons = comparison_keys(rows)
     for row in rows:
@@ -392,6 +392,11 @@ def write_guide(site: Path, rows, notice_index, bulletins, source_date):
                     if key == "2399009D2020" or (key == "1179008F1022" and "PTP" in package["label"]):
                         package["displayLabel"] = package["label"]
         items[key] = dict(slug=slug, **item, packages=[p for _, p in packages], jans=jans)
+    return items
+
+
+def write_guide(site: Path, rows, notice_index, bulletins, source_date):
+    items = build_items(site, rows, notice_index, bulletins)
     document = {"schema": 1, "sourceDate": source_date, "items": items}
     (site / "featured-package-guide.json").write_text(
         json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
