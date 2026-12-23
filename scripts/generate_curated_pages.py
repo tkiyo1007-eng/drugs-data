@@ -763,7 +763,6 @@ def topic_new_listings_html(rows: list[dict]) -> str:
     )
 
 
-
 TOPIC_SECTION_STYLE = """
 .topic-section{margin-top:24px}.topic-section h2{margin-top:0}
 .topic-section table{width:100%;table-layout:fixed;border-collapse:collapse;margin:16px 0;font-size:14px}

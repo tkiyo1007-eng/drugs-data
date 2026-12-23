@@ -61,7 +61,6 @@ def valid_topic_publisher_http_source(slug: str, source: object) -> bool:
     )
 
 
-
 def valid_topic_sections(sections: object) -> bool:
     def text(value):
         return isinstance(value, str) and bool(value.strip())
