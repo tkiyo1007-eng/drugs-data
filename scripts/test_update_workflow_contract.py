@@ -39,6 +39,14 @@ class UpdateWorkflowContractTests(unittest.TestCase):
         self.assertLess(snapshot, check)
         self.assertLess(check, changes)
 
+    def test_listing_history_is_optional_and_generated_after_validation(self):
+        changes = self.workflow.index("build_status_changes.py diff")
+        new = self.workflow.index("if ! python3 scripts/build_listing_history.py")
+        stage = self.workflow.index("git add drugs_app_ready.csv")
+        self.assertLess(changes, new)
+        self.assertLess(new, stage)
+        self.assertIn("::warning::初回掲載日", self.workflow[new:stage])
+
     def test_optional_refresh_explicitly_uses_last_known_good_fallback(self):
         self.assertIn("scripts/update_maker_enrichment.py", self.workflow)
         self.assertIn("--fallback-to-previous", self.workflow)
@@ -94,6 +102,7 @@ class UpdateWorkflowContractTests(unittest.TestCase):
             "drugs_app_ready.csv",
             "version.json",
             "status_changes.json",
+            "listing_history.json",
             "items sitemap-items.xml",
             "updates sitemap-updates.xml",
             "supply_discrepancies.json",

@@ -309,6 +309,16 @@ jobs:
       - name: 供給状況の変化ログを更新（前日CSVとの差分）
         run: python3 scripts/build_status_changes.py diff /tmp/prev_drugs.csv drugs_app_ready.csv
 
+      - name: Web検索用の初回掲載日・直近の供給区分変更を照合
+        run: |
+          # 通常は直前の確定版と取込中の版だけを比較する。前回未作成の場合に限り保存履歴を補う。
+          if ! python3 scripts/build_listing_history.py; then
+            if ! (timeout 90s git fetch --no-tags --depth=128 origin "$GITHUB_SHA" &&
+                  python3 scripts/build_listing_history.py); then
+              echo "::warning::初回掲載日を照合できません。旧版の掲載履歴は新しいCSVに適用せず、供給データの更新を継続します。"
+            fi
+          fi
+
       - name: 解除までの平均日数を集計
         run: python3 scripts/build_resolution_stats.py
 
@@ -348,7 +358,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add drugs_app_ready.csv version.json status_changes.json resolution_stats.json industry_headlines.json specification_differences.json \
+          git add drugs_app_ready.csv version.json status_changes.json listing_history.json resolution_stats.json industry_headlines.json specification_differences.json \
             crisis_index.json items sitemap-items.xml updates sitemap-updates.xml \
             featured-package-guide.json topics products guides ingredients categories reports sitemap-curated.xml mhlw_source.json maker_announcements.json \
             maker_announcement_events.json maker_collection_health.json \
