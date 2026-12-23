@@ -52,6 +52,8 @@ class PublicJanIndexTests(unittest.TestCase):
         self.assertEqual(item_codes, set(manifest["yj_codes"]))
         self.assertEqual(forward, reverse)
         self.assertEqual(filenames, {p.name for p in directory.iterdir()})
+        self.assertEqual(forward["4987051356125"]["yj"], "3999056M1026")
+        self.assertEqual(forward["4987051356125"]["package"], "PTP 6カプセル×10")
         self.assertEqual(forward["4987058682036"]["package"], "PTP100錠")
         self.assertEqual(forward["4987058682036"]["yj"], "1172014F1027")
         self.assertEqual(forward["4987199324673"]["yj"], "2492423A1025")
