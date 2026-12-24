@@ -510,6 +510,16 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .drug-compare-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-size:13px;font-weight:700;color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
 .drug-compare-link:focus-visible{outline:2px solid var(--blue-deep);outline-offset:2px;border-radius:4px}
 .drug-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
+.xofluza-flags{display:flex;flex-wrap:wrap;gap:4px 6px;flex-basis:100%;max-width:100%}
+#mDoseSwitch .xofluza-flags{margin-top:8px;align-items:center}
+#mDoseSwitch .xofluza-flags b{font-size:.86rem}
+.xofluza-badge{display:inline-block;width:fit-content;max-width:100%;padding:3px 7px;border-radius:6px;font-size:.84rem;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.xofluza-badge[data-box="10"]{color:#852032;background:#ffebed;border:1px solid #e9aeb5}
+.xofluza-badge[data-box="2"]{color:#095434;background:#e1f6ed;border:1px solid #9cd9bf}
+:root[data-color-scheme="dark"] .xofluza-badge[data-box="10"]{color:#ffd1d1;background:#4b2738;border-color:#ae6571}
+:root[data-color-scheme="dark"] .xofluza-badge[data-box="2"]{color:#9af2c7;background:#123b39;border-color:#388564}
+#mJanLines .package-jan-line:has(.xofluza-jan){display:flex;gap:4px 10px}
+.searched-package-code:has(.xofluza-jan){display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
 .invega-mhlw{margin:8px 0;color:var(--sub);font-size:.85rem;line-height:1.6}
 .pack-review p span{display:inline-block;max-width:100%}
 .pack-review,.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
@@ -3493,6 +3503,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.24</div>
+      <div class="news-body"><span class="news-tag">検索</span>ゾフルーザ錠20mgの10錠包装と2錠包装の出荷案内を、供給区分とJANのそばに表示しました。検索中に新しい案内が届いたときは、検索条件を保って再読み込みできます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.23</div>
       <div class="news-body"><span class="news-tag">検索</span>検索前の「すべて」で、同じ日に供給区分が変わった品目と新たに掲載された品目がある場合は、区分が変わった品目を先に表示します。「新規掲載」の目印は7日間、その後も初回掲載日を確認できます。</div>
     </div>
@@ -3983,7 +3997,7 @@ html.season-autumn .autumn-sky{display:none}
   <p>© 2026 KT — 医薬品供給ナビ</p>
 </footer>
 
-<script>
+<script id="supplyScreen">
 // 解析スクリプトの遮断・オフライン取得失敗は、検索や詳細操作の失敗理由にしない。
 if(typeof window.dsnTrack !== "function") window.dsnTrack = ()=>false;
 function pageScrollBehavior(){
@@ -4880,7 +4894,7 @@ const keneiMagnesium = (() => {
 const xofluzaPacks = (() => {
   const yj = "6250047F2029";
   const ten = {jan:"4987087042726", pack:"PTP10錠",
-    body:"<p><b>PTP10錠　出荷一時停止予定</b><br>メーカー在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。</p>"};
+    body:"<p><b>PTP10錠　出荷一時停止予定</b><br>当初の想定を上回る需要のため、メーカー在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。</p>"};
   const two = {jan:"4987087043389", pack:"PTP2錠",
     body:"<p><b>PTP2錠　出荷継続</b>　同じ20mgの切替先として案内されています。</p>"};
   const normalize = v=>String(v ?? "").normalize("NFKC").replace(/\s/g,"");
@@ -4899,16 +4913,59 @@ const xofluzaPacks = (() => {
       <p><a href="https://med.shionogi.co.jp/products/medicine/xofluza.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の製品情報で包装・JANを確認</a></p>
     </div>`;
   }
-  function summary(item){
-    if(item.yj!==yj || !item.row) return "";
+  function matchesItem(item){
+    if(item.yj!==yj || !item.row) return false;
     const field = key=>item.row[CSV_HEAD.indexOf(key)];
-    return same(field("商品名"),field("製造メーカー"),field("販売メーカー"),field("規格")) ? panel() : "";
+    return same(field("商品名"),field("製造メーカー"),field("販売メーカー"),field("規格"));
+  }
+  function summary(item){
+    return matchesItem(item) ? panel() : "";
+  }
+  function badge(box, jan=false){
+    if(!box) return "";
+    const count = box===ten ? "10" : "2";
+    const label = box===ten ? "一時停止予定" : "通常出荷";
+    return '<span class="xofluza-badge'+(jan ? ' xofluza-jan' : '')+'" data-box="'+count+'">'+(jan ? "" : count+"錠は")+label+'</span>';
+  }
+  function flags(item,selected,detail=false){
+    if(!matchesItem(item)) return "";
+    const html = selected ? badge(match(selected.record,selected.value)) : badge(ten)+badge(two);
+    return html ? '<span class="xofluza-flags">'+(detail ? "<b>20mg</b>" : "")+html+"</span>" : "";
+  }
+  function janBadge(record,code){
+    return badge(match(record,code),true);
+  }
+  // JAN部品が非同期で組み立てる包装行だけを照合。最初の包装名・コード・コピー操作を維持する。
+  function labelRows(host){
+    if(host.dataset.yj!==yj) return false;
+    const lines = host.querySelectorAll(".package-jan-line");
+    for(const line of lines){
+      const label = line.querySelector(":scope > span:first-child");
+      const code = line.querySelector(":scope > .package-jan-controls > code")?.textContent.trim();
+      if(!label || !code || line.querySelector(".xofluza-jan")) continue;
+      const html = janBadge({...host.dataset,package:label.textContent.trim()},code);
+      if(html) label.insertAdjacentHTML("afterend",html);
+    }
+    return lines.length>0;
+  }
+  let listObserver;
+  function stopWatching(){
+    listObserver?.disconnect();
+    listObserver = null;
+  }
+  function watchList(root){
+    const host = root.querySelector('dsn-package-jans[data-yj="'+yj+'"]');
+    if(!host || labelRows(host)) return;
+    listObserver = new MutationObserver(()=>{
+      if(labelRows(host)) stopWatching();
+    });
+    listObserver.observe(host,{childList:true});
   }
   function notice(record,jan){
     const box = match(record,jan);
     return box ? panel(box) : "";
   }
-  return {match,summary,notice};
+  return {match,matchesItem,summary,notice,flags,janBadge,labelRows,watchList,stopWatching};
 })();
 
 // 沢井製薬の2020年11月案内は、この販売包装だけが対象。品目全体の供給区分とは別に表示する。
@@ -4997,7 +5054,7 @@ function showJan(query){
     run.record = record;
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
-      + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+'</p>'
+      + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+xofluzaPacks.janBadge(record,query.value)+'</p>'
       + tavneosRegulatoryHtml(item,"jan")
       + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
@@ -5209,6 +5266,7 @@ function showComparisonRows(group, cards, stoppedByItem, saved){
 // #faq等を直リンクで開いた初期描画や、そこにいる間のデータ再読込ではアンカーを守る。
 // 入力・絞り込みの明示操作は呼び出し側から true を渡して検索URLへ切り替える。
 function render(shouldSyncHash = !isOrdinaryPageAnchor()){
+  xofluzaPacks.stopWatching();
   if(shouldSyncHash) cancelPendingPageAnchorRestore();
   syncSearchPriority();
   if(filter !== "all" || $q.value.trim()) listingOrderDeferred = false;
@@ -5510,6 +5568,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ${invegaNotice ? `<p class="invega-mhlw">厚労省・品目全体　${esc(st.label)}（${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}）</p>` : `<div class="drug-foot">
         <span class="status-tag">${st.label}</span>
         <span class="drug-source">厚労省・品目全体 <span>${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}</span></span>
+        ${xofluzaPacks.flags(d)}
       </div>`}
       <div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>
       ${xofluzaPacks.summary(d)}
@@ -5533,6 +5592,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
   });
   if(comparison) showComparisonRows(comparison, resultCards, stoppedByItem, pendingFeaturedReturn);
   else $list.innerHTML = resultCards.join("");
+  if(shown.some(xofluzaPacks.matchesItem)) xofluzaPacks.watchList($list);
   if(ITEM_PAGES.size) refreshSearchItemLinks();
   else if(showComparisons || filter !== "all") loadItemPages();
   if(comparison) restoreFeaturedDetailLink();
@@ -8688,6 +8748,7 @@ function createDetailInquiry(){
   }
   function populate(){
     const boxes = packages();
+    if(boxes.length) xofluzaPacks.labelRows(bound.host);
     panel.hidden = !boxes.length;
     picker.replaceChildren(new Option("包装を選んでください",""));
     for(const box of boxes){
@@ -8859,11 +8920,12 @@ function doseChoices(item,rows){
 function renderDoseSwitch(item){
   const panel = document.getElementById("mDoseSwitch");
   const choices = LIVE && SOURCE_DATE ? doseChoices(item,ITEMS) : [];
-  const html = choices.length ? '<div><b>規格を切り替える</b> <small>厚労省・品目全体　'+esc(SOURCE_DATE)+'基準</small></div><div class="dose-options">'+choices.map(({d,label})=>{
+  const buttons = choices.length ? '<div><b>規格を切り替える</b> <small>厚労省・品目全体　'+esc(SOURCE_DATE)+'基準</small></div><div class="dose-options">'+choices.map(({d,label})=>{
     const active = d===item;
     const title = label.replace(/(%|mL|mg|単位|\))(?=[0-9])/g,"$1 ");
     return '<button type="button" data-dose="'+d.yj+'"'+(active?' aria-current="true" aria-disabled="true" tabindex="-1"':'')+'><b>'+esc(title)+'</b>'+(active?'<small>表示中</small>':'<span aria-hidden="true">›</span>')+'<strong class="dose-'+d.s+'">'+STATUS[d.s].label+'</strong></button>';
   }).join("")+'</div>' : "";
+  const html = buttons + xofluzaPacks.flags(item,currentDetailPackage,true);
   if(panel.doseContent!==html){
     panel.innerHTML = html;
     panel.doseContent = html;
@@ -8895,7 +8957,7 @@ function openDetail(d, opts={}){
   if(currentDetailPackage){
     const {record, value} = currentDetailPackage;
     chosenPackageHtml = '<small>'+(currentDetailPackage.fromPicker ? '選択した包装' : 'JANで検索した包装')+'</small><h4>'+esc(record.package)+'</h4>'
-      + '<div class="searched-package-code">JAN '+janCopyHtml(value,record.package,record.name)+'</div>'
+      + '<div class="searched-package-code">JAN '+janCopyHtml(value,record.package,record.name)+xofluzaPacks.janBadge(record,value)+'</div>'
       + janNoticeHtml(record,value,SOURCE_DATE);
   }
   renderDetailPackage(packagePanel, chosenPackageHtml, opts.preserveView);
@@ -9034,7 +9096,11 @@ function openDetail(d, opts={}){
   // 個別のメーカー案内は「通常出荷」でも必要。現在の出荷と将来の販売中止は
   // 両立するため、供給区分だけで案内検索を止めない。
   const lifecycleNotice = lifecycleAnnouncement(d);
-  const announcement = findAnnouncement(d) || discrepancyAnnouncement(d);
+  const linkedNotice = findAnnouncement(d) || discrepancyAnnouncement(d);
+  // 上の包装案内と同じ原文は重ねない。特に2錠の詳細へ10錠の停止見出しを転記しない。
+  const noticePanel = currentDetailPackage ? packagePanel : officialPackages;
+  const announcement = linkedNotice && noticePanel.querySelector(".xofluza-field strong a")?.href === linkedNotice.url
+    ? null : linkedNotice;
   const needsMakerLink = d.s !== "ok" || d.delist || !!announcement;
   // 検索対象は製造メーカー・販売メーカーの欄だけに限る。
   // 行全体を連結して探すと、代替候補欄に載った他社品（「〜錠「ニプロ」」など）や
@@ -10740,6 +10806,20 @@ async function refreshPublishedFeeds(manifest, loaded){
   return validPublishedFingerprint(history) && reviewMatches(historyFingerprint,history)
     && validPublishedFingerprint(news) && reviewMatches(officialNewsFingerprint,news);
 }
+// 包装別案内を含む画面の版も照合する。実行中の本文を一度だけ計算し、HTMLの再取得は行わない。
+let supplyScreenFingerprint;
+async function compareSupplyScreen(manifest){
+  const expected=manifest?.supply_screen;
+  if(!validPublishedFingerprint(expected)) return "unknown";
+  if(!supplyScreenFingerprint){
+    const source=document.getElementById("supplyScreen")?.textContent;
+    if(!source) return "unknown";
+    supplyScreenFingerprint=reviewFingerprint(new TextEncoder().encode(source));
+  }
+  const actual=await supplyScreenFingerprint;
+  if(!actual) return "unknown";
+  return reviewMatches(actual,expected) ? "same" : "different";
+}
 const PUBLIC_UPDATE_INTERVAL_MS = 15*60*1000;
 const PUBLIC_UPDATE_RETURN_GAP_MS = 60*1000;
 let publicUpdateLastAttempt = null, publicUpdatePending = null;
@@ -10758,10 +10838,20 @@ async function checkForPublishedUpdate(initialManifest, manual=false){
       const manifest = initialManifest === undefined ? await readPublishedDataManifest() : initialManifest;
       const loaded = await loadedDataFingerprints(LOADED_PUBLIC_DATA.keys());
       const result = comparePublishedData(manifest, loaded);
-      if(result === "different") document.getElementById("dataUpdateNotice").hidden = false;
+      const screenMatch = result === "unknown" ? "unknown" : await compareSupplyScreen(manifest);
+      const changed = result === "different" || screenMatch === "different";
+      if(changed){
+        const notice=document.getElementById("dataUpdateNotice");
+        if(screenMatch === "different" && !notice.dataset.screen){
+          notice.dataset.screen="changed";
+          notice.querySelector("span").textContent="新しい案内があります。";
+        }
+        notice.hidden=false;
+      }
       // 初回はCSVと並行して読み込み中。復帰・定期・手動照合時にのみ差分を再取得する。
       const feedsMatch = initialManifest === undefined && await refreshPublishedFeeds(manifest,loaded);
-      const verdict = result === "same" && !feedsMatch ? "unknown" : result;
+      const verdict = changed ? "different"
+        : result === "same" && screenMatch === "same" && feedsMatch ? "same" : "unknown";
       const prior=document.getElementById("publishedResult");
       if(prior && !manual && verdict!=="same") prior.textContent="";
       return verdict;
@@ -10785,7 +10875,8 @@ document.getElementById("checkPublished")?.addEventListener("click", async event
     const verdict=await checkForPublishedUpdate(undefined,true);
     const notice=document.getElementById("dataUpdateNotice");
     if(verdict==="different" || !notice.hidden){
-      result.textContent="公開データに変更があります。再取得すると表示に反映されます。";
+      result.textContent=notice.dataset.screen ? "新しい案内があります。検索条件を保って再読み込みできます。"
+        : "公開データに変更があります。再取得すると表示に反映されます。";
       retry.hidden=false;
     }else if(verdict==="same" && SOURCE_DATE && DATASET_DATE){
       result.textContent="表示中のデータは公開版と一致しています。";
