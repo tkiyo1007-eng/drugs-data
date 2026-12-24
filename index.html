@@ -1273,7 +1273,10 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 /* 先頭の9品目は、品目名と詳細へのリンクを表示する。 */
 .trending-list:not(.show-all){grid-template-columns:repeat(3,minmax(0,1fr))}
 .trending-list:not(.show-all) .trending-hint{display:none}
-#trendingList:not(.show-all) [data-trending-slug="invega"] .trending-hint{display:block;color:var(--sub);font-size:.75rem;min-height:0}
+/* ゾフルーザの包装案内も品名と同じリンクに含める。展開時の詳細リンクは別に操作できる。 */
+[data-trending-slug="xofluza-20mg"],[data-trending-slug="xofluza-20mg"] .trending-reference{position:relative}
+[data-trending-slug="xofluza-20mg"] .trending-chip::before{content:"";position:absolute;inset:0}
+#trendingList:not(.show-all) :is([data-trending-slug="xofluza-20mg"],[data-trending-slug="invega"]) .trending-hint{display:block;color:var(--sub);font-size:.75rem;min-height:0}
 @media(max-width:800px){
   .trending-list:not(.show-all){grid-template-columns:repeat(2,minmax(0,1fr))}
   .trending-list:not(.show-all) .trending-entry:nth-child(9){grid-column:1/-1}
@@ -2661,6 +2664,7 @@ html.season-autumn .autumn-sky{display:none}
     <section id="trending" aria-labelledby="trendingHeading">
   <h3 id="trendingHeading">問い合わせが多い品目</h3>
   <div class="trending-list" id="trendingList">
+    <div class="trending-entry" data-trending-slug="xofluza-20mg"><a class="trending-chip" href="items/6250047F2029.html">ゾフルーザ錠20mg</a><p class="trending-hint">10錠・2錠の出荷案内とJAN</p></div>
     <div class="trending-entry" data-trending-slug="invega"><a class="trending-chip" href="products/invega.html">インヴェガ錠</a><p class="trending-hint">メーカー在庫がなくなり次第、出荷一時停止</p></div>
   </div>
   <button type="button" id="trendingToggle" class="trending-toggle" aria-expanded="false" aria-controls="trendingList">ほかの製品を見る</button>
@@ -3502,6 +3506,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.24</div>
+      <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」の先頭から、ゾフルーザ錠20mgの10錠・2錠包装の出荷案内とJANを直接確認できます。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.24</div>
       <div class="news-body"><span class="news-tag">検索</span>ゾフルーザ錠20mgの10錠包装と2錠包装の出荷案内を、供給区分とJANのそばに表示しました。検索中に新しい案内が届いたときは、検索条件を保って再読み込みできます。</div>
@@ -9764,6 +9772,7 @@ function inquiryRowText(item){
 function renderTrending(){
   // 専用ページがある製品はそこへ、それ以外は品目詳細か規格を選べる検索結果へ。
   const landingPages = new Map([
+    ["xofluza-20mg", "items/6250047F2029.html"],
     ["invega", "products/invega.html"],
     ["movicol", "products/movicol.html"],
     ["teramuro", TERAMURO_PRODUCT_PAGE],
@@ -9776,10 +9785,12 @@ function renderTrending(){
     ["lagnos-nf", "items/3999001Q6029.html"],
   ]);
   const shortLabels = {
+    "xofluza-20mg":"ゾフルーザ錠20mg",
     movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ",
     "zictor-tape-75mg":"ジクトル", "kenacort-a-injection":"ケナコルト", hilnamin:"ヒルナミン",
   };
   const details = {
+    "xofluza-20mg":"6250047F2029",
     "lagnos-nf":"3999001Q6029",
     'juvela-ointment':'2649805M1026',
     'zictor-tape-75mg':'1147700S1028',
@@ -9790,11 +9801,12 @@ function renderTrending(){
     'antebate-lotion':'2646730Q1026',
   };
   // Webの注目一覧だけから除外。共通データ・通常検索・既存の詳細URLは維持する。
-  const hidden = new Set(["caduet", "caduet-1", "caduet-2", "caduet-3", "caduet-4",
+  const hidden = new Set(["daiphen", "caduet", "caduet-1", "caduet-2", "caduet-3", "caduet-4",
     "gentacin-ointment", "mounjaro-injection", "loxoprofen-sodium-tape", "celecox-tablets", "concerta-tablets", "lulicon-cream"]);
   // Webの入口だけを製品群へまとめる。共通データや規格別の既存URLは変更しない。
   const webEntries = [
-    {slug:"invega",label:"インヴェガ錠",q:"インヴェガ"},
+    {slug:"xofluza-20mg",label:"ゾフルーザ錠20mg",q:"ゾフルーザ錠20mg",hint:"10錠・2錠の出荷案内とJAN"},
+    {slug:"invega",label:"インヴェガ錠",q:"インヴェガ",hint:"メーカー在庫がなくなり次第、出荷一時停止"},
     {slug:"ludiomil",label:"ルジオミール",q:"ルジオミール"},
     {slug:"kenacort-a-injection",label:"ケナコルト－Ａ注",q:"ケナコルト"},
     {slug:"zictor-tape-75mg",label:"ジクトルテープ７５ｍｇ",q:"ジクトルテープ"},
@@ -9804,7 +9816,6 @@ function renderTrending(){
     {slug:"amaluet",label:"アマルエット配合錠１番〜４番",q:"アマルエット配合錠"},
     {slug:"teramuro",label:"テラムロ配合錠",q:"テラムロ"},
     {slug:"antebate-lotion",label:"アンテベートローション０．０５％",q:"アンテベートローション"},
-    {slug:"daiphen",label:"ダイフェン配合錠・配合顆粒",q:"ダイフェン"},
     {slug:"erythrocin",label:"エリスロシン",q:"エリスロシン"},
     {slug:"etanercept-nichiiko",label:"エタネルセプトBS「日医工」",q:"エタネルセプト 日医工"},
     {slug:"lagnos-nf",label:"ラグノスNF経口ゼリー分包12g",q:"ラグノスNF"},
@@ -9819,8 +9830,8 @@ function renderTrending(){
     && !/^amaluet-[1-4]$/.test(t.slug) && !/^predonine-soluble-(10|20)mg$/.test(t.slug)
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
-  const featuredFirst = ["invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
-    "ludiomil", "zictor-tape-75mg", "daiphen", "erythrocin", "etanercept-nichiiko", "lagnos-nf",
+  const featuredFirst = ["xofluza-20mg", "invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
+    "ludiomil", "zictor-tape-75mg", "erythrocin", "etanercept-nichiiko", "lagnos-nf",
     "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
     "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
@@ -9840,7 +9851,6 @@ function renderTrending(){
     "cibenzoline-succinate-tablets":/^シベンゾリンコハク酸塩錠/,
     "rinderon-injection":/^リンデロン注/,
     teramuro:/^テラムロ配合錠/,
-    daiphen:/^ダイフェン配合(?:錠|顆粒)$/,
     erythrocin:/^エリスロシン(?:錠(?:100|200)mg|W顆粒20%|ドライシロップ(?:10%|W20%)|点滴静注用500mg)$/,
     "etanercept-nichiiko":/^エタネルセプトBS皮下注(?:10mgシリンジ1\.0mL|25mgシリンジ0\.5mL|50mg(?:シリンジ|ペン)1\.0mL)「日医工」$/,
     pentasa:/^ペンタサ(?:錠|顆粒|坐剤|注腸)/,
@@ -9902,7 +9912,7 @@ function renderTrending(){
     }
     const reference = key && singles.has(key)
       ? `<a class="trending-reference" data-trending-reference="${esc(key)}" href="#item=${esc(key)}" aria-label="${esc(label)}の原因と代替案">原因と代替案</a>` : "";
-    const hint = t.slug === "invega" ? "メーカー在庫がなくなり次第、出荷一時停止" : inquirySummary(hintRows) || trendingNoticeHint(hintRows);
+    const hint = t.hint || inquirySummary(hintRows) || trendingNoticeHint(hintRows);
     const href = landingPages.get(t.slug) || (key ? '#item='+key : '#'+new URLSearchParams({q:t.q}).toString());
     const chipLabel = shortLabels[t.slug]
       ? `<span class="snowlight-only">${esc(shortLabels[t.slug])}</span><span class="trending-full-label">${esc(label)}</span>`
