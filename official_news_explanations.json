@@ -1,4 +1,9 @@
 {
+  "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html": {
+    "sha256": "52dc8c6f6b2868ba0887c1ad4297619fe235f304218fe491cfc8a2416e5cb2df",
+    "title": "ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は通常出荷継続",
+    "summary": "需要が想定を上回ったため、塩野義製薬はPTP10錠の在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。同じ20mgのPTP2錠は通常どおり出荷しています。"
+  },
   "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261216_001.pdf": {
     "sha256": "2d35005dd067342aa798c02e09ff08bd1fca791eec04216796b5baecaa233b46",
     "posted_at": "2026-12-16",

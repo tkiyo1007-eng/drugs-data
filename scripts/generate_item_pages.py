@@ -1817,6 +1817,16 @@ def manufacturer_notice_needs_review(notice: dict, bulletins=None) -> bool:
                                 for item in bulletins.get("items", [])))
 
 
+def reviewed_xofluza(notice, bulletins):
+    """同じURLでも原典差し替え・再確認待ちの際は専用の要約を表示しない。"""
+    return (xofluza_item.is_reviewed_notice(notice)
+            and not manufacturer_notice_changed(notice, bulletins)
+            and not manufacturer_notice_needs_review(notice, bulletins)
+            and not any(check.get("url") == xofluza_item.NOTICE and
+                        (check.get("status") != "ok" or check.get("sha256") != xofluza_item.SHA256)
+                        for check in (bulletins or {}).get("document_checks", [])))
+
+
 def manufacturer_auto_check_text(notice: dict, bulletins=None) -> str:
     """手動の原文確認日と、監視によるPDF照合日を混同しない。"""
     if notice.get("collection_mode") == "manual":
@@ -3727,8 +3737,11 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     daiphen = key == row.get("YJコード") and daiphen_packages.matches(row)
     package_watch = daiphen or xofluza or package_item is not None or key in answers.PACK_COMPARISONS
     top_packages = ""
-    if xofluza and not (mhlw_package or manufacturer_notices or title_qualifier or delist
-                        or lifecycle_match or discrepancy_match):
+    # 登録済みの同じ資料は冒頭だけに表示。別の案内や原典の変更があれば通常の確認欄に戻す。
+    xofluza_panel = (xofluza and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
+                     and (not manufacturer_notices or (len(manufacturer_notices) == 1
+                          and reviewed_xofluza(manufacturer_notices[0], manufacturer_bulletins))))
+    if xofluza_panel:
         top_packages = xofluza_item.PANEL
         # 品目全体の停止や新しい包装案内があれば最新データの見出しを優先。
         if status in {"ok", "limited"} and excel_date and excel_date < "2027-04-01":
@@ -3804,10 +3817,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
       {"メーカー公式" if supplemental_trusted else "収録済みメーカー案内（要原文確認）"}：{esc(manufacturer.get("label") or "—")}（{esc(manufacturer.get("announced_at") or "公表日不明")}）</p>
       <p>厚労省区分は上書きせず、より新しいメーカー案内を併記しています。実際の受注可否は卸・メーカーにもご確認ください。</p>{source_link}</div>'''
 
-    manufacturer_box = manufacturer_notices_html(row, manufacturer_notices, supplemental_warning,
-                                                catalog_yj_codes, manufacturer_bulletins,
-                                                link_first_alternatives=limited_layout,
-                                                reviewed_history=answers.REVIEWED_HISTORY.get(key, ()) if answer else ())
+    manufacturer_box = "" if xofluza_panel else manufacturer_notices_html(
+        row, manufacturer_notices, supplemental_warning, catalog_yj_codes, manufacturer_bulletins,
+        link_first_alternatives=limited_layout,
+        reviewed_history=answers.REVIEWED_HISTORY.get(key, ()) if answer else ())
     hospital_box = ""
     if reference_matches:
         _, discontinuation_note, discontinuation_sources, *reference_heading = discontinuation_reference
@@ -3934,7 +3947,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
     quick_answers = quick_answers_html(row, status, display_name,
-                                       has_manufacturer_notices=bool(manufacturer_box))
+                                       has_manufacturer_notices=bool(manufacturer_box or xofluza_panel))
     release = public_metadata.get("解除・解消見込み")
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
