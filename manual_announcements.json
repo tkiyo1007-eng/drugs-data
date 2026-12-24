@@ -364,5 +364,14 @@
     "event_type": "limited",
     "announced_at": "2026-06-12",
     "checked": "2026-11-08"
+  },
+  "ゾフルーザ錠２０ｍｇ": {
+    "maker": "塩野義製薬",
+    "title": "ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ",
+    "url": "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html",
+    "event_type": "supply",
+    "target_scope": "package",
+    "announced_at": "2026-12-24",
+    "checked": "2026-12-24"
   }
 }
