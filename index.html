@@ -2159,7 +2159,7 @@ footer a:hover{color:var(--blue)}
 }
 #supplyRows .pack-row b{font-size:.85rem;border-inline-start:3px solid var(--indicator);padding-inline-start:6px}
 #supplyRows [data-state="normal"]{--indicator:#29a676}
-#supplyRows [data-state="limited"]{--indicator:#de8d23}
+#supplyRows [data-state="planned_stop"],#supplyRows [data-state="limited"]{--indicator:#de8d23}
 #supplyRows [data-state="stopped"]{--indicator:#e45863}
 #supplyReviews #moreReviews{min-height:44px;margin:6px 14px 6px 0}
 #supplyRows em,#shiftList em,#watchPriority em{font-style:normal;display:inline-block;padding:1px 7px;background:color-mix(in srgb,var(--blue-light) 20%,transparent);color:var(--blue-deep);border-radius:6px;font-size:.8rem;margin-right:6px}
@@ -3506,6 +3506,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.24</div>
+      <div class="news-body"><span class="news-tag">メーカー案内</span><a href="items/6250047F2029.html">ゾフルーザ錠20mg</a>の10錠包装の一時停止予定と2錠包装の継続出荷を「更新」と「ニュース」のメーカー欄に掲載しました。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.24</div>
       <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」の先頭から、ゾフルーザ錠20mgの10錠・2錠包装の出荷案内とJANを直接確認できます。</div>
@@ -4901,10 +4905,13 @@ const keneiMagnesium = (() => {
 // メーカーの予定、卸の取扱情報、厚労省の品目区分は別に扱う。お知らせと包装照合用のリンクを区別。
 const xofluzaPacks = (() => {
   const yj = "6250047F2029";
+  const source = "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html";
+  const noticeId = "shionogi-xofluza-20mg-ptp10-20261224";
+  const title = "「ゾフルーザ錠20mgPTP10錠」出荷一時停止のお知らせ";
   const ten = {jan:"4987087042726", pack:"PTP10錠",
     body:"<p><b>PTP10錠　出荷一時停止予定</b><br>当初の想定を上回る需要のため、メーカー在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。</p>"};
   const two = {jan:"4987087043389", pack:"PTP2錠",
-    body:"<p><b>PTP2錠　出荷継続</b>　同じ20mgの切替先として案内されています。</p>"};
+    body:"<p><b>PTP2錠　出荷継続</b>　塩野義製薬は従来どおり出荷すると案内しています。</p>"};
   const normalize = v=>String(v ?? "").normalize("NFKC").replace(/\s/g,"");
   const same = (name,maker,seller,spec)=>normalize(name)==="ゾフルーザ錠20mg"
     && normalize(maker)==="塩野義製薬" && normalize(seller)==="塩野義製薬" && normalize(spec)==="20mg1錠";
@@ -4914,8 +4921,10 @@ const xofluzaPacks = (() => {
   }
   function panel(box){
     const report = box===ten ? "10錠包装は出荷停止" : box===two ? "2錠包装のみ取り扱い" : "10錠包装は出荷停止、2錠包装のみ取り扱い";
+    // 2錠のJANから開いた場合は、停止対象の文書名がこの包装の状態に見えないようにする。
+    const caption = box===two ? "PTP2錠の出荷について原文を確認" : title+"（原文）";
     return `<div class="drug-packages pack-review xofluza-field">
-      <strong><a href="https://med.shionogi.co.jp/news/package/2026/261224_pdf.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の案内（2026年12月24日）</a></strong>
+      <strong>塩野義製薬の案内（2026年12月24日掲載）<br><a href="${source}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${caption} ↗</a></strong>
       ${box ? box.body : ten.body + two.body}
       <p><b>現場情報（12月24日受付）</b>　「${report}」との報告がありました。卸ごとの対応はメーカー未確認です。発注可否は取引卸にご確認ください。</p>
       <p><a href="https://med.shionogi.co.jp/products/medicine/xofluza.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の製品情報で包装・JANを確認</a></p>
@@ -4973,7 +4982,11 @@ const xofluzaPacks = (() => {
     const box = match(record,jan);
     return box ? panel(box) : "";
   }
-  return {match,matchesItem,summary,notice,flags,janBadge,labelRows,watchList,stopWatching};
+  function covered(item,entry){
+    return entry.id===noticeId && entry.url===source && matchesItem(item)
+      && !manufacturerNoticeChanged(entry) && !manufacturerNoticeNeedsReview(entry);
+  }
+  return {match,matchesItem,summary,notice,flags,janBadge,labelRows,watchList,stopWatching,covered,source,title};
 })();
 
 // 沢井製薬の2020年11月案内は、この販売包装だけが対象。品目全体の供給区分とは別に表示する。
@@ -6616,6 +6629,7 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const matches = manufacturerNoticesFor(item, true).filter(({notice,target})=>
     ["limited","stopped","resumed","resumption_planned","supply","discontinued"].includes(notice.event_type)
     && !(INVEGA_STOCK_MONTH.has(item.yj) && notice.url === INVEGA_NOTICE_URL)
+    && !(item.yj==="6250047F2029" && xofluzaPacks.covered(item,notice))
     && target.packages.some(p=>p.package.trim()));
   if(!matches.length) return "";
   matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
@@ -9215,7 +9229,8 @@ function openDetail(d, opts={}){
     $mSum.innerHTML = "";
   }
   const manufacturerNotes = document.getElementById("mManufacturerNotes");
-  const verifiedNotices = manufacturerNoticesFor(d).filter(({notice})=>notice.id!==referenceNoticeId);
+  const verifiedNotices = manufacturerNoticesFor(d).filter(({notice})=>notice.id!==referenceNoticeId
+    && !(noticePanel.querySelector(".xofluza-field") && xofluzaPacks.covered(d,notice)));
   const updatedNotices = manufacturerNoticesFor(d, true).filter(({notice})=>manufacturerNoticeChanged(notice));
   // 原典更新時は古い包装・候補を表示せず、対象品目だけに再確認先を示す。
   const pendingNotices = updatedNotices.map(({notice})=>
@@ -10062,8 +10077,10 @@ function validateNewsContent(raw,kind){
 }
 function renderOfficialNewsItem(item){
   const detail = item.detail ? `<a href="${esc(item.detail)}">変更品目を見る</a>` : "";
+  const xofluza = item.kind === "maker" && item.source === "塩野義製薬" && item.url === xofluzaPacks.source;
   const product = item.kind === "maker" && item.source === "ヤンセンファーマ" && item.product === "invega"
-    ? '<a href="products/invega.html">インヴェガ錠3規格の供給情報</a>' : "";
+    ? '<a href="products/invega.html">インヴェガ錠3規格の供給情報</a>'
+    : xofluza ? '<a href="items/6250047F2029.html">10錠・2錠の出荷予定とJAN</a>' : "";
   const recallArticle = item.kind === "recall" && item.url === "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=2-13047"
     ? '<a href="topics/pmda-2-13047-toshinto-recall-20261124.html">対象包装・ロットを見る</a>' : "";
   const reprint = item.kind === "maker" && item.reprint_url !== item.url && safeNewsUrl(item.reprint_url)
@@ -10071,7 +10088,8 @@ function renderOfficialNewsItem(item){
   const summary = item.summary ? `<p class="official-news-summary">${esc(item.summary)}</p>` : "";
   const companion = item.kind === "maker" && item.companion_url && pairedNoticeURL(item.source,item.url,item.companion_url);
   const secondSource = companion ? `<a href="${esc(companion)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">原文（特約店向け）</a>` : "";
-  const sourceLabel = companion ? "原文（医療関係者向け）" : item.kind === "recall" ? "回収概要" : item.kind === "maker" ? "メーカーの原文" : "厚労省の公表資料";
+  const sourceLabel = xofluza ? "メーカーの原文　"+xofluzaPacks.title
+    : companion ? "原文（医療関係者向け）" : item.kind === "recall" ? "回収概要" : item.kind === "maker" ? "メーカーの原文" : "厚労省の公表資料";
   return `<li>
     <div class="official-news-meta"><strong>${esc(item.tag)}</strong>
       <span>${esc(item.source)}</span>
@@ -11680,6 +11698,8 @@ function checkedReviewStream(data){
   const day = v=>text(v) && newsDateKey(v)===v;
   if(!data || !day(data.start) || !day(data.end) || data.start>data.end || publicationDayNumber(data.end)>jstDayNumber(Date.now())
       || !Number.isSafeInteger(data.pending) || data.pending<0 || !Array.isArray(data.rows)) return null;
+  const validPack = p=>p && text(p.name) && text(p.text) && typeof p.note==="string" && Array.isArray(p.plans)
+    && p.plans.every(v=>v && typeof v.event==="string" && Object.hasOwn(MANUFACTURER_PACKAGE_PLAN_LABELS,v.event) && text(v.timing));
   for(const r of data.rows){
     if(!r || ![r.id,r.name,r.maker,r.issuer,r.url,r.yj].every(text) || !manufacturerSourceURL(r.url)
       || !/^[0-9][A-Z0-9]{11}$/.test(r.yj) || typeof r.seller!=="string"
@@ -11687,9 +11707,17 @@ function checkedReviewStream(data){
       || !text(r.issued) || announcementDateLabel(r.issued)!==r.issued
       || r.issued<data.start.slice(0,r.issued.length) || r.issued>data.end
       || !["掲載","案内"].includes(r.label) || !Array.isArray(r.packages) || !r.packages.length
-      || r.packages.some(p=>!p || !text(p.name) || !text(p.text) || typeof p.note!=="string"
-        || !["limited","stopped","normal"].includes(p.status) || !Array.isArray(p.plans)
-        || p.plans.some(v=>!v || typeof v.event!=="string" || !Object.hasOwn(MANUFACTURER_PACKAGE_PLAN_LABELS,v.event) || !text(v.timing)))) return null;
+      || r.packages.some(p=>!validPack(p) || !["limited","stopped","normal"].includes(p.status))) return null;
+    // 予定を現行の出荷区分に混ぜない。時期の裏付けがない予定や同一包装の矛盾は表示しない。
+    if(Object.hasOwn(r,"planned_packages")){
+      if(!Array.isArray(r.planned_packages)) return null;
+      const seen = new Set(r.packages.map(p=>norm(p.name)));
+      for(const p of r.planned_packages){
+        if(!validPack(p) || p.status!=="planned_stop" || p.text!=="出荷一時停止予定" || !text(p.note)
+            || !p.plans.some(v=>v.event==="stock_depletion") || seen.has(norm(p.name))) return null;
+        seen.add(norm(p.name));
+      }
+    }
   }
   return data;
 }
@@ -11707,7 +11735,8 @@ function selectPackageReviews(rows, byKey, mode, onlyWatch, isWatched){
     if(!d || norm(r.name)!==norm(d.n) || !lifecycleMakerMatches(r.maker,itemMakerText(d))) continue;
     const watch = isWatched(d);
     if(onlyWatch && !watch) continue;
-    const packs = r.packages.filter(p=>mode==="all" || (mode==="normal" ? p.status==="normal" : ["stopped","limited"].includes(p.status)));
+    const packs = [...r.packages,...(r.planned_packages || [])].filter(p=>mode==="all"
+      || (mode==="normal" ? p.status==="normal" : ["stopped","limited","planned_stop"].includes(p.status)));
     if(packs.length) result.push({...r,packs,watch});
   }
   return result.sort((a,b)=>Number(b.watch)-Number(a.watch) || b.verified.localeCompare(a.verified)
@@ -11720,10 +11749,12 @@ function renderSupplyPaper(r){
     if(!blocks.has(key)) blocks.set(key,{...p,names:[]});
     blocks.get(key).names.push(p.name);
   }
-  const packages = [...blocks.values()].sort((a,b)=>["stopped","limited","normal"].indexOf(a.status)-["stopped","limited","normal"].indexOf(b.status))
+  const order = ["stopped","limited","planned_stop","normal"];
+  const packages = [...blocks.values()].sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status))
     .map(p=>{
       const when = p.plans.map(v=>MANUFACTURER_PACKAGE_PLAN_LABELS[v.event]+" "+v.timing);
-      const detail = [p.note,...when].filter(Boolean).map(esc).join("　");
+      const parts = p.status==="planned_stop" ? [...when,p.note] : [p.note,...when];
+      const detail = parts.filter(Boolean).map(esc).join("　");
       return '<div class="pack-row"><b data-state="'+p.status+'">'+esc(p.text)+'</b><span>'+esc(p.names.join("・"))+'</span></div>'
         + (detail ? '<small>'+detail+'</small>' : "");
     }).join("");
@@ -11731,7 +11762,7 @@ function renderSupplyPaper(r){
   const day = r.issued.length===7 ? r.issued.replace("-","年")+"月" : r.issued.replaceAll("-","/");
   return '<li data-paper="'+id+'"><div class="paper-row"><button type="button" data-review-item="'+r.yj+'">'
     + (r.watch ? "<em>監視中</em>" : "") + '<span>'+esc(r.name) + ' ›</span></button><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" data-dsn-event="official-source-open" aria-label="'+esc(r.name+" "+r.issuer+"の原文（別タブ）")+'">原文 ↗</a></div>'
-    + '<small class="paper-meta"><span>'+esc(r.issuer+(r.seller ? "（販売経路 "+r.seller+"）" : ""))+'</span>'
+    + '<small class="paper-meta"><span>'+esc(r.issuer+(r.seller && r.seller!==r.issuer ? "（販売経路 "+r.seller+"）" : ""))+'</span>'
     + '<span>'+esc(day+" "+r.label)+'</span><span>'+esc(r.verified.replaceAll("-","/"))+' 確認</span></small>'
     + '<div class="paper-packs">'+packages+'</div></li>';
 }
