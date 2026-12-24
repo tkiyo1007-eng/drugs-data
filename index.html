@@ -4875,6 +4875,42 @@ const keneiMagnesium = (() => {
   return {matchesRecord,summary,notice};
 })();
 
+// 塩野義製薬の医療関係者向け案内（2026年12月、提供資料を確認）。
+// メーカーの予定、卸の取扱情報、厚労省の品目区分は別に扱う。リンクは包装照合用。
+const xofluzaPacks = (() => {
+  const yj = "6250047F2029";
+  const ten = {jan:"4987087042726", pack:"PTP10錠",
+    body:"<p><b>PTP10錠　出荷一時停止予定</b><br>メーカー在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。</p>"};
+  const two = {jan:"4987087043389", pack:"PTP2錠",
+    body:"<p><b>PTP2錠　出荷継続</b>　同じ20mgの切替先として案内されています。</p>"};
+  const normalize = v=>String(v ?? "").normalize("NFKC").replace(/\s/g,"");
+  const same = (name,maker,seller,spec)=>normalize(name)==="ゾフルーザ錠20mg"
+    && normalize(maker)==="塩野義製薬" && normalize(seller)==="塩野義製薬" && normalize(spec)==="20mg1錠";
+  function match(record,jan){
+    if(record?.yj!==yj || !same(record.name,record.maker,record.seller,record.spec)) return null;
+    return [ten,two].find(box=>box.jan===jan && box.pack===normalize(record.package)) || null;
+  }
+  function panel(box){
+    const report = box===ten ? "10錠包装は出荷停止" : box===two ? "2錠包装のみ取り扱い" : "10錠包装は出荷停止、2錠包装のみ取り扱い";
+    return `<div class="drug-packages pack-review xofluza-field">
+      <strong>塩野義製薬の案内（2026年12月）</strong>
+      ${box ? box.body : ten.body + two.body}
+      <p><b>現場情報（12月24日受付）</b>　「${report}」との報告がありました。卸ごとの対応はメーカー未確認です。発注可否は取引卸にご確認ください。</p>
+      <p><a href="https://med.shionogi.co.jp/products/medicine/xofluza.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の製品情報で包装・JANを確認</a></p>
+    </div>`;
+  }
+  function summary(item){
+    if(item.yj!==yj || !item.row) return "";
+    const field = key=>item.row[CSV_HEAD.indexOf(key)];
+    return same(field("商品名"),field("製造メーカー"),field("販売メーカー"),field("規格")) ? panel() : "";
+  }
+  function notice(record,jan){
+    const box = match(record,jan);
+    return box ? panel(box) : "";
+  }
+  return {match,summary,notice};
+})();
+
 // 沢井製薬の2020年11月案内は、この販売包装だけが対象。品目全体の供給区分とは別に表示する。
 function isSawaiAlendronateDiscontinuedPackage(record, jan){
   return jan === "4987080231035" && record.yj === "3999018F2141"
@@ -4909,6 +4945,7 @@ function pairedPackageNotice(record,jan){
 function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
       || !(isTavneos(item) || isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
+        || xofluzaPacks.match(search.record,search.value)
         || reviewedJanBindings.has(search.record.yj) || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
@@ -4920,6 +4957,8 @@ function janNoticeHtml(record, value, sourceDate, expanded = true){
       <p><a href="https://med.sawai.co.jp/file/pr28_134_1.pdf#page=1" target="_blank" rel="noopener" data-dsn-event="official-source-open">沢井製薬の案内（2020年11月・PDF）</a></p>
     </div>`;
   }
+  const xofluza = xofluzaPacks.notice(record,value);
+  if(xofluza) return xofluza;
   if(reviewedJanBindings.has(record.yj)) return reviewedJanNotice(record,value);
   const paired = pairedPackageNotice(record,value);
   if(paired) return paired;
@@ -5473,6 +5512,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         <span class="drug-source">厚労省・品目全体 <span>${SOURCE_DATE ? esc(SOURCE_DATE) + "基準" : "基準日未確認"}</span></span>
       </div>`}
       <div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>
+      ${xofluzaPacks.summary(d)}
       ${reviewedPackNotices.summary(d)}
       ${keneiMagnesium.summary(d)}
       ${officialPackageSupplyHtml(d)}
@@ -8896,7 +8936,8 @@ function openDetail(d, opts={}){
   detailInquiry ??= createDetailInquiry();
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
-  officialPackages.innerHTML = reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
+  officialPackages.innerHTML = (currentDetailPackage ? "" : xofluzaPacks.summary(d))
+    + reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
