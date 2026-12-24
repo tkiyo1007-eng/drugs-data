@@ -4876,7 +4876,7 @@ const keneiMagnesium = (() => {
 })();
 
 // 塩野義製薬の医療関係者向け案内（2026年12月、提供資料を確認）。
-// メーカーの予定、卸の取扱情報、厚労省の品目区分は別に扱う。リンクは包装照合用。
+// メーカーの予定、卸の取扱情報、厚労省の品目区分は別に扱う。お知らせと包装照合用のリンクを区別。
 const xofluzaPacks = (() => {
   const yj = "6250047F2029";
   const ten = {jan:"4987087042726", pack:"PTP10錠",
@@ -4893,7 +4893,7 @@ const xofluzaPacks = (() => {
   function panel(box){
     const report = box===ten ? "10錠包装は出荷停止" : box===two ? "2錠包装のみ取り扱い" : "10錠包装は出荷停止、2錠包装のみ取り扱い";
     return `<div class="drug-packages pack-review xofluza-field">
-      <strong>塩野義製薬の案内（2026年12月）</strong>
+      <strong><a href="https://med.shionogi.co.jp/news/package/2026/261224_pdf.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の案内（2026年12月24日）</a></strong>
       ${box ? box.body : ten.body + two.body}
       <p><b>現場情報（12月24日受付）</b>　「${report}」との報告がありました。卸ごとの対応はメーカー未確認です。発注可否は取引卸にご確認ください。</p>
       <p><a href="https://med.shionogi.co.jp/products/medicine/xofluza.html" target="_blank" rel="noopener" data-dsn-event="official-source-open">塩野義製薬の製品情報で包装・JANを確認</a></p>
