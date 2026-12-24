@@ -1,0 +1,74 @@
+"""ゾフルーザ錠20mgだけに、案内時点の包装差と品目の最新公表値を併記する。"""
+import html
+import json
+import re
+import unittest
+
+import generate_item_pages as pages
+
+KEY = "6250047F2029"
+ROW = {"YJコード": KEY, "商品名": "ゾフルーザ錠２０ｍｇ", "一般名": "バロキサビル　マルボキシル",
+       "製造メーカー": "塩野義製薬", "販売メーカー": "塩野義製薬", "規格": "２０ｍｇ１錠",
+       "供給状況": "①通常出荷", "更新日": "2025/01/29", "代替候補": "解除/解消見込み: エ. － / 出荷量状況: Aプラス．出荷量増加"}
+SOURCE = "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html"
+
+
+def render(row, *, jan=True, date="2026-12-24"):
+    key = row["YJコード"]
+    return pages.page_html(row, key, pages.map_status(row["供給状況"]), date, [], {key},
+                           dataset_date=date, has_package_jan=jan,
+                           version_metadata={"version": int(date.replace("-", "")+"0456"), "mhlw_excel_date": date})
+
+
+class XofluzaItemTest(unittest.TestCase):
+    def test_scope(self):
+        for name in ("ゾフルーザ錠20mg", ROW["商品名"]):
+            self.assertTrue(pages.should_generate(dict(ROW, 商品名=name), KEY, set(), {}, {}))
+        self.assertFalse(pages.should_generate(ROW, "6250047F1022", set(), {}, {}))
+        for col, value in [("YJコード", "6250047F1022"), ("商品名", "ゾフルーザ顆粒２％分包"),
+                           ("一般名", "他成分"), ("規格", "10mg1錠"), ("製造メーカー", ""), ("販売メーカー", "別会社")]:
+            with self.subTest(col=col):
+                row = {**ROW, col:value}
+                self.assertFalse(pages.should_generate(row, row["YJコード"], set(), {}, {}))
+                self.assertNotIn(SOURCE, render(row))
+
+    def test_pack_scope_and_search(self):
+        source = render(ROW)
+        title = html.unescape(re.search(r"<title>(.*?)</title>", source).group(1))
+        description = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', source).group(1))
+        page = next(d for d in map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S))
+                    if d["@type"]=="WebPage")
+        self.assertEqual((page["name"], page["description"]), (title, description))
+        self.assertEqual(page["dateModified"], "2026-12-24")
+        self.assertEqual(page["url"], "https://kyokyu-navi.jp/items/6250047F2029.html")
+        self.assertIn('rel="canonical" href="'+page["url"]+'"', source)
+        for text in (title,description):
+            self.assertIn("ゾフルーザ錠20mg", text)
+            self.assertRegex(text, "10錠.*出荷一時停止")
+            self.assertRegex(text, "2錠.*継続")
+            self.assertNotRegex(text, "卸|現場|出荷停止中|再開確定")
+        for keyword in ("バロキサビル", "2027年1月上旬", "4月上旬", "予定"):
+            self.assertIn(keyword, description)
+        self.assertIn("出荷量増加", source)
+        self.assertNotIn('href="#item-jans"',render(ROW,jan=False))
+
+    def test_status_changes_do_not_expand_the_scope_of_the_notice(self):
+        for status in ("①通常出荷","②限定出荷（自社の事情）","⑤供給停止"):
+            with self.subTest(status=status):
+                source = render(dict(ROW, 供給状況=status))
+                self.assertEqual(source.count('id="package-supply"'),1)
+                panel = source.split('id="package-supply"',1)[1].split("</section>",1)[0]
+                for text in (SOURCE, "PTP10錠", "PTP2錠","2026年12月24日","一時停止","2027年1月上旬","4月上旬","出荷継続","取引卸"):
+                    self.assertIn(text,panel)
+                self.assertEqual(source.count("<dsn-package-jans "),1)
+                self.assertLess(source.index('id="package-supply"'),source.index("<dsn-package-jans "))
+                self.assertIn(status[1:5], source)
+                self.assertIn("包装別の変更は対象外",source)
+
+    def test_later_editions_do_not_infer_resumption(self):
+        source = render(ROW, date="2027-04-20")
+        self.assertNotIn(pages.xofluza_item.TITLE, source)
+        self.assertNotIn("出荷再開済み", source)
+        self.assertIn("2026年12月24日", source)
+        self.assertIn('href="#item-jans"', source)
+        self.assertEqual(source.count('id="item-jans"'), 1)

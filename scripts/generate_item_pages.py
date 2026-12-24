@@ -38,6 +38,7 @@ import item_search_focus as focus
 import item_supply_answers as answers
 import limited_item_page
 import tavneos_item
+import xofluza_item
 import daiphen_packages
 import item_package_overview as pack_view
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
@@ -2743,6 +2744,7 @@ def should_generate(row: dict, key: str, existing: set[str],
             or key in recent_recovery_keys
             or bool(package_note)
             or (key == tavneos_item.KEY and tavneos_item.matches(row))
+            or (key == xofluza_item.KEY and xofluza_item.matches(row))
             or key in existing)
 
 
@@ -3024,6 +3026,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
              latest_publication_date(row, lifecycle, discrepancy)]
     if tavneos_item.matches(row):
         dates.append(tavneos_item.EDITED)
+    if xofluza_item.matches(row):
+        dates.append(xofluza_item.EDITED)
     if package_review:
         dates.append(pack_view.EDITED)
     if daiphen_packages.matches(row):
@@ -3467,7 +3471,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     name = row["商品名"].strip()
     display_name = f"{name}（{title_qualifier}）" if title_qualifier else name
     tavneos = key == tavneos_item.KEY and tavneos_item.matches(row)
-    if tavneos:
+    xofluza = key == xofluza_item.KEY and xofluza_item.matches(row)
+    if tavneos or xofluza:
         display_name = unicodedata.normalize("NFKC", display_name)
     maker = (row.get("販売メーカー") or row.get("製造メーカー") or "").strip()
     gen = (row.get("一般名") or "").strip()
@@ -3720,14 +3725,20 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         maker_lead = (f'<div class="tavneos-ingredient"><span>一般名　{esc(gen)}</span>{tags}</div>'
                       + maker_lead)
     daiphen = key == row.get("YJコード") and daiphen_packages.matches(row)
-    package_watch = daiphen or package_item is not None or key in answers.PACK_COMPARISONS
+    package_watch = daiphen or xofluza or package_item is not None or key in answers.PACK_COMPARISONS
     top_packages = ""
-    if daiphen and not (mhlw_package or manufacturer_notices or title_qualifier or delist):
+    if xofluza and not (mhlw_package or manufacturer_notices or title_qualifier or delist
+                        or lifecycle_match or discrepancy_match):
+        top_packages = xofluza_item.PANEL
+        # 品目全体の停止や新しい包装案内があれば最新データの見出しを優先。
+        if status in {"ok", "limited"} and excel_date and excel_date < "2027-04-01":
+            title, desc = xofluza_item.TITLE, xofluza_item.DESCRIPTION
+    elif daiphen and not (mhlw_package or manufacturer_notices or title_qualifier or delist):
         title, desc = daiphen_packages.metadata(row)
         top_packages = daiphen_packages.panel(row)
     elif package_item and supplemental_trusted and not mhlw_package:
         top_packages = pack_view.panel(package_item, package_overview)
-    if top_packages and has_package_jan and limited_layout:
+    if top_packages and has_package_jan and (limited_layout or xofluza):
         top_packages = top_packages.removesuffix("</section>") + (
             '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a></section>')
     url = f"{SITE_ROOT}items/{key}.html"
@@ -3928,7 +3939,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     item_release_outlook = official_item_outlook(row, key, release, excel_date, mhlw_source)
     supply_answer = supply_answer_html(row, status, manufacturer_notices, lifecycle_match, manufacturer_bulletins,
                                        has_brief=bool(answer), compact=tavneos)
-    if daiphen and top_packages and not limited_layout:
+    if (daiphen or xofluza) and top_packages and not limited_layout:
         volume = public_metadata.get("出荷量状況") or "記載なし"
         if status == "ok":
             supply_answer = (f'<p>厚労省・品目全体　<strong>{esc(st["label"])}</strong></p>'
@@ -4207,7 +4218,11 @@ footer a{{color:var(--sub)}}
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
-        if tavneos:
+        if xofluza and top_packages:
+            intro = (f'<h1>{esc(display_name)}</h1><p class="maker">一般名　{esc(gen)}　／　{esc(maker)}</p>'
+                     f'{top_packages}{status_panel}<div class="watch-heading">{watch_control}</div>{switch}{search_links}{comparison_nav}')
+            status_panel = ""
+        elif tavneos:
             intro = (f'<h1>{esc(display_name)}{delist_tag}</h1>'
                      f'{maker_line}{maker_lead}{status_panel}<div class="watch-heading">{watch_control}</div>'
                      f'{switch}{search_links}{comparison_nav}')
@@ -4244,11 +4259,14 @@ footer a{{color:var(--sub)}}
 
     if top_packages:
         styles += answers.PACK_COMPARISON_STYLE + pack_view.STYLE
+        if xofluza:
+            styles += xofluza_item.STYLE
         if not limited_layout:
             if daiphen:
                 intro += status_panel
                 status_panel = ""
-            intro += top_packages
+            if not xofluza:
+                intro += top_packages
             package_overview = ""
     styles += comparison_style
     if tavneos:
@@ -4295,7 +4313,7 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
-    if top_packages and jan_component and limited_layout:
+    if top_packages and jan_component and (limited_layout or xofluza):
         jan_component = jan_component.replace("<dsn-package-jans ", '<dsn-package-jans id="item-jans" ', 1)
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
