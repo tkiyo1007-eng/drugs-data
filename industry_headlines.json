@@ -3,9 +3,33 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-24T04:55:57+09:00",
-  "last_success_at": "2026-12-24T04:55:57+09:00",
+  "checked_at": "2026-12-24T21:51:12+09:00",
+  "last_success_at": "2026-12-24T21:51:12+09:00",
   "items": [
+    {
+      "title": "【ツムラ】「相談漢方」を薬用養命酒に‐薬剤師の適正使用支援へ",
+      "url": "https://www.yakuji.co.jp/entry143416.html",
+      "date": "2026-12-24",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【臨床薬理学会で報告】使用成績調査、低い認知度‐意義啓発の重要性訴える",
+      "url": "https://www.yakuji.co.jp/entry143414.html",
+      "date": "2026-12-24",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【医薬品イノベ評価研】薬価に別枠分上乗せ提案‐MFN参照リスク対応で",
+      "url": "https://www.yakuji.co.jp/entry143410.html",
+      "date": "2026-12-24",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【総務省調査】医薬品研究費が過去最高‐研究者数も1割増に反転",
+      "url": "https://www.yakuji.co.jp/entry143408.html",
+      "date": "2026-12-24",
+      "tag": "業界ニュース"
+    },
     {
       "title": "【厚労省】適応追加など37品目承認‐生物製剤に蕁麻疹小児適応",
       "url": "https://www.yakuji.co.jp/entry143418.html",
@@ -13,33 +37,9 @@
       "tag": "業界ニュース"
     },
     {
-      "title": "医薬品アクセスに対応を‐日薬 岩月会長、27年度中間年改定で所感",
-      "url": "https://www.yakuji.co.jp/entry143412.html",
-      "date": "2026-12-23",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【規制改革推進会議】表示や配送要件見直し要求‐一般薬遠隔販売で意見書",
-      "url": "https://www.yakuji.co.jp/entry143409.html",
-      "date": "2026-12-23",
-      "tag": "業界ニュース"
-    },
-    {
       "title": "【MR認定センター】MR総数が12年連続減少‐新人に薬剤師資格者期待も",
       "url": "https://www.yakuji.co.jp/entry143406.html",
       "date": "2026-12-23",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【厚労省調査】ポリファーマシー認知6％‐用語の難しさ浸透の壁に",
-      "url": "https://www.yakuji.co.jp/entry143323.html",
-      "date": "2026-12-22",
-      "tag": "業界ニュース"
-    },
-    {
-      "title": "【厚労省】来局前に診療情報閲覧へ‐電子処方箋の機能追加案",
-      "url": "https://www.yakuji.co.jp/entry143315.html",
-      "date": "2026-12-22",
       "tag": "業界ニュース"
     }
   ]
