@@ -2,7 +2,7 @@
   "classes": {
     "I": {
       "status": "ok",
-      "last_success_date": "2026-12-24",
+      "last_success_date": "2026-12-25",
       "items": [
         {
           "id": "1-2521",
@@ -91,20 +91,12 @@
           "maker": "日本赤十字社",
           "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2511",
           "ended": false
-        },
-        {
-          "id": "1-2510",
-          "date": "2026-11-25",
-          "title": "照射赤血球液‐ＬＲ「日赤」",
-          "maker": "日本赤十字社",
-          "url": "https://www.info.pmda.go.jp/rgo/MainServlet?recallno=1-2510",
-          "ended": false
         }
       ]
     },
     "II": {
       "status": "ok",
-      "last_success_date": "2026-12-24",
+      "last_success_date": "2026-12-25",
       "items": [
         {
           "id": "2-13099",
@@ -134,7 +126,7 @@
     },
     "III": {
       "status": "ok",
-      "last_success_date": "2026-12-24",
+      "last_success_date": "2026-12-25",
       "items": []
     }
   }
