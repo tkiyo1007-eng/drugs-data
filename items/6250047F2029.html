@@ -157,6 +157,7 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
 </style><style>
 #package-supply .pack-source{display:flex;align-items:center;flex-wrap:wrap}
 #package-supply .pack-source time{white-space:nowrap}
+#package-supply .pack-source a{flex-basis:100%;max-width:100%;text-underline-offset:3px}
 #package-supply summary{cursor:pointer;line-height:1.6;padding-block:10px;font-weight:700}
 #package-supply a[data-dsn-event]{display:inline-flex;align-items:center;min-height:44px}
 #package-supply [data-nosnippet]+p{margin:0}
@@ -190,11 +191,14 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
   <main>
   <div class="card">
 <h1>ゾフルーザ錠20mg</h1><p class="maker">一般名　バロキサビル　マルボキシル　／　塩野義製薬</p><section id="package-supply" aria-labelledby="packHeading">
-<div class="pack-source"><a href="https://med.shionogi.co.jp/news/package/2026/261224_pdf.html" data-dsn-event="official-source-open">塩野義製薬の案内</a><time datetime="2026-12-24">2026年12月24日</time></div>
 <h2 id="packHeading">包装別の出荷状況</h2>
+<div class="pack-source" id="manufacturerNoticesTitle">
+<span>塩野義製薬</span><time datetime="2026-12-24">2026年12月24日掲載</time>
+<a href="https://med.shionogi.co.jp/news/package/2026/261224_pdf.html" data-dsn-event="official-source-open">原文：ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ</a>
+</div>
 <ul>
-<li><strong>PTP10錠　出荷一時停止予定</strong><br>メーカー在庫がなくなり次第（2027年1月上旬見込み）、同年4月上旬まで出荷を一時停止する予定です。</li>
-<li><strong>PTP2錠　出荷継続</strong><br>同じ20mgの2錠包装への切替えが案内されています。</li>
+<li><strong>PTP10錠　出荷一時停止予定</strong><br>当初の想定を上回る需要のため、メーカー在庫がなくなり次第（2027年1月上旬見込み）、2027年4月上旬まで出荷を一時停止する予定です。</li>
+<li><strong>PTP2錠　出荷継続</strong><br>同じ20mgの2錠包装は、通常どおり出荷を続けると案内されています。</li>
 </ul>
 <p>停止・再開の時期は案内時点の見込みです。</p>
 <div data-nosnippet><details><summary>卸の取扱情報（12月24日受付）</summary>
@@ -219,7 +223,7 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
         <a href="https://kyokyu-navi.jp/#item=6250047F2029" data-dsn-event="item-web-open">Web版で同じ品目の現在の表示を確認</a>
       </div>
     </section>
-
+<p class="supp-checked">メーカー補足情報の確認日：2026-12-24</p>
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
       <p class="watch-note" id="watchNote">このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更やプッシュ通知は対象外です。</p>
@@ -229,7 +233,7 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
       <dl>
-        <div><dt>厚労省の公表上の出荷区分は？</dt><dd>厚生労働省公表データの出荷対応は「<strong>①通常出荷</strong>」です。この公表区分は、個別包装の実在庫や卸での受注可否を示すものではありません。公表されていない個別事情は推測していません。</dd></div>
+        <div><dt>厚労省の公表上の出荷区分は？</dt><dd>厚生労働省公表データの出荷対応は「<strong>①通常出荷</strong>」です。この公表区分は、個別包装の実在庫や卸での受注可否を示すものではありません。包装・販売経路ごとの情報は、<a href="#manufacturerNoticesTitle">メーカー案内（原文リンク・日付）</a>をご確認ください。</dd></div>
         <div><dt>解除・解消見込みの公表区分は？</dt><dd>公表欄の記載は「<strong>エ. －</strong>」です。この欄は見込みの有無を示す区分です。具体的な時期は厚生労働省の公式システムとメーカー案内の原文もご確認ください。</dd></div>
         <div><dt>公表上の出荷量は？</dt><dd>出荷量状況の記載は「<strong>Aプラス．出荷量増加</strong>」です。実際の在庫や受注可否は卸・メーカーにもご確認ください。</dd></div>
         <div><dt>この品目情報はいつ更新？</dt><dd>品目行で確認できる最新日は「<strong>2025-01-29</strong>」です。サイト全体の基準日は、このページ上部で別に表示します。</dd></div>
@@ -250,7 +254,7 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
       <a href="https://iyakuhin-kyokyu.mhlw.go.jp/public/supply-status-list" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公式システムで品目名・YJコードを再確認</a>
       <a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?nameWord=%E3%82%BE%E3%83%95%E3%83%AB%E3%83%BC%E3%82%B6%E9%8C%A0%EF%BC%92%EF%BC%90%EF%BD%8D%EF%BD%87" target="_blank" rel="noopener" data-dsn-event="official-source-open">PMDAで添付文書を探す</a>
     </p>
-
+<nav class="hub-links" aria-label="この品目の状態別一覧"><a href="supplemental.html">販売中止・メーカー補足の一覧</a></nav>
     <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
   </div>

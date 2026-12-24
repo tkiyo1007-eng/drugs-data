@@ -11,9 +11,11 @@ from urllib.parse import urlsplit
 
 from fetch_pmda_recalls import CLASSES, JST, PMDA
 from generate_item_pages import (load_manufacturer_bulletins, manufacturer_notice_changed,
-                                 manufacturer_notice_needs_review, matching_manufacturer_notices)
+                                 manufacturer_notice_needs_review, matching_manufacturer_notices,
+                                 reviewed_xofluza)
 from invega_notices import matching_invega_targets
 from validate_manufacturer_notices import companion_document_errors, is_official_maker_source, valid_date
+import xofluza_item
 
 SUPPLY_URL = "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
 REPRINT_URL = re.compile(
@@ -89,8 +91,12 @@ def maker_news(site, explanations):
             continue
         note = explanations.get(url, {})
         invega = invega_sources.get((maker, url))
-        # A hash-bound explanation applies only to the corresponding reviewed PDF.
-        if note.get("sha256") and note["sha256"] != (pair or invega or {}).get("sha256"):
+        # Do not let the daily headline alone restore a superseded or mismatched notice.
+        xofluza = row if url == xofluza_item.NOTICE else None
+        if xofluza and not reviewed_xofluza(row, bulletins):
+            continue
+        # A hash-bound explanation applies only to the corresponding reviewed source.
+        if note.get("sha256") and note["sha256"] != (pair or invega or xofluza or {}).get("sha256"):
             note = {}
         if invega is not None:
             # A feed event with the same URL is not a second reviewed notice.
@@ -190,8 +196,10 @@ def reviewed_packages(site, today):
             continue
         # A changed file is not the original even if the URL still resolves.
         url = n.get("url", "")
+        xofluza = url == xofluza_item.NOTICE
         if (not re.fullmatch(r"[0-9a-f]{64}", n.get("sha256", ""))
                 or not is_official_maker_source(n["maker"], urlsplit(url))
+                or (xofluza and not xofluza_item.is_reviewed_notice(n))
                 or manufacturer_notice_changed(n, bulletins)
                 or manufacturer_notice_needs_review(n, bulletins)
                 or any(check.get("url") == url and
@@ -203,6 +211,8 @@ def reviewed_packages(site, today):
             if not t.get("packages") or len(by_yj[yj]) != 1:
                 continue
             row = by_yj[yj][0]
+            if xofluza and not xofluza_item.matches(row):
+                continue
             if not any(m["target"] is t for m in matching_manufacturer_notices(row, [n], bulletins)):
                 continue
             packages = []
@@ -216,6 +226,11 @@ def reviewed_packages(site, today):
                     latest[identity] = issued
                 detail = p.get("supply") or {}
                 status = detail.get("status")
+                if xofluza and url not in skipped and p["package"] == "PTP10錠" and status == "unconfirmed":
+                    # The letter gives a future interruption. Depletion dates alone never imply a stop.
+                    packages.append(dict(identity=identity, name=p["package"], status="planned_stop",
+                                         text="出荷一時停止予定", note=detail["note"], plans=detail["plans"]))
+                    continue
                 if status not in ("normal", "limited", "stopped") or not detail.get("status_text"):
                     continue  # a plan is not evidence of a current restriction or resumption
                 packages.append(dict(identity=identity, name=p["package"], status=status, text=detail["status_text"],
@@ -228,13 +243,19 @@ def reviewed_packages(site, today):
     # Only replace an earlier record when the order is unambiguous.
     # A month and a day in the same month cannot be ordered.
     for row in rows:
-        visible = []
+        visible, plans = [], []
         for package in row["packages"]:
             newer = latest[package.pop("identity")]
             day = row["issued"]
             if day == newer or (len(day) == 7 and newer.startswith(day)):
-                visible.append(package)
+                if package["status"] == "planned_stop":
+                    plans.append(package)
+                else:
+                    visible.append(package)
         row["packages"] = visible
+        if plans:
+            # Keep the current-status array compatible with already-open Web clients.
+            row["planned_packages"] = plans
     rows = [row for row in rows if row["packages"] and row["url"] not in skipped]
     rows.sort(key=lambda r: (r["verified"], r["issued"]), reverse=True)
     return dict(start=first, end=end, pending=len(skipped), rows=rows)

@@ -3,6 +3,7 @@ import html
 import json
 import re
 import unittest
+from pathlib import Path
 
 import generate_item_pages as pages
 
@@ -13,10 +14,11 @@ ROW = {"YJコード": KEY, "商品名": "ゾフルーザ錠２０ｍｇ", "一�
 SOURCE = "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html"
 
 
-def render(row, *, jan=True, date="2026-12-24"):
+def render(row, *, jan=True, date="2026-12-24", notices=(), bulletins=None):
     key = row["YJコード"]
     return pages.page_html(row, key, pages.map_status(row["供給状況"]), date, [], {key},
                            dataset_date=date, has_package_jan=jan,
+                           manufacturer_notices=notices, manufacturer_bulletins=bulletins,
                            version_metadata={"version": int(date.replace("-", "")+"0456"), "mhlw_excel_date": date})
 
 
@@ -72,3 +74,37 @@ class XofluzaItemTest(unittest.TestCase):
         self.assertIn("2026年12月24日", source)
         self.assertIn('href="#item-jans"', source)
         self.assertEqual(source.count('id="item-jans"'), 1)
+
+    def test_registered_notice_keeps_one_reviewed_panel(self):
+        notices = pages.load_manufacturer_notices(Path(__file__).resolve().parents[1] / "manufacturer_notices.json")
+        notice = next(n for n in notices if n["id"] == "shionogi-xofluza-20mg-ptp10-20261224")
+        for status in ("①通常出荷", "②限定出荷（自社の事情）", "⑤供給停止"):
+            with self.subTest(status=status):
+                source = render(dict(ROW, 供給状況=status), notices=[notice])
+                self.assertEqual(source.count('id="package-supply"'), 1)
+                self.assertEqual(source.count(f'href="{SOURCE}"'), 1)
+                self.assertEqual(source.count('id="item-jans"'), 1)
+                self.assertIn('href="#item-jans"', source)
+                panel = source.split('id="package-supply"',1)[1].split("</section>",1)[0]
+                for text in ("塩野義製薬", "2026年12月24日", "ゾフルーザ錠20mg PTP10錠",
+                             "出荷一時停止のお知らせ", "当初の想定を上回る需要", "2027年1月上旬",
+                             "2027年4月上旬", "PTP2錠", "通常どおり", "現場報告"):
+                    self.assertIn(text, panel)
+                self.assertIn(status[1:5], source)
+                self.assertEqual(pages.xofluza_item.TITLE in source, status != "⑤供給停止")
+
+        # 新しい案内、原典変更、対象包装の変更があれば定型の案内で覆わない。
+        target = notice["targets"][0]
+        for candidates in ([notice, dict(notice, id="another", title="次の案内")],
+                           [dict(notice, observed_source_sha256="1"*64)],
+                           [dict(notice, targets=[dict(target, packages=target["packages"][:1])])]):
+            source = render(ROW, notices=candidates)
+            self.assertNotIn(pages.xofluza_item.TITLE, source)
+            self.assertNotIn('id="package-supply"', source)
+            self.assertIn(SOURCE, source)
+        pending = {"items":[{"url": SOURCE, "sha256":"2"*64}]}
+        changed = render(ROW, notices=[notice], bulletins=pending)
+        self.assertNotIn('id="package-supply"', changed)
+        self.assertIn("原典更新を検出", changed)
+        edited = {"document_checks": [{"url": SOURCE, "status": "ok", "sha256": "3"*64}]}
+        self.assertNotIn('id="package-supply"', render(ROW, notices=[notice], bulletins=edited))

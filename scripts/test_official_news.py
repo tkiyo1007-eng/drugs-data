@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from build_official_news import build, maker_news
+from build_official_news import build, maker_news, reviewed_packages
 from fetch_pmda_recalls import collect, parse_index
 from validate_manufacturer_notices import MAKER_MANUAL_SOURCE_URLS
 
@@ -70,6 +70,57 @@ class OfficialNewsTests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         self.assertEqual((entries[0]["date"], entries[0]["date_label"]), ("2026-11-19", "掲載"))
         self.assertIn("PTP100錠", entries[0]["summary"])
+
+    def test_xofluza_plan_is_not_a_current_stop_or_a_second_news_card(self):
+        root = Path(__file__).resolve().parents[1]
+        url = "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html"
+        notice, = (n for n in json.loads((root / "manufacturer_notices.json").read_text())["notices"]
+                   if n["url"] == url)
+        notes = json.loads((root / "official_news_explanations.json").read_text())
+        self.assertEqual((notice["collection_mode"], notice["announced_at"]), ("manual", "2026-12"))
+        day = dt.date(2026, 12, 24)
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "drugs_app_ready.csv").write_text(
+                "YJコード,商品名,製造メーカー,販売メーカー,規格,一般名\n"
+                "6250047F2029,ゾフルーザ錠２０ｍｇ,塩野義製薬,塩野義製薬,２０ｍｇ１錠,バロキサビル　マルボキシル\n")
+            (site / "manufacturer_bulletins.json").write_text(json.dumps(
+                dict(schema_version=1, status="partial", items=[], document_checks=[])))
+            event = dict(url=url, maker="塩野義製薬", title="自動取得した見出し", event_type="supply",
+                         first_seen="2026-12-25")
+            (site / "maker_announcement_events.json").write_text(json.dumps({"品目": [event]}))
+
+            def cards(*sources):
+                (site / "manufacturer_notices.json").write_text(json.dumps(dict(notices=sources)))
+                return list(maker_news(site, notes))
+
+            card, = cards(notice)
+            self.assertEqual((card["date"], card["date_label"], card["tag"]),
+                             ("2026-12-24", "掲載", "供給に関する案内"))
+            self.assertRegex(card["title"], "20mg.*PTP10錠.*一時停止予定.*PTP2錠.*通常出荷継続")
+            self.assertRegex(card["summary"], "需要.*在庫.*2027年1月上旬見込み.*4月上旬.*予定")
+            self.assertNotRegex(card["summary"], "出荷停止中|卸|現場")
+            row, = reviewed_packages(site, day)["rows"]
+            current, = row["packages"]
+            planned, = row["planned_packages"]
+            self.assertEqual((row["yj"], row["url"]), ("6250047F2029", url))
+            self.assertEqual((current["name"], current["status"], current["text"]),
+                             ("PTP2錠", "normal", "通常出荷継続"))
+            self.assertEqual((planned["name"], planned["status"], planned["text"]),
+                             ("PTP10錠", "planned_stop", "出荷一時停止予定"))
+            self.assertIn("2027年4月上旬", planned["note"])
+            self.assertEqual(planned["plans"], [dict(event="stock_depletion", timing="2027年1月上旬見込み")])
+            self.assertFalse(reviewed_packages(site, day + dt.timedelta(days=30))["rows"])
+            self.assertFalse(cards(dict(notice, observed_source_sha256="1"*64)))
+            self.assertFalse(reviewed_packages(site, day)["rows"])
+            wrong = deepcopy(notice)
+            wrong["targets"][0]["packages"][0]["unified_product_code"] = "087-04271-9"  # 10mg
+            self.assertFalse(cards(wrong))
+            self.assertFalse(reviewed_packages(site, day)["rows"])
+            incomplete = deepcopy(notice)
+            del incomplete["targets"][0]["packages"][0]["supply"]["note"]
+            self.assertFalse(cards(incomplete))
+            self.assertFalse(reviewed_packages(site, day)["rows"])
 
     def test_invega_notice_keeps_depletion_forecasts_separate_from_current_status(self):
         root = Path(__file__).resolve().parents[1]

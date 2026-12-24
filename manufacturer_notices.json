@@ -2,6 +2,62 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "shionogi-xofluza-20mg-ptp10-20261224",
+      "maker": "塩野義製薬",
+      "title": "ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ",
+      "url": "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html",
+      "source_index_url": "https://med.shionogi.co.jp/news/package.html",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-24",
+      "verified_at": "2026-12-24",
+      "content_updated_at": "2026-12-24",
+      "sha256": "52dc8c6f6b2868ba0887c1ad4297619fe235f304218fe491cfc8a2416e5cb2df",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "ゾフルーザ錠20mgのPTP10錠で、需要が当初の想定を上回ったためです。",
+      "targets": [
+        {
+          "yj_code": "6250047F2029",
+          "product_name": "ゾフルーザ錠２０ｍｇ",
+          "maker": "塩野義製薬",
+          "seller": "塩野義製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP10錠",
+              "unified_product_code": "087-04272-6",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月上旬見込み"
+                  }
+                ],
+                "note": "想定を上回る需要のため、メーカー在庫がなくなり次第、2027年4月上旬まで出荷を一時停止する予定です。"
+              }
+            },
+            {
+              "package": "PTP2錠",
+              "unified_product_code": "087-04338-9",
+              "supply": {
+                "status": "normal",
+                "status_text": "通常出荷継続",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "一時停止の対象は20mgのPTP10錠のみです。停止期間は案内時点の見込みです。"
+      ]
+    },
+    {
       "id": "kissei-tavneos-10mg-recall-20261223",
       "maker": "キッセイ薬品工業",
       "title": "タブネオスカプセル10mgの自主回収（クラスⅡ）使用期限内の全ロットが対象",
