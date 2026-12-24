@@ -7,9 +7,9 @@
     "manufacturer_checked_through": "2026-12-24"
   },
   "counts": {
-    "high": 1,
+    "high": 2,
     "review": 6,
-    "total": 7
+    "total": 8
   },
   "products": {
     "2189017F2240": {
@@ -195,6 +195,34 @@
         "maker": "ニプロ",
         "title": "2026年7月24日 酸化マグネシウム｢NP｣原末　他社品販売中止に伴う新規ご注文辞退および限定出荷（出荷数割当運用）のお願い",
         "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001FlBrhIAF",
+        "scope": "product"
+      },
+      "confidence": "high",
+      "reason": "メーカー・製品規格・公表日の一致を確認",
+      "badge": "情報差異あり",
+      "evidence": {
+        "maker_match": true,
+        "exact_product_in_title": true,
+        "manufacturer_notice_is_newer": true,
+        "verified_target_source": "",
+        "verified_target_scope": ""
+      }
+    },
+    "6132005C1240": {
+      "product_name": "セファクロル細粒小児用１０％「ＪＧ」",
+      "maker": "日本ジェネリック",
+      "official": {
+        "status": "limited",
+        "label": "限定出荷（他社品の影響）",
+        "updated_at": "2026-10-29"
+      },
+      "manufacturer": {
+        "status": "ok",
+        "label": "限定出荷解除・通常出荷",
+        "announced_at": "2026-12-24",
+        "maker": "日本ジェネリック",
+        "title": "2026/12/24 供給に関するお知らせ セファクロル細粒小児用10%「JG」限定出荷解除のご案内を掲載いたしました",
+        "url": "https://medical.nihon-generic.co.jp/a.php?id=1898",
         "scope": "product"
       },
       "confidence": "high",

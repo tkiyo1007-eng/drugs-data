@@ -7146,10 +7146,10 @@
  },
  "セファクロル細粒小児用１０％「ＪＧ」": {
   "maker": "日本ジェネリック",
-  "title": "2026/10/26 供給に関するお知らせ セファクロル細粒小児用10%「JG」供給に関するお詫びとご案内を掲載いたしました",
-  "url": "https://medical.nihon-generic.co.jp/a.php?id=1874",
-  "event_type": "supply",
-  "announced_at": "2026-10-26",
+  "title": "2026/12/24 供給に関するお知らせ セファクロル細粒小児用10%「JG」限定出荷解除のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/a.php?id=1898",
+  "event_type": "resumed",
+  "announced_at": "2026-12-24",
   "checked": "2026-12-24"
  },
  "セルトラリン錠２５ｍｇ「ＪＧ」": {
@@ -8067,6 +8067,46 @@
   "event_type": "supply",
   "checked": "2026-12-24"
  },
+ "イルベサルタン錠５０ｍｇ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+  "event_type": "discontinued",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
+ },
+ "イルベサルタン錠１００ｍｇ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+  "event_type": "discontinued",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
+ },
+ "イルベサルタン錠２００ｍｇ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+  "event_type": "discontinued",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
+ },
+ "イルアミクス配合錠ＬＤ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/12/24 供給に関するお知らせ イルアミクス配合錠LD/HD「JG」 販売中止のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf",
+  "event_type": "discontinued",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
+ },
+ "イルアミクス配合錠ＨＤ「ＪＧ」": {
+  "maker": "日本ジェネリック",
+  "title": "2026/12/24 供給に関するお知らせ イルアミクス配合錠LD/HD「JG」 販売中止のご案内を掲載いたしました",
+  "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf",
+  "event_type": "discontinued",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
+ },
  "ウルソデオキシコール酸錠１００ｍｇ「ＮＩＧ」": {
   "maker": "日医工",
   "title": "ウルソデオキシコール酸錠100mg「NIG」 供給状況に関するお知らせ",
@@ -8196,14 +8236,6 @@
   "title": "エピナスチン塩酸塩錠20mg「NIG」 供給状況に関するお知らせ",
   "url": "https://www.nichiiko.co.jp/medicine/file/72660/information/20260121cI1.pdf",
   "event_type": "supply",
-  "checked": "2026-12-24"
- },
- "エペリゾン塩酸塩錠５０ｍｇ「ツルハラ」": {
-  "maker": "日本ジェネリック",
-  "title": "2026/10/02 供給に関するお知らせ エペリゾン塩酸塩錠50mg「ツルハラ」限定出荷解除のご案内を掲載いたしました",
-  "url": "https://medical.nihon-generic.co.jp/a.php?id=1867",
-  "event_type": "resumed",
-  "announced_at": "2026-10-02",
   "checked": "2026-12-24"
  },
  "エペリゾン塩酸塩錠５０ｍｇ「日医工」": {
@@ -8780,14 +8812,6 @@
   "title": "セファレキシン錠250mg「日医工」 供給状況に関するお知らせ",
   "url": "https://www.nichiiko.co.jp/medicine/file/60840/information/20260325cI10.pdf",
   "event_type": "supply",
-  "checked": "2026-12-24"
- },
- "セフスパン細粒５０ｍｇ": {
-  "maker": "日本ジェネリック",
-  "title": "2026/10/02 供給に関するお知らせ セフスパン細粒50mg 出荷再開のご案内を掲載いたしました",
-  "url": "https://medical.nihon-generic.co.jp/a.php?id=1865",
-  "event_type": "resumed",
-  "announced_at": "2026-10-02",
   "checked": "2026-12-24"
  },
  "セフジニルカプセル１００ｍｇ「日医工」": {
@@ -11671,5 +11695,14 @@
   "event_type": "supply",
   "announced_at": "2026-09",
   "checked": "2026-09-14"
+ },
+ "ゾフルーザ錠２０ｍｇ": {
+  "maker": "塩野義製薬",
+  "title": "ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ",
+  "url": "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html",
+  "event_type": "supply",
+  "target_scope": "package",
+  "announced_at": "2026-12-24",
+  "checked": "2026-12-24"
  }
 }

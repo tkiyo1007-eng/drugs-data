@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T04:59:01+09:00",
+  "generated_at": "2026-12-24T21:54:09+09:00",
   "products": {
     "1124007F1143": {
       "product_name": "トリアゾラム錠０．１２５ｍｇ「ＣＨ」",
@@ -2027,6 +2027,33 @@
       "announced_at": "2026-03-06",
       "source_title": "2026.03.06 製造販売中止に伴う経過措置移行のお知らせ",
       "source_url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=82067&t=4&f=20260306-%E7%B5%8C%E9%81%8E%E6%8E%AA%E7%BD%AE%E7%A7%BB%E8%A1%8C%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
+      "verified_at": "2026-12-24"
+    },
+    "2149046F1147": {
+      "product_name": "イルベサルタン錠５０ｍｇ「ＪＧ」",
+      "maker": "日本ジェネリック",
+      "state": "discontinuation_announced",
+      "announced_at": "2026-12-24",
+      "source_title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+      "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+      "verified_at": "2026-12-24"
+    },
+    "2149046F2143": {
+      "product_name": "イルベサルタン錠１００ｍｇ「ＪＧ」",
+      "maker": "日本ジェネリック",
+      "state": "discontinuation_announced",
+      "announced_at": "2026-12-24",
+      "source_title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+      "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+      "verified_at": "2026-12-24"
+    },
+    "2149046F3140": {
+      "product_name": "イルベサルタン錠２００ｍｇ「ＪＧ」",
+      "maker": "日本ジェネリック",
+      "state": "discontinuation_announced",
+      "announced_at": "2026-12-24",
+      "source_title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+      "source_url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
       "verified_at": "2026-12-24"
     },
     "2149046F4022": {

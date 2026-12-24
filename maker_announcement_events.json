@@ -20659,6 +20659,15 @@
  "セファクロル細粒小児用１０％「ＪＧ」": [
   {
    "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ セファクロル細粒小児用10%「JG」限定出荷解除のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/a.php?id=1898",
+   "event_type": "resumed",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  },
+  {
+   "maker": "日本ジェネリック",
    "title": "2026/10/26 供給に関するお知らせ セファクロル細粒小児用10%「JG」供給に関するお詫びとご案内を掲載いたしました",
    "url": "https://medical.nihon-generic.co.jp/a.php?id=1874",
    "event_type": "supply",
@@ -21206,6 +21215,72 @@
    "event_type": "supply",
    "announced_at": "2026-12-22",
    "first_seen": "2026-12-22",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "イルベサルタン錠５０ｍｇ「ＪＧ」": [
+  {
+   "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+   "event_type": "discontinued",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "イルベサルタン錠１００ｍｇ「ＪＧ」": [
+  {
+   "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+   "event_type": "discontinued",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "イルベサルタン錠２００ｍｇ「ＪＧ」": [
+  {
+   "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ イルベサルタン錠50mg/100mg/200mg「JG」 販売中止のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+   "event_type": "discontinued",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "イルアミクス配合錠ＬＤ「ＪＧ」": [
+  {
+   "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ イルアミクス配合錠LD/HD「JG」 販売中止のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf",
+   "event_type": "discontinued",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "イルアミクス配合錠ＨＤ「ＪＧ」": [
+  {
+   "maker": "日本ジェネリック",
+   "title": "2026/12/24 供給に関するお知らせ イルアミクス配合錠LD/HD「JG」 販売中止のご案内を掲載いたしました",
+   "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf",
+   "event_type": "discontinued",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
+   "last_checked": "2026-12-24"
+  }
+ ],
+ "ゾフルーザ錠２０ｍｇ": [
+  {
+   "maker": "塩野義製薬",
+   "title": "ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ",
+   "url": "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html",
+   "event_type": "supply",
+   "announced_at": "2026-12-24",
+   "first_seen": "2026-12-24",
    "last_checked": "2026-12-24"
   }
  ]
