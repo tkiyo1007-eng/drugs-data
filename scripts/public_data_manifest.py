@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 MANIFEST_NAME = "public-data-manifest.json"
@@ -43,6 +44,47 @@ def fingerprint(body: bytes) -> dict[str, str | int]:
     return {"sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)}
 
 
+class _SupplyScreen(HTMLParser):
+    """ブラウザが読む包装案内を含むインラインスクリプトだけを抽出する。"""
+
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        ids = [value for name, value in attrs if name == "id"]
+        if "supplyScreen" not in ids:
+            return
+        if (tag != "script" or len(ids) != 1 or self.active or self.parts
+                or any(name == "src" for name, _ in attrs)):
+            raise ValueError("supplyScreen は1つのインラインスクリプトに指定してください")
+        self.active = True
+
+    def handle_data(self, data):
+        if self.active:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.active and tag == "script":
+            if not "".join(self.parts).strip():
+                raise ValueError("supplyScreen の本文が空です")
+            self.active = False
+
+
+def screen_fingerprint(page: Path):
+    # read_text はブラウザ同様に CRLF/CR を LF に変換する。本文の空白と実体参照は残す。
+    html = page.read_text(encoding="utf-8-sig")
+    if "supplyScreen" not in html:
+        return None  # 旧画面
+    parser = _SupplyScreen()
+    parser.feed(html)
+    parser.close()
+    if parser.active or not parser.parts:
+        raise ValueError("supplyScreen の開始・終了タグを確認してください")
+    return fingerprint("".join(parser.parts).encode("utf-8"))
+
+
 def build_manifest(root: Path, commit: str) -> dict:
     if not COMMIT_RE.fullmatch(commit):
         raise ValueError("公開対象commitは完全なSHAで指定してください")
@@ -54,6 +96,11 @@ def build_manifest(root: Path, commit: str) -> dict:
     # 公開時にのみ作る一覧。旧配信表と共通の必須ファイル集合は変えない。
     if (root / GENERATED_NEWS).is_file():
         document["generated"] = {GENERATED_NEWS: fingerprint((root / GENERATED_NEWS).read_bytes())}
+    page = root / "index.html"
+    if page.is_file():
+        screen = screen_fingerprint(page)
+        if screen:
+            document["supply_screen"] = screen
     return document
 
 
@@ -71,7 +118,10 @@ def validate_manifest(document: object) -> list[str]:
     generated = document.get("generated", {})
     if not isinstance(generated, dict) or ("generated" in document and set(generated) != {GENERATED_NEWS}):
         return errors + ["配信整合性表の生成ファイルが一致しません"]
-    for name, entry in {**files, **generated}.items():
+    entries = {**files, **generated}
+    if "supply_screen" in document:
+        entries["supply_screen"] = document["supply_screen"]
+    for name, entry in entries.items():
         if (not isinstance(entry, dict)
                 or not isinstance(entry.get("sha256"), str)
                 or not HASH_RE.fullmatch(entry["sha256"])

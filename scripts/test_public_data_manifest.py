@@ -8,6 +8,14 @@ from pathlib import Path
 from public_data_manifest import GENERATED_NEWS, PUBLIC_FILES, build_manifest, fingerprint, validate_manifest
 
 
+def fixture_site(directory):
+    root = Path(directory)
+    for name in PUBLIC_FILES:
+        (root / name).parent.mkdir(exist_ok=True)
+        (root / name).write_bytes(b"[]")
+    return root
+
+
 class PublicDataManifestTests(unittest.TestCase):
     def setUp(self):
         self.document = build_manifest(Path(__file__).resolve().parents[1], "a" * 40)
@@ -34,12 +42,47 @@ class PublicDataManifestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_manifest(Path("."), "main")
 
+    def test_screen_follows_the_inline_notice_not_the_commit_or_csv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = fixture_site(directory)
+            page = root / "index.html"
+            self.assertNotIn("supply_screen", build_manifest(root, "a" * 40))
+            page.write_bytes(b"<script>old()</script>")
+            legacy = build_manifest(root, "b" * 40)
+            self.assertNotIn("supply_screen", legacy)
+            body = '\r\n  const notice = "包装 &amp; 10錠";\r  '
+            page.write_bytes(('<script>other()</script><script id="supplyScreen">' + body
+                              + '</script><script>trailing()</script>').encode("utf-8-sig"))
+            before = build_manifest(root, "a" * 40)
+            self.assertEqual(validate_manifest(before), [])
+            sig = fingerprint('\n  const notice = "包装 &amp; 10錠";\n  '.encode("utf-8"))
+            self.assertEqual(before["supply_screen"], sig)
+            self.assertEqual(build_manifest(root, "b" * 40)["supply_screen"], sig)
+            page.write_bytes(page.read_bytes().replace(b"10", b"2"))
+            after = build_manifest(root, "b" * 40)
+            self.assertNotEqual(after["supply_screen"], sig)
+            self.assertEqual(before["files"], after["files"])
+            for invalid in (None, [], {}, {**sig, "bytes": True}, {**sig, "bytes": 0},
+                            {**sig, "sha256": "invalid"}):
+                self.assertTrue(validate_manifest({**after, "supply_screen": invalid}))
+
+    def test_ambiguous_or_incomplete_screen_is_rejected(self):
+        opening = '<script id="supplyScreen">'
+        script = opening + 'start()</script>'
+        with tempfile.TemporaryDirectory() as directory:
+            root = fixture_site(directory)
+            for content in (script * 2, opening + 'start()', opening + '  </script>',
+                            '<script src="external.js" id="supplyScreen"></script>',
+                            '<div id="supplyScreen">invalid</div>' + script,
+                            '<script id="supplyScreen"'):
+                with self.subTest(content=content):
+                    (root / "index.html").write_text(content, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "supplyScreen"):
+                        build_manifest(root, "a" * 40)
+
     def test_news_generated_during_deployment_without_changing_required_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            for name in PUBLIC_FILES:
-                (root / name).parent.mkdir(exist_ok=True)
-                (root / name).write_bytes(b"[]")
+            root = fixture_site(directory)
             legacy = build_manifest(root, "a" * 40)
             self.assertNotIn("generated", legacy)
             self.assertEqual(validate_manifest(legacy), [])
