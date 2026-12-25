@@ -5,13 +5,134 @@ import re
 import unicodedata
 from datetime import date
 
+import xofluza_item
 from comparison_watch import WATCH_STYLE, watch_control
 from product_navigation import strength_rows
 from generate_item_pages import (
     SAWAI_OD_RELEASE, STRENGTH_PACKAGE_SOURCES, TOWA_STRENGTH_LIST, confirmed_end_label,
     esc, is_mixed_sawai_notice, is_sawai_partial_end, item_key, manufacturer_notice_needs_review,
+    matching_manufacturer_notices, package_jan_markup,
     notice_date_label, notice_package_names, strict_status, supply_metadata_values, towa_od_end, transition_html,
 )
+
+
+def historical_package_matches(slug, rows, notice_index, bulletins):
+    """過去の案内だけを掲載する2製品。別資料や包装の追加は再確認後に扱う。"""
+    expected = {
+        "vasomet": ("tanabe-sales-discontinuation-p20575-202603", "discontinued", "2026-03",
+                    "https://medical.tanabe-pharma.com/di/file/info/ifn_5676_P20575.pdf",
+                    "fb71e59dd304b70d4ba94a7e2798d8718083a75fec7b348c05dc61b48aae37ed"),
+        "antebate": ("torii-antebate-lotion-limited-202412", "limited", "2024-12",
+                     "https://www.torii.co.jp/iyakuDB/data/notice/ant_2412.pdf",
+                     "35013f60e8ac35fd25c4ee37b3af2c43f3914a586c66a9e7762a18bfcf5284b7"),
+    }
+    codes = {
+        "2149023F1030": ["128-65028-6"], "2149023F2037": ["128-65029-3"],
+        "2149023F3033": ["128-65034-7"], "2149023F4030": ["128-65038-5"],
+        "2646730Q1026": ["158143215", "158143239"],
+    }
+    output = {}
+    if slug not in expected:
+        return output
+    for row in rows:
+        key = item_key(row)
+        matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        notice, target = match["notice"], match["target"]
+        fields = ("id", "event_type", "announced_at", "url", "sha256")
+        if (match["source_changed"] or manufacturer_notice_needs_review(notice, bulletins)
+                or tuple(notice.get(f) for f in fields) != expected[slug]
+                or notice["maker"] != row["製造メーカー"]
+                or any(c.get("url") == notice["url"] and
+                       (c.get("status") != "ok" or c.get("sha256") != notice["sha256"])
+                       for c in (bulletins or {}).get("document_checks", []))):
+            continue
+        boxes = target.get("packages", [])
+        if (not all(isinstance(b, dict) for b in boxes)
+                or [b.get("unified_product_code") for b in boxes] != codes.get(key)):
+            continue
+        labels = [b.get("package") for b in boxes]
+        if slug == "vasomet":
+            if target["scope"] != "product" or labels != ["PTP100錠（10錠×10）"]:
+                continue
+            supply = boxes[0].get("supply", {})
+            month = "2026年10月頃" if key == "2149023F1030" else "2026年12月頃"
+            if (supply.get("status") != "unconfirmed" or
+                    supply.get("plans") != [{"event": "stock_depletion", "timing": month}]):
+                continue
+        elif (key != "2646730Q1026" or target["scope"] != "package" or labels != ["10g×10本", "10g×50本"]
+              or any(b.get("supply", {}).get("status") != "limited" for b in boxes)):
+            continue
+        output[key] = match
+    return output
+
+
+def comparison_packages(product, rows, evidence, xofluza_panel, source_date):
+    """品目の公表区分を包装に適用しない。JANは品目詳細と同じ検証・コピー部品を使う。"""
+    links, blocks, assets = {}, [], ""
+    for row in rows:
+        key = item_key(row)
+        name = esc(unicodedata.normalize("NFKC", row["商品名"]))
+        assets, jan = package_jan_markup(row, key)
+        # 軟膏・クリームは下の未確認表示を共通にし、同じ説明の6回繰り返しを防ぐ。
+        compact = " data-compact-unavailable" if key in {"2646730M1059", "2646730N1054"} else ""
+        jan = jan.replace(" data-detail", f' data-source-date="{esc(source_date or "")}"{compact} data-detail')
+        message = "現在の包装別の出荷状況は未確認です。"
+        labels = ("包装・JAN",)
+        content = f'<h2>{name}</h2>'
+        if product["slug"] == "xofluza" and xofluza_panel:
+            if key == xofluza_item.KEY:
+                labels = ("10錠は一時停止予定", "2錠は出荷継続")
+                content = xofluza_panel
+                message = ""
+            else:
+                message = "20mg錠の出荷案内の対象外です。" + message
+        elif key in evidence:
+            notice, target = evidence[key]["notice"], evidence[key]["target"]
+            month = esc(notice_date_label(notice["announced_at"]))
+            packs = esc("・".join(notice_package_names(target)))
+            if product["slug"] == "vasomet":
+                labels = (month, "販売中止案内・JAN")
+                timing = esc(target["packages"][0]["supply"]["plans"][0]["timing"])
+                note = (f'{packs}は在庫がなくなり次第、販売中止との案内です。'
+                        f'当時の在庫消尽見込みは{timing}で、実際の終了日は未確認です。')
+            else:
+                labels = (month, "限定出荷案内・JAN")
+                note = f'{packs}について、当時は限定出荷（その他）と案内されていました。'
+            content += (f'<p class="sc-context">過去の案内　{esc(notice["maker"])}・{month}</p>'
+                        f'<p>{note}</p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
+                        f'メーカーの原文　{esc(notice["title"])}</a>')
+        planned = " data-planned" if key == xofluza_item.KEY and xofluza_panel else ""
+        captions = "".join(f"<span>{text}</span>" for text in labels)
+        links[key] = (f'<a class="sc-source" href="#packages-{key}"{planned} aria-label="{name}の{"、".join(labels)}">'
+                      f'<span class="sc-captions">{captions}</span><span aria-hidden="true">↓</span></a>')
+        text = f'<p class="sc-help">{message}</p>' if message else ""
+        blocks.append(f'<div class="intent sc-pack" id="packages-{key}" tabindex="-1">'
+                      f'{content}{text}{jan}<a class="packages-back" href="#comparison-{key}" '
+                      f'aria-label="{name}の比較に戻る">比較に戻る</a></div>')
+    return links, "".join(blocks), assets
+
+
+PACKAGE_STYLE = """
+.sc .sc-pack h2{font-size:18px;margin-bottom:8px}
+.sc .sc-row a.sc-source{flex-wrap:nowrap;max-width:100%;font-size:14px}
+.sc .sc-source>.sc-captions{display:flex;flex-wrap:wrap;gap:0 10px;text-decoration:none}
+.sc .sc-captions>span{color:inherit;font-weight:700;text-decoration:underline}
+.sc .sc-source[data-planned]{padding:4px 8px;border-radius:7px;
+ background:#fff1e3;color:#823907;box-shadow:inset 0 0 0 1px #e5ad73}
+.sc .sc-source[data-planned] span{color:inherit}
+:root[data-winter-appearance="dark"] .sc .sc-source[data-planned]{
+ background:#422e20;color:#ffdaa9;box-shadow:inset 0 0 0 1px #81562f}
+.sc .sc-pack .issuer,.sc .sc-pack .links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.sc .sc-pack .original{background:#204fb7;color:#fff;border-radius:8px;padding:6px 12px;text-decoration:none}
+.sc .sc-pack .pack-source a{display:flex}
+.sc .sc-pack p{font-size:15px;line-height:1.65}.sc .sc-pack p.sc-help{margin:7px 0}
+.sc .sc-pack .packages-back{font-size:14px}
+.sc .sc-pack .sc-context{font-weight:700}
+.sc .sc-pack dsn-package-jans:not(:empty){margin-top:8px}
+"""
 
 
 def short_name(label, row):
@@ -199,8 +320,11 @@ def comparison_metadata(label, rows, evidence):
             title += "の比較"
     elif has_end:
         title += "と販売中止案内"
-    if len(forms) > 1 and "「" not in label:
-        title += f"｜{names}の規格別比較"
+    if label == "ゾフルーザ" and len(forms) > 1:
+        title = f"{label}{strength_names(label, rows)}の供給状況｜剤形・規格別比較"
+    elif len(forms) > 1 and "「" not in label:
+        axis = "剤形別" if label == "アンテベート" else "規格別"
+        title += f"｜{names}の{axis}比較"
     title += "｜医薬品供給ナビ"
     # 包装別資料の対象範囲や時期を、現在の品目区分に転用しない。
     note = "規格ごとの出荷量と公表行の更新日を確認できます。"
@@ -212,6 +336,10 @@ def comparison_metadata(label, rows, evidence):
             note = f'{rows[0]["販売メーカー"]}の資料で包装別の案内も確認できます。'
         else:
             note = f'{rows[0]["販売メーカー"]}の原文で、{scope}の案内を確認できます。'
+        if label == "アンテベート":
+            note = "ローションの限定出荷は2024年12月の案内です。現在の包装別の出荷状況は未確認です。"
+        elif label == "バソメット":
+            note = "PTP100錠の販売中止案内と当時の在庫消尽見込みを掲載。実際の終了日は未確認です。"
     ingredient = f'（{rows[0]["一般名"]}）' if len({r["一般名"] for r in rows}) == 1 else ""
     description = f'{label}{ingredient}。厚労省の公表では{status}。{note}'
     return title, description

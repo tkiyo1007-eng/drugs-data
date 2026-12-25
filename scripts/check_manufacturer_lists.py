@@ -14,6 +14,7 @@ import time
 from urllib.parse import quote, urlsplit
 
 import fetch_manufacturer_bulletins as feeds
+from manufacturer_review_queue import ReviewQueue
 
 ROOT = Path(__file__).resolve().parents[1]
 # Daily sources are NOT implicitly permitted for additional checks. Re-review moved URLs.
@@ -38,8 +39,39 @@ MANUAL_ENTRY = {
     "towa": "https://med.towayakuhin.co.jp/medical/product/info.php?tab=5",
     "fuso-codeine": "https://www.fuso-pharm.co.jp/med/ph/products/33837/",
 }
+# These are human review links only. Do not add them to the automated sources.
+PRIORITY_MANUAL = {
+    "塩野義製薬": "https://med.shionogi.co.jp/news/package.html",
+    "丸石製薬": "https://www.maruishi-pharm.co.jp/medical/information/info-category/distribution/",
+    "EAファーマ": "https://www.eapharma.co.jp/medical/news",
+}
 NETWORK = (OSError, HTTPException)
 MAX_ROWS = 5000
+
+
+def manual_review(rows, day):
+    lines = ["### 優先して手動で確認する公式一覧",
+             "日付はサイトに登録済みの案内の掲載日です。各社の最新掲載日・最終巡回日ではありません。", ""]
+    if not isinstance(rows, list):
+        lines.append("**登録情報を読み取れません。公式一覧でご確認ください。**")
+        rows = []
+    for maker, index in PRIORITY_MANUAL.items():
+        latest = ""
+        for row in rows:
+            if (not isinstance(row, dict) or row.get("maker") != maker or row.get("source_index_url") != index
+                    or not isinstance(row.get("url"), str)):
+                continue
+            listed, verified = row.get("listed_at"), row.get("verified_at")
+            try:
+                link = urlsplit(row["url"])
+                if (feeds.valid_date(listed) and feeds.valid_date(verified) and listed <= verified <= day
+                        and feeds.is_official_maker_source(maker, link)
+                        and not link.query and not link.fragment and link.netloc == link.hostname):
+                    latest = max(latest, listed)
+            except ValueError:
+                continue
+        lines.append(f"- [{maker}・公式一覧]({index})　登録済みの直近掲載日 {latest or '未確認'}")
+    return lines
 
 
 def daily_reference(path, now):
@@ -174,10 +206,11 @@ def report_changes(source_id, label, rows):
 
 
 def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, on_failure=None,
-        daily=None, log=None):
+        daily=None, log=None, registered=None):
     sources = {s["id"]: s for s in feeds.validate_config(config)["sources"]}
     now = now.astimezone(feeds.JST).replace(microsecond=0)
     stamp = now.isoformat()
+    queue = ReviewQueue(history, {v[0] for v in APPROVED.values()}, now)
     lines = ["## メーカー公式一覧の確認", f"{now:%Y/%m/%d %H:%M}（日本時間）",
              "新規は前回の一覧になかったリンク、改訂候補は同じリンクの掲載日・見出しの変化です。"
              "本数はリンク単位です。出荷調整・停止の確定やPDF本文の変更を示すものではありません。"]
@@ -251,8 +284,10 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
                     changed += len(added) + len(revised)
                     report(f"比較完了　新規 **{len(added)}本**　改訂候補 **{len(revised)}本**")
                     lines.append("")
-                    lines += report_changes(key, "新規", added)
-                    lines += report_changes(key, "改訂候補", revised)
+                    for label, candidates in (("新規", added), ("改訂候補", revised)):
+                        keys = (feeds.digest(url) for _, url in candidates)
+                        queue.add(maker, label, [(k, entries[k][0]) for k in keys])
+                        lines += report_changes(key, label, candidates)
                 continue
         failed += 1
         if key == "sandoz":
@@ -262,6 +297,8 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
         if on_failure:
             on_failure(f"::warning::{maker}　{problem}。差分未確認です。{prior_note}。手動確認先 {index}")
         lines.append(f"**未確認**　{problem}。差分は未算出です。")
+    lines[2:2] = ["", *queue.finish(saved), "", *manual_review(registered, now.date().isoformat()),
+                  "", "### 毎時監視の結果", ""]
     lines += ["", "### 毎時の確認対象外", ""]
     for key, reason in MANUAL.items():
         if key in sources:
@@ -290,12 +327,16 @@ def main():
         history = {}
     now = dt.datetime.now(feeds.JST)
     daily = daily_reference(ROOT / "manufacturer_bulletins.json", now)
+    try:
+        registered = json.loads((ROOT / "manufacturer_notices.json").read_text(encoding="utf-8"))["notices"]
+    except (OSError, ValueError, KeyError, TypeError):
+        registered = None
 
     def write_log(line):
         sys.stdout.write(line + "\n")
         sys.stdout.flush()
 
-    saved, summary, failed, changed = run(config, history, now=now, daily=daily, on_failure=print,
+    saved, summary, failed, changed = run(config, history, now=now, daily=daily, on_failure=print, registered=registered,
                                           log=write_log if os.environ.get("GITHUB_STEP_SUMMARY") else None)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
@@ -305,7 +346,7 @@ def main():
     if changed:
         print(f"::warning::メーカー一覧に新規・改訂候補が{changed}本あります。実行概要で確認してください。")
     if failed == len(APPROVED):
-        if saved.get("sandoz") and saved.get("sandoz_gap"):
+        if saved.get("sandoz_gap") and any(saved.get(key) for key in APPROVED):
             # Keep all prior hashes on total failure, but do not diff across an outage.
             path.write_text(json.dumps(saved, sort_keys=True), encoding="utf-8")
         raise SystemExit("対象一覧を取得できませんでした。前回記録を保持します。")

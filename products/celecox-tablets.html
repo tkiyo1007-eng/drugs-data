@@ -31,6 +31,23 @@
 @media(max-width:640px){.hero,.card{padding:21px 18px}.product{grid-template-columns:1fr}.tag{margin:5px 5px 0 0}}
 
 .product-entry{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px}.product-entry a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:3px}.product-entry a:first-child{padding:8px 16px;border-radius:12px;background:#1B3FA0;color:#fff;text-decoration:none}.product-entry a:focus-visible{outline:3px solid #2F63E8;outline-offset:3px}
+
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
+[data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
+[data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
+[data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
+[data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
+[data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
+[data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
+[data-comparison-watch] [role=status]:empty{position:absolute}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
 </style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › セレコックス錠</nav><main>
@@ -42,14 +59,82 @@
 <a href="../items/limited.html">限定出荷の品目一覧</a>
 </nav>
 <div class="page-share"><button type="button" data-dsn-share-page>この供給状況を共有</button><p class="page-share-status" role="status" aria-live="polite"></p></div></section>
-<h2 id="productItems">規格別の品目</h2><div class="products"><div class="product">
+<h2 id="productItems">規格別の品目</h2><p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p><div class="products"><div class="product">
   <div><a href="../#item=1149037F1020" data-dsn-event="related-item-open">セレコックス錠１００ｍｇ</a><div class="meta">１００ｍｇ１錠</div></div>
-  <div class="meta">ヴィアトリス製薬合同会社<br>更新 2023-04-28</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div>
+  <div class="meta">ヴィアトリス製薬合同会社<br>更新 2023-04-28</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1149037F1020" data-watch-name="セレコックス錠100mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="セレコックス錠100mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div><div class="product">
   <div><a href="../#item=1149037F2026" data-dsn-event="related-item-open">セレコックス錠２００ｍｇ</a><div class="meta">２００ｍｇ１錠</div></div>
-  <div class="meta">ヴィアトリス製薬合同会社<br>更新 2023-04-28</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div>
+  <div class="meta">ヴィアトリス製薬合同会社<br>更新 2023-04-28</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1149037F2026" data-watch-name="セレコックス錠200mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="セレコックス錠200mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div></div><nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/1149037.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「セレコキシブ」の供給状況を見る</a></nav>
 
 <div class="cta"><strong>Web版で絞り込んで確認</strong><p>公表理由やメーカー案内を確認できます。同成分・同剤形の確認候補がある場合はあわせて表示します。</p><a href="../#q=%E3%82%BB%E3%83%AC%E3%82%B3%E3%83%83%E3%82%AF%E3%82%B9%E9%8C%A0" data-dsn-event="search-cta-open">この製品を検索する</a></div>
 </main><footer><p>厚生労働省公表データをもとにした非公式情報です。実際の流通状況は卸・メーカーにもご確認ください。</p><a href="../guides/how-to-check-drug-supply.html">供給情報の確認ガイド</a>｜<a href="../categories/index.html">薬効分類別の供給状況</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+
+<script>
+(function(){
+  const storageKey = "favDrugKeysV2";
+  const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
+    root, button: root.querySelector("[data-watch-key]"),
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+  }));
+  if(!controls.length) return;
+
+  function readKeys(){
+    try{
+      const raw = localStorage.getItem(storageKey);
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 取得できない時は空配列で上書きしない。 */ }
+    return null;
+  }
+
+  let keys;
+  function sync(next, source, message = ""){
+    keys = next;
+    for(const {root, button, link, status} of controls){
+      const watching = keys !== null && keys.has(button.dataset.watchKey);
+      if(keys === null) button.removeAttribute("aria-pressed");
+      else button.setAttribute("aria-pressed", String(watching));
+      button.textContent = keys === null ? "監視状態を再確認" : watching ? "★ 監視中（解除）" : "☆ 監視に追加";
+      button.setAttribute("aria-label", button.textContent + "　" + button.dataset.watchName);
+      link.hidden = !watching;
+      root.hidden = false;
+      status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
+        : source === button ? message : "";
+    }
+  }
+
+  function toggle({currentTarget: button}){
+    const key = button.dataset.watchKey;
+    const current = readKeys();
+    if(current === null || keys === null) return sync(current);
+    // 画面と保存状態が違えば、意図と逆の操作をせず表示だけを更新する。
+    if(current.has(key) !== keys.has(key)){
+      return sync(current, button, "別の画面で監視状態が変更されました。");
+    }
+    const adding = !current.has(key);
+    const next = new Set(current);
+    if(adding) next.add(key);
+    else next.delete(key);
+    try{
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+    }catch(error){
+      return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
+    }
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+
+  for(const {button} of controls) button.addEventListener("click", toggle);
+  sync(readKeys());
+  addEventListener("storage", event => {
+    if(event.key === storageKey || event.key === null) sync(readKeys());
+  });
+  addEventListener("pageshow", event => {
+    if(event.persisted) sync(readKeys());
+  });
+})();
+</script>
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>

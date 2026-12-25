@@ -7,10 +7,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
-from generate_curated_pages import (load_rows, manufacturer_notice_index, product_page,
+from generate_curated_pages import (baloxavir_notice, load_rows, manufacturer_notice_index, product_page,
                                     product_package_snapshot, row_link)
-from strength_comparisons import archived_package_notices
+from strength_comparisons import archived_package_notices, historical_package_matches
 from product_navigation import COMPARISON_EDIT_DATE, STRENGTH_PRODUCTS, strength_rows
+import xofluza_item
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,6 +60,76 @@ class StrengthComparisonTests(unittest.TestCase):
         self.assertNotIn("通常出荷", page.split("</head>")[0])
         self.assertNotIn('class="sc-badge sc-ok"', page)
         self.assertEqual(lastmod, COMPARISON_EDIT_DATE)
+
+    def test_each_package_anchor_contains_only_its_own_jan_component(self):
+        for slug, count in (("xofluza", 3), ("vasomet", 4), ("antebate", 3)):
+            page = (ROOT / f"products/{slug}.html").read_text(encoding="utf-8")
+            self.assertEqual(len(self.rows[slug]), count)
+            self.assertEqual(page.count('src="../package-jans.js"'), 1)
+            self.assertEqual(page.count('<dsn-package-jans '), count)
+            for row in self.rows[slug]:
+                key = row["YJコード"]
+                self.assertIn(f'href="#packages-{key}"', page)
+                block = page.split(f'id="packages-{key}"', 1)[1].split('class="packages-back"', 1)[0]
+                self.assertEqual(re.findall(r'data-yj="([^"]+)"', block), [key])
+                self.assertIn("data-source-date=", block)
+                self.assertIn("data-detail", block)
+                self.assertEqual("data-compact-unavailable" in block, key in {"2646730M1059", "2646730N1054"})
+                if key != xofluza_item.KEY:
+                    self.assertIn("現在の包装別の出荷状況は未確認", block)
+                    self.assertNotIn(xofluza_item.NOTICE, block)
+                    self.assertNotIn(xofluza_item.STOCK_URL, block)
+                if slug == "antebate" and key != "2646730Q1026":
+                    self.assertNotIn("ant_2412.pdf", block)
+
+    def test_xofluza_stock_and_shipment_sources_and_recheck(self):
+        rows = [dict(row, 供給状況="①通常出荷") for row in self.rows["xofluza"]]
+        ns = json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+        notices = [n for n in ns if n["id"] in {xofluza_item.NOTICE_ID, xofluza_item.STOCK_ID}]
+        self.assertEqual(len(notices), 2)
+        with TemporaryDirectory() as directory:
+            item_dir = Path(directory)
+            item = item_dir / f"{xofluza_item.KEY}.html"
+            item.write_text(xofluza_item.panel(stock=True))
+            def panel(records, day="2026-12-25"):
+                return baloxavir_notice(rows, {xofluza_item.KEY}, {}, day, records, {}, item_dir)
+            snapshot = panel(notices)
+            page, _ = product_page(self.products["xofluza"], rows, self.keys, {}, package_snapshot=snapshot)
+            for value in (xofluza_item.NOTICE, xofluza_item.STOCK_URL, "PTP10錠　出荷一時停止予定",
+                          "PTP2錠　出荷継続", "2027年1月上旬", "2027年4月上旬"):
+                self.assertIn(value, page)
+            self.assertNotIn("220万人", page)
+            self.assertNotIn("2か月分", page)
+            self.assertFalse(panel(notices, "2027-04-01"))
+            self.assertFalse(panel([n for n in notices if n["id"] == xofluza_item.STOCK_ID]))
+            self.assertFalse(panel([dict(notices[0], observed_source_sha256="9"*64), notices[1]]))
+            item.write_text(xofluza_item.panel(stock=False))
+            self.assertFalse(panel(notices))
+
+    def test_history_is_historical_and_rejects_mismatched_package_and_source(self):
+        notices = json.loads((ROOT / "manufacturer_notices.json").read_text())["notices"]
+        for slug, size in (("vasomet", 4), ("antebate", 1)):
+            rows = self.rows[slug]
+            def history(records, bulletins=None):
+                return historical_package_matches(slug, rows, manufacturer_notice_index(records), bulletins)
+            matches = history(notices)
+            self.assertEqual(len(matches), size)
+            page, _ = product_page(self.products[slug], rows, self.keys, {}, evidence=matches)
+            self.assertEqual(page.count("過去の案内　"), size)
+            if slug == "vasomet":
+                self.assertEqual(page.count("当時の在庫消尽見込みは2026年10月頃"), 1)
+                self.assertEqual(page.count("当時の在庫消尽見込みは2026年12月頃"), 3)
+                self.assertEqual(page.split("<main>", 1)[1].count("実際の終了日は未確認"), 4)
+            else:
+                self.assertIn("10g×10本・10g×50本", page)
+                self.assertIn("鳥居薬品・2024年12月", page)
+            for key, match in matches.items():
+                n, t = match["notice"], match["target"]
+                self.assertNotIn(key, history([dict(n, observed_source_sha256="0"*64)]))
+                self.assertNotIn(key, history([n], {"document_checks": [{"url": n["url"], "status": "error"}]}))
+                for change in ({"unified_product_code": "000000000"}, {"package": "別包装"}):
+                    other = dict(t, packages=[dict(t["packages"][0], **change)] + t["packages"][1:])
+                    self.assertNotIn(key, history([dict(n, targets=[other])]))
 
     def test_separate_dosage_forms_and_search_by_sales_name_instead_of_combination_ingredient(self):
         for slug, drug, house in (("rosuvastatin-sawai", "ロスバスタチン", "サワイ"),

@@ -32,10 +32,95 @@
 
 .strength-nav{display:flex;gap:10px;flex-wrap:wrap}.strength-nav a{display:inline-flex;min-height:44px;min-width:72px;justify-content:center;align-items:center;border:1px solid #9eb7ed;border-radius:10px;font-weight:750;color:#244b9e}
 .strength-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}.strength-item{display:grid;gap:2px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}.strength-item strong{color:#244b9e;text-decoration:underline;text-underline-offset:3px}.strength-item span{font-size:13px;color:var(--sub)}.strength-item .supply{color:var(--ink);font-weight:650}a:focus-visible{outline:3px solid #346bd6;outline-offset:2px}
-.strength-card{display:grid;grid-template-columns:minmax(0,1fr) auto;background:#fff;border:1px solid var(--line);border-radius:12px}.strength-card .strength-item{border:0;border-radius:11px 0 0 11px;overflow-wrap:anywhere}.strength-packages{display:grid;place-items:center;min-height:44px;padding:0 10px;border-left:1px solid var(--line);color:#244b9e;font-size:13px;font-weight:700;white-space:nowrap}.packages-back{display:inline-flex;align-items:center;min-height:44px;color:#244b9e;font-size:13px}[id^="comparison-"],[id^="packages-"]{scroll-margin-block-start:16px}[id^="comparison-"]:target{outline:2px solid #346bd6;outline-offset:2px}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
+.strength-card{display:grid;grid-template-columns:minmax(0,1fr) auto;background:#fff;border:1px solid var(--line);border-radius:12px}.strength-card .strength-item{border:0;border-radius:11px 0 0 11px;overflow-wrap:anywhere}.strength-packages{display:grid;place-items:center;min-height:44px;padding:0 10px;border-left:1px solid var(--line);color:#244b9e;font-size:13px;font-weight:700;white-space:nowrap}.packages-back{display:inline-flex;align-items:center;min-height:44px;color:#244b9e;font-size:13px}[id^="comparison-"],[id^="packages-"]{scroll-margin-block-start:16px}[id^="comparison-"]:target{outline:2px solid #346bd6;outline-offset:2px}
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
+[data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
+[data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
+[data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
+[data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
+[data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
+[data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
+[data-comparison-watch] [role=status]:empty{position:absolute}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › モビコール配合内用剤</nav><main>
 <header class="hero"><h1>モビコール配合内用剤LD・HDの出荷調整・供給状況</h1><p class="note">厚労省の公表データ　基準日 2026-12-25 ・ <a href="https://www.mhlw.go.jp/content/10800000/261225iyakuhinkyoukyu.xlsx" data-dsn-event="official-source-open">厚労省原表（Excel）</a></p><p class="lede">厚労省の品目全体の公表区分と、EAファーマの包装別案内を確認できます。</p><nav class="strength-nav" aria-label="規格・包装の確認"><a href="#ld">LD</a><a href="#hd">HD</a><a href="#packageSnapshotTitle">包装別のメーカー案内</a><a href="../#q=%E3%83%A2%E3%83%93%E3%82%B3%E3%83%BC%E3%83%AB%E9%85%8D%E5%90%88%E5%86%85%E7%94%A8%E5%89%A4&amp;view=packages" data-dsn-event="search-cta-open">包装別のJANを確認・コピー</a></nav></header>
-<section class="intent" aria-labelledby="packageSnapshotTitle"><h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2><p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p><h3>2026年12月のEAファーマの案内</h3><p class="note">対象の販売元　EAファーマ</p><p class="note">メーカー公式掲載日 2026年12月2日</p><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" aria-label="EAファーマの案内原文（別タブで開く）" data-dsn-event="official-source-open">EAファーマの案内原文 <span aria-hidden="true">↗</span></a>・<a href="https://www.eapharma.co.jp/medical/news" data-dsn-event="official-source-open">メーカーの掲載元を確認</a></p><p><strong>出荷調整の理由</strong>　海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。</p><h4 id="packages-2359110B1037" tabindex="-1"><a href="../items/2359110B1037.html" data-dsn-event="related-item-open">モビコール配合内用剤ＬＤ</a></h4><ul><li>LD 100包（EAファーマ販売）：小児への供給を優先し限定出荷を継続<br>2027年6月頃まで（メーカー案内時点の見通し）、小児向けに限定出荷。</li></ul><a class="packages-back" href="#comparison-2359110B1037" aria-label="モビコール配合内用剤ＬＤの比較カードに戻る">比較に戻る</a><h4 id="packages-2359110B2025" tabindex="-1"><a href="../items/2359110B2025.html" data-dsn-event="related-item-open">モビコール配合内用剤ＨＤ</a></h4><ul><li>HD 100包（EAファーマ販売）：2026年12月から一時出荷停止<br>一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。</li></ul><a class="packages-back" href="#comparison-2359110B2025" aria-label="モビコール配合内用剤ＨＤの比較カードに戻る">比較に戻る</a></section><section aria-labelledby="ld"><h2 id="ld">LD</h2><div class="strength-list"><div class="strength-card" id="comparison-2359110B1037" tabindex="-1"><a class="strength-item" href="../items/2359110B1037.html" data-dsn-event="related-item-open"><strong>モビコール配合内用剤ＬＤ</strong><span>EAファーマ</span><span class="supply">②限定出荷（自社の事情）</span><span>解除見込み（品目全体）　2027年6月頃</span></a><a class="strength-packages" href="#packages-2359110B1037" aria-label="モビコール配合内用剤ＬＤの包装別案内">包装別案内</a></div></div></section><section aria-labelledby="hd"><h2 id="hd">HD</h2><div class="strength-list"><div class="strength-card" id="comparison-2359110B2025" tabindex="-1"><a class="strength-item" href="../items/2359110B2025.html" data-dsn-event="related-item-open"><strong>モビコール配合内用剤ＨＤ</strong><span>EAファーマ</span><span class="supply">⑤供給停止</span><span>解消見込み（品目全体）　2027年6月頃</span></a><a class="strength-packages" href="#packages-2359110B2025" aria-label="モビコール配合内用剤ＨＤの包装別案内">包装別案内</a></div></div></section><nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/2359110.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「マクロゴール４０００・塩化ナトリウム・炭酸水素ナトリウム・塩化カリウム」の供給状況を見る</a></nav>
+<section class="intent" aria-labelledby="packageSnapshotTitle"><h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2><p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p><h3>2026年12月のEAファーマの案内</h3><p class="note">対象の販売元　EAファーマ</p><p class="note">メーカー公式掲載日 2026年12月2日</p><p><a href="https://www.eapharma.co.jp/hubfs/medical/news/2026/MVC-info_3.pdf" target="_blank" rel="noopener" aria-label="EAファーマの案内原文（別タブで開く）" data-dsn-event="official-source-open">EAファーマの案内原文 <span aria-hidden="true">↗</span></a>・<a href="https://www.eapharma.co.jp/medical/news" data-dsn-event="official-source-open">メーカーの掲載元を確認</a></p><p><strong>出荷調整の理由</strong>　海外製造所の品質システムに関する指摘への対応に伴い、EAファーマが限定出荷・一時出荷停止を実施しています。</p><h4 id="packages-2359110B1037" tabindex="-1"><a href="../items/2359110B1037.html" data-dsn-event="related-item-open">モビコール配合内用剤ＬＤ</a></h4><ul><li>LD 100包（EAファーマ販売）：小児への供給を優先し限定出荷を継続<br>2027年6月頃まで（メーカー案内時点の見通し）、小児向けに限定出荷。</li></ul><a class="packages-back" href="#comparison-2359110B1037" aria-label="モビコール配合内用剤ＬＤの比較カードに戻る">比較に戻る</a><h4 id="packages-2359110B2025" tabindex="-1"><a href="../items/2359110B2025.html" data-dsn-event="related-item-open">モビコール配合内用剤ＨＤ</a></h4><ul><li>HD 100包（EAファーマ販売）：2026年12月から一時出荷停止<br>一時出荷停止は2027年6月頃まで（メーカー案内時点の見通し）。再開日は確定していません。</li></ul><a class="packages-back" href="#comparison-2359110B2025" aria-label="モビコール配合内用剤ＨＤの比較カードに戻る">比較に戻る</a></section><p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p><section aria-labelledby="ld"><h2 id="ld">LD</h2><div class="strength-list"><div class="strength-card" id="comparison-2359110B1037" tabindex="-1"><a class="strength-item" href="../items/2359110B1037.html" data-dsn-event="related-item-open"><strong>モビコール配合内用剤ＬＤ</strong><span>EAファーマ</span><span class="supply">②限定出荷（自社の事情）</span><span>解除見込み（品目全体）　2027年6月頃</span></a><a class="strength-packages" href="#packages-2359110B1037" aria-label="モビコール配合内用剤ＬＤの包装別案内">包装別案内</a><span data-comparison-watch hidden><button type="button" data-watch-key="2359110B1037" data-watch-name="モビコール配合内用剤LD" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="モビコール配合内用剤LDの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span></div></div></section><section aria-labelledby="hd"><h2 id="hd">HD</h2><div class="strength-list"><div class="strength-card" id="comparison-2359110B2025" tabindex="-1"><a class="strength-item" href="../items/2359110B2025.html" data-dsn-event="related-item-open"><strong>モビコール配合内用剤ＨＤ</strong><span>EAファーマ</span><span class="supply">⑤供給停止</span><span>解消見込み（品目全体）　2027年6月頃</span></a><a class="strength-packages" href="#packages-2359110B2025" aria-label="モビコール配合内用剤ＨＤの包装別案内">包装別案内</a><span data-comparison-watch hidden><button type="button" data-watch-key="2359110B2025" data-watch-name="モビコール配合内用剤HD" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="モビコール配合内用剤HDの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span></div></div></section><nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/2359110.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「マクロゴール４０００・塩化ナトリウム・炭酸水素ナトリウム・塩化カリウム」の供給状況を見る</a></nav>
 <p class="source"><a href="https://iyakuhin-kyokyu.mhlw.go.jp/public/supply-status-list" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公表情報を確認</a></p>
 <div class="page-share"><button type="button" data-dsn-share-page>この供給状況を共有</button><p class="page-share-status" role="status" aria-live="polite"></p></div></main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+
+<script>
+(function(){
+  const storageKey = "favDrugKeysV2";
+  const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
+    root, button: root.querySelector("[data-watch-key]"),
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+  }));
+  if(!controls.length) return;
+
+  function readKeys(){
+    try{
+      const raw = localStorage.getItem(storageKey);
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 取得できない時は空配列で上書きしない。 */ }
+    return null;
+  }
+
+  let keys;
+  function sync(next, source, message = ""){
+    keys = next;
+    for(const {root, button, link, status} of controls){
+      const watching = keys !== null && keys.has(button.dataset.watchKey);
+      if(keys === null) button.removeAttribute("aria-pressed");
+      else button.setAttribute("aria-pressed", String(watching));
+      button.textContent = keys === null ? "監視状態を再確認" : watching ? "★ 監視中（解除）" : "☆ 監視に追加";
+      button.setAttribute("aria-label", button.textContent + "　" + button.dataset.watchName);
+      link.hidden = !watching;
+      root.hidden = false;
+      status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
+        : source === button ? message : "";
+    }
+  }
+
+  function toggle({currentTarget: button}){
+    const key = button.dataset.watchKey;
+    const current = readKeys();
+    if(current === null || keys === null) return sync(current);
+    // 画面と保存状態が違えば、意図と逆の操作をせず表示だけを更新する。
+    if(current.has(key) !== keys.has(key)){
+      return sync(current, button, "別の画面で監視状態が変更されました。");
+    }
+    const adding = !current.has(key);
+    const next = new Set(current);
+    if(adding) next.add(key);
+    else next.delete(key);
+    try{
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+    }catch(error){
+      return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
+    }
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+
+  for(const {button} of controls) button.addEventListener("click", toggle);
+  sync(readKeys());
+  addEventListener("storage", event => {
+    if(event.key === storageKey || event.key === null) sync(readKeys());
+  });
+  addEventListener("pageshow", event => {
+    if(event.persisted) sync(readKeys());
+  });
+})();
+</script>
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>

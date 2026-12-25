@@ -6,9 +6,12 @@ import unicodedata
 
 NAVIGATION_EDIT_DATE = "2026-12-19"
 COMPARISON_EDIT_DATE = "2026-12-21"
+PACKAGE_COMPARISONS = frozenset({"xofluza", "vasomet", "antebate"})
 
 
 def comparison_edit_date(slug):
+    if slug in PACKAGE_COMPARISONS:
+        return "2026-12-26"
     return "2026-12-22" if slug in {"erythrocin", "etanercept-nichiiko"} else COMPARISON_EDIT_DATE
 
 # 厚労省CSVの販売名・規格をYJごとに突き合わせる。供給区分や更新日は固定しない。
@@ -84,6 +87,22 @@ _STRENGTH_CATALOG = {
         "3999451G3033": ("50mgシリンジ1.0mL", "50mg1mL1筒"),
         "3999451G4030": ("50mgペン1.0mL", "50mg1mL1キット"),
     }),
+    "xofluza": ("ゾフルーザ", "バロキサビル マルボキシル", "塩野義製薬", "塩野義製薬", {
+        "6250047F1022": ("錠10mg", "10mg1錠"),
+        "6250047F2029": ("錠20mg", "20mg1錠"),
+        "6250047D1021": ("顆粒2%分包", "2%500mg1包"),
+    }),
+    "vasomet": ("バソメット", "テラゾシン塩酸塩水和物", "田辺ファーマ", "田辺ファーマ", {
+        "2149023F1030": ("錠0.25mg", "0.25mg1錠"),
+        "2149023F2037": ("錠0.5mg", "0.5mg1錠"),
+        "2149023F3033": ("錠1mg", "1mg1錠"),
+        "2149023F4030": ("錠2mg", "2mg1錠"),
+    }),
+    "antebate": ("アンテベート", "ベタメタゾン酪酸エステルプロピオン酸エステル", "鳥居薬品", "鳥居薬品", {
+        "2646730M1059": ("軟膏0.05%", "0.05%1g"),
+        "2646730N1054": ("クリーム0.05%", "0.05%1g"),
+        "2646730Q1026": ("ローション0.05%", "0.05%1g"),
+    }),
 }
 STRENGTH_SLUGS = frozenset(_STRENGTH_CATALOG)
 STRENGTH_PRODUCTS = tuple(
@@ -124,6 +143,8 @@ def match_strength_definition(catalog, rows):
 
 
 def comparison_axis(slug, rows):
+    if len(rows) >= 2 and slug in {"xofluza", "antebate"}:
+        return "剤形別" if slug == "antebate" else "剤形・規格別"
     if slug in STRENGTH_SLUGS:
         return "規格別" if len(rows) >= 2 else ""
     if slug in {"caduet", "hilnamin", "kenacort-a-injection", "movicol", "invega"}:

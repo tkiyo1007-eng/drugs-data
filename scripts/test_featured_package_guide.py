@@ -22,6 +22,22 @@ def record(day, state, *, pack="PTP100錠", code="058682036", timing="2027年1�
 
 
 class FeaturedPackageGuideTests(unittest.TestCase):
+    def test_history_requires_a_matching_box_and_code(self):
+        for yj, jan, label, source, wrong in (
+            ("2646730Q1026", "4987158143215", "10g×10瓶", "10g×10本", "10g×50瓶"),
+            ("2149023F1030", "4987128650286", "PTP100錠", "PTP100錠（10錠×10）", "PTP500錠"),
+            ("2149023F2037", "4987128650293", "PTP100錠", "PTP100錠（10錠×10）", "PTP700錠"),
+            ("2149023F3033", "4987128650347", "PTP100錠", "PTP100錠（10錠×10）", "バラ600錠"),
+            ("2149023F4030", "4987128650385", "PTP100錠", "PTP100錠（10錠×10）", "バラ100錠"),
+        ):
+            with self.subTest(yj=yj):
+                box = dict(jan=jan, package=label)
+                pack = dict(label=source, seller="")
+                self.assertTrue(box_matches(yj, box, "", jan[4:], pack))
+                self.assertFalse(box_matches(yj, box, "", "000000000", pack))
+                self.assertFalse(box_matches(yj, dict(box, package=wrong), "", jan[4:], pack))
+                self.assertFalse(box_matches("6250047F1022", box, "", jan[4:], pack))
+
     def test_invega_archived_insert_is_not_a_stop_plan(self):
         for key, strength, jan in [
             ("1179053G1023", "3mg", "4987672105751"), ("1179053G2020", "6mg", "4987672105775"),
