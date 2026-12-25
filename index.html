@@ -783,7 +783,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 }
 @media(prefers-reduced-motion:reduce){.spark-burst{display:none}}
 .modal-fav{
-  min-width:44px;height:44px;border-radius:999px;padding:0 12px;
+  min-width:44px;height:46px;border-radius:999px;padding:0 12px;
   border:1px solid rgba(90,107,148,.2);background:#fff;
   color:var(--sub);font-size:12px;font-weight:900;line-height:1;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:.2s;
@@ -997,7 +997,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   box-shadow:0 40px 90px -24px rgba(14,27,61,.5),inset 0 1px 0 #fff;
   animation:modalIn .32s cubic-bezier(.2,.8,.2,1) both;
 }
-.modal-controls{display:flex;justify-content:flex-end;gap:8px;margin:-10px -10px 8px 0}
+.modal-controls{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin:-10px -10px 8px 0}
 .modal-winter-banner{display:none}
 .modal-controls .modal-share{order:1}.modal-controls .modal-fav{order:2}.modal-controls .modal-close{order:3}
 @keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
@@ -3511,6 +3511,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.26</div>
+      <div class="news-body"><span class="news-tag">規格・包装比較</span><a href="products/xofluza.html">ゾフルーザ</a>、<a href="products/vasomet.html">バソメット</a>、<a href="products/antebate.html">アンテベート</a>の供給区分と包装別の案内を見比べられます。各品目を監視に追加すると、その場で登録した規格を確認できます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.25</div>
       <div class="news-body"><span class="news-tag">メーカー案内</span><a href="items/6250047F2029.html">ゾフルーザ錠20mg</a>に2錠包装の在庫に関するお知らせを追加しました。品目詳細で、在庫の集計時点と出荷量との比較を確認できます。</div>
     </div>
@@ -5112,7 +5116,7 @@ function showJan(query){
       + tavneosRegulatoryHtml(item,"jan")
       + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
-      + window.comparisonPins.button(item,query.value);
+      + window.comparisonPins.button(item,query.value) + packageComparisonLink(item);
   }).catch(()=>{
     if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
   });
@@ -5135,7 +5139,31 @@ const featuredComparisonTitles = {
   invega:"インヴェガ", movicol:"モビコール", "juvela-ointment":"ユベラ軟膏",
   hilnamin:"ヒルナミン", teramuro:"テラムロ", "kenacort-a-injection":"ケナコルト",
   erythrocin:"エリスロシン", "etanercept-nichiiko":"エタネルセプトBS「日医工」",
+  vasomet:"バソメット", antebate:"アンテベート",
 };
+// 検索結果が混在していても該当する品目だけを比較表に結ぶ。出荷状況の判定には使わない。
+const packageComparisons = [
+  ["xofluza", "ゾフルーザ", "塩野義製薬", "剤形・包装を比較", {
+    "6250047F1022":"錠10mg", "6250047F2029":"錠20mg", "6250047D1021":"顆粒2%分包",
+  }],
+  ["vasomet", "バソメット", "田辺ファーマ", "規格・包装を比較", {
+    "2149023F1030":"錠0.25mg", "2149023F2037":"錠0.5mg", "2149023F3033":"錠1mg", "2149023F4030":"錠2mg",
+  }],
+  ["antebate", "アンテベート", "鳥居薬品", "剤形・包装を比較", {
+    "2646730M1059":"軟膏0.05%", "2646730N1054":"クリーム0.05%", "2646730Q1026":"ローション0.05%",
+  }],
+];
+function packageComparisonLink(d){
+  if(!LIVE || !d?.row) return "";
+  const field = k=>String(d.row[CSV_HEAD.indexOf(k)] || "").normalize("NFKC").trim();
+  for(const [slug,brand,maker,label,variants] of packageComparisons){
+    if(!Object.hasOwn(variants,d.yj) || field("商品名") !== brand+variants[d.yj]
+        || field("製造メーカー") !== maker || field("販売メーカー") !== maker) continue;
+    return '<a class="drug-compare-link" href="products/'+slug+'.html#comparison-'+d.yj+'" '
+      +'aria-label="'+esc(brand+variants[d.yj]+'の'+label)+'" data-dsn-event="related-item-open">'+label+' ›</a>';
+  }
+  return "";
+}
 let featuredSearchEvidence = null;
 let featuredSearchLoadedAt = 0;
 let featuredSearchRequest = null;
@@ -5587,7 +5615,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       && supplyReferenceId(d) === "teramuroResearchReference"
       ? `<a class="drug-compare-link" href="${TERAMURO_PRODUCT_PAGE}#comparison-${d.yj}"
           aria-label="規格・販売元を比較（${esc(d.n)}）" data-dsn-event="related-item-open">規格・販売元を比較</a>`
-      : "";
+      : showComparisons && !comparison ? packageComparisonLink(d) : "";
 
     if(comparison){
       const record = comparison.records.get(d.yj);
@@ -9056,7 +9084,7 @@ function openDetail(d, opts={}){
   const officialMarkup = (currentDetailPackage ? "" : xofluzaPacks.summary(d,true))
     + reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
     + (!winterOverview && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
-  renderDetailPackage(officialPackages,officialMarkup,opts.preserveView);
+  renderDetailPackage(officialPackages,officialMarkup + packageComparisonLink(d),opts.preserveView);
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
