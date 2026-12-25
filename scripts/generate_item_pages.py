@@ -3037,7 +3037,7 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
     if tavneos_item.matches(row):
         dates.append(tavneos_item.EDITED)
     if xofluza_item.matches(row):
-        dates.append(xofluza_item.EDITED)
+        dates.append(xofluza_item.PAGE_EDITED)
     if package_review:
         dates.append(pack_view.EDITED)
     if daiphen_packages.matches(row):
@@ -3741,19 +3741,25 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     xofluza_panel = (xofluza and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
                      and (not manufacturer_notices or (len(manufacturer_notices) == 1
                           and reviewed_xofluza(manufacturer_notices[0], manufacturer_bulletins))))
+    xofluza_questions = ""
     if xofluza_panel:
         top_packages = xofluza_item.PANEL
         # 品目全体の停止や新しい包装案内があれば最新データの見出しを優先。
-        if status in {"ok", "limited"} and excel_date and excel_date < "2027-04-01":
+        if xofluza_item.applies_to_summary(strict_status(row.get("供給状況")), excel_date):
             title, desc = xofluza_item.TITLE, xofluza_item.DESCRIPTION
+            xofluza_questions = xofluza_item.questions(
+                status, link_ingredient=(ingredient_slugs or {}).get(gen) == "6250047")
     elif daiphen and not (mhlw_package or manufacturer_notices or title_qualifier or delist):
         title, desc = daiphen_packages.metadata(row)
         top_packages = daiphen_packages.panel(row)
     elif package_item and supplemental_trusted and not mhlw_package:
         top_packages = pack_view.panel(package_item, package_overview)
-    if top_packages and has_package_jan and (limited_layout or xofluza):
-        top_packages = top_packages.removesuffix("</section>") + (
-            '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a></section>')
+    if top_packages and (limited_layout or xofluza):
+        links = '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a>' if has_package_jan else ""
+        if xofluza_questions:
+            links = f'<div class="pack-links">{links}<a href="#xofluza-questions">出荷に関するよくある質問へ ↓</a></div>'
+        if links:
+            top_packages = top_packages.removesuffix("</section>") + links + "</section>"
     url = f"{SITE_ROOT}items/{key}.html"
     # 商品名は同名品目があるため、LPの詳細リンクも一意な品目キーを使う。
     lp_link = SITE_ROOT + "#item=" + quote(key, safe="")
@@ -4390,7 +4396,7 @@ footer a{{color:var(--sub)}}
 {header}  <main{main_attr}>
   <div class="card">
 {intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{tavneos_item.DETAILS if tavneos else ""}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
-{pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
+{xofluza_questions}{pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
       {dataset_context}
