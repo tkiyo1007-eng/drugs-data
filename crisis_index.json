@@ -2,10 +2,10 @@
  "date": "2026/12/25",
  "score": 93,
  "level": "厳重警戒",
- "delta": 0,
- "limited": 945,
- "stopped": 1061,
- "total": 16519,
+ "delta": null,
+ "limited": 943,
+ "stopped": 1062,
+ "total": 16521,
  "history": [
   {
    "date": "2026/11/25",

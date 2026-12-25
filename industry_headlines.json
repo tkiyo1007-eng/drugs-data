@@ -3,43 +3,73 @@
   "source_name": "薬事日報",
   "source_url": "https://www.yakuji.co.jp/",
   "status": "ok",
-  "checked_at": "2026-12-25T04:57:05+09:00",
-  "last_success_at": "2026-12-25T04:57:05+09:00",
+  "checked_at": "2026-12-25T20:01:13+09:00",
+  "last_success_at": "2026-12-25T20:01:13+09:00",
   "items": [
     {
-      "title": "【ツムラ】「相談漢方」を薬用養命酒に‐薬剤師の適正使用支援へ",
-      "url": "https://www.yakuji.co.jp/entry143416.html",
-      "date": "2026-12-24",
+      "title": "【公正取引委員会】独占禁止法違反の恐れ‐クリエイトエス・ディーに警告",
+      "url": "https://www.yakuji.co.jp/entry143525.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     },
     {
-      "title": "【臨床薬理学会で報告】使用成績調査、低い認知度‐意義啓発の重要性訴える",
-      "url": "https://www.yakuji.co.jp/entry143414.html",
-      "date": "2026-12-24",
+      "title": "2026年薬業界10大ニュース‐混迷続く中、明るい話題も",
+      "url": "https://www.yakuji.co.jp/entry143524.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     },
     {
-      "title": "【医薬品イノベ評価研】薬価に別枠分上乗せ提案‐MFN参照リスク対応で",
-      "url": "https://www.yakuji.co.jp/entry143410.html",
-      "date": "2026-12-24",
+      "title": "2026年その他の主なニュース",
+      "url": "https://www.yakuji.co.jp/entry143523.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     },
     {
-      "title": "【総務省調査】医薬品研究費が過去最高‐研究者数も1割増に反転",
-      "url": "https://www.yakuji.co.jp/entry143408.html",
-      "date": "2026-12-24",
+      "title": "【中外製薬】過去最多、年間17件を申請‐情報提供活動の革新進める",
+      "url": "https://www.yakuji.co.jp/entry143522.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     },
     {
-      "title": "【厚労省】適応追加など37品目承認‐生物製剤に蕁麻疹小児適応",
-      "url": "https://www.yakuji.co.jp/entry143418.html",
-      "date": "2026-12-23",
+      "title": "薬卸連・2026年卸業界10大ニュース・川柳‐1位は骨太に「流通強靭化」",
+      "url": "https://www.yakuji.co.jp/entry143521.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     },
     {
-      "title": "【MR認定センター】MR総数が12年連続減少‐新人に薬剤師資格者期待も",
-      "url": "https://www.yakuji.co.jp/entry143406.html",
-      "date": "2026-12-23",
+      "title": "【臨床研究部会】31年度までに治験数倍増‐薬局が治験機能の一部に",
+      "url": "https://www.yakuji.co.jp/entry143519.html",
+      "date": "2026-12-25",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【27年度介護報酬改定】老健に薬剤管理指導新設‐居宅療養指導「週1回」",
+      "url": "https://www.yakuji.co.jp/entry143518.html",
+      "date": "2026-12-25",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【27年度予算大臣折衝】薬剤費削減額、4割弱縮小‐賃上げ追加措置実施せず",
+      "url": "https://www.yakuji.co.jp/entry143516.html",
+      "date": "2026-12-25",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【中医協総会】電子調剤情報加算を新設‐上位区分に「加算2」",
+      "url": "https://www.yakuji.co.jp/entry143515.html",
+      "date": "2026-12-25",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【中医協】外国価格1カ国でも引上げ‐中間年改定の骨子案了承",
+      "url": "https://www.yakuji.co.jp/entry143513.html",
+      "date": "2026-12-25",
+      "tag": "業界ニュース"
+    },
+    {
+      "title": "【厚労省】タブネオス承認取り消し‐キッセイに業務改善命令",
+      "url": "https://www.yakuji.co.jp/entry143512.html",
+      "date": "2026-12-25",
       "tag": "業界ニュース"
     }
   ]
