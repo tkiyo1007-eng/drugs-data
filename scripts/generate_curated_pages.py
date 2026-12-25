@@ -1956,7 +1956,7 @@ def paliperidone_intro(rows, generated_keys, lifecycle, source_date, histories):
     return title, description, heading_html, intro
 
 
-BALOXAVIR_STYLE = """
+BALOXAVIR_STYLE = xofluza_item.STOCK_STYLE + """
 .hero{overflow-wrap:anywhere}.eyebrow{margin:0}.hero h1{font-size:clamp(1.25rem,4vw,1.9rem)}.hero h1 span{display:inline-block}
 #xofluza-notice{padding:14px 16px;background:#f3f7ff;border:1px solid #b2cafa;border-left:4px solid #2f63e8;border-radius:12px;font-size:15px}
 .hero h2{margin:0;font-size:17px;line-height:1.5}#xofluza-notice p{margin:6px 0 0}
@@ -2002,6 +2002,7 @@ def baloxavir_notice(rows, generated_keys, lifecycle, source_date, notices, bull
 <p class="scope">「{esc(xofluza_item.NOTICE_TITLE)}」</p>
 <div class="links"><a class="original" href="{xofluza_item.NOTICE}" data-dsn-event="official-source-open">メーカーの原文を開く</a>
 <a href="{row_link(matches[0], generated_keys)}#package-supply" data-dsn-event="related-item-open">20mgの出荷案内とJANコード</a></div>
+{xofluza_item.STOCK_LINK}
 </section>"""
 
 
@@ -2054,8 +2055,8 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
                                  (notice_index or {}).get(xofluza_item.KEY, ()), bulletins, item_dir)
         if notice:
             title = "バロキサビル マルボキシル（ゾフルーザ）の供給状況｜錠10mg・20mg・顆粒2%分包｜医薬品供給ナビ"
-            description = ("ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は出荷継続。"
-                           "塩野義製薬の2026年12月24日付案内と、バロキサビル マルボキシルの錠10mg・20mg・顆粒2%分包の厚労省公表区分を確認できます。")
+            description = ("塩野義製薬の2026年12月24日付案内では、ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は出荷継続。"
+                           "バロキサビル マルボキシルの錠10mg・20mg・顆粒2%分包の厚労省公表区分と、12月25日の在庫情報へのリンクを掲載。")
             heading_html = '<span>バロキサビル マルボキシル</span><span>（ゾフルーザ）の供給状況</span>'
             intro = notice + '<h2 class="public-heading">厚労省の供給区分（品目全体）</h2><p class="lede">厚労省の区分は包装ごとの出荷状況や卸の在庫を示すものではありません。</p>'
             package_detail = (xofluza_item.KEY, "PTP10錠・2錠の出荷案内を見る")

@@ -49,6 +49,8 @@ class BaloxavirNoticeTest(unittest.TestCase):
         self.assertIn("通常出荷 3", page)
         self.assertLess(page.index('id="xofluza-notice"'), page.index('class="summary"'))
         panel = page.split('id="xofluza-notice"')[1].split("</section>")[0]
+        self.assertEqual(panel.count('href="https://med.shionogi.co.jp/news/package/2026/261225_pdf.html"'), 1)
+        self.assertIn("この文書の本文は未確認", panel)
         for label in ("塩野義製薬", "2026年12月24日掲載", product.NOTICE_TITLE, product.NOTICE,
                       "メーカーの原文", "PTP10錠　出荷一時停止予定", "2027年1月上旬見込み", "2027年4月上旬",
                       "PTP2錠　出荷継続", "10mg錠と顆粒2%分包は、この案内の対象外", FRAGMENT):
