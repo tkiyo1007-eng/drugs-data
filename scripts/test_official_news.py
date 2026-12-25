@@ -111,6 +111,18 @@ class OfficialNewsTests(unittest.TestCase):
             self.assertIn("2027年4月上旬", planned["note"])
             self.assertEqual(planned["plans"], [dict(event="stock_depletion", timing="2027年1月上旬見込み")])
             self.assertFalse(reviewed_packages(site, day + dt.timedelta(days=30))["rows"])
+            stock_url = "https://med.shionogi.co.jp/news/package/2026/261225_pdf.html"
+            stock, = (n for n in json.loads((root / "manufacturer_notices.json").read_text())["notices"]
+                      if n["url"] == stock_url)
+            combined = {n["url"]: n for n in cards(stock, notice)}
+            self.assertEqual(combined[url], card)
+            self.assertEqual(combined[stock_url]["date"], "2026-12-25")
+            self.assertRegex(combined[stock_url]["summary"], "12月24日.*PTP2錠.*在庫.*PTP10錠.*変更はありません")
+            self.assertNotRegex(str(combined), "220万人分|2か月分")
+            self.assertEqual(reviewed_packages(site, day)["rows"], [row])
+            self.assertEqual(reviewed_packages(site, day + dt.timedelta(days=1))["rows"], [dict(row, stock_url=stock_url)])
+            self.assertEqual(cards(dict(stock, observed_source_sha256="1"*64), notice), [card])
+            self.assertFalse(reviewed_packages(site, day + dt.timedelta(days=1))["rows"])
             self.assertFalse(cards(dict(notice, observed_source_sha256="1"*64)))
             self.assertFalse(reviewed_packages(site, day)["rows"])
             wrong = deepcopy(notice)

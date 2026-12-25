@@ -23,6 +23,11 @@ def render(row, *, jan=True, date="2026-12-24", notices=(), bulletins=None, ingr
                            version_metadata={"version": int(date.replace("-", "")+"0456"), "mhlw_excel_date": date})
 
 
+def load_both():
+    notices = pages.load_manufacturer_notices(Path(__file__).resolve().parents[1] / "manufacturer_notices.json")
+    return [n for n in notices if n["url"] in (SOURCE, pages.xofluza_item.STOCK_URL)]
+
+
 class XofluzaItemTest(unittest.TestCase):
     def test_scope(self):
         for name in ("ゾフルーザ錠20mg", ROW["商品名"]):
@@ -36,7 +41,7 @@ class XofluzaItemTest(unittest.TestCase):
                 self.assertNotIn(SOURCE, render(row))
 
     def test_pack_scope_and_search(self):
-        source = render(ROW)
+        source = render(ROW, notices=load_both(), date="2026-12-25")
         title = html.unescape(re.search(r"<title>(.*?)</title>", source).group(1))
         description = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', source).group(1))
         page = next(d for d in map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S))
@@ -46,7 +51,15 @@ class XofluzaItemTest(unittest.TestCase):
         self.assertIn('<time datetime="2026-12-24">2026年12月24日掲載</time>', source)
         self.assertIn('2026年12月24日付案内', description)
         self.assertEqual(source.count('href="https://med.shionogi.co.jp/news/package/2026/261225_pdf.html"'), 1)
-        self.assertIn("この文書の本文は未確認", source)
+        self.assertNotIn("この文書の本文は未確認", source)
+        self.assertIn("2026年12月25日掲載", source)
+        self.assertIn("PTP10錠の停止予定期間に変更はありません", source)
+        details, = re.findall(r'<div data-nosnippet><details><summary>PTP2錠(.*?)</details>', source, re.S)
+        for text in ("約220万人分", "約2か月分"):
+            self.assertIn(text, details)
+            self.assertEqual(source.count(text), 1)
+        for text in ("2026年12月24日時点", "物流センター", "医薬品卸", "2026年12月の", "出荷量", "両包装合計", "取引卸"):
+            self.assertIn(text, details)
         self.assertEqual(page["url"], "https://kyokyu-navi.jp/items/6250047F2029.html")
         self.assertIn('rel="canonical" href="'+page["url"]+'"', source)
         self.assertEqual(title, "ゾフルーザ錠20mgの出荷停止はいつまで？10錠の予定と2錠の出荷状況｜医薬品供給ナビ")
@@ -60,6 +73,19 @@ class XofluzaItemTest(unittest.TestCase):
             self.assertIn(keyword, description)
         self.assertIn("出荷量増加", source)
         self.assertNotIn('href="#item-jans"',render(ROW,jan=False))
+
+    def test_stock_requires_both_verified_sources(self):
+        original, = (n for n in load_both() if n["url"] == SOURCE)
+        stock, = (n for n in load_both() if n["url"] != SOURCE)
+        self.assertEqual(render(ROW, notices=[original, stock]), render(ROW, notices=[stock, original]))
+        wrong = dict(stock, targets=[dict(stock["targets"][0], packages=stock["targets"][0]["packages"][:1])])
+        for notices in ([], [original], [stock], [original, stock, stock], [original, wrong],
+                        [original, dict(stock, observed_source_sha256="4"*64)],
+                        [original, dict(stock, listed_at="2026-12-24")]):
+            self.assertNotIn("220万人分", render(ROW, notices=notices))
+        for url in (SOURCE, stock["url"]):
+            bulletin = {"document_checks": [{"url": url, "status": "ok", "sha256": "1"*64}]}
+            self.assertNotIn("220万人分", render(ROW, notices=load_both(), bulletins=bulletin))
 
     def test_questions_distinguish_product_and_package(self):
         self.assertNotIn('../ingredients/6250047.html', render(ROW, ingredient=False))

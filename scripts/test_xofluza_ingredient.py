@@ -22,9 +22,10 @@ class BaloxavirNoticeTest(unittest.TestCase):
     def setUpClass(cls):
         notices = pages.load_manufacturer_notices(Path(__file__).resolve().parents[1] / "manufacturer_notices.json")
         cls.notice = next(n for n in notices if n["id"] == product.NOTICE_ID)
+        cls.stock = next(n for n in notices if n["id"] == product.STOCK_ID)
 
     def render(self, row=ROW, *, others=OTHERS, name=NAME, slug="6250047", day="2026-12-25",
-               panel=product.PANEL, keys=None, notices=None, **kwargs):
+               panel=product.panel(stock=True), keys=None, notices=None, **kwargs):
         item_dir = MagicMock()
         target = item_dir.__truediv__.return_value
         target.is_file.return_value = panel is not None
@@ -33,7 +34,7 @@ class BaloxavirNoticeTest(unittest.TestCase):
         version = {"version": int(day.replace("-", "") + "2001"), "mhlw_excel_date": day}
         return pages.ingredient_page(
             group, {product.KEY} if keys is None else keys, {}, {}, day, version,
-            notice_index={product.KEY: [self.notice] if notices is None else notices}, item_dir=item_dir, **kwargs)
+            notice_index={product.KEY: [self.notice, self.stock] if notices is None else notices}, item_dir=item_dir, **kwargs)
 
     def test_links_scope_and_sitemap_date(self):
         page, lastmod = self.render()
@@ -47,10 +48,16 @@ class BaloxavirNoticeTest(unittest.TestCase):
         self.assertEqual(lastmod, "2026-12-25")
         self.assertEqual(graph["mainEntity"]["numberOfItems"], 3)
         self.assertIn("通常出荷 3", page)
+        self.assertEqual(page.count('class="tag" data-supply="ok"'), 3)
+        self.assertIn('class="chip" data-supply="ok"', page)
         self.assertLess(page.index('id="xofluza-notice"'), page.index('class="summary"'))
         panel = page.split('id="xofluza-notice"')[1].split("</section>")[0]
         self.assertEqual(panel.count('href="https://med.shionogi.co.jp/news/package/2026/261225_pdf.html"'), 1)
-        self.assertIn("この文書の本文は未確認", panel)
+        self.assertNotIn("本文は未確認", panel)
+        self.assertIn("2026年12月25日掲載", panel)
+        self.assertIn("12月24日時点のPTP2錠", panel)
+        self.assertNotRegex(page, "220万人分|約2か月分")
+        self.assertNotIn(product.STOCK_URL, self.render(notices=[self.notice])[0])
         for label in ("塩野義製薬", "2026年12月24日掲載", product.NOTICE_TITLE, product.NOTICE,
                       "メーカーの原文", "PTP10錠　出荷一時停止予定", "2027年1月上旬見込み", "2027年4月上旬",
                       "PTP2錠　出荷継続", "10mg錠と顆粒2%分包は、この案内の対象外", FRAGMENT):
@@ -66,7 +73,9 @@ class BaloxavirNoticeTest(unittest.TestCase):
         for attrs in ({"slug": "other"}, {"name": "別成分"}, {"row": dict(ROW, 販売メーカー="別会社")},
                       {"others": [*OTHERS, ROW]}, {"others": OTHERS[:1]}, {"keys": set()},
                       {"row": dict(ROW, 供給状況="⑤供給停止")}, {"row": dict(ROW, 供給状況="")},
-                      {"day": "2027-04-01"}, {"panel": None}, {"panel": product.PANEL.replace(product.NOTICE, "")},
+                      {"day": "2027-04-01"}, {"panel": None}, {"panel": product.panel(stock=True).replace(product.NOTICE, "")},
+                      {"panel": product.panel(stock=False)}, {"notices": [self.stock]},
+                      {"notices": [self.notice, dict(self.stock, observed_source_sha256="1"*64)]},
                       {"notices": []}, {"notices": [self.notice, dict(self.notice, id="later")]},
                       {"bulletins": {"document_checks": [{"url": product.NOTICE, "status": "ok", "sha256": "1"*64}]}}):
             with self.subTest(fields=attrs.keys()):
