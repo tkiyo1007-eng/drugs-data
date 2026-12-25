@@ -14,10 +14,11 @@ ROW = {"YJコード": KEY, "商品名": "ゾフルーザ錠２０ｍｇ", "一�
 SOURCE = "https://med.shionogi.co.jp/news/package/2026/261224_pdf.html"
 
 
-def render(row, *, jan=True, date="2026-12-24", notices=(), bulletins=None):
+def render(row, *, jan=True, date="2026-12-24", notices=(), bulletins=None, ingredient=True):
     key = row["YJコード"]
     return pages.page_html(row, key, pages.map_status(row["供給状況"]), date, [], {key},
                            dataset_date=date, has_package_jan=jan,
+                           ingredient_slugs={ROW["一般名"]: "6250047"} if ingredient else {},
                            manufacturer_notices=notices, manufacturer_bulletins=bulletins,
                            version_metadata={"version": int(date.replace("-", "")+"0456"), "mhlw_excel_date": date})
 
@@ -41,18 +42,42 @@ class XofluzaItemTest(unittest.TestCase):
         page = next(d for d in map(json.loads, re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S))
                     if d["@type"]=="WebPage")
         self.assertEqual((page["name"], page["description"]), (title, description))
-        self.assertEqual(page["dateModified"], "2026-12-24")
+        self.assertEqual(page["dateModified"], "2026-12-25")
+        self.assertIn('<time datetime="2026-12-24">2026年12月24日掲載</time>', source)
+        self.assertIn('2026年12月24日付案内', description)
+        self.assertEqual(source.count('href="https://med.shionogi.co.jp/news/package/2026/261225_pdf.html"'), 1)
+        self.assertIn("この文書の本文は未確認", source)
         self.assertEqual(page["url"], "https://kyokyu-navi.jp/items/6250047F2029.html")
         self.assertIn('rel="canonical" href="'+page["url"]+'"', source)
+        self.assertEqual(title, "ゾフルーザ錠20mgの出荷停止はいつまで？10錠の予定と2錠の出荷状況｜医薬品供給ナビ")
         for text in (title,description):
             self.assertIn("ゾフルーザ錠20mg", text)
-            self.assertRegex(text, "10錠.*出荷一時停止")
-            self.assertRegex(text, "2錠.*継続")
+            self.assertRegex(text, "10錠.*予定.*2錠")
             self.assertNotRegex(text, "卸|現場|出荷停止中|再開確定")
+        self.assertRegex(description, "10錠.*出荷一時停止")
+        self.assertRegex(description, "2錠.*継続")
         for keyword in ("バロキサビル", "2027年1月上旬", "4月上旬", "予定"):
             self.assertIn(keyword, description)
         self.assertIn("出荷量増加", source)
         self.assertNotIn('href="#item-jans"',render(ROW,jan=False))
+
+    def test_questions_distinguish_product_and_package(self):
+        self.assertNotIn('../ingredients/6250047.html', render(ROW, ingredient=False))
+        for status in ("①通常出荷", "②限定出荷（自社の事情）"):
+            source = render(dict(ROW, 供給状況=status))
+            self.assertIn('href="#xofluza-questions"', source)
+            faq = source.split('id="xofluza-questions"', 1)[1].split('</section>', 1)[0]
+            self.assertEqual(faq.count('<dt>'), 6)
+            self.assertEqual(faq.count('<dd>'), 6)
+            self.assertEqual('「通常出荷」' in faq, status == "①通常出荷")
+            for expected in ("2027年1月上旬", "2027年4月上旬", "確定日は示されていません",
+                             "需要", "10mg", "顆粒2％分包", "対象外", "PTP2錠", "品目全体",
+                             'href="#manufacturerNoticesTitle"', 'href="../ingredients/6250047.html"'):
+                self.assertIn(expected, faq)
+        for status in ("⑤供給停止", ""):
+            source = render(dict(ROW, 供給状況=status))
+            self.assertNotIn('id="xofluza-questions"', source)
+            self.assertNotIn(pages.xofluza_item.TITLE, source)
 
     def test_status_changes_do_not_expand_the_scope_of_the_notice(self):
         for status in ("①通常出荷","②限定出荷（自社の事情）","⑤供給停止"):
@@ -69,6 +94,7 @@ class XofluzaItemTest(unittest.TestCase):
 
     def test_later_editions_do_not_infer_resumption(self):
         source = render(ROW, date="2027-04-20")
+        self.assertNotIn('id="xofluza-questions"', source)
         self.assertNotIn(pages.xofluza_item.TITLE, source)
         self.assertNotIn("出荷再開済み", source)
         self.assertIn("2026年12月24日", source)
@@ -101,6 +127,7 @@ class XofluzaItemTest(unittest.TestCase):
             source = render(ROW, notices=candidates)
             self.assertNotIn(pages.xofluza_item.TITLE, source)
             self.assertNotIn('id="package-supply"', source)
+            self.assertNotIn('id="xofluza-questions"', source)
             self.assertIn(SOURCE, source)
         pending = {"items":[{"url": SOURCE, "sha256":"2"*64}]}
         changed = render(ROW, notices=[notice], bulletins=pending)

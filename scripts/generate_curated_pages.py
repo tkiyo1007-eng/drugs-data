@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import strength_comparisons as strengths
+import xofluza_item
 from strength_pack_history import MHLW_SUPPLY_GUIDANCE_URL, item_context, levotomin_history
 from comparison_watch import WATCH_SCRIPT
 from jst_time import jst_today
@@ -23,7 +24,7 @@ from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_status_changes, latest_changes_by_key, verified_transitions,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
-    load_zictor_listing, zictor_package_overview,
+    load_zictor_listing, zictor_package_overview, reviewed_xofluza,
     manufacturer_notice_index, matching_manufacturer_notices, package_reference_only,
     is_sawai_partial_end, is_mixed_sawai_notice, society_listing, TOWA_STRENGTH_LIST,
     manufacturer_notice_needs_review, maker_tokens, notice_date_label, notice_package_names, valid_package_supply,
@@ -340,7 +341,7 @@ def lifecycle_badges(row, item_lifecycle, *, show_issuer=False):
 
 def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
                       lifecycle: dict[str, dict], product: dict | None = None, *,
-                      link_strengths=False, package_keys=frozenset()) -> str:
+                      link_strengths=False, package_keys=frozenset(), package_detail=None) -> str:
     cards = []
     for row in rows:
         status = map_status(row.get("供給状況"))
@@ -357,6 +358,9 @@ def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
         packaging = (f'<a class="packages-back" href="#packages-{esc(key)}" '
                      f'aria-label="{esc(row.get("商品名"))}のメーカー包装別案内">包装別案内を見る</a>'
                      if key in package_keys else "")
+        if package_detail and key == package_detail[0] and key in generated_keys:
+            packaging = (f'<a class="package-detail" href="{href}#package-supply" '
+                         f'data-dsn-event="related-item-open">{esc(package_detail[1])}</a>')
         cards.append(f"""<div class="product"{anchor}>
   <div><a href="{href}" data-dsn-event="related-item-open">{esc(row.get('商品名'))}</a><div class="meta">{esc(spec)}</div>{packaging}</div>
   <div class="meta">{esc(maker)}<br>更新 {esc(updated)}</div><div>{badges}</div>
@@ -1952,9 +1956,60 @@ def paliperidone_intro(rows, generated_keys, lifecycle, source_date, histories):
     return title, description, heading_html, intro
 
 
+BALOXAVIR_STYLE = xofluza_item.STOCK_STYLE + """
+.hero{overflow-wrap:anywhere}.eyebrow{margin:0}.hero h1{font-size:clamp(1.25rem,4vw,1.9rem)}.hero h1 span{display:inline-block}
+#xofluza-notice{padding:14px 16px;background:#f3f7ff;border:1px solid #b2cafa;border-left:4px solid #2f63e8;border-radius:12px;font-size:15px}
+.hero h2{margin:0;font-size:17px;line-height:1.5}#xofluza-notice p{margin:6px 0 0}
+#xofluza-notice h2,#xofluza-notice .scope{text-wrap:balance}
+#xofluza-notice .issuer{color:var(--sub);font-size:14px;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:0 12px}
+#xofluza-notice .scope{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+#xofluza-notice .links{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:10px}
+#xofluza-notice a,.product a.package-detail{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#xofluza-notice .original{background:#214fc0;color:white;padding:8px 16px;border-radius:9px;text-decoration:none}
+.product a.package-detail{font-size:14px}a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hero h2.public-heading{margin:20px 0 0}.cta{background:#214fc0}.cta a{color:#214fc0}
+@media(max-width:460px){.wrap{padding:14px 12px 46px}.hero{padding:16px 14px}.site,.crumb{margin-bottom:10px}#xofluza-notice{padding:12px}#xofluza-notice .original{flex-basis:100%;justify-content:center}}
+@media(prefers-color-scheme:dark){:root{--ink:#edf4ff;--blue:#a8c8ff;--line:#3a5172;--sub:#c1d2e8}body{background:#101929}.hero,.product,.page-share button{background:#18263e}#xofluza-notice{background:#1b3151;border-color:#5275a7;border-left-color:#9bb9fa}.safety{background:#362919;color:#ffe3c1;border-color:#996b3c}}
+"""
+
+
+def baloxavir_notice(rows, generated_keys, lifecycle, source_date, notices, bulletins, item_dir):
+    """20mgの確認済み原文と個別ページが一致するときだけ、包装の違いを先に示す。"""
+    key = xofluza_item.KEY
+    if (key not in generated_keys or item_dir is None or lifecycle.get(key)
+            or len(notices) != 1 or not reviewed_xofluza(notices[0], bulletins)):
+        return ""
+    # タイトルで列挙する他規格・剤形も現行の成分一覧に存在することを確認する。
+    products = {(item_key(r), norm(r.get("商品名"))) for r in rows}
+    if not {("6250047F1022", "ゾフルーザ錠10mg"), ("6250047D1021", "ゾフルーザ顆粒2%分包")} <= products:
+        return ""
+    matches = [r for r in rows if item_key(r) == key]
+    if (len(matches) != 1 or not xofluza_item.matches(matches[0]) or is_delist(matches[0])
+            or not xofluza_item.applies_to_summary(strict_status(matches[0].get("供給状況")), source_date)):
+        return ""
+    target = item_dir / f"{key}.html"
+    if not target.is_file():
+        return ""
+    panel = target.read_text(encoding="utf-8").partition('id="package-supply"')[2].partition('</section>')[0]
+    if f'href="{xofluza_item.NOTICE}"' not in panel:
+        return ""
+    return f"""<section id="xofluza-notice" aria-labelledby="xofluza-title">
+<p class="issuer"><strong>塩野義製薬</strong><time datetime="{xofluza_item.EDITED}">2026年12月24日掲載</time></p>
+<h2 id="xofluza-title">ゾフルーザ錠20mgの包装別案内</h2>
+<p><strong>PTP10錠　出荷一時停止予定</strong><br>メーカーの在庫がなくなり次第（2027年1月上旬見込み）、2027年4月上旬までの予定です。出荷再開の確定日は示されていません。</p>
+<p><strong>PTP2錠　出荷継続</strong><br>同じ20mgの2錠包装は、通常どおり出荷すると案内されています。</p>
+<p>10mg錠と顆粒2%分包は、この案内の対象外です。</p>
+<p class="scope">「{esc(xofluza_item.NOTICE_TITLE)}」</p>
+<div class="links"><a class="original" href="{xofluza_item.NOTICE}" data-dsn-event="official-source-open">メーカーの原文を開く</a>
+<a href="{row_link(matches[0], generated_keys)}#package-supply" data-dsn-event="related-item-open">20mgの出荷案内とJANコード</a></div>
+{xofluza_item.STOCK_LINK}
+</section>"""
+
+
 def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, dict],
                     category_codes: dict[str, str], dataset_date: str = "",
-                    version_metadata=None, invega_histories=None, product_links=()) -> tuple[str, str]:
+                    version_metadata=None, invega_histories=None, product_links=(), *,
+                    notice_index=None, bulletins=None, item_dir=None) -> tuple[str, str]:
     slug, name, rows = group["slug"], group["name"], group["rows"]
     canonical = f"{SITE_ROOT}ingredients/{slug}.html"
     counts = category_counts(rows)
@@ -1994,6 +2049,19 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
     intro = f'<p class="lede">一般名「{esc(name)}」{esc(brand_text)}の{len(rows)}品目について、厚生労働省公表データの現在の供給区分を一覧にしています。限定出荷・供給停止の品目を先に、公表されている品目行の更新日が新しい順に並べています。</p>'
     style = ""
     listed = restricted + others
+    package_detail = None
+    if slug == "6250047" and "".join(norm(name).split()) == "バロキサビルマルボキシル":
+        notice = baloxavir_notice(rows, generated_keys, lifecycle, mhlw_excel_date(version_metadata, dataset_date),
+                                 (notice_index or {}).get(xofluza_item.KEY, ()), bulletins, item_dir)
+        if notice:
+            title = "バロキサビル マルボキシル（ゾフルーザ）の供給状況｜錠10mg・20mg・顆粒2%分包｜医薬品供給ナビ"
+            description = ("塩野義製薬の2026年12月24日付案内では、ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は出荷継続。"
+                           "バロキサビル マルボキシルの錠10mg・20mg・顆粒2%分包の厚労省公表区分と、12月25日の在庫情報へのリンクを掲載。")
+            heading_html = '<span>バロキサビル マルボキシル</span><span>（ゾフルーザ）の供給状況</span>'
+            intro = notice + '<h2 class="public-heading">厚労省の供給区分（品目全体）</h2><p class="lede">厚労省の区分は包装ごとの出荷状況や卸の在庫を示すものではありません。</p>'
+            package_detail = (xofluza_item.KEY, "PTP10錠・2錠の出荷案内を見る")
+            style = BALOXAVIR_STYLE
+            lastmod = max(lastmod, xofluza_item.PAGE_EDITED)
     focused = slug == "1179053" and name == "パリペリドン" and invega_ingredient_rows(rows)
     if focused:
         listed = [focused[key] for key in INVEGA_STRENGTHS if key in focused]
@@ -2015,10 +2083,10 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
         {"@type": "ListItem", "position": 1, "name": "医薬品供給ナビ", "item": SITE_ROOT},
         {"@type": "ListItem", "position": 2, "name": "成分別の供給状況", "item": SITE_ROOT + "ingredients/index.html"},
         {"@type": "ListItem", "position": 3, "name": name, "item": canonical}]}
-    restricted_html = (f'<div class="products">{product_rows_html(restricted, generated_keys, lifecycle)}</div>'
+    restricted_html = (f'<div class="products">{product_rows_html(restricted, generated_keys, lifecycle, package_detail=package_detail)}</div>'
                        if restricted else '<p class="note">現在、この成分で限定出荷・供給停止と公表されている品目はありません（厚生労働省公表データの現在区分）。</p>')
     others_html = (f'<h2>通常出荷などの品目（{len(others)}品目）</h2>'
-                   f'<div class="products">{product_rows_html(others, generated_keys, lifecycle)}</div>') if others else ""
+                   f'<div class="products">{product_rows_html(others, generated_keys, lifecycle, package_detail=package_detail)}</div>') if others else ""
     listing = f"""<h2>限定出荷・供給停止の品目（{len(restricted)}品目）</h2>
 {restricted_html}
 {others_html}"""
@@ -2599,7 +2667,8 @@ def main() -> int:
         page, lastmod = ingredient_page(
             ingredient, generated_keys, lifecycle, category_code_by_name,
             dataset_date=dataset_date, version_metadata=version_doc, invega_histories=invega_histories,
-            product_links=product_links.get(ingredient["name"], ()))
+            product_links=product_links.get(ingredient["name"], ()),
+            notice_index=notice_index, bulletins=bulletins, item_dir=site / "items")
         (ingredient_dir / f"{slug}.html").write_text(page, encoding="utf-8")
         ingredient_dates[slug] = lastmod
     for stale in ingredient_dir.glob("*.html"):
