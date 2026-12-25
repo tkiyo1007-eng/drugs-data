@@ -24,7 +24,7 @@ from generate_item_pages import (
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_status_changes, latest_changes_by_key, verified_transitions,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
-    load_zictor_listing, zictor_package_overview, reviewed_xofluza,
+    load_zictor_listing, zictor_package_overview, reviewed_xofluza_set,
     manufacturer_notice_index, matching_manufacturer_notices, package_reference_only,
     is_sawai_partial_end, is_mixed_sawai_notice, society_listing, TOWA_STRENGTH_LIST,
     manufacturer_notice_needs_review, maker_tokens, notice_date_label, notice_package_names, valid_package_supply,
@@ -339,15 +339,21 @@ def lifecycle_badges(row, item_lifecycle, *, show_issuer=False):
     return badges
 
 
+def status_attributes(status, package_detail):
+    if package_detail:
+        return f'data-supply="{status}"'
+    _, color, bg, _ = STATUS[status]
+    return f'style="color:{color};background:{bg}"'
+
+
 def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
                       lifecycle: dict[str, dict], product: dict | None = None, *,
                       link_strengths=False, package_keys=frozenset(), package_detail=None) -> str:
     cards = []
     for row in rows:
         status = map_status(row.get("供給状況"))
-        label, color, bg, _ = STATUS[status]
         key = item_key(row)
-        badges = f'<span class="tag" style="color:{color};background:{bg}">{label}</span>'
+        badges = f'<span class="tag" {status_attributes(status, package_detail)}>{STATUS[status][0]}</span>'
         badges += lifecycle_badges(row, lifecycle.get(key, {}))
         maker = (row.get("販売メーカー") or row.get("製造メーカー") or "").strip()
         spec = (row.get("規格") or "").strip()
@@ -1956,7 +1962,10 @@ def paliperidone_intro(rows, generated_keys, lifecycle, source_date, histories):
     return title, description, heading_html, intro
 
 
-BALOXAVIR_STYLE = xofluza_item.STOCK_STYLE + """
+BALOXAVIR_STYLE = xofluza_item.STOCK_STYLE + "".join(
+    f'.chip[data-supply="{key}"],.tag[data-supply="{key}"]{{color:{color};background:{bg}}}'
+    for key, (_, color, bg, _) in STATUS.items()
+) + """
 .hero{overflow-wrap:anywhere}.eyebrow{margin:0}.hero h1{font-size:clamp(1.25rem,4vw,1.9rem)}.hero h1 span{display:inline-block}
 #xofluza-notice{padding:14px 16px;background:#f3f7ff;border:1px solid #b2cafa;border-left:4px solid #2f63e8;border-radius:12px;font-size:15px}
 .hero h2{margin:0;font-size:17px;line-height:1.5}#xofluza-notice p{margin:6px 0 0}
@@ -1977,7 +1986,7 @@ def baloxavir_notice(rows, generated_keys, lifecycle, source_date, notices, bull
     """20mgの確認済み原文と個別ページが一致するときだけ、包装の違いを先に示す。"""
     key = xofluza_item.KEY
     if (key not in generated_keys or item_dir is None or lifecycle.get(key)
-            or len(notices) != 1 or not reviewed_xofluza(notices[0], bulletins)):
+            or not reviewed_xofluza_set(notices, bulletins)):
         return ""
     # タイトルで列挙する他規格・剤形も現行の成分一覧に存在することを確認する。
     products = {(item_key(r), norm(r.get("商品名"))) for r in rows}
@@ -1991,7 +2000,7 @@ def baloxavir_notice(rows, generated_keys, lifecycle, source_date, notices, bull
     if not target.is_file():
         return ""
     panel = target.read_text(encoding="utf-8").partition('id="package-supply"')[2].partition('</section>')[0]
-    if f'href="{xofluza_item.NOTICE}"' not in panel:
+    if any(f'href="{n["url"]}"' not in panel for n in notices):
         return ""
     return f"""<section id="xofluza-notice" aria-labelledby="xofluza-title">
 <p class="issuer"><strong>塩野義製薬</strong><time datetime="{xofluza_item.EDITED}">2026年12月24日掲載</time></p>
@@ -2002,7 +2011,7 @@ def baloxavir_notice(rows, generated_keys, lifecycle, source_date, notices, bull
 <p class="scope">「{esc(xofluza_item.NOTICE_TITLE)}」</p>
 <div class="links"><a class="original" href="{xofluza_item.NOTICE}" data-dsn-event="official-source-open">メーカーの原文を開く</a>
 <a href="{row_link(matches[0], generated_keys)}#package-supply" data-dsn-event="related-item-open">20mgの出荷案内とJANコード</a></div>
-{xofluza_item.STOCK_LINK}
+{xofluza_item.stock_panel(detail=False) if len(notices) == 2 else ""}
 </section>"""
 
 
@@ -2056,7 +2065,9 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
         if notice:
             title = "バロキサビル マルボキシル（ゾフルーザ）の供給状況｜錠10mg・20mg・顆粒2%分包｜医薬品供給ナビ"
             description = ("塩野義製薬の2026年12月24日付案内では、ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は出荷継続。"
-                           "バロキサビル マルボキシルの錠10mg・20mg・顆粒2%分包の厚労省公表区分と、12月25日の在庫情報へのリンクを掲載。")
+                           "バロキサビル マルボキシルの錠10mg・20mg・顆粒2%分包の厚労省公表区分を掲載。")
+            if xofluza_item.STOCK_URL in notice:
+                description = xofluza_item.with_stock_description(description)
             heading_html = '<span>バロキサビル マルボキシル</span><span>（ゾフルーザ）の供給状況</span>'
             intro = notice + '<h2 class="public-heading">厚労省の供給区分（品目全体）</h2><p class="lede">厚労省の区分は包装ごとの出荷状況や卸の在庫を示すものではありません。</p>'
             package_detail = (xofluza_item.KEY, "PTP10錠・2錠の出荷案内を見る")
@@ -2071,7 +2082,7 @@ def ingredient_page(group: dict, generated_keys: set[str], lifecycle: dict[str, 
         style = PALIPERIDONE_STYLE
         counts = {key: sum(strict_status(row.get("供給状況")) == key for row in rows) for key in STATUS}
         lastmod = max(lastmod, invega_lastmod(invega_histories or {}), NAVIGATION_EDIT_DATE, "2026-12-19")
-    summary = "".join(f'<span class="chip" style="color:{STATUS[key][1]};background:{STATUS[key][2]}">{STATUS[key][0]} {count}</span>'
+    summary = "".join(f'<span class="chip" {status_attributes(key, package_detail)}>{STATUS[key][0]} {count}</span>'
                       for key, count in counts.items() if count)
     item_list = {"@type": "ItemList", "name": f"{name}の品目", "numberOfItems": len(rows),
                  "itemListElement": [{"@type": "ListItem", "position": index, "name": row.get("商品名"),

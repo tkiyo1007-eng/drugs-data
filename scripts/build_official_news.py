@@ -92,7 +92,7 @@ def maker_news(site, explanations):
         note = explanations.get(url, {})
         invega = invega_sources.get((maker, url))
         # Do not let the daily headline alone restore a superseded or mismatched notice.
-        xofluza = row if url == xofluza_item.NOTICE else None
+        xofluza = row if url in (xofluza_item.NOTICE, xofluza_item.STOCK_URL) else None
         if xofluza and not reviewed_xofluza(row, bulletins):
             continue
         # A hash-bound explanation applies only to the corresponding reviewed source.
@@ -185,6 +185,7 @@ def reviewed_packages(site, today):
     first = (today - timedelta(days=29)).isoformat()
     end = today.isoformat()
     rows, skipped = [], set()
+    stock_url = None
     latest = {}
     for n in notices:
         if n.get("event_type") not in ("supply", "stopped", "limited", "resumed", "resumption_planned"):
@@ -196,7 +197,11 @@ def reviewed_packages(site, today):
             continue
         # A changed file is not the original even if the URL still resolves.
         url = n.get("url", "")
-        xofluza = url == xofluza_item.NOTICE
+        # 在庫量の公表は出荷区分の更新ではない。照合済みなら24日の行に別の原文として添える。
+        if url == xofluza_item.STOCK_URL and reviewed_xofluza(n, bulletins):
+            stock_url = url
+            continue
+        xofluza = url in (xofluza_item.NOTICE, xofluza_item.STOCK_URL)
         if (not re.fullmatch(r"[0-9a-f]{64}", n.get("sha256", ""))
                 or not is_official_maker_source(n["maker"], urlsplit(url))
                 or (xofluza and not xofluza_item.is_reviewed_notice(n))
@@ -257,6 +262,10 @@ def reviewed_packages(site, today):
             # Keep the current-status array compatible with already-open Web clients.
             row["planned_packages"] = plans
     rows = [row for row in rows if row["packages"] and row["url"] not in skipped]
+    if stock_url:
+        for row in rows:
+            if row["url"] == xofluza_item.NOTICE and row.get("planned_packages"):
+                row["stock_url"] = stock_url
     rows.sort(key=lambda r: (r["verified"], r["issued"]), reverse=True)
     return dict(start=first, end=end, pending=len(skipped), rows=rows)
 

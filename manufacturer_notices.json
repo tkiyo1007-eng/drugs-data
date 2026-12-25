@@ -2,6 +2,48 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "shionogi-xofluza-20mg-stock-20261225",
+      "maker": "塩野義製薬",
+      "title": "ゾフルーザ錠20mgの在庫状況のお知らせ",
+      "url": "https://med.shionogi.co.jp/news/package/2026/261225_pdf.html",
+      "source_index_url": "https://med.shionogi.co.jp/news/package.html",
+      "announced_at": "2026-12-25",
+      "listed_at": "2026-12-25",
+      "verified_at": "2026-12-25",
+      "content_updated_at": "2026-12-25",
+      "sha256": "bb7cf068171cc7729bbe119953c6555865a02418ebd3335edfc94edf6e0577d8",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "PTP10錠の出荷一時停止予定に伴い、塩野義製薬がPTP2錠の在庫状況を公表しました。",
+      "targets": [
+        {
+          "yj_code": "6250047F2029",
+          "product_name": "ゾフルーザ錠２０ｍｇ",
+          "maker": "塩野義製薬",
+          "seller": "塩野義製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP10錠",
+              "unified_product_code": "087-04272-6"
+            },
+            {
+              "package": "PTP2錠",
+              "unified_product_code": "087-04338-9"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "在庫は2026年12月24日時点の塩野義製薬の物流センターと医薬品卸の合計です。個々の卸の在庫や納期は取引卸にご確認ください。",
+        "PTP10錠の出荷一時停止予定期間は12月24日付の案内と同じです。"
+      ]
+    },
+    {
       "id": "shionogi-xofluza-20mg-ptp10-20261224",
       "maker": "塩野義製薬",
       "title": "ゾフルーザ錠20mg PTP10錠 出荷一時停止のお知らせ",

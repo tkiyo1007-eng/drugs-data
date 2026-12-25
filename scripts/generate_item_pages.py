@@ -1822,9 +1822,16 @@ def reviewed_xofluza(notice, bulletins):
     return (xofluza_item.is_reviewed_notice(notice)
             and not manufacturer_notice_changed(notice, bulletins)
             and not manufacturer_notice_needs_review(notice, bulletins)
-            and not any(check.get("url") == xofluza_item.NOTICE and
-                        (check.get("status") != "ok" or check.get("sha256") != xofluza_item.SHA256)
+            and not any(check.get("url") == notice["url"] and
+                        (check.get("status") != "ok" or check.get("sha256") != notice["sha256"])
                         for check in (bulletins or {}).get("document_checks", [])))
+
+
+def reviewed_xofluza_set(notices, bulletins):
+    """出荷案内だけ、または出荷案内と在庫補足が各1件。未確認の新着や重複は覆わない。"""
+    urls = {n.get("url") for n in notices}
+    return (len(urls) == len(notices) and xofluza_item.NOTICE in urls
+            and all(reviewed_xofluza(n, bulletins) for n in notices))
 
 
 def manufacturer_auto_check_text(notice: dict, bulletins=None) -> str:
@@ -3739,16 +3746,18 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     top_packages = ""
     # 登録済みの同じ資料は冒頭だけに表示。別の案内や原典の変更があれば通常の確認欄に戻す。
     xofluza_panel = (xofluza and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
-                     and (not manufacturer_notices or (len(manufacturer_notices) == 1
-                          and reviewed_xofluza(manufacturer_notices[0], manufacturer_bulletins))))
+                     and (not manufacturer_notices or reviewed_xofluza_set(manufacturer_notices, manufacturer_bulletins)))
     xofluza_questions = ""
     if xofluza_panel:
-        top_packages = xofluza_item.PANEL
+        stock = len(manufacturer_notices or ()) == 2
+        top_packages = xofluza_item.panel(stock=stock)
         # 品目全体の停止や新しい包装案内があれば最新データの見出しを優先。
         if xofluza_item.applies_to_summary(strict_status(row.get("供給状況")), excel_date):
             title, desc = xofluza_item.TITLE, xofluza_item.DESCRIPTION
+            if stock:
+                desc = xofluza_item.with_stock_description(desc)
             xofluza_questions = xofluza_item.questions(
-                status, link_ingredient=(ingredient_slugs or {}).get(gen) == "6250047")
+                status, stock=stock, link_ingredient=(ingredient_slugs or {}).get(gen) == "6250047")
     elif daiphen and not (mhlw_package or manufacturer_notices or title_qualifier or delist):
         title, desc = daiphen_packages.metadata(row)
         top_packages = daiphen_packages.panel(row)
