@@ -11,6 +11,7 @@ from product_navigation import (
 
 PRODUCTS = {p["slug"]: p for p in STRENGTH_PRODUCTS}
 DECEMBER_22 = {"erythrocin", "etanercept-nichiiko"}
+DECEMBER_26 = {"xofluza", "vasomet", "antebate"}
 
 
 def fixture(key, name, spec, ingredient, maker, seller, status):
@@ -33,6 +34,9 @@ def example_rows():
     oral = ("エリスロマイシンエチルコハク酸エステル", *via, "①通常出荷")
     iv = ("エリスロマイシンラクトビオン酸塩", *via, "①通常出荷")
     eta = ("エタネルセプト（遺伝子組換え）［エタネルセプト後続２］", "日医工", "日医工", "②限定出荷（自社の事情）")
+    xof = ("バロキサビル マルボキシル", "塩野義製薬", "塩野義製薬", "①通常出荷")
+    vas = ("テラゾシン塩酸塩水和物", "田辺ファーマ", "田辺ファーマ", "⑤供給停止")
+    ant = ("ベタメタゾン酪酸エステルプロピオン酸エステル", "鳥居薬品", "鳥居薬品", "④限定出荷（その他）")
     return {
         "levotomin": [
             fixture("1172014F1043", "レボトミン錠５ｍｇ", "５ｍｇ１錠", *lev),
@@ -96,6 +100,22 @@ def example_rows():
             fixture("3999451G3033", "エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」", "50mg1mL1筒", *eta),
             fixture("3999451G4030", "エタネルセプトBS皮下注50mgペン1.0mL「日医工」", "50mg1mL1キット", *eta),
         ],
+        "xofluza": [
+            fixture("6250047F1022", "ゾフルーザ錠１０ｍｇ", "10mg1錠", *xof),
+            fixture("6250047F2029", "ゾフルーザ錠20mg", "20mg1錠", *xof),
+            fixture("6250047D1021", "ゾフルーザ顆粒2%分包", "2%500mg1包", *xof),
+        ],
+        "vasomet": [
+            fixture("2149023F1030", "バソメット錠0.25mg", "0.25mg1錠", *vas),
+            fixture("2149023F2037", "バソメット錠0.5mg", "0.5mg1錠", *vas),
+            fixture("2149023F3033", "バソメット錠1mg", "1mg1錠", *vas),
+            fixture("2149023F4030", "バソメット錠2mg", "2mg1錠", *vas),
+        ],
+        "antebate": [
+            fixture("2646730M1059", "アンテベート軟膏0.05%", "0.05%1g", *ant),
+            fixture("2646730N1054", "アンテベートクリーム0.05%", "0.05%1g", *ant),
+            fixture("2646730Q1026", "アンテベートローション0.05%", "0.05%1g", *ant),
+        ],
     }
 
 
@@ -139,7 +159,7 @@ class StrengthNavigationTests(unittest.TestCase):
     def test_same_quantity_does_not_merge_different_forms(self):
         for slug, left, right in (("pentasa", -2, -1), ("levotomin", 3, 5),
                                   ("rosuvastatin-sawai", 1, 3), ("candesartan-towa", 1, 5),
-                                  ("erythrocin", 2, 4)):
+                                  ("erythrocin", 2, 4), ("antebate", 0, 1), ("antebate", 1, 2)):
             first, second = self.groups[slug][left], self.groups[slug][right]
             self.assertEqual(first["規格"], second["規格"])
             self.assertFalse(strength_rows(PRODUCTS[slug], [dict(first, 商品名=second["商品名"])]))
@@ -165,8 +185,9 @@ class StrengthNavigationTests(unittest.TestCase):
     def test_only_published_items_get_a_single_link_watch_explanation_and_edit_date(self):
         links = featured_item_links(self.site, self.rows, self.keys)
         self.assertEqual(set(links), self.keys)
-        self.assertEqual(sum(link[0] not in DECEMBER_22 for link in links.values()), 29)
+        self.assertEqual(sum(link[0] not in DECEMBER_22 | DECEMBER_26 for link in links.values()), 29)
         self.assertEqual(sum(link[0] in DECEMBER_22 for link in links.values()), 10)
+        self.assertEqual(sum(link[0] in DECEMBER_26 for link in links.values()), 10)
         self.assertEqual(sum(link[0] in {"pentasa", "levotomin", "bonzol", "ludiomil"}
                              for link in links.values()), 14)
         for slug, rows in self.groups.items():
@@ -183,7 +204,12 @@ class StrengthNavigationTests(unittest.TestCase):
                     self.assertIn(f'const watchKey = "{key}"', page)
                     hint = "次回このブラウザで供給区分の変更を確認できます"
                     edit = "2026-12-22" if slug in DECEMBER_22 else COMPARISON_EDIT_DATE
-                    if key == "2399009D2020":
+                    if slug in DECEMBER_26:
+                        edit = "2026-12-26"
+                        if key == "6250047F2029":
+                            hint = "次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます"
+                            self.assertEqual(item_page_lastmod(row), "2026-12-25")
+                    elif key == "2399009D2020":
                         hint = "次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます"
                         edit = "2026-12-24"
                         self.assertEqual(item_page_lastmod(row), edit)

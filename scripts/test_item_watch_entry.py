@@ -23,6 +23,19 @@ class ItemWatchEntryTest(unittest.TestCase):
                 self.assertLess(page.index('id="watchQuick"'), page.index('class="item-freshness"'))
                 self.assertEqual(page.count('href="../#watchDashboard"'), 2)
                 self.assertNotIn('#f=fav', page)
+                self.assertEqual(page.count('>監視リストへ</a>'), 2)
+                self.assertIn('data-watch-name="テスト錠10mg"', page)
+                self.assertIn('aria-describedby="watchScope"', page)
+                scope = page.split('id="watchScope"', 1)[1].split('</small>', 1)[0]
+                for cue in ('品目全体', '供給区分の変更', '包装別', '入荷通知', 'このブラウザ'):
+                    self.assertIn(cue, scope)
+
+    def test_watch_name_uses_the_same_escaped_strength_as_the_heading(self):
+        key = "1234567F1234"
+        row = {"商品名": 'テスト錠１０ｍｇ「A&B」"</script>', "供給状況": "①通常出荷", "YJコード": key}
+        page = page_html(row, key, "ok", "2026-12-19", [], {key}, title_qualifier="製造元")
+        self.assertIn('data-watch-name="テスト錠10mg「A&amp;B」&quot;&lt;/script&gt;(製造元)"', page)
+        self.assertNotIn('テスト錠10mg「A&B」"</script>', page)
 
     @unittest.skipUnless(shutil.which("node"), "Node.jsがありません")
     def test_watch_actions_share_state_and_preserve_existing_records(self):
@@ -37,7 +50,7 @@ let raw = JSON.stringify(saved), unreadable = false, full = false, writes = 0;
 const nodes = {}, events = [], handlers = {};
 const document = {getElementById(id){
   return nodes[id] = {
-    parentElement:{}, classList:{toggle(){}},
+    parentElement:{}, classList:{toggle(){}}, dataset:{watchName:"テスト錠10mg"},
     addEventListener(name,fn){this[name] = () => fn({currentTarget:this});},
     setAttribute(name,value){this[name]=value;}, removeAttribute(name){delete this[name];}
   };
@@ -51,11 +64,17 @@ vm.runInNewContext(code, {document, localStorage, window:{dsnTrack:name=>events.
 function state(pressed){
   for(const button of [nodes.watchQuick, nodes.watchButton]){
     assert.equal(button["aria-pressed"], pressed===null ? undefined : String(pressed));
+    assert.match(button["aria-label"], /テスト錠10mg/);
   }
   assert.equal(nodes.watchQuickLink.hidden, !pressed);
 }
 state(false);
 nodes.watchQuick.click(); state(true);
+assert.match(nodes.watchQuickStatus.textContent, /テスト錠10mg.*追加しました/);
+assert.equal(nodes.watchQuickStatus["aria-live"],"polite");
+assert.equal(nodes.watchStatus["aria-live"],"off");
+handlers.pageshow({persisted:true}); state(true);
+assert.equal(nodes.watchQuickStatus.textContent,"監視対象　テスト錠10mg");
 assert.deepEqual(JSON.parse(raw), [...saved,yj]);
 assert.deepEqual(events, ["item-watchlist-add"]);
 full=true;
@@ -63,6 +82,9 @@ nodes.watchButton.click(); state(true);
 assert.match(nodes.watchStatus.textContent, /保存できません/);
 full=false;
 nodes.watchButton.click(); state(false);
+assert.match(nodes.watchStatus.textContent,/テスト錠10mg.*解除/);
+assert.equal(nodes.watchQuickStatus.textContent,"");
+assert.equal(nodes.watchStatus["aria-live"],"polite");
 assert.deepEqual(JSON.parse(raw), saved);
 // 別タブで追加済み。storageの到着前に同じ品目を押しても解除しない。
 raw=JSON.stringify([...saved,yj]);
@@ -86,6 +108,7 @@ raw=null;
 nodes.watchQuick.click(); state(false);
 assert.equal(raw,null);
 nodes.watchButton.click(); state(true);
+assert.match(nodes.watchStatus.textContent,/テスト錠10mg.*追加しました/);
 assert.deepEqual(JSON.parse(raw),[yj]);
 assert.equal(events.length,2);
 """

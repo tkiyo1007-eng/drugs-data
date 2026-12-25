@@ -16,6 +16,7 @@ from generate_item_pages import (
 )
 from product_navigation import STRENGTH_PRODUCTS, strength_rows
 from strength_pack_history import item_context
+from strength_comparisons import historical_package_matches
 from invega_notices import INVEGA_STRENGTHS, SUPPLY_EVENTS, INVEGA_1000_JANS, INSERT_V6, MAKER as INVEGA_MAKER
 
 MOVICOL = {MOVICOL_LD_KEY, "2359110B2025"}
@@ -31,6 +32,9 @@ STATES = {"normal": "通常出荷", "limited": "限定出荷", "stopped": "出�
 
 # 同一YJ・同一統一商品コードの両方を検証した場合にのみ、この書き方の違いを許可する。
 PACKAGE_ALIASES = {
+    **dict.fromkeys(("2149023F1030", "2149023F2037", "2149023F3033", "2149023F4030"),
+                    {"ptp100錠(10錠×10)": "ptp100錠"}),
+    "2646730Q1026": {"10g×10本": "10g×10瓶"},
     "6141001R1120": {"100g(瓶)": "100g", "500g(瓶)": "500g", "1g×500包": "1g×500"},
     "6141001R2053": {"100g(瓶)": "100g×1瓶", "500g(瓶)": "500g", "1g×500包": "1g×500"},
     "6141400D1031": {"10バイアル": "10瓶"},
@@ -320,7 +324,7 @@ def comparison_keys(rows):
     for product in STRENGTH_PRODUCTS:
         if product["slug"] not in {"levotomin", "bonzol", "pentasa", "ludiomil",
                                    "rosuvastatin-sawai", "candesartan-towa", "concerta-tablets",
-                                   "erythrocin", "etanercept-nichiiko"}:
+                                   "erythrocin", "etanercept-nichiiko", "vasomet", "antebate"}:
             continue
         for row in strength_rows(product, rows):
             key = row["YJコード"].strip()
@@ -378,8 +382,17 @@ def build_items(site: Path, rows, notice_index, bulletins):
             continue
         slug, row = entries[0]
         item = {k: text(row.get(field)) for k, field in IDENTITY.items()}
-        matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
+        if slug in {"vasomet", "antebate"}:
+            # 比較表と同じ検証済み原文だけを使う。別包装や再確認中の改訂には適用しない。
+            matches = list(historical_package_matches(slug, [row], notice_index, bulletins).values())
+        else:
+            matches = matching_manufacturer_notices(row, notice_index.get(key, ()), bulletins)
         packages = applicable_packages(row, matches, bulletins)
+        for _, pack in packages:
+            if slug == "vasomet":
+                pack["note"] = "田辺ファーマは在庫消尽後に販売中止と案内。実際の終了日と現在の包装別の出荷状況は未確認です。"
+            elif slug == "antebate":
+                pack["note"] = "鳥居薬品の案内当時の情報です。現在の包装別の出荷状況は未確認です。"
         add_insert_reference(key, item, matches, packages, boxes.get(key))
         if key in comparisons:
             supplement_comparison(key, packages, matches)

@@ -4,15 +4,52 @@ import shutil
 import subprocess
 import unittest
 
-from comparison_watch import WATCH_SCRIPT, watch_control
+from comparison_watch import WATCH_HINT, WATCH_SCRIPT, comparison_controls, watch_control
+from generate_curated_pages import invega_page, product_page, product_rows_html, strength_hub_page
 
 
 class ComparisonWatchTest(unittest.TestCase):
+    def test_ambiguous_names_duplicate_or_malformed_yj_cannot_be_registered(self):
+        drug = {"YJコード": "1234567F1001", "商品名": "テスト錠５ｍｇ", "販売メーカー": "会社A"}
+        second = dict(drug, YJコード="1234567F1002", 商品名="テスト錠5mg")
+        self.assertFalse(comparison_controls([drug, second]))
+        self.assertFalse(comparison_controls([drug], [drug, dict(drug, 商品名="他の製品")]))
+        self.assertFalse(comparison_controls([dict(drug, YJコード="1234567-F1001")]))
+        controls = comparison_controls([drug, dict(second, 販売メーカー="会社B")])
+        self.assertIn("テスト錠5mg（会社A）", controls["1234567F1001"])
+        self.assertIn("テスト錠5mg（会社B）", controls["1234567F1002"])
+        self.assertNotIn("data-watch-key", product_rows_html([drug], set(), {}))
+
+    def test_watch_only_in_public_item_comparisons_with_verified_names(self):
+        rows = [{"YJコード": "1179053G1023", "商品名": "インヴェガ錠３ｍｇ", "一般名": "パリペリドン",
+                 "製造メーカー": "ヤンセンファーマ", "供給状況": "①通常出荷"}]
+        page = invega_page(rows, set(), "", None, {})
+        self.assertEqual(page.count('data-watch-key="'), 1)
+        self.assertIn('data-watch-name="インヴェガ錠3mg"', page.split("<h2>厚労省の品目別供給区分")[1])
+        for bad in (rows * 2, [dict(rows[0], 商品名="インヴェガ錠6mg")]):
+            self.assertNotIn("watchScope", invega_page(bad, set(), "", None, {}))
+        rows = [{"YJコード": "2359102B1024", "商品名": "モビコール配合内用剤LD"},
+                {"YJコード": "2359102B2020", "商品名": "モビコール配合内用剤HD"}]
+        hub = strength_hub_page("movicol", rows, set(), "", package_keys={"2359102B1024"})
+        rows = [{"YJコード": "1172014F1027", "商品名": "ヒルナミン錠5mg"},
+                {"YJコード": "1172014F2023", "商品名": "ヒルナミン錠25mg"}]
+        product = {"slug": "hilnamin", "label": "ヒルナミン", "query": "ヒルナミン"}
+        general = product_page(product, rows, set(), {})[0]
+        for page in (hub, general):
+            self.assertEqual(page.count('id="watchScope"'), 1)
+            self.assertEqual(page.count('data-watch-key="'), 2)
+            self.assertIn('const storageKey = "favDrugKeysV2"', page)
+
     def test_control_has_an_unambiguous_key_and_an_escaped_name(self):
         html = watch_control("1234567F1001", 'テスト錠5mg「A&B」"><script>')
         self.assertIn('data-watch-key="1234567F1001"', html)
         self.assertIn('data-watch-name="テスト錠5mg「A&amp;B」&quot;&gt;&lt;script&gt;"', html)
         self.assertIn('href="../#watchDashboard"', html)
+        self.assertIn('aria-describedby="watchScope"', html)
+        self.assertIn('id="watchScope"', WATCH_HINT)
+        for cue in ("このブラウザ", "品目全体の供給区分", "包装別の変更", "入荷通知"):
+            self.assertIn(cue, WATCH_HINT)
+        self.assertIn('aria-label="テスト錠5mg「A&amp;B」&quot;&gt;&lt;script&gt;の監視リストへ"', html)
         self.assertIn('role="status"', html)
         self.assertIn('type="button"', html)
         self.assertNotIn(' id=', html)
@@ -60,8 +97,10 @@ state(a,false); state(b,true); assert.equal(writes,0);
 a.button.click(); state(a,true); state(b,true);
 assert.deepEqual(JSON.parse(raw),[...old,second,first]);
 assert.match(a.status.textContent,/追加しました/); assert.equal(b.status.textContent,"");
+assert.match(a.status.textContent,/テスト錠5mgを監視に追加しました/);
 full=true; b.button.click(); state(b,true); assert.match(b.status.textContent,/保存できません/);
 full=false; b.button.click(); state(b,false); state(a,true);
+assert.match(b.status.textContent,/テスト錠10mgの監視を解除しました/);
 assert.deepEqual(JSON.parse(raw),[...old,first]);
 // storage が届くより先に別タブで同じ規格が登録された。解除しない。
 raw=JSON.stringify([...old,first,second]); b.button.click(); state(b,true);

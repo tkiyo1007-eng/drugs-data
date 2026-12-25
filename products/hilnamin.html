@@ -31,7 +31,24 @@
 @media(max-width:640px){.hero,.card{padding:21px 18px}.product{grid-template-columns:1fr}.tag{margin:5px 5px 0 0}}
 
 .product-entry{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px}.product-entry a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:3px}.product-entry a:first-child{padding:8px 16px;border-radius:12px;background:#1B3FA0;color:#fff;text-decoration:none}.product-entry a:focus-visible{outline:3px solid #2F63E8;outline-offset:3px}
-.strength-links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.strength-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:750}.packages-back{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#244b9e}.product .packages-back{text-decoration:underline;text-underline-offset:3px}[id^="comparison-"],[id^="packages-"]{scroll-margin-block-start:16px}[id^="comparison-"]:target,[id^="packages-"]:target{outline:2px solid #2F63E8;outline-offset:3px}</style></head><body>
+.strength-links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.strength-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:750}.packages-back{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#244b9e}.product .packages-back{text-decoration:underline;text-underline-offset:3px}[id^="comparison-"],[id^="packages-"]{scroll-margin-block-start:16px}[id^="comparison-"]:target,[id^="packages-"]:target{outline:2px solid #2F63E8;outline-offset:3px}
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
+[data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
+[data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
+[data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
+[data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
+[data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
+[data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
+[data-comparison-watch] [role=status]:empty{position:absolute}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+</style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › ヒルナミン</nav><main>
 <section class="hero"><p class="eyebrow">CURRENT SUPPLY STATUS</p><h1>ヒルナミンの規格別供給状況</h1>
@@ -42,23 +59,91 @@
 
 </nav><nav class="strength-links" aria-label="規格を選ぶ"><a href="#packages-1172014B2056">散50%</a><a href="#packages-1172014C1055">細粒10%</a><a href="#packages-1172014F1027">錠5mg</a><a href="#packages-1172014F2139">錠25mg</a><a href="#packages-1172014F3038">錠50mg</a></nav>
 <div class="page-share"><button type="button" data-dsn-share-page>この供給状況を共有</button><p class="page-share-status" role="status" aria-live="polite"></p></div></section>
-<section class="intent" aria-labelledby="packageSnapshotTitle"><h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2><p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p><h3>2026年12月1日　ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014F1027" tabindex="-1"><a href="../items/1172014F1027.html" data-dsn-event="related-item-open">ヒルナミン錠（５ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>PTP1000錠：限定出荷</li><li>瓶・バラ1000錠：限定出荷<br>在庫消尽予定 2026年12月<br>出荷再開予定 2027年2月頃</li></ul><a class="packages-back" href="#comparison-1172014F1027" aria-label="ヒルナミン錠（５ｍｇ）の比較カードに戻る">比較に戻る</a><h4 id="packages-1172014F2139" tabindex="-1"><a href="../items/1172014F2139.html" data-dsn-event="related-item-open">ヒルナミン錠（２５ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>瓶・バラ1000錠：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014F2139" aria-label="ヒルナミン錠（２５ｍｇ）の比較カードに戻る">比較に戻る</a><h4 id="packages-1172014F3038" tabindex="-1"><a href="../items/1172014F3038.html" data-dsn-event="related-item-open">ヒルナミン錠（５０ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>瓶・バラ1000錠：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014F3038" aria-label="ヒルナミン錠（５０ｍｇ）の比較カードに戻る">比較に戻る</a><h3>2026年12月1日　ヒルナミン散50％　瓶500gは販売中止・在庫消尽</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014B2056" tabindex="-1"><a href="../items/1172014B2056.html" data-dsn-event="related-item-open">ヒルナミン散５０％</a></h4><ul><li>瓶500g：販売中止（2026年10月に在庫消尽）<br>メーカー一覧の出荷対応欄は「①通常出荷」、出荷量欄は「D．薬価削除予定」。同じ一覧に販売中止と在庫消尽月の記載があります。</li></ul><a class="packages-back" href="#comparison-1172014B2056" aria-label="ヒルナミン散５０％の比較カードに戻る">比較に戻る</a><h3>2026年12月1日　ヒルナミン細粒10％　アルミ袋500gは限定出荷</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014C1055" tabindex="-1"><a href="../items/1172014C1055.html" data-dsn-event="related-item-open">ヒルナミン細粒１０％</a></h4><ul><li>アルミ袋500g：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014C1055" aria-label="ヒルナミン細粒１０％の比較カードに戻る">比較に戻る</a></section><h2 id="productItems">規格別の品目</h2><p>厚労省公表の品目別区分</p><div class="summary"><span class="chip" style="color:#227D4F;background:#E7F6EE">通常出荷 1</span><span class="chip" style="color:#9F5E11;background:#FCF0DF">限定出荷 4</span></div><div class="products"><div class="product" id="comparison-1172014B2056" tabindex="-1">
+<section class="intent" aria-labelledby="packageSnapshotTitle"><h2 id="packageSnapshotTitle">メーカー案内の包装別情報</h2><p class="note">収録した各資料の日付時点の案内です。現在の受注可否や在庫は各品目の原典でご確認ください。</p><h3>2026年12月1日　ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014F1027" tabindex="-1"><a href="../items/1172014F1027.html" data-dsn-event="related-item-open">ヒルナミン錠（５ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>PTP1000錠：限定出荷</li><li>瓶・バラ1000錠：限定出荷<br>在庫消尽予定 2026年12月<br>出荷再開予定 2027年2月頃</li></ul><a class="packages-back" href="#comparison-1172014F1027" aria-label="ヒルナミン錠（５ｍｇ）の比較カードに戻る">比較に戻る</a><h4 id="packages-1172014F2139" tabindex="-1"><a href="../items/1172014F2139.html" data-dsn-event="related-item-open">ヒルナミン錠（２５ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>瓶・バラ1000錠：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014F2139" aria-label="ヒルナミン錠（２５ｍｇ）の比較カードに戻る">比較に戻る</a><h4 id="packages-1172014F3038" tabindex="-1"><a href="../items/1172014F3038.html" data-dsn-event="related-item-open">ヒルナミン錠（５０ｍｇ）</a></h4><ul><li>PTP100錠：出荷停止<br>出荷再開予定 2027年1月頃<br>在庫消尽。</li><li>瓶・バラ1000錠：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014F3038" aria-label="ヒルナミン錠（５０ｍｇ）の比較カードに戻る">比較に戻る</a><h3>2026年12月1日　ヒルナミン散50％　瓶500gは販売中止・在庫消尽</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014B2056" tabindex="-1"><a href="../items/1172014B2056.html" data-dsn-event="related-item-open">ヒルナミン散５０％</a></h4><ul><li>瓶500g：販売中止（2026年10月に在庫消尽）<br>メーカー一覧の出荷対応欄は「①通常出荷」、出荷量欄は「D．薬価削除予定」。同じ一覧に販売中止と在庫消尽月の記載があります。</li></ul><a class="packages-back" href="#comparison-1172014B2056" aria-label="ヒルナミン散５０％の比較カードに戻る">比較に戻る</a><h3>2026年12月1日　ヒルナミン細粒10％　アルミ袋500gは限定出荷</h3><p><a href="https://www.amel-di.com/medical/di/download/supplystatuslist" target="_blank" rel="noopener" aria-label="共和薬品工業の供給一覧（随時更新）（別タブで開く）" data-dsn-event="official-source-open">共和薬品工業の供給一覧（随時更新） <span aria-hidden="true">↗</span></a></p><h4 id="packages-1172014C1055" tabindex="-1"><a href="../items/1172014C1055.html" data-dsn-event="related-item-open">ヒルナミン細粒１０％</a></h4><ul><li>アルミ袋500g：限定出荷</li></ul><a class="packages-back" href="#comparison-1172014C1055" aria-label="ヒルナミン細粒１０％の比較カードに戻る">比較に戻る</a></section><h2 id="productItems">規格別の品目</h2><p>厚労省公表の品目別区分</p><div class="summary"><span class="chip" style="color:#227D4F;background:#E7F6EE">通常出荷 1</span><span class="chip" style="color:#9F5E11;background:#FCF0DF">限定出荷 4</span></div><p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p><div class="products"><div class="product" id="comparison-1172014B2056" tabindex="-1">
   <div><a href="../items/1172014B2056.html" data-dsn-event="related-item-open">ヒルナミン散５０％</a><div class="meta">５０％１ｇ</div><a class="packages-back" href="#packages-1172014B2056" aria-label="ヒルナミン散５０％のメーカー包装別案内">包装別案内を見る</a></div>
-  <div class="meta">共和薬品工業<br>更新 2026-11-16</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span><span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span></div>
+  <div class="meta">共和薬品工業<br>更新 2026-11-16</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span><span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1172014B2056" data-watch-name="ヒルナミン散50%" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="ヒルナミン散50%の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div><div class="product" id="comparison-1172014C1055" tabindex="-1">
   <div><a href="../items/1172014C1055.html" data-dsn-event="related-item-open">ヒルナミン細粒１０％</a><div class="meta">１０％１ｇ</div><a class="packages-back" href="#packages-1172014C1055" aria-label="ヒルナミン細粒１０％のメーカー包装別案内">包装別案内を見る</a></div>
-  <div class="meta">共和薬品工業<br>更新 2026-10-02</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div>
+  <div class="meta">共和薬品工業<br>更新 2026-10-02</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1172014C1055" data-watch-name="ヒルナミン細粒10%" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="ヒルナミン細粒10%の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div><div class="product" id="comparison-1172014F1027" tabindex="-1">
   <div><a href="../items/1172014F1027.html" data-dsn-event="related-item-open">ヒルナミン錠（５ｍｇ）</a><div class="meta">５ｍｇ１錠</div><a class="packages-back" href="#packages-1172014F1027" aria-label="ヒルナミン錠（５ｍｇ）のメーカー包装別案内">包装別案内を見る</a></div>
-  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div>
+  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1172014F1027" data-watch-name="ヒルナミン錠(5mg)" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="ヒルナミン錠(5mg)の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div><div class="product" id="comparison-1172014F2139" tabindex="-1">
   <div><a href="../items/1172014F2139.html" data-dsn-event="related-item-open">ヒルナミン錠（２５ｍｇ）</a><div class="meta">２５ｍｇ１錠</div><a class="packages-back" href="#packages-1172014F2139" aria-label="ヒルナミン錠（２５ｍｇ）のメーカー包装別案内">包装別案内を見る</a></div>
-  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div>
+  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1172014F2139" data-watch-name="ヒルナミン錠(25mg)" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="ヒルナミン錠(25mg)の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div><div class="product" id="comparison-1172014F3038" tabindex="-1">
   <div><a href="../items/1172014F3038.html" data-dsn-event="related-item-open">ヒルナミン錠（５０ｍｇ）</a><div class="meta">５０ｍｇ１錠</div><a class="packages-back" href="#packages-1172014F3038" aria-label="ヒルナミン錠（５０ｍｇ）のメーカー包装別案内">包装別案内を見る</a></div>
-  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div>
+  <div class="meta">共和薬品工業<br>更新 2026-11-26</div><div><span class="tag" style="color:#9F5E11;background:#FCF0DF">限定出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="1172014F3038" data-watch-name="ヒルナミン錠(50mg)" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="ヒルナミン錠(50mg)の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </div></div><nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/1172014.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「レボメプロマジンマレイン酸塩」の供給状況を見る</a></nav>
 
 <div class="cta"><strong>Web版で絞り込んで確認</strong><p>公表理由やメーカー案内を確認できます。同成分・同剤形の確認候補がある場合はあわせて表示します。</p><a href="../#q=%E3%83%92%E3%83%AB%E3%83%8A%E3%83%9F%E3%83%B3" data-dsn-event="search-cta-open">この製品を検索する</a></div>
 </main><footer><p>厚生労働省公表データをもとにした非公式情報です。実際の流通状況は卸・メーカーにもご確認ください。</p><a href="../guides/how-to-check-drug-supply.html">供給情報の確認ガイド</a>｜<a href="../categories/index.html">薬効分類別の供給状況</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+
+<script>
+(function(){
+  const storageKey = "favDrugKeysV2";
+  const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
+    root, button: root.querySelector("[data-watch-key]"),
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+  }));
+  if(!controls.length) return;
+
+  function readKeys(){
+    try{
+      const raw = localStorage.getItem(storageKey);
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 取得できない時は空配列で上書きしない。 */ }
+    return null;
+  }
+
+  let keys;
+  function sync(next, source, message = ""){
+    keys = next;
+    for(const {root, button, link, status} of controls){
+      const watching = keys !== null && keys.has(button.dataset.watchKey);
+      if(keys === null) button.removeAttribute("aria-pressed");
+      else button.setAttribute("aria-pressed", String(watching));
+      button.textContent = keys === null ? "監視状態を再確認" : watching ? "★ 監視中（解除）" : "☆ 監視に追加";
+      button.setAttribute("aria-label", button.textContent + "　" + button.dataset.watchName);
+      link.hidden = !watching;
+      root.hidden = false;
+      status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
+        : source === button ? message : "";
+    }
+  }
+
+  function toggle({currentTarget: button}){
+    const key = button.dataset.watchKey;
+    const current = readKeys();
+    if(current === null || keys === null) return sync(current);
+    // 画面と保存状態が違えば、意図と逆の操作をせず表示だけを更新する。
+    if(current.has(key) !== keys.has(key)){
+      return sync(current, button, "別の画面で監視状態が変更されました。");
+    }
+    const adding = !current.has(key);
+    const next = new Set(current);
+    if(adding) next.add(key);
+    else next.delete(key);
+    try{
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+    }catch(error){
+      return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
+    }
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+
+  for(const {button} of controls) button.addEventListener("click", toggle);
+  sync(readKeys());
+  addEventListener("storage", event => {
+    if(event.key === storageKey || event.key === null) sync(readKeys());
+  });
+  addEventListener("pageshow", event => {
+    if(event.persisted) sync(readKeys());
+  });
+})();
+</script>
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>

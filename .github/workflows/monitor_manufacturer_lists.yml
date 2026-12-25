@@ -17,6 +17,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      MAKER_REVIEWED_IDS: ${{ vars.MAKER_REVIEWED_IDS }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,7 +40,7 @@ jobs:
         id: daily
         if: ${{ !cancelled() && steps.hourly.outcome != 'skipped' }}
         run: python3 scripts/review_daily_maker_cache.py "$RUNNER_TEMP/manufacturer-lists/daily.json"
-      - name: 掲載情報のハッシュと成功日時だけを保存
+      - name: 比較用のハッシュ・取得記録と確認待ちの検知情報を保存（原文・URLなし）
         if: ${{ !cancelled() && (steps.hourly.outcome == 'success' || steps.daily.outcome == 'success') }}
         uses: actions/cache/save@v4
         with:

@@ -3453,23 +3453,24 @@ def package_jan_markup(row, key):
 
 
 WATCH_CONTROL = """<div class="watch-quick" hidden>
-<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
-<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
-</div><p id="watchQuickStatus" role="status"></p>"""
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
+</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p>"""
 
 WATCH_STYLE = """<style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
-.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
 .watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
-.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6;--tint:#edf3ff}
 .watch-quick:not([hidden]){gap:4px 8px}
 #watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
-#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 12px}
 #watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
 #watchQuickStatus:empty{position:absolute}
 #watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+.watch-quick:has(#watchQuick[aria-pressed=true])+#watchQuickStatus{color:var(--blue);font-weight:700}
 :is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </style>"""
 
@@ -4028,20 +4029,12 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
 </style>"""
     if package_watch:
-        purpose = '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。'
-    elif tavneos:
-        purpose = '監視に追加すると、品目全体の供給区分の変更をこのブラウザで確認できます。'
+        purpose = '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。'
     elif comparison_link and comparison_link[0] in STRENGTH_SLUGS:
-        purpose = 'この規格を監視に追加すると、次回このブラウザで供給区分の変更を確認できます。'
-    elif status in {"limited", "stopped"}:
-        purpose = '追加すると「監視」で通常出荷への変更も確認できます。'
+        purpose = '監視対象はこの規格の品目全体です。次回このブラウザで供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。'
     else:
-        purpose = '追加すると「監視」でこの品目の供給区分の変更を確認できます。'
-    if package_watch:
-        watch_control = watch_control.replace('aria-describedby="watchNote"', 'aria-describedby="watchScope"')
-        watch_control += f'<small id="watchScope" class="watch-purpose">{purpose}</small>'
-    else:
-        watch_control += f'<small class="watch-purpose">{purpose}</small>'
+        purpose = 'このブラウザで品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。'
+    watch_control += f'<small id="watchScope" class="watch-purpose">{purpose}</small>'
     if teramuro_strength(name):
         comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
@@ -4200,12 +4193,14 @@ h1{{font-size:22px;line-height:1.45;margin-bottom:6px}}
 .quick-answers dl>div:first-child{{border-top:0;padding-top:0}}
 .quick-answers dt{{font-weight:800;font-size:14px;margin-bottom:3px}}
 .quick-answers dd{{font-size:13px;color:var(--sub)}}
-.watch-card{{margin:16px 0;padding:15px;border-radius:14px;background:#EEF3FF;border:1px solid #C8D6F3}}
-.watch-button{{min-height:46px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:14px;font-weight:800;padding:10px 18px;cursor:pointer}}
-.watch-button.on{{color:#624900;background:#FFD966}}
-.watch-note,.watch-status{{font-size:12px;color:var(--sub);line-height:1.65;margin-top:7px}}
-.watch-status{{min-height:1.65em;font-weight:700}}
-.watch-card a{{color:var(--blue);font-weight:700}}
+.watch-card{{--blue:var(--winter-link,#214da7);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:16px 0;padding:12px 14px;border-radius:12px;background:#EEF3FF;border:1px solid #C8D6F3;overflow-wrap:anywhere}}
+.watch-button{{min-height:44px;max-width:100%;border:1px solid #2454bd;border-radius:999px;background:var(--paper,#fff);color:var(--blue);font:inherit;font-size:14px;font-weight:700;padding:6px 12px;cursor:pointer}}
+.watch-button.on{{color:white;background:#2454bd}}
+.watch-note,.watch-status{{flex-basis:100%;font-size:.875rem;color:var(--ink);line-height:1.6;margin:0}}
+.watch-status{{font-weight:700}}
+.watch-status:empty{{position:absolute}}
+.watch-button.on~.watch-note{{display:none}}
+.watch-card a{{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;color:var(--blue);font-weight:700}}
 .item-search{{margin:18px 0;padding:16px;border-radius:14px;background:#F8FAFF;border:1px solid #CFDBF2}}
 .item-search h2{{margin:0 0 5px;font-size:17px}}
 .item-search label{{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:8px}}
@@ -4366,12 +4361,7 @@ footer a{{color:var(--sub)}}
             jan_component = ""
             styles += MOVICOL_STYLE
 
-    watch_note = ("このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更やプッシュ通知は対象外です。"
-                  if package_watch else
-                  "このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。")
-    watch_saved = ("このブラウザに登録しました。次回は「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。"
-                   if package_watch else
-                   "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。")
+    watch_name = unicodedata.normalize("NFKC", display_name)
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -4420,10 +4410,10 @@ footer a{{color:var(--sub)}}
     </section>
 {invega_history}{delist_box}{supplemental_checked}{lifecycle_box}{discrepancy_box}{manufacturer_box}{hospital_box}
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
-      <p class="watch-note" id="watchNote">{watch_note}</p>
-      <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="../#watchDashboard">監視リストを見る</a>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="{esc(watch_name)}" hidden>☆ 監視に追加</button>
+      <a href="../#watchDashboard">監視リストへ</a>
+      <p class="watch-note" id="watchNote">このブラウザに保存し、品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</p>
+      <p class="watch-status" id="watchStatus" role="status" aria-atomic="true"></p>
     </div>
     {quick_answers}{topic_box}
     <form class="item-search" id="itemSearchForm" role="search">
@@ -4467,6 +4457,7 @@ footer a{{color:var(--sub)}}
   const watchQuick = document.getElementById("watchQuick");
   const watchQuickStatus = document.getElementById("watchQuickStatus");
   const watchQuickLink = document.getElementById("watchQuickLink");
+  const watchName = watchButton?.dataset.watchName;
   const watchKey = {json.dumps(key, ensure_ascii=True)};
   function readWatchKeys(){{
     try{{
@@ -4488,21 +4479,24 @@ footer a{{color:var(--sub)}}
         control.textContent = "監視状態を再確認";
       }}else{{
         control.setAttribute("aria-pressed", String(watching));
-        control.textContent = control === watchQuick
-          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
-          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+        control.textContent = watching ? "★ 監視中（解除）" : "☆ 監視に追加";
       }}
+      control.setAttribute("aria-label", control.textContent + "　" + watchName);
     }}
     watchQuickLink.hidden = !watching;
     const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
-    watchStatus.textContent = error || (quick ? "" : message);
-    watchQuickStatus.textContent = error || (quick ? message : "");
+    const summary = error || (watching ? "監視対象　" + watchName : "");
+    // 同じ品目の上下両方を更新し、操作した側だけで結果を読み上げる。
+    watchStatus.setAttribute("aria-live", quick ? "off" : "polite");
+    watchQuickStatus.setAttribute("aria-live", quick ? "polite" : "off");
+    watchStatus.textContent = (!quick && message) || summary;
+    watchQuickStatus.textContent = (quick && message) || summary;
   }}
   function toggleItemWatch(event){{
     const quick = event.currentTarget === watchQuick;
     const previous = watchKeys;
     watchKeys = readWatchKeys();
-    if(watchKeys === null || previous === null) return syncWatchButton();
+    if(watchKeys === null || previous === null) return syncWatchButton("", quick);
     // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
     if(previous.has(watchKey) !== watchKeys.has(watchKey)){{
       return syncWatchButton("別の画面で監視状態が変更されました。", quick);
@@ -4516,7 +4510,7 @@ footer a{{color:var(--sub)}}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }}
     watchKeys = next;
-    syncWatchButton(adding ? {json.dumps(watch_saved, ensure_ascii=False)} : "監視リストから解除しました。", quick);
+    syncWatchButton(watchName + (adding ? "をこのブラウザの監視リストに追加しました。" : "の監視を解除しました。"), quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }}
   if(watchButton && watchQuick){{

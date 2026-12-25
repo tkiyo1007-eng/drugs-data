@@ -1,7 +1,15 @@
 """規格比較の行ごとに、品目ページと共通の監視リストを操作する。"""
 
 import re
+from collections import Counter
 from html import escape
+from unicodedata import normalize
+
+
+WATCH_HINT = (
+    '<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。'
+    '包装別の変更や入荷通知は対象外です。</p>'
+)
 
 
 def watch_control(key: str, name: str) -> str:
@@ -11,23 +19,52 @@ def watch_control(key: str, name: str) -> str:
         return ""
     return (
         '<span data-comparison-watch hidden>'
-        f'<button type="button" data-watch-key="{key}" data-watch-name="{escape(name)}">'
+        f'<button type="button" data-watch-key="{key}" data-watch-name="{escape(name)}" aria-describedby="watchScope">'
         '☆ 監視に追加</button>'
-        '<a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a>'
+        f'<a data-watch-link href="../#watchDashboard" aria-label="{escape(name)}の監視リストへ" hidden>監視リストへ</a>'
         '<span role="status" aria-atomic="true"></span></span>'
     )
 
 
+def comparison_controls(rows, catalogue=None):
+    """汎用の比較表用。行の名前と元のYJを照合し、識別できないものは登録させない。"""
+    keys = Counter(row.get("YJコード") for row in (catalogue if catalogue is not None else rows))
+    names = [normalize("NFKC", row.get("商品名") or "").strip() for row in rows]
+    counts = Counter(names)
+    labels = []
+    for row, name in zip(rows, names):
+        if counts[name] > 1:
+            maker = (row.get("販売メーカー") or row.get("製造メーカー") or "").strip()
+            name = f"{name}（{maker}）" if name and maker else ""
+        labels.append(name)
+    distinct = Counter(labels)
+    controls = {}
+    for row, label in zip(rows, labels):
+        key = row.get("YJコード")
+        if keys[key] == 1 and distinct[label] == 1:
+            control = watch_control(key, label)
+            if control:
+                controls[key] = control
+    return controls
+
+
 WATCH_STYLE = """
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
 [data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
 [data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
 [data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
-[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--winter-frost,#f2f7ff);padding:6px 8px}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
 [data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
 """
 
 
@@ -84,7 +121,8 @@ WATCH_SCRIPT = """
     }catch(error){
       return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
     }
-    sync(next, button, adding ? "監視に追加しました。次回は「監視」で変更を確認できます。" : "監視を解除しました。");
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
 

@@ -116,15 +116,22 @@
 }
 @media print{.sc [data-comparison-watch],.sc .page-share{display:none}.sc-row{break-inside:avoid}}
 
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
 [data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
 [data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
 [data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
-[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--winter-frost,#f2f7ff);padding:6px 8px}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
 [data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
 </style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
 <main><section class="sc-intro" aria-labelledby="sc-title">
@@ -134,31 +141,31 @@
 </section>
 <section aria-labelledby="productItems">
 <h2 id="productItems">剤形・規格別の供給区分</h2>
-<p class="sc-help">使っている規格を追加すると、通常出荷への変更もこのブラウザの「監視」で確認できます。</p>
+<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p>
 <nav class="sc-jump" aria-label="剤形から選ぶ"><a href="#form-syringe">シリンジへ<span aria-hidden="true">↓</span></a><a href="#form-pen">ペンへ<span aria-hidden="true">↓</span></a></nav><section aria-labelledby="form-syringe"><div class="sc-bar"><h3 class="sc-form" id="form-syringe" tabindex="-1">シリンジ<small>3規格</small></h3><a href="../#q=%E3%82%A8%E3%82%BF%E3%83%8D%E3%83%AB%E3%82%BB%E3%83%97%E3%83%88BS%E7%9A%AE%E4%B8%8B%E6%B3%A8%20%E3%82%B7%E3%83%AA%E3%83%B3%E3%82%B8%20%E6%97%A5%E5%8C%BB%E5%B7%A5&amp;view=packages" data-dsn-event="search-cta-open">シリンジのJANを見る</a></div><div class="sc-labels" aria-hidden="true"><span>販売名・メーカー案内</span><span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div><ul class="sc-list" role="list"><li class="sc-row" id="comparison-3999451G1030" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/3999451G1030.html" data-dsn-event="related-item-open">エタネルセプトBS皮下注10mgシリンジ1.0mL<span class="sc-house">「日医工」</span></a>
 <a class="sc-source" href="#packages-3999451G1030" aria-label="エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」の販売中止の案内、2026年9月"><span>販売中止の案内</span><span>2026年9月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-stopped">供給停止</strong></div>
 <div class="sc-date"><span>薬価削除予定</span><small>公表行更新 <time datetime="2026-12-07">2026-12-07</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G1030" data-watch-name="エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G1030" data-watch-name="エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li><li class="sc-row" id="comparison-3999451G2037" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/3999451G2037.html" data-dsn-event="related-item-open">エタネルセプトBS皮下注25mgシリンジ0.5mL<span class="sc-house">「日医工」</span></a>
 <a class="sc-source" href="#packages-3999451G2037" aria-label="エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」の限定出荷の案内、2026年6月"><span>限定出荷の案内</span><span>2026年6月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-limited">限定出荷</strong><small>自社の事情</small></div>
 <div class="sc-date"><span>出荷量通常</span><small>公表行更新 <time datetime="2026-06-25">2026-06-25</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G2037" data-watch-name="エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G2037" data-watch-name="エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li><li class="sc-row" id="comparison-3999451G3033" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/3999451G3033.html" data-dsn-event="related-item-open">エタネルセプトBS皮下注50mgシリンジ1.0mL<span class="sc-house">「日医工」</span></a>
 <a class="sc-source" href="#packages-3999451G3033" aria-label="エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」の通常出荷へ、2026年9月"><span>通常出荷へ</span><span>2026年9月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date"><span>出荷量増加</span><small>公表行更新 <time datetime="2026-09-18">2026-09-18</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G3033" data-watch-name="エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G3033" data-watch-name="エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li></ul></section><section aria-labelledby="form-pen"><div class="sc-bar"><h3 class="sc-form" id="form-pen" tabindex="-1">ペン<small>1規格</small></h3><a href="../#q=%E3%82%A8%E3%82%BF%E3%83%8D%E3%83%AB%E3%82%BB%E3%83%97%E3%83%88BS%E7%9A%AE%E4%B8%8B%E6%B3%A8%20%E3%83%9A%E3%83%B3%20%E6%97%A5%E5%8C%BB%E5%B7%A5&amp;view=packages" data-dsn-event="search-cta-open">ペンのJANを見る</a></div><div class="sc-labels" aria-hidden="true"><span>販売名・メーカー案内</span><span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div><ul class="sc-list" role="list"><li class="sc-row" id="comparison-3999451G4030" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/3999451G4030.html" data-dsn-event="related-item-open">エタネルセプトBS皮下注50mgペン1.0mL<span class="sc-house">「日医工」</span></a>
 <a class="sc-source" href="#packages-3999451G4030" aria-label="エタネルセプトBS皮下注50mgペン1.0mL「日医工」の出荷再開・限定出荷、2026年11月"><span>出荷再開・限定出荷</span><span>2026年11月 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-limited">限定出荷</strong><small>自社の事情</small></div>
 <div class="sc-date"><span>出荷量通常</span><small>公表行更新 <time datetime="2026-09-18">2026-09-18</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G4030" data-watch-name="エタネルセプトBS皮下注50mgペン1.0mL「日医工」">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="3999451G4030" data-watch-name="エタネルセプトBS皮下注50mgペン1.0mL「日医工」" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="エタネルセプトBS皮下注50mgペン1.0mL「日医工」の監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
 </li></ul></section>
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -221,7 +228,8 @@
     }catch(error){
       return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
     }
-    sync(next, button, adding ? "監視に追加しました。次回は「監視」で変更を確認できます。" : "監視を解除しました。");
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
 

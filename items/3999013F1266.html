@@ -33,15 +33,16 @@
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
-.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty}
+.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
 .watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
-.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6}
+.mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6;--tint:#edf3ff}
 .watch-quick:not([hidden]){gap:4px 8px}
 #watchQuick,.watch-quick a:not([hidden]),.watch-card a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:.875rem;font-weight:700;color:var(--blue);text-underline-offset:3px}
-#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-edge,#a2b9e6);border-radius:999px;background:var(--paper,#fff);padding:6px 12px}
+#watchQuick{cursor:pointer;line-height:1.4;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 12px}
 #watchQuick[aria-pressed=true]{background:#2454bd;color:#fff;border-color:#2454bd}
 #watchQuickStatus:empty{position:absolute}
 #watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
+.watch-quick:has(#watchQuick[aria-pressed=true])+#watchQuickStatus{color:var(--blue);font-weight:700}
 :is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 </style>
 </head>
@@ -54,9 +55,9 @@
 <p class="spec"><b>５０ｍｇ１錠</b> <span>YJ 3999013F1266</span></p></div>
 <section class="summary" data-version="202612252001" data-spec-note="0" data-source="2026-12-25" data-imported="2026-12-25">
 <div class="watch-heading"><h2>厚労省の供給状況</h2><div class="watch-quick" hidden>
-<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchNote">☆ 監視に追加</button>
-<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストを見る</a>
-</div><p id="watchQuickStatus" role="status"></p><span class="recent-transition"><strong>通常出荷 → 限定出荷</strong> <span><time datetime="2026-11-25">2026-11-25</time> 検知</span></span><small class="watch-purpose">追加すると「監視」で通常出荷への変更も確認できます。</small></div>
+<button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
+<a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
+</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><span class="recent-transition"><strong>通常出荷 → 限定出荷</strong> <span><time datetime="2026-11-25">2026-11-25</time> 検知</span></span><small id="watchScope" class="watch-purpose">このブラウザで品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</small></div>
 <div class="statusline"><strong class="status limited">②限定出荷（自社の事情）</strong>
 <span>厚労省基準日 <time>2026-12-25</time></span></div>
 <dl class="facts"><div><dt>公表理由</dt><dd>３．製造トラブル（製造委託を含む）</dd></div>
@@ -85,10 +86,10 @@
     </section>
 
     <div class="watch-card">
-      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" hidden>☆ この品目を監視リストに追加</button>
-      <p class="watch-note" id="watchNote">このブラウザ内だけに保存し、次回Web版を開いたときに変化を確認できます。Web版から通知は届きません（プッシュ通知はiOSアプリのみ）。</p>
-      <p class="watch-status" id="watchStatus" role="status" aria-live="polite"></p>
-      <a href="../#watchDashboard">監視リストを見る</a>
+      <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="エパルレスタット錠50mg「JG」" hidden>☆ 監視に追加</button>
+      <a href="../#watchDashboard">監視リストへ</a>
+      <p class="watch-note" id="watchNote">このブラウザに保存し、品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</p>
+      <p class="watch-status" id="watchStatus" role="status" aria-atomic="true"></p>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
       <h2 id="quickAnswerTitle">公表情報の要点</h2>
@@ -150,6 +151,7 @@
   const watchQuick = document.getElementById("watchQuick");
   const watchQuickStatus = document.getElementById("watchQuickStatus");
   const watchQuickLink = document.getElementById("watchQuickLink");
+  const watchName = watchButton?.dataset.watchName;
   const watchKey = "3999013F1266";
   function readWatchKeys(){
     try{
@@ -171,21 +173,24 @@
         control.textContent = "監視状態を再確認";
       }else{
         control.setAttribute("aria-pressed", String(watching));
-        control.textContent = control === watchQuick
-          ? (watching ? "★ 監視中（解除）" : "☆ 監視に追加")
-          : (watching ? "★ 監視中（解除する）" : "☆ この品目を監視リストに追加");
+        control.textContent = watching ? "★ 監視中（解除）" : "☆ 監視に追加";
       }
+      control.setAttribute("aria-label", control.textContent + "　" + watchName);
     }
     watchQuickLink.hidden = !watching;
     const error = watchKeys === null ? "監視リストを読み込めません。保存設定をご確認ください。" : "";
-    watchStatus.textContent = error || (quick ? "" : message);
-    watchQuickStatus.textContent = error || (quick ? message : "");
+    const summary = error || (watching ? "監視対象　" + watchName : "");
+    // 同じ品目の上下両方を更新し、操作した側だけで結果を読み上げる。
+    watchStatus.setAttribute("aria-live", quick ? "off" : "polite");
+    watchQuickStatus.setAttribute("aria-live", quick ? "polite" : "off");
+    watchStatus.textContent = (!quick && message) || summary;
+    watchQuickStatus.textContent = (quick && message) || summary;
   }
   function toggleItemWatch(event){
     const quick = event.currentTarget === watchQuick;
     const previous = watchKeys;
     watchKeys = readWatchKeys();
-    if(watchKeys === null || previous === null) return syncWatchButton();
+    if(watchKeys === null || previous === null) return syncWatchButton("", quick);
     // 他のタブで同じ品目が変更済みなら、逆の操作をせずに表示を追従させる。
     if(previous.has(watchKey) !== watchKeys.has(watchKey)){
       return syncWatchButton("別の画面で監視状態が変更されました。", quick);
@@ -199,7 +204,7 @@
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(adding ? "このブラウザの監視リストに追加しました。次回は「監視」で供給区分の変更を確認できます。" : "監視リストから解除しました。", quick);
+    syncWatchButton(watchName + (adding ? "をこのブラウザの監視リストに追加しました。" : "の監視を解除しました。"), quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){

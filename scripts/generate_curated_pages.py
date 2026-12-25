@@ -16,7 +16,7 @@ from urllib.parse import quote
 import strength_comparisons as strengths
 import xofluza_item
 from strength_pack_history import MHLW_SUPPLY_GUIDANCE_URL, item_context, levotomin_history
-from comparison_watch import WATCH_SCRIPT
+from comparison_watch import WATCH_HINT, WATCH_SCRIPT, WATCH_STYLE, comparison_controls
 from jst_time import jst_today
 from featured_package_guide import write_guide
 from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, MAKER as INVEGA_MAKER, reviewed_invega
@@ -32,7 +32,7 @@ from generate_item_pages import (
 )
 from validate_shared_content import valid_topic_publisher_http_source
 from product_navigation import (
-    comparison_edit_date, STRENGTH_PRODUCTS, STRENGTH_SLUGS, strength_rows,
+    comparison_edit_date, PACKAGE_COMPARISONS, STRENGTH_PRODUCTS, STRENGTH_SLUGS, strength_rows,
     NAVIGATION_EDIT_DATE, comparison_axis, matching_product, navigation_html, product_link,
 )
 
@@ -348,7 +348,7 @@ def status_attributes(status, package_detail):
 
 def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
                       lifecycle: dict[str, dict], product: dict | None = None, *,
-                      link_strengths=False, package_keys=frozenset(), package_detail=None) -> str:
+                      link_strengths=False, package_keys=frozenset(), package_detail=None, controls=None) -> str:
     cards = []
     for row in rows:
         status = map_status(row.get("供給状況"))
@@ -369,7 +369,7 @@ def product_rows_html(rows: list[dict[str, str]], generated_keys: set[str],
                          f'data-dsn-event="related-item-open">{esc(package_detail[1])}</a>')
         cards.append(f"""<div class="product"{anchor}>
   <div><a href="{href}" data-dsn-event="related-item-open">{esc(row.get('商品名'))}</a><div class="meta">{esc(spec)}</div>{packaging}</div>
-  <div class="meta">{esc(maker)}<br>更新 {esc(updated)}</div><div>{badges}</div>
+  <div class="meta">{esc(maker)}<br>更新 {esc(updated)}</div><div>{badges}</div>{(controls or {}).get(row.get("YJコード"), "")}
 </div>""")
     return "".join(cards)
 
@@ -1142,6 +1142,9 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
                              snapshot, evidence, ingredient_link, collection, breadcrumb, transitions, item_dir=None):
     """同一ブランドの剤形・規格を見比べ、同じYJだけを監視リストに保存する。"""
     title, description = strengths.comparison_metadata(product['label'], rows, evidence)
+    if product["slug"] == "xofluza" and snapshot:
+        description = ("ゾフルーザ錠20mgのPTP10錠は出荷一時停止予定、PTP2錠は出荷継続。"
+                       "10mg錠と顆粒は対象外です。塩野義製薬の原文、厚労省の品目別の供給区分と出荷量を比較できます。")
     granules = pentasa_granule_link(product, rows, generated_keys, evidence, item_dir) if snapshot else ""
     if granules:
         description += "顆粒94%の分包4種類は、杏林製薬が示した出荷量の区分を比較できます。"
@@ -1164,6 +1167,13 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
     head = common_head(title, description, collection["url"], 'website', [collection, breadcrumb])
     intro_style = (".sc-intro h1+p span{display:inline-block;max-width:100%;overflow-wrap:anywhere}"
                    if product["slug"] == "pentasa" else "")
+    package_links, assets = {}, ""
+    if product["slug"] in PACKAGE_COMPARISONS:
+        package_links, snapshot, assets = strengths.comparison_packages(
+            product, rows, evidence, snapshot if product["slug"] == "xofluza" else "", source_date)
+        intro_style += strengths.PACKAGE_STYLE
+        if product["slug"] == "xofluza":
+            intro_style += xofluza_item.STOCK_STYLE
     # 厚労省は改版時に旧Excelを撤去するため、掲載元に誘導する。
     intro = strengths.comparison_intro(product, rows, source_date, MHLW_SUPPLY_GUIDANCE_URL)
     archived = strengths.archived_package_notices(product, rows, evidence)
@@ -1174,21 +1184,21 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
         badges = lifecycle_badges({} if "薬価削除予定" in supply_metadata_values(row).get("出荷量状況", "")
                                   else row, lifecycle.get(key, {}), show_issuer=True)
         entries.append(strengths.comparison_row(
-            row, row_link(row, generated_keys), evidence.get(key), badges,
+            row, row_link(row, generated_keys), None if key in package_links else evidence.get(key), badges,
             transition=transitions.get(key),
-            history_link=archived[key][0] if key in archived else ""))
+            history_link=archived[key][0] if key in archived else package_links.get(key, "")))
     heading = "剤形・規格別の供給区分" if len(rows) > 1 else "品目の供給区分"
-    jan_link = "" if "「" in product["label"] or product["slug"] == "erythrocin" else package_search_link(product["query"])
+    jan_link = "" if package_links or "「" in product["label"] or product["slug"] == "erythrocin" else package_search_link(product["query"])
     status_links = "".join(f'<a href="../items/{kind}.html">{name}の品目一覧</a>'
                            for kind, name in (("limited", "限定出荷"), ("stopped", "供給停止"))
                            if any(strict_status(r.get("供給状況")) == kind for r in rows))
     body = f"""<!DOCTYPE html><html lang="ja"><head>
-{head}<style>{STYLE}{strengths.STYLE}{intro_style}</style></head><body>
+{head}{assets}<style>{STYLE}{strengths.STYLE}{intro_style}</style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
 <main>{intro}{more}
 <section aria-labelledby="productItems">
 <h2 id="productItems">{heading}</h2>
-<p class="sc-help">使っている規格を追加すると、通常出荷への変更もこのブラウザの「監視」で確認できます。</p>
+{WATCH_HINT}
 {strengths.comparison_list(product['label'], rows, entries, package_search_link)}
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -1205,7 +1215,8 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[str],
                  lifecycle: dict[str, dict], *, package_brief=("", "", ""),
                  source_date="", package_snapshot="", package_keys=frozenset(),
-                 mhlw_source=None, ingredient_link="", evidence=None, transitions=None, item_dir=None) -> tuple[str, str]:
+                 mhlw_source=None, ingredient_link="", evidence=None, transitions=None, item_dir=None,
+                 catalogue=None) -> tuple[str, str]:
     slug, label = product["slug"], product["label"]
     if slug == "zictor-tape-75mg":
         label = unicodedata.normalize("NFKC", label)
@@ -1349,9 +1360,13 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
             '[id^="comparison-"]:target,[id^="packages-"]:target{outline:2px solid #2F63E8;outline-offset:3px}'
         )
     items_section = ""
+    controls = comparison_controls(rows, catalogue) if len(rows) > 1 else {}
+    if controls:
+        items_heading += WATCH_HINT
+        extra_style += WATCH_STYLE
     if not package_html or len(rows) != 1 or is_delist(rows[0]) or lifecycle.get(item_key(rows[0])):
         cards = product_rows_html(rows, generated_keys, lifecycle, product, link_strengths=slug == "hilnamin",
-                                  package_keys=package_keys)
+                                  package_keys=package_keys, controls=controls)
         items_section = f'{items_heading}<div class="products">{cards}</div>'
     intent = product_intent_html(product, rows, generated_keys)
     if package_html:
@@ -1384,7 +1399,7 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
 {intent}
 <div class="cta"><strong>Web版で絞り込んで確認</strong><p>公表理由やメーカー案内を確認できます。同成分・同剤形の確認候補がある場合はあわせて表示します。</p><a href="{query_link}" data-dsn-event="search-cta-open">この製品を検索する</a></div>
 </main><footer><p>厚生労働省公表データをもとにした非公式情報です。実際の流通状況は卸・メーカーにもご確認ください。</p><a href="../guides/{GUIDE_SLUG}.html">供給情報の確認ガイド</a>｜<a href="../categories/index.html">薬効分類別の供給状況</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
-{analytics_footer()}</body></html>"""
+{WATCH_SCRIPT if controls else ""}{analytics_footer()}</body></html>"""
     return body, lastmod
 
 
@@ -1445,6 +1460,8 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
                if slug == "teramuro" else "")
     canonical = f"{SITE_ROOT}products/{slug}.html"
     sections, jump_links, items = [], [], []
+    matched = [row for members in groups.values() for row in members]
+    controls = comparison_controls(matched, rows)
     workbook = ""
     for strength, members in groups.items():
         if not members:
@@ -1458,7 +1475,8 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
             status = row.get("供給状況") or "公表区分未確認"
             key = item_key(row)
             comparison_id = f' id="comparison-{esc(key)}"' if slug == "teramuro" or key in package_keys else ""
-            item_id = "" if key in package_keys else comparison_id
+            watch = controls.get(row.get("YJコード"), "")
+            item_id = "" if key in package_keys or watch else comparison_id
             outlook_html = ""
             if slug == "movicol" and key in MOVICOL_KEYS:
                 release = supply_metadata_values(row).get("解除・解消見込み")
@@ -1470,10 +1488,11 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
             card = (f'<a class="strength-item"{item_id} href="{esc(href)}" data-dsn-event="related-item-open">'
                     f'<strong>{esc(name)}</strong><span>{esc(maker)}</span>'
                     f'<span class="supply">{esc(status)}</span>{outlook_html}</a>')
-            if key in package_keys:
-                card = (f'<div class="strength-card"{comparison_id} tabindex="-1">{card}'
-                        '<a class="strength-packages" '
-                        f'href="#packages-{esc(key)}" aria-label="{esc(name)}の包装別案内">包装別案内</a></div>')
+            if key in package_keys or watch:
+                package = ('<a class="strength-packages" '
+                           f'href="#packages-{esc(key)}" aria-label="{esc(name)}の包装別案内">包装別案内</a>'
+                           if key in package_keys else "")
+                card = f'<div class="strength-card"{comparison_id} tabindex="-1">{card}{package}{watch}</div>'
             cards.append(card)
             items.append({"@type": "ListItem", "position": len(items) + 1, "name": name,
                           "url": absolute_product_row_url(href)})
@@ -1565,19 +1584,19 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
         '.packages-back{display:inline-flex;align-items:center;min-height:44px;color:#244b9e;font-size:13px}'
         '[id^="comparison-"],[id^="packages-"]{scroll-margin-block-start:16px}'
         '[id^="comparison-"]:target{outline:2px solid #346bd6;outline-offset:2px}'
-        if slug == "teramuro" or package_keys else ""
+        if slug == "teramuro" or package_keys or controls else ""
     )
     return f"""<!DOCTYPE html><html lang="ja"><head>
 {common_head(title, description, canonical, 'website', [collection, breadcrumb])}<style>{STYLE}
 .strength-nav{{display:flex;gap:10px;flex-wrap:wrap}}.strength-nav a{{display:inline-flex;min-height:44px;min-width:72px;justify-content:center;align-items:center;border:1px solid #9eb7ed;border-radius:10px;font-weight:750;color:#244b9e}}
 .strength-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}}.strength-item{{display:grid;gap:2px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}}.strength-item strong{{color:#244b9e;text-decoration:underline;text-underline-offset:3px}}.strength-item span{{font-size:13px;color:var(--sub)}}.strength-item .supply{{color:var(--ink);font-weight:650}}a:focus-visible{{outline:3px solid #346bd6;outline-offset:2px}}
-{package_style}{seller_style}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
+{package_style}{seller_style}{WATCH_STYLE if controls else ""}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › {esc(brand)}</nav><main>
 <header class="hero"><h1>{esc(heading)}</h1><p class="note">厚労省の公表データ　基準日 {esc(source_date or '未確認')}{workbook_link}</p>{purpose}{seller_picker}{picker}</header>
-{package_snapshot if slug == "movicol" else ""}{"".join(sections)}{ingredient_link}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
+{package_snapshot if slug == "movicol" else ""}{WATCH_HINT if controls else ""}{"".join(sections)}{ingredient_link}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
 <p class="source"><a href="{MHLW_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公表情報を確認</a></p>
 {share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
-{analytics_footer()}</body></html>"""
+{WATCH_SCRIPT if controls else ""}{analytics_footer()}</body></html>"""
 
 
 def invega_overview(histories):
@@ -1650,6 +1669,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
             {"@type": "ListItem", "position": 3, "name": "インヴェガ錠", "item": canonical}]},
     ]
     records = {item_key(row): row for row in rows if item_key(row) in INVEGA_STRENGTHS}
+    controls = comparison_controls([row for row in records.values() if invega_ingredient_rows([row])], rows)
     maker_rows = []
     public_rows = []
     restart_groups = {}
@@ -1679,6 +1699,8 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
             state_cell = f'<br>{esc(history.review_note)}'
         maker_rows.append(f'<tr><th scope="row">{name}</th><td>{esc(timing)}{state_cell}</td></tr>')
         public_rows.append(f'<tr><th scope="row">{esc(strength)}</th><td>{status}</td><td>{date_html or "未確認"}</td></tr>')
+        if key in controls:
+            public_rows.append(f'<tr class="watch-row"><td colspan="3">{controls[key]}</td></tr>')
     workbook = item_workbook_url(source_date, mhlw_source)
     mhlw_url = workbook or MHLW_SUPPLY_GUIDANCE_URL
     mhlw_label = "厚労省の供給状況報告（Excel）" if workbook else "厚労省の供給状況報告"
@@ -1741,7 +1763,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
                     if alternative_sections else "")
     return f"""<!DOCTYPE html><html lang="ja"><head>
 {common_head(title, description, canonical, "website", structured)}
-<style>{STYLE}
+<style>{STYLE}{WATCH_STYLE if controls else ""}
 .hero h1 span{{display:inline-block}}
 .supply-table{{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,2.5vw,16px);line-height:1.5}}
 .supply-table caption{{text-align:left;font-size:18px;font-weight:700;margin:16px 0 8px}}
@@ -1761,7 +1783,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
 </header><section class="intent"><h2>出荷再開の見通し</h2>{restart_html}</section>
 {invega_change_list(histories)}<section class="intent"><h2>厚労省の品目別供給区分</h2>
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
-<table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
+{WATCH_HINT if controls else ""}<table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
 {ingredient_link}</section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
 <p><strong>3mg・6mg・9mgともに、1,000錠包装の販売終了時期と現在の出荷状況は未確認です。</strong>100錠包装の出荷予定は適用していません。</p>
@@ -1771,7 +1793,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
 <li><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/800155_1179053G1023_1_17#HDR_Package" data-dsn-event="official-source-open">2024年10月改訂・電子添文</a><br>PTP100錠のみ</li></ul>
 <p class="source">第5版と第6版はMEDLEYに転載された旧添付文書の5ページです。改訂年月から販売終了日は特定できません。</p>
 </details>{alternatives}{share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
-{analytics_footer()}</body></html>"""
+{WATCH_SCRIPT if controls else ""}{analytics_footer()}</body></html>"""
 
 
 def list_page(kind: str, records: list[dict], updated_at: str, generated_keys: set[str] | None = None) -> str:
@@ -2585,7 +2607,14 @@ def main() -> int:
             show_package_notes=slug in {"pentasa", "ludiomil", "hilnamin", "juvela-ointment", "levotomin", "candesartan-towa",
                                         "erythrocin", "etanercept-nichiiko"},
             include_details=evidence is not None, comparison_evidence=evidence)
-            if slug in SUPPLY_COMPARISONS or evidence is not None else ("", set()))
+            if slug not in PACKAGE_COMPARISONS and (slug in SUPPLY_COMPARISONS or evidence is not None)
+            else ("", set()))
+        if slug == "xofluza":
+            # 25日の在庫案内だけを「最新の出荷案内」として扱わない。成分ページと同じ原文照合を使う。
+            snapshot = baloxavir_notice(matched, generated_keys, lifecycle, source_date,
+                                        notice_index.get(xofluza_item.KEY, ()), bulletins, site / "items")
+        elif slug in PACKAGE_COMPARISONS:
+            evidence = strengths.historical_package_matches(slug, matched, notice_index, bulletins)
         ingredient_link = ingredient_navigation(product, matched, ingredient_slugs, product_links)
         axis = comparison_axis(product["slug"], matched)
         product["summary"] = f"{axis}の供給状況" if axis else "製品の供給状況"
@@ -2593,7 +2622,7 @@ def main() -> int:
                                      package_brief=brief, source_date=source_date, package_snapshot=snapshot,
                                      package_keys=package_keys, mhlw_source=mhlw_source,
                                      ingredient_link=ingredient_link, evidence=evidence, transitions=transitions,
-                                     item_dir=site / "items")
+                                     item_dir=site / "items", catalogue=rows)
         if evidence is not None:
             product["summary"] = strengths.strength_names(product["label"], matched) + "の供給状況"
         (product_dir / f"{product['slug']}.html").write_text(page, encoding="utf-8")

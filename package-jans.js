@@ -5,6 +5,8 @@
   const url = new URL('featured-package-guide.json', document.currentScript.src);
   const normalize = text => String(text ?? '').normalize('NFKC').trim();
   const families = [
+    [/^バソメット錠(?:0[.]25|0[.]5|1|2)mg$/, 'vasomet'],
+    [/^アンテベート(?:軟膏|クリーム|ローション)0[.]05%$/, 'antebate'],
     [/^エリスロシン(?:錠(?:100|200)mg|W顆粒20%|ドライシロップ(?:10|W20)%|点滴静注用500mg)$/, 'erythrocin'],
     [/^エタネルセプトBS皮下注(?:(?:10|50)mgシリンジ1[.]0|25mgシリンジ0[.]5|50mgペン1[.]0)mL「日医工」$/, 'etanercept-nichiiko'],
     [/^ラグノスNF経口ゼリー分包12g$/, 'lagnos-nf'],
@@ -280,6 +282,12 @@
           return;
         }
         const item = guide.item(data, fields.yj, fields);
+        // 比較欄の見出し直下に全包装共通の「未確認」がある場合だけ、同じ注記の繰り返しを省く。
+        // 取得失敗、基準日の不一致、既存の案内が1件でもある場合は省略しない。
+        if (fields.compactUnavailable !== undefined && item && !item.packages.length) {
+          this.replaceChildren();
+          return;
+        }
         const index = item?.jans?.[fields.jan];
         const pack = Number.isInteger(index) ? item.packages[index] : null;
         const dateLabel = noticeDateLabel(pack?.date);
@@ -367,6 +375,7 @@
     line.append(element('span', box.package), copyRow(box.jan, box.package, record.name));
     if (globalThis.featuredPackageGuide?.slugFor(record.name)) {
       const notice = element('dsn-box-notice');
+      if (fields.compactUnavailable !== undefined) notice.dataset.compactUnavailable = '';
       Object.assign(notice.dataset, {
         yj: fields.yj, name: record.name, maker: record.maker, seller: record.seller, spec: record.spec,
         // Static item pages carry the generation-time MHLW source date in their dataset note.

@@ -31,6 +31,23 @@
 .note,footer{font-size:12px;color:var(--sub)}footer{text-align:center;margin-top:36px}footer a{color:var(--sub)}
 @media(max-width:640px){.hero,.card{padding:21px 18px}.product{grid-template-columns:1fr}.tag{margin:5px 5px 0 0}}
 
+#watchScope{border-left:3px solid #4f80f4;padding:3px 10px;color:var(--ink);line-height:1.6;font-size:.875rem}
+.product>[data-comparison-watch],.strength-card>[data-comparison-watch]{grid-column:1/-1}
+.strength-card>[data-comparison-watch]{border-top:1px solid var(--line);padding:6px 12px}
+.supply-table tr:has(+.watch-row) :is(th,td){border-bottom:0;padding-bottom:0}
+.supply-table .watch-row td{padding-top:2px}
+@media print{#watchScope,[data-comparison-watch],.watch-row{display:none}}
+[data-comparison-watch][hidden],[data-comparison-watch] [hidden]{display:none}
+[data-comparison-watch]{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-width:0;line-height:1.45;font-size:.875rem;white-space:normal;overflow-wrap:anywhere;color:var(--winter-ink,var(--ink))}
+[data-comparison-watch] :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:700;color:var(--winter-link,#214da7)}
+[data-comparison-watch] button{cursor:pointer;border:1px solid var(--winter-search-edge,#7292d6);border-radius:999px;background:var(--tint,#edf3ff);padding:6px 8px}
+[data-comparison-watch] button[aria-pressed=true]{color:#fff;border-color:#2454bd;background:#2454bd}
+[data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
+[data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
+[data-comparison-watch] [role=status]:empty{position:absolute}
+[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+
 .hero h1 span{display:inline-block}
 .supply-table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,2.5vw,16px);line-height:1.5}
 .supply-table caption{text-align:left;font-size:18px;font-weight:700;margin:16px 0 8px}
@@ -50,8 +67,8 @@
 </header><section class="intent"><h2>出荷再開の見通し</h2><p><strong>3mg・6mg・9mg</strong>　日程が確定次第案内（再開まで約8か月の見込み）</p></section>
 <section class="intent"><h2>厚労省の品目別供給区分</h2>
 <p class="source">厚労省原表の基準日　2026-12-25<br><a href="https://www.mhlw.go.jp/content/10800000/261225iyakuhinkyoukyu.xlsx" data-dsn-event="official-source-open">厚労省の供給状況報告（Excel）</a></p>
-<table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
-<tbody><tr><th scope="row">3mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr><tr><th scope="row">6mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr><tr><th scope="row">9mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr></tbody></table>
+<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p><table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
+<tbody><tr><th scope="row">3mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr><tr class="watch-row"><td colspan="3"><span data-comparison-watch hidden><button type="button" data-watch-key="1179053G1023" data-watch-name="インヴェガ錠3mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="インヴェガ錠3mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span></td></tr><tr><th scope="row">6mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr><tr class="watch-row"><td colspan="3"><span data-comparison-watch hidden><button type="button" data-watch-key="1179053G2020" data-watch-name="インヴェガ錠6mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="インヴェガ錠6mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span></td></tr><tr><th scope="row">9mg</th><td>②限定出荷（自社の事情）</td><td>2026-12-15</td></tr><tr class="watch-row"><td colspan="3"><span data-comparison-watch hidden><button type="button" data-watch-key="1179053G3026" data-watch-name="インヴェガ錠9mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="インヴェガ錠9mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span></td></tr></tbody></table>
 <nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/1179053.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「パリペリドン」の供給状況を見る</a></nav></section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
 <p><strong>3mg・6mg・9mgともに、1,000錠包装の販売終了時期と現在の出荷状況は未確認です。</strong>100錠包装の出荷予定は適用していません。</p>
 <p>ヤンセンファーマの<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には、全3規格に1,000錠包装があります。その後、添付文書の包装欄が次のように変わりました。</p>
@@ -60,4 +77,72 @@
 <li><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/800155_1179053G1023_1_17#HDR_Package" data-dsn-event="official-source-open">2024年10月改訂・電子添文</a><br>PTP100錠のみ</li></ul>
 <p class="source">第5版と第6版はMEDLEYに転載された旧添付文書の5ページです。改訂年月から販売終了日は特定できません。</p>
 </details><section class="intent"><h2>メーカーが挙げた参考代替品</h2><p>2026年12月　案内文に記載された参考代替品（成分はリスペリドン）。<a href="https://mc-e2ce8b00-afab-4ff9-ae22-349570-cdn-endpoint.azureedge.net/-/media/Project/Janssen/Japan/Product/inv/pdf/inv_other.pdf?rev=df09227cd96144a69b7da76d7cc21e1c&amp;download=1" data-dsn-event="official-source-open">メーカー原文</a></p><details><summary>製品名と規格を見る</summary><ul><li><a href="../#item=1179038F1023" data-dsn-event="related-item-open">リスパダール錠1mg</a></li><li><a href="../#item=1179038F2020" data-dsn-event="related-item-open">リスパダール錠2mg</a></li><li><a href="../#item=1179038F3026" data-dsn-event="related-item-open">リスパダール錠3mg</a></li><li><a href="../#item=1179038F7021" data-dsn-event="related-item-open">リスパダールOD錠0.5mg</a></li><li><a href="../#item=1179038F5029" data-dsn-event="related-item-open">リスパダールOD錠1mg</a></li><li><a href="../#item=1179038F6025" data-dsn-event="related-item-open">リスパダールOD錠2mg</a></li><li><a href="../#item=1179038F4057" data-dsn-event="related-item-open">リスペリドン錠0.5mg「アメル」</a></li><li><a href="../#item=1179038F1074" data-dsn-event="related-item-open">リスペリドン錠1mg「アメル」</a></li><li><a href="../#item=1179038F2070" data-dsn-event="related-item-open">リスペリドン錠2mg「アメル」</a></li><li><a href="../#item=1179038F3034" data-dsn-event="related-item-open">リスペリドン錠3mg「アメル」</a></li><li><a href="../#item=1179038F7064" data-dsn-event="related-item-open">リスペリドンOD錠0.5mg「アメル」</a></li><li><a href="../#item=1179038F5045" data-dsn-event="related-item-open">リスペリドンOD錠1mg「アメル」</a></li><li><a href="../#item=1179038F6041" data-dsn-event="related-item-open">リスペリドンOD錠2mg「アメル」</a></li><li><a href="../#item=1179038F8052" data-dsn-event="related-item-open">リスペリドンOD錠3mg「アメル」</a></li></ul></details><p>切り替えの可否や用量は処方医が判断します。服用中の方は、薬がなくなる前に処方医や薬剤師にご相談ください。</p></section><div class="page-share"><button type="button" data-dsn-share-page>この供給状況を共有</button><p class="page-share-status" role="status" aria-live="polite"></p></div></main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
+
+<script>
+(function(){
+  const storageKey = "favDrugKeysV2";
+  const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
+    root, button: root.querySelector("[data-watch-key]"),
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+  }));
+  if(!controls.length) return;
+
+  function readKeys(){
+    try{
+      const raw = localStorage.getItem(storageKey);
+      if(raw === null) return new Set();
+      const saved = JSON.parse(raw);
+      if(Array.isArray(saved) && saved.every(k => typeof k === "string" && k.trim())) return new Set(saved);
+    }catch(error){ /* 取得できない時は空配列で上書きしない。 */ }
+    return null;
+  }
+
+  let keys;
+  function sync(next, source, message = ""){
+    keys = next;
+    for(const {root, button, link, status} of controls){
+      const watching = keys !== null && keys.has(button.dataset.watchKey);
+      if(keys === null) button.removeAttribute("aria-pressed");
+      else button.setAttribute("aria-pressed", String(watching));
+      button.textContent = keys === null ? "監視状態を再確認" : watching ? "★ 監視中（解除）" : "☆ 監視に追加";
+      button.setAttribute("aria-label", button.textContent + "　" + button.dataset.watchName);
+      link.hidden = !watching;
+      root.hidden = false;
+      status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
+        : source === button ? message : "";
+    }
+  }
+
+  function toggle({currentTarget: button}){
+    const key = button.dataset.watchKey;
+    const current = readKeys();
+    if(current === null || keys === null) return sync(current);
+    // 画面と保存状態が違えば、意図と逆の操作をせず表示だけを更新する。
+    if(current.has(key) !== keys.has(key)){
+      return sync(current, button, "別の画面で監視状態が変更されました。");
+    }
+    const adding = !current.has(key);
+    const next = new Set(current);
+    if(adding) next.add(key);
+    else next.delete(key);
+    try{
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+    }catch(error){
+      return sync(current, button, "保存できませんでした。ブラウザの設定や空き容量をご確認ください。");
+    }
+    const name = button.dataset.watchName;
+    sync(next, button, adding ? name + "を監視に追加しました。" : name + "の監視を解除しました。");
+    if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
+  }
+
+  for(const {button} of controls) button.addEventListener("click", toggle);
+  sync(readKeys());
+  addEventListener("storage", event => {
+    if(event.key === storageKey || event.key === null) sync(readKeys());
+  });
+  addEventListener("pageshow", event => {
+    if(event.persisted) sync(readKeys());
+  });
+})();
+</script>
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>

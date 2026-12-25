@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 
 from fetch_maker_announcements import SOURCE_MAKERS, load_manual_announcements
 from fetch_manufacturer_bulletins import JST, SHA, digest, valid_date
+from manufacturer_review_queue import ReviewQueue
 from validate_maker_announcements import validate_health_document
 from validate_manufacturer_notices import is_official_maker_source
 
@@ -34,15 +35,21 @@ def source_document(maker, value):
     return None
 
 
-def review(health, rows, previous, today):
+def review(health, rows, previous, today, *, now=None):
+    queue = ReviewQueue(previous, set(SOURCE_MAKERS.values()), now or dt.datetime.combine(today, dt.time(), JST))
+
+    def unavailable(message):
+        saved = previous.copy()
+        return saved, "\n".join([*queue.finish(saved), message]), 0
+
     if validate_health_document(health) or not health.get("last_attempt"):
         raise ValueError("収集状態が不正")
     attempt = health["last_attempt"]
     day = attempt["checked"]
     if not 0 <= (today - dt.date.fromisoformat(day)).days <= 1:
-        return previous, f"保存情報の試行日 {day} は当日・前日の範囲外です。差分未確認。", 0
+        return unavailable(f"保存情報の試行日 {day} は当日・前日の範囲外です。差分未確認。")
     if attempt["status"] not in ("success", "partial"):
-        return previous, f"{day} の日次取得または検証が失敗したため、保存情報の差分は未確認です。", 0
+        return unavailable(f"{day} の日次取得または検証が失敗したため、保存情報の差分は未確認です。")
 
     accepted = {r["source"]: r for r in health["sources"]}
     attempted = {r["source"]: r for r in attempt["sources"]}
@@ -94,6 +101,7 @@ def review(health, rows, previous, today):
                 changes += new + revised
                 for label, keys in (("新規", seen.keys() - old.keys()),
                                     ("改訂候補", {k for k in seen.keys() & old.keys() if seen[k] != old[k]})):
+                    queue.add(maker, label, [(k, seen[k]) for k in keys])
                     entries = []
                     for k in keys:
                         if (maker, k) not in documents:
@@ -106,12 +114,12 @@ def review(health, rows, previous, today):
                         lines.append(f"  - {label}の公式資料　[原文{i}]({url})　{kind}候補　参考日 {date or '不明'}")
         saved[maker] = {"day": day, "seen": seen}
     if len(lines) == 3:
-        lines.append("前回と比べて保存案内に追加・改訂の候補はありません。")
+        lines.append("今回、新たに検知した追加・改訂候補はありません。")
     if changes:
         lines.insert(2, "新規は前回の保存対象になかったURLで、以前の案内も含みます。改訂候補は同じURLの見出しまたは日付の差分です。"
                      "候補の分類と参考日は見出しやファイル名からの自動抽出です。実施日・出荷状況は原文で確認してください。")
         lines.append("\n確認先　`maker_announcements.json` と `unmatched_maker_announcements.json` の該当メーカー。掲載前に原文を確認してください。")
-    return saved, "\n".join(lines), changes
+    return saved, "\n".join([*queue.finish(saved), *lines]), changes
 
 
 def write_summary(summary):
@@ -127,9 +135,6 @@ def main(path):
     def read(name):
         return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
-    manual, _, _ = load_manual_announcements(ROOT / "manual_announcements.json", ROOT / "manual_announcement_groups.json")
-    rows = [(v, True) for k, v in read("maker_announcements.json").items() if k not in manual]
-    rows.extend((v, False) for v in read("unmatched_maker_announcements.json"))
     try:
         previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         if not isinstance(previous, dict):
@@ -137,7 +142,16 @@ def main(path):
     except ValueError:
         print("::warning::日次の比較記録を読み取れないため基準を作り直します。")
         previous = {}
-    saved, summary, count = review(read("maker_collection_health.json"), rows, previous, dt.datetime.now(JST).date())
+    now = dt.datetime.now(JST)
+    try:
+        manual, _, _ = load_manual_announcements(ROOT / "manual_announcements.json", ROOT / "manual_announcement_groups.json")
+        rows = [(v, True) for k, v in read("maker_announcements.json").items() if k not in manual]
+        rows.extend((v, False) for v in read("unmatched_maker_announcements.json"))
+        saved, summary, count = review(read("maker_collection_health.json"), rows, previous, now.date(), now=now)
+    except (ValueError, OSError, AttributeError, KeyError, TypeError):
+        queue = ReviewQueue(previous, set(SOURCE_MAKERS.values()), now, read_only=True)
+        write_summary("\n".join([*queue.finish({}), "保存情報を確認できません。差分未算出です。"]))
+        raise SystemExit("日次の保存情報の読込・検証に失敗しました")
     write_summary(summary)
     if count:
         print(f"::warning::日次収集の保存案内に新規・改訂候補が{count}本あります。実行概要で確認してください。")
