@@ -1,5 +1,17 @@
 [
  {
+  "date": "2026/12/25",
+  "title": "[イベント]「2026年度マスターファイル講習会」の資料を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/symposia/0208.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/25",
+  "title": "令和8年度 第1回医療機器の安全使用に関する調査結果を掲載しました",
+  "url": "https://www.pmda.go.jp/safety/info-services/medical-safety-info/0004.html",
+  "tag": "安全対策"
+ },
+ {
   "date": "2026/12/24",
   "title": "「バイオ後続品」のページを更新しました",
   "url": "https://www.pmda.go.jp/review-services/drug-reviews/about-reviews/p-drugs/0034.html",
@@ -45,18 +57,6 @@
   "date": "2026/12/24",
   "title": "新医薬品の申請電子データの提出に係る相談の資料搬入日（2028年5月実施分まで）を掲載しました",
   "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0040.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "新医薬品の治験相談の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0007.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "RS戦略相談（対面助言）の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/strategies/0005.html",
   "tag": "承認審査"
  }
 ]

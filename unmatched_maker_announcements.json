@@ -9,14 +9,14 @@
  {
   "maker": "沢井製薬",
   "title": "2026/12/08 供給関連 PDF 一部製品 限定出荷解除のお知らせ PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_4615_3.pdf",
+  "url": "https://med.sawai.co.jp/file/pr27_1176_2.pdf",
   "event_type": "resumed",
   "announced_at": "2026-12-08"
  },
  {
   "maker": "沢井製薬",
   "title": "2026/11/09 供給関連 PDF 一部製品 限定出荷解除のお知らせ PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_4712_2.pdf",
+  "url": "https://med.sawai.co.jp/file/pr27_235_1.pdf",
   "event_type": "resumed",
   "announced_at": "2026-11-09"
  },
@@ -813,6 +813,13 @@
  },
  {
   "maker": "日本ケミファ",
+  "title": "2026年12月24日 変更品出荷（切換後ロット等）未定情報一覧_S-2888",
+  "url": "https://www.nc-medical.com/product_topics/doc/S-2888.pdf",
+  "event_type": "supply",
+  "announced_at": "2026-12-24"
+ },
+ {
+  "maker": "日本ケミファ",
   "title": "2026年12月22日 取扱い製品の供給状況一覧",
   "url": "https://www.nc-medical.com/product_topics/f4bj0h000000dtwu-att/f4bj0h000000dtxi.pdf",
   "event_type": "supply",
@@ -831,13 +838,6 @@
   "url": "https://www.nc-medical.com/product_topics/p5ib910000006sw7-att/p5ib910000006swv.pdf",
   "event_type": "package_discontinued",
   "announced_at": "2026-10-30"
- },
- {
-  "maker": "日本ケミファ",
-  "title": "2026年10月20日 変更品出荷（切換後ロット等）未定情報一覧_S-2888",
-  "url": "https://www.nc-medical.com/product_topics/doc/S-2888.pdf",
-  "event_type": "supply",
-  "announced_at": "2026-10-20"
  },
  {
   "maker": "日本ケミファ",
