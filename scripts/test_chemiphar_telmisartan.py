@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from build_official_news import maker_news, reviewed_packages
-from generate_item_pages import manufacturer_notice_scope_text, telmisartan_brief
+from generate_item_pages import manufacturer_notice_scope_text, supply_answer_html, telmisartan_brief
 
 
 SITE = Path(__file__).resolve().parents[1]
@@ -51,6 +51,8 @@ class Telmisartan(unittest.TestCase):
                      self.docs[HISTORICAL]["url"], self.docs[LIST]["url"] + "#page=2"):
             self.assertIn(part, html)
         self.assertNotIn("140錠", html)
+        answer = supply_answer_html(self.rows[LARGE], "ok", list(self.docs.values()), bulletins=self.feed)
+        self.assertNotIn("メーカー説明の理由", answer)
         del self.docs[LIST]
         self.assertFalse(self.render(LARGE))
 

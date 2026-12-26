@@ -908,6 +908,7 @@ def supply_answer_html(row, status, notices=(), lifecycle=None, bulletins=None, 
     matches = matching_manufacturer_notices(row, notices, bulletins)
     # 包装限定・原典変更検出済みの理由を品目全体の回答へ転用しない。
     reasons = [m for m in matches if not has_brief and not m["source_changed"]
+               and m["notice"].get("id") != TELMISARTAN_DOCS[TELMISARTAN_80][0]  # 一覧の掲載範囲は供給理由ではない。
                and m["target"]["scope"] == "product" and m["notice"].get("reason")]
     for match in reasons:
         notice = match["notice"]
