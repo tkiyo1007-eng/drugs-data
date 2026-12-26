@@ -230,6 +230,7 @@
     ['pentasa', {
       yj: '2399715X1023', name: 'ペンタサ注腸1g', spec: '1g1個', maker: 'フェリング・ファーマ', seller: '杏林製薬',
       packs: new Map([['4987060005816', '1g 100mL×7']]),
+      source: 'https://www.kyorin-medicalbridge.jp/product/information/files/202508pentasa_eneindicate.pdf',
       section: 'pentasa-enema-transfer', title: '製造販売元の変更（2025年7月1日）',
       note: '製造販売元は杏林製薬からフェリング・ファーマに変わりました。販売元は引き続き杏林製薬です。この包装の出荷状況は未確認です。'
     }]
@@ -253,6 +254,15 @@
     const body = element('div');
     body.className = 'box-notice-body';
     body.append(link, element('span', history.note));
+    if (history.source) {
+      const original = element('a');
+      original.href = history.source;
+      original.target = '_blank';
+      original.rel = 'noopener';
+      original.setAttribute('data-dsn-event', 'official-source-open');
+      original.append(element('b', '杏林製薬の原文（表示変更・2025年8月）'));
+      body.append(original);
+    }
     host.append(body);
   }
 

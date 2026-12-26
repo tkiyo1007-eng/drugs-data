@@ -41,6 +41,8 @@ import tavneos_item
 import xofluza_item
 import daiphen_packages
 import item_package_overview as pack_view
+import inquiry_item
+from inquiry_products import is_inquiry_row
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
 from product_navigation import (comparison_edit_date, NAVIGATION_CSS, NAVIGATION_EDIT_DATE, STRENGTH_PRODUCTS,
@@ -1150,7 +1152,7 @@ def movicol_pack(row, matches, bulletins):
     return notice, pack
 
 
-def movicol_intro(row, dose, switch, jan, reviewed, official):
+def movicol_intro(row, dose, switch, jan, reviewed, official, inquiry=""):
     notice, pack = reviewed
     supply = pack["supply"]
     label = "小児患者に限定して出荷を継続" if dose == "LD" else supply["status_text"]
@@ -1159,7 +1161,7 @@ def movicol_intro(row, dose, switch, jan, reviewed, official):
     return f'''<div class="mvc">
 <div class="mvc-hero"><p>EAファーマ</p><h1>モビコール配合内用剤 <span>{dose}</span></h1>
 <p class="spec"><b>{esc(spec)}</b>　YJ {esc(row["YJコード"])}</p></div>
-{switch}
+{switch}{inquiry}
 <section class="mvc-pack"><div><h2>{dose}　100包</h2><small>EAファーマ ｜ 2026年12月の案内</small>
 <p>{esc(label)}</p></div>{jan}</section>
 <div class="mvc-pair"><section class="mvc-maker"><h2>メーカーの説明・対象包装</h2>
@@ -1989,7 +1991,7 @@ def manufacturer_discontinuation_labels(row, notices=(), bulletins=None):
         if end_label or towa_od_end(notice):
             labels["メーカー：" + (end_label or "在庫限りで販売中止（2026年10月案内）")] = None
             continue
-        scope = notice_package_names(target)
+        scope = notice_package_names(inquiry_item.action_target(notice, target))
         if target.get("scope", "").startswith("seller_route"):
             scope.insert(0, target.get("seller") or "販売経路限定")
         action = kind[1] + ("予定" if kind[2] else "の案内")
@@ -2247,7 +2249,7 @@ def limited_manufacturer_notice_card(notice, target):
     summary = target.get("summary") if is_supply_snapshot else ""
     summary_html = f'<p>{esc(summary)}</p>' if summary and summary != reason else ""
     seller = f'<p>対象の販売元　{esc(target["seller"])}</p>' if target.get("seller") else ""
-    names = "・".join(notice_package_names(target))
+    names = "・".join(notice_package_names(inquiry_item.action_target(notice, target)))
     packages = (f'<p><strong>対象包装</strong>　{esc(names)}</p>' if names
                 else '<p>対象包装の内訳は収録されていません。</p>')
     expected = notice.get("expected_resumption") or {}
@@ -2763,7 +2765,7 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
                          f'<p><a href="{esc(notice["url"])}" data-dsn-event="official-source-open">'
                          'メーカー公式案内の原文を確認</a></p></article>')
             continue
-        scope_text = SAWAI_PARTIAL_END_SCOPE + "。" if sawai else manufacturer_notice_scope_text(target)
+        scope_text = SAWAI_PARTIAL_END_SCOPE + "。" if sawai else manufacturer_notice_scope_text(inquiry_item.action_target(notice, target))
         if item_key(row) in answers.ANSWERS and target["scope"] == "product" and not target["packages"]:
             scope_text = "対象範囲：品目｜この資料に包装別の記載はありません"
         parts = [f'<p>{esc(scope_text)}</p>']
@@ -2915,7 +2917,7 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
         heading_scope = ""
         if (notice.get("event_type") == "discontinued" and bulletins is not None
                 and not manufacturer_notice_needs_review(notice, bulletins)):
-            scope = SAWAI_PARTIAL_END_LABEL if sawai else discontinuation_heading_scope(target)
+            scope = SAWAI_PARTIAL_END_LABEL if sawai else discontinuation_heading_scope(inquiry_item.action_target(notice, target))
             heading_scope = f'<span class="notice-heading-scope">{esc(scope)}</span>'
         card = (f'<article class="supp supp-notice" data-notice-id="{esc(notice["id"])}" '
                 f'data-source-sha256="{esc(notice["sha256"])}"><h3>{esc(title)}{heading_scope}</h3>'
@@ -2928,7 +2930,8 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
         cards.append(card)
     caution = (f'<p class="supp-warning">自動収集の確認注意：{esc(warning)}。原文を再確認してください。</p>'
                if warning else "")
-    heading = ("確認済みメーカー案内" if any(not match["source_changed"] for match in matches)
+    heading = ("確認済みメーカー案内" if any(not match["source_changed"] and (
+        not is_inquiry_row(row) or not manufacturer_notice_needs_review(match["notice"], bulletins)) for match in matches)
                else "メーカー案内の原典再確認")
     return ('<section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle">'
             f'<h2 id="manufacturerNoticesTitle">{heading}</h2>'
@@ -3262,6 +3265,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append(xofluza_item.PAGE_EDITED)
     if package_review:
         dates.append(pack_view.EDITED)
+    if is_inquiry_row(row):
+        dates.append(inquiry_item.EDITED)
     if daiphen_packages.matches(row):
         dates.append(daiphen_packages.EDITED)
     if item_key(row) in focus.REVIEWS:
@@ -3579,7 +3584,7 @@ def packaged_discontinuation_metadata(row, notices, bulletins, lifecycle, truste
                 continue
             packages = ["PTP140錠"]
         else:
-            packages = notice_package_names(target)
+            packages = notice_package_names(inquiry_item.action_target(notice, target))
         if not kind or not packages:
             continue
         resumed = any(
@@ -3755,6 +3760,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     if not discontinuation_labels:
         notice_label = manufacturer_notice_label(row, manufacturer_notices, manufacturer_bulletins)
         if notice_label:
+            if is_inquiry_row(row) and all(m["source_changed"] or manufacturer_notice_needs_review(
+                    m["notice"], manufacturer_bulletins) for m in matching_manufacturer_notices(
+                        row, manufacturer_notices, manufacturer_bulletins)):
+                notice_label = "メーカー原文の再確認待ち"
             supplements.append(notice_label)
     lifecycle_current = bool(supplemental_trusted and lifecycle_match
                              and lifecycle_verification_is_recent(
@@ -4303,6 +4312,21 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         status_panel = (f'<section class="stbox status-{status}" id="supply-status" tabindex="-1" '
                         f'aria-label="品目全体の供給状況">{supply_answer}{package_jump}'
                         '<small>在庫や受注可否は取引卸にご確認ください。</small></section>')
+    inquiry = ""
+    inquiry_docs = ""
+    inquiry_row = key == (row.get("YJコード") or "").strip() and is_inquiry_row(row)
+    if inquiry_row:
+        # 既存の専用案内（モビコールのJAN一体表示など）はそのまま使う。
+        if not (top_packages or maker_lead or key in MOVICOL_STRENGTHS or (answer and key in answers.PACK_COMPARISONS)):
+            inquiry_docs = inquiry_item.sources(
+                row, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
+                supplemental_trusted and manufacturer_bulletins is not None,
+                lambda n: manufacturer_notice_needs_review(n, manufacturer_bulletins),
+                valid_package_supply, PACKAGE_PLAN_LABELS)
+        inquiry = inquiry_item.summary(
+            row, strict_status(row.get("供給状況")), excel_date, release, item_release_outlook,
+            documents=inquiry_docs, has_jan=has_package_jan and not (
+                (top_packages and (limited_layout or xofluza)) or key in MOVICOL_STRENGTHS))
     main_attr = ""
     promoted_sections = ""
     if limited_layout:
@@ -4372,7 +4396,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                                       f'data-dsn-event="related-item-open">{esc(gen)}</a> '
                                       if ingredient_slug and invega_product else ""),
                      source_workbook=item_workbook_url(excel_date, mhlw_source), link_to_listing=comparison_item,
-                     notice_status=notice_status, maker_lead=maker_lead, watch_control=watch_control,
+                     notice_status=notice_status, maker_lead=inquiry + maker_lead, watch_control=watch_control,
                      packaging_first=bool(top_packages),
                      group_od_name=key in {answers.BREDININ, answers.NALFURAFINE, answers.ILUAMIX} or comparison_item or bool(search_links)))
         # Keep warnings beside the source they qualify. Render each full notice and topic only once.
@@ -4481,7 +4505,7 @@ footer a{{color:var(--sub)}}
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
         if xofluza and top_packages:
             intro = (f'<h1>{esc(display_name)}</h1><p class="maker">一般名　{esc(gen)}　／　{esc(maker)}</p>'
-                     f'{top_packages}{status_panel}<div class="watch-heading">{watch_control}</div>{switch}{search_links}{comparison_nav}')
+                     f'{top_packages}{inquiry}{status_panel}<div class="watch-heading">{watch_control}</div>{switch}{search_links}{comparison_nav}')
             status_panel = ""
         elif tavneos:
             intro = (f'<h1>{esc(display_name)}{delist_tag}</h1>'
@@ -4495,7 +4519,7 @@ footer a{{color:var(--sub)}}
             if key in {answers.MEDROXY, answers.NITRO}:
                 heading = heading.replace("「トーワ」", '<span class="answer-strength">「トーワ」</span>')
             lead = f'<p class="answer-lead">{esc(answer.headline)}</p>' if answer.headline else ""
-            intro = (f'<h1>{heading}</h1>{lead}<div class="answer-status">'
+            intro = (f'<h1>{heading}</h1>{lead}{inquiry}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
                      f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
                      f'<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{comparison_nav}')
@@ -4511,13 +4535,15 @@ footer a{{color:var(--sub)}}
 .wrap .card h1 .tag{margin:4px 6px 0 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .wrap .card h1 .tag.discontinuation{border-radius:8px;text-wrap:balance}
 </style>"""
-            intro = f"""    <h1>{heading}{status_tags}{delist_tag}</h1>
+            intro = f"""    <h1>{heading}{status_tags}{delist_tag}</h1>{inquiry}
     <div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if inquiry:
+        styles += inquiry_item.STYLE
     if top_packages:
         styles += answers.PACK_COMPARISON_STYLE + pack_view.STYLE
         if xofluza:
@@ -4574,7 +4600,7 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
-    if top_packages and jan_component and (limited_layout or xofluza):
+    if jan_component and (inquiry or (top_packages and (limited_layout or xofluza))):
         jan_component = jan_component.replace("<dsn-package-jans ", '<dsn-package-jans id="item-jans" ', 1)
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
@@ -4595,7 +4621,7 @@ footer a{{color:var(--sub)}}
                             + watch_control + '</div>' + supply_answer + package_jump + '</section>')
                 status_panel = intro = tail = ""
                 header = header.replace("💊", '<span class="mvc-logo" aria-hidden="true">✚</span>')
-            intro += movicol_intro(row, MOVICOL_STRENGTHS[key], switch, jan_component, reviewed, official) + tail
+            intro += movicol_intro(row, MOVICOL_STRENGTHS[key], switch, jan_component, reviewed, official, inquiry) + tail
             jan_component = ""
             styles += MOVICOL_STYLE
 

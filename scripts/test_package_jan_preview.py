@@ -228,13 +228,18 @@ async function checkEnemaTransfer() {
     const host = await render(yj, [jan], view);
     assert.deepEqual(codes(host), [jan]);
     const [notice] = descendants(host, 'dsn-box-notice');
-    const [link] = await links(notice.dataset);
+    const [link,original] = await links(notice.dataset);
+    assert.equal(original.href, 'https://www.kyorin-medicalbridge.jp/product/information/files/202508pentasa_eneindicate.pdf');
+    assert.equal(original.attrs['data-dsn-event'],'official-source-open');
     assert.match(link.href, /products\/pentasa\.html#pentasa-enema-transfer$/);
     assert(link.attrs['aria-label'].includes(pack));
     assert.equal(descendants(await render('4490004F1021', ['4987028234616','4987028234630'], view),
       'dsn-box-notice').length, 0);
   }
-  assert.equal((await links({pack:undefined}, {jan,pack})).length, 1);
+  const direct = await links({pack:undefined}, {jan,pack});
+  assert.equal(direct.length, 2);
+  assert.match(direct[0].href, /products\/pentasa\.html#pentasa-enema-transfer$/);
+  assert.match(direct[1].href, /202508pentasa_eneindicate\.pdf$/);
   assert.equal((await links({pack:undefined}, {jan:'4987248414515',pack})).length, 0);
   for (const bad of [{jan:'4987248414515'}, {yj:'2399715J1020'}, {name:'ペンタサ坐剤1g'},
                      {pack:'1g 100mL×1'}, {pack:undefined}, {seller:'別企業'}, {maker:'杏林製薬'}, {spec:'1g1錠'}]) {
