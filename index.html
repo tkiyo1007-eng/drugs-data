@@ -525,6 +525,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .xofluza-field details summary{padding-block:10px;cursor:pointer;font-size:.9rem;font-weight:700;color:var(--blue-deep)}
 .xofluza-field details p{margin:0 0 8px;font-size:.9rem}
 .xofluza-field details b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pack-review.shared-limit a{display:inline-block;font-weight:700;padding:6px 0;line-height:1.6}
 .pack-review p span{display:inline-block;max-width:100%}
 .pack-review,.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
 .pack-review a,.sawai-pack-notice a,.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
@@ -3512,6 +3513,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.26</div>
+      <div class="news-body"><span class="news-tag">包装別の案内</span><a href="items/2659711N1033.html">ペキロンクリーム0.5％</a>の10g×10本・50本の案内を見比べられます。JAN検索では、調べた包装を先に表示します。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.26</div>
       <div class="news-body"><span class="news-tag">規格・包装比較</span><a href="products/xofluza.html">ゾフルーザ</a>、<a href="products/vasomet.html">バソメット</a>、<a href="products/antebate.html">アンテベート</a>の供給区分と包装別の案内を見比べられます。各品目を監視に追加すると、その場で登録した規格を確認できます。</div>
     </div>
     <div class="news-item">
@@ -5656,7 +5661,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ${reviewedPackNotices.summary(d)}
       ${keneiMagnesium.summary(d)}
       ${officialPackageSupplyHtml(d)}
-      ${supplyOutlookHtml(d)}
+      ${supplyOutlookHtml(d, d.yj==="2659711N1033")}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${delistBadge}</div>
       <div class="drug-dates">
         ${listingDates(d,listingHistory)}
@@ -6641,6 +6646,10 @@ function isHilnaminItem(item){
 // 原文とJAN台帳で照合した販売包装。出荷対応や日付は再確認済みの同じ原文から読む。
 // 各行は [JAN, 台帳の包装, 原文の包装, 参考として挙げられた別包装か]。バラとPTPも区別する。
 const reviewedJanBindings = new Map([
+  ["2659711N1033", {id:"teika-pequiron-limited-202606", issuer:"テイカ製薬", reviewed:true,
+    boxes:[["4987399074590","10g×10","10g×10本"],["4987399074606","10g×50","10g×50本"]],
+    sharedLimit:{start:"2026-06-01", url:"https://teika-products.jp/upFiles/1780270645.pdf",
+      sha256:"24d7796196d1aa0695848e6eaaa0f4bcd94d1b76be2b41051e2bdbf7d81ca91e"}}],
   ["2189017F3181", {id:"nichiiko-rosuvastatin-25-stop-202612", issuer:"日医工", reviewed:true, referenceEvent:"stopped", boxes:[["4987376111829","バラ500錠","バラ500錠"],["4987376111805","PTP100錠","PTP100錠",true],["4987376111812","PTP140錠","PTP140錠",true]]}],
   ["2189017F4188", {id:"nichiiko-rosuvastatin-5-delay-202612", issuer:"日医工", reviewed:true, referenceEvent:"limited", boxes:[["4987376111904","PTP100錠","PTP100錠"],["4987376111928","バラ500錠","バラ500錠"],["4987376111911","PTP140錠","PTP140錠",true]]}],
   ["2325401A3066", {id:"nichiiko-famotidine-delay-202612", issuer:"日医工", reviewed:true, boxes:[["4987376043809","20mL×10管","20mL×10管"]]}],
@@ -6792,7 +6801,7 @@ function reviewedPackagingHtml(item,binding,box){
           || !pairedNoticeURL(notice.maker,notice.url,companion.url)
           || !/^[0-9a-f]{64}$/.test(companion.sha256)) return unknown;
     }else if(notice.collection_mode!=="manual" || companion) return unknown;
-    const heading = '<div class="drug-packages pack-review"><strong>メーカーの包装別案内</strong>';
+    const heading = `<div class="drug-packages pack-review${binding.sharedLimit?" shared-limit":""}"><strong>メーカーの包装別案内</strong>`;
     const refs = target.reference_packages || [];
     const label = target.seller ? "・"+esc(target.seller)+"販売分" : "";
     const end = (companion ? source(notice,"・医療関係者向け")
@@ -6803,6 +6812,21 @@ function reviewedPackagingHtml(item,binding,box){
     if(refs.some(p=>typeof p?.note!=="string" || !p.note.trim()
         || (binding.referenceEvent && !binding.boxes.some(([jan,,name,ref])=>ref && name===p.package && jan.slice(4)===codeOf(p)))
         || target.packages.some(q=>q.package===p.package || codeOf(q)===codeOf(p)))) return unknown;
+    // 同じ原文で2包装の限定出荷を確認できる場合だけ、検索外の包装にも言及する。
+    if(binding.sharedLimit){
+      const {start,url,sha256}=binding.sharedLimit;
+      if(notice.url!==url || notice.sha256!==sha256 || listed!==start || notice.event_type!=="limited"
+          || item.s!=="limited" || target.scope!=="package" || refs.length || target.packages.length!==2
+          || !binding.boxes.every(([jan,,name])=>target.packages.some(p=>p.package===name
+            && codeOf(p)===jan.slice(4) && validManufacturerPackageSupply(p.supply)
+            && p.supply.status==="limited" && !p.supply.plans.length))) return unknown;
+      const names=binding.boxes.map(b=>b[2]);
+      const scope=box ? box[2] : names.join("・");
+      const also=box ? `<p>${esc(names.find(name=>name!==scope))}も限定出荷の対象です。</p>` : "";
+      return heading+`<p><b>${esc(scope)}</b>　限定出荷</p>`+also
+        + '<p>他社の類似薬の供給停止で需要が増え、2026年6月1日から限定出荷。解除日は別途案内とされています。</p>'
+        + source(notice,"・限定出荷のお知らせ")+'</div>';
+    }
     if(box?.[3]){
       const ref = refs.filter(p=>p.package===box[2] && codeOf(p)===box[0].slice(4));
       if(ref.length!==1) return unknown;
@@ -9262,9 +9286,10 @@ function openDetail(d, opts={}){
   detailInquiry ??= createDetailInquiry();
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
+  const sharedLimitShown = currentDetailPackage && reviewedJanBindings.get(d.yj)?.sharedLimit;
   const officialMarkup = (currentDetailPackage ? "" : xofluzaPacks.summary(d,true))
     + reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
-    + (!winterOverview && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
+    + (!winterOverview && !sharedLimitShown && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
   renderDetailPackage(officialPackages,officialMarkup + packageComparisonLink(d),opts.preserveView);
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
@@ -9282,7 +9307,7 @@ function openDetail(d, opts={}){
     overview.innerHTML = `<section class="winter-official"><h4>厚労省の供給状況</h4>`
       + `<small>品目全体　厚労省基準日 ${esc(SOURCE_DATE || "確認できません")}</small>`
       + facts + `<a href="${OFFICIAL_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚労省の公表ページ</a></section>`
-      + manufacturerPackageSummaryHtml(d, true);
+      + (sharedLimitShown ? "" : manufacturerPackageSummaryHtml(d, true));
   }else{
     overview.replaceChildren();
   }
@@ -10046,6 +10071,7 @@ function renderTrending(){
     ["erythrocin", "products/erythrocin.html"],
     ["etanercept-nichiiko", "products/etanercept-nichiiko.html"],
     ["lagnos-nf", "items/3999001Q6029.html"],
+    ["pekiron", "items/2659711N1033.html"],
   ]);
   const shortLabels = {
     "xofluza-20mg":"ゾフルーザ錠20mg",
@@ -10055,6 +10081,7 @@ function renderTrending(){
   const details = {
     "xofluza-20mg":"6250047F2029",
     "lagnos-nf":"3999001Q6029",
+    "pekiron":"2659711N1033",
     'juvela-ointment':'2649805M1026',
     'zictor-tape-75mg':'1147700S1028',
     'lulicon-cream':'2655712N1020',
@@ -10082,6 +10109,7 @@ function renderTrending(){
     {slug:"erythrocin",label:"エリスロシン",q:"エリスロシン"},
     {slug:"etanercept-nichiiko",label:"エタネルセプトBS「日医工」",q:"エタネルセプト 日医工"},
     {slug:"lagnos-nf",label:"ラグノスNF経口ゼリー分包12g",q:"ラグノスNF"},
+    {slug:"pekiron",label:"ペキロンクリーム0.5％",q:"ペキロン",hint:"10g×10本・50本の出荷案内とJAN"},
     {slug:"pentasa",label:"ペンタサ",q:"ペンタサ"},
     {slug:"eperisone-towa",label:"エペリゾン塩酸塩錠50mg「トーワ」",q:"エペリゾン トーワ"},
     {slug:"memantine-od-towa",label:"メマンチン塩酸塩OD錠「トーワ」",q:"メマンチン OD トーワ"},
@@ -10094,7 +10122,7 @@ function renderTrending(){
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
   const featuredFirst = ["xofluza-20mg", "invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
-    "ludiomil", "zictor-tape-75mg", "erythrocin", "etanercept-nichiiko", "lagnos-nf",
+    "ludiomil", "zictor-tape-75mg", "erythrocin", "etanercept-nichiiko", "lagnos-nf", "pekiron",
     "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
     "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
