@@ -2,6 +2,231 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "sawai-six-packages-released-20261208",
+      "maker": "沢井製薬",
+      "title": "一部製品 限定出荷解除のお知らせ",
+      "url": "https://med.sawai.co.jp/file/pr27_1176_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-08",
+      "effective_at": "2026-12-08",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "4bbcb1e881b1f1944d0ab4062600e7e36eae759fe18ffbb9329b2a54295c1224",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "安定供給の体制が整い、沢井製薬は表に記載した包装の限定出荷を2026年12月8日に解除しました。",
+      "targets": [
+        {
+          "yj_code": "2259701G1071",
+          "product_name": "クロモグリク酸Ｎａ吸入液１％「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "クロモグリク酸Na吸入液1%「サワイ」 60管の限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日から60管の限定出荷を解除し、通常出荷に戻しました。",
+          "packages": [
+            {
+              "package": "60管",
+              "unified_product_code": "080025023",
+              "gs1_sales": "(01)14987080025020",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "原文の「60A」は60管包装です。"
+              }
+            }
+          ],
+          "previous_notice_id": "sawai-cromoglicate-inhalation-limited-202511"
+        },
+        {
+          "yj_code": "1129008F1055",
+          "product_name": "タンドスピロンクエン酸塩錠５ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "タンドスピロンクエン酸塩錠5mg「サワイ」 PTP100錠の限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日からPTP100錠の限定出荷を解除し、通常出荷に戻しました。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080124115",
+              "gs1_sales": "(01)14987080124112",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "バラ200錠はこの案内の対象外です。"
+              }
+            }
+          ],
+          "previous_notice_id": "sawai-tandospirone5-limited-202606"
+        },
+        {
+          "yj_code": "2499011M1094",
+          "product_name": "デュタステリドカプセル０．５ｍｇＡＶ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "デュタステリドカプセル0.5mgAV「サワイ」 PTP30カプセル・PTP90カプセルの限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日からPTP30カプセル・PTP90カプセルの限定出荷を解除し、通常出荷に戻しました。",
+          "packages": [
+            {
+              "package": "PTP30カプセル",
+              "unified_product_code": "080195115",
+              "gs1_sales": "(01)14987080195112",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP90カプセル",
+              "unified_product_code": "080195122",
+              "gs1_sales": "(01)14987080195129",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149113F1043",
+          "product_name": "テルチア配合錠ＡＰ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "テルチア配合錠AP「サワイ」 PTP100錠の限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日からPTP100錠の限定出荷を解除し、通常出荷に戻しました。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080681212",
+              "gs1_sales": "(01)14987080681219",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "解除の対象はPTP100錠のみです。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149113F2040",
+          "product_name": "テルチア配合錠ＢＰ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "テルチア配合錠BP「サワイ」 PTP100錠の限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日からPTP100錠の限定出荷を解除し、通常出荷に戻しました。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080682219",
+              "gs1_sales": "(01)14987080682216",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "解除の対象はPTP100錠のみです。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "4490022F1097",
+          "product_name": "ベポタスチンベシル酸塩錠５ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "ベポタスチンベシル酸塩錠5mg「サワイ」 PTP100錠の限定出荷解除",
+          "summary": "沢井製薬は2026年12月8日からPTP100錠の限定出荷を解除し、通常出荷に戻しました。厚労省の公表区分は品目全体の情報です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080002611",
+              "gs1_sales": "(01)14987080002618",
+              "supply": {
+                "status": "normal",
+                "status_text": "12月8日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "普通錠5mgのPTP100錠が対象です。10mgやOD錠は含まれません。"
+              }
+            }
+          ],
+          "previous_notice_id": "sawai-bepotastine-5-supply-202605"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカーが案内した対象包装の情報です。品目全体の供給区分は厚労省の公表欄で、在庫や受注の可否は取引先でご確認ください。"
+      ]
+    },
+    {
+      "id": "sawai-vardenafil10-released-20261109",
+      "maker": "沢井製薬",
+      "title": "一部製品 限定出荷解除のお知らせ",
+      "url": "https://med.sawai.co.jp/file/pr27_235_1.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-11",
+      "listed_at": "2026-11-09",
+      "effective_at": "2026-11-09",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "973e10d2f20812d0cdc081368f2e3e376885c8a9710a66247c8698b47633480a",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "安定供給の体制が整い、沢井製薬は表に記載した包装の限定出荷を2026年11月9日に解除しました。",
+      "targets": [
+        {
+          "yj_code": "259000BF2033",
+          "product_name": "バルデナフィル錠１０ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "バルデナフィル錠10mg「サワイ」 PTP20錠の限定出荷解除",
+          "summary": "沢井製薬は2026年11月9日からPTP20錠の限定出荷を解除し、通常出荷に戻しました。厚労省の公表区分は品目全体の情報です。",
+          "packages": [
+            {
+              "package": "PTP20錠",
+              "unified_product_code": "080160113",
+              "gs1_sales": "(01)14987080160110",
+              "supply": {
+                "status": "normal",
+                "status_text": "11月9日から限定出荷解除（通常出荷）",
+                "plans": [],
+                "note": "10mgのPTP20錠が対象です。20mgは含まれません。"
+              }
+            }
+          ],
+          "previous_notice_id": "sawai-vardenafil10-limited-202606"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカーが案内した対象包装の情報です。品目全体の供給区分は厚労省の公表欄で、在庫や受注の可否は取引先でご確認ください。"
+      ]
+    },
+    {
       "id": "shionogi-xofluza-20mg-stock-20261225",
       "maker": "塩野義製薬",
       "title": "ゾフルーザ錠20mgの在庫状況のお知らせ",
@@ -73597,7 +73822,7 @@
       "announced_at": "2023-05",
       "listed_at": "2023-05-09",
       "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "content_updated_at": "2026-12-26",
       "sha256": "ac0f941ef883cf523ad117661a74a0bbe3dc3221661f8f75d3adedc9d7c59e9a",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -73641,16 +73866,14 @@
                 ],
                 "note": "在庫がなくなり次第、販売を中止すると案内。 統一商品コード080681229。"
               }
-            },
+            }
+          ],
+          "reference_packages": [
             {
               "package": "PTP100錠",
               "unified_product_code": "080681212",
               "gs1_sales": "(01)14987080681219",
-              "supply": {
-                "status": "unconfirmed",
-                "plans": [],
-                "note": "2023年5月の原文では販売継続の包装。 統一商品コード080681212。"
-              }
+              "note": "2023年5月の資料では販売継続。現在の出荷状況を示すものではありません。"
             }
           ]
         }
@@ -73687,7 +73910,7 @@
       "announced_at": "2023-05",
       "listed_at": "2023-05-09",
       "verified_at": "2026-11-17",
-      "content_updated_at": "2026-11-17",
+      "content_updated_at": "2026-12-26",
       "sha256": "59bbbe19cd8577fecce050b2e409bd11d84d8eb417e00fbb77d2a2c7ce58c805",
       "collection_mode": "manual",
       "event_type": "discontinued",
@@ -73727,16 +73950,14 @@
                 ],
                 "note": "在庫がなくなり次第、販売を中止すると案内。 統一商品コード080682226。"
               }
-            },
+            }
+          ],
+          "reference_packages": [
             {
               "package": "PTP100錠",
               "unified_product_code": "080682219",
               "gs1_sales": "(01)14987080682216",
-              "supply": {
-                "status": "unconfirmed",
-                "plans": [],
-                "note": "2023年5月の原文では販売継続の包装。 統一商品コード080682219。"
-              }
+              "note": "2023年5月の資料では販売継続。現在の出荷状況を示すものではありません。"
             }
           ]
         }

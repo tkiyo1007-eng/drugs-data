@@ -93,7 +93,16 @@ PRODUCT_DISCONTINUATION_OVERVIEW_KEYS = TANABE_P20575_KEYS | TANABE_P20597_KEYS 
     "3929003C1067",  # クレメジン細粒分包2g
     "2332001X1084",  # 乾燥酵母エビオス
 }
+SAWAI_RELEASES = {
+    "sawai-six-packages-released-20261208": {
+        "2259701G1071", "1129008F1055", "2499011M1094",
+        "2149113F1043", "2149113F2040", "4490022F1097",
+    },
+    "sawai-vardenafil10-released-20261109": {"259000BF2033"},
+}
+SAWAI_RELEASE_KEYS = frozenset().union(*SAWAI_RELEASES.values())
 PACKAGE_UPDATE_EVENTS = {
+    **dict.fromkeys(SAWAI_RELEASE_KEYS, "resumed"),
     **dict.fromkeys(PRODUCT_DISCONTINUATION_OVERVIEW_KEYS, "discontinued"),
     BIPERIDEN_TABLET_KEY: "discontinued",
     "1162001B1048": "stopped",         # ビペリデン散1％「ヨシトミ」
@@ -2157,6 +2166,12 @@ def package_overview_notice(key, matches, bulletins):
     if key in PACKAGE_UPDATE_EVENTS:
         if key in PACKAGE_OVERVIEW_SELLERS and not seller_scope:
             return None
+        if key in SAWAI_RELEASE_KEYS and (
+                key not in SAWAI_RELEASES.get(notice["id"], ())
+                or notice["maker"] != "沢井製薬" or not package_scope
+                or not notice.get("listed_at") or not notice.get("effective_at")
+                or not all(p["supply"]["status"] == "normal" for p in packages)):
+            return None
         return match if notice["event_type"] == PACKAGE_UPDATE_EVENTS[key] and target.get("summary") else None
     if key in BONZOL_KEYS:
         return match if (notice.get("event_type") == "discontinued" and "販売中止" in notice["title"]
@@ -2217,7 +2232,10 @@ def package_overview_content(key, match, display_name, status_label, official_re
     elif key in PACKAGE_UPDATE_EVENTS:
         description = target["summary"]
         body = f'<p>{esc(description)}</p>'
-        if target.get("seller"):
+        if key in SAWAI_RELEASE_KEYS:
+            hint = scope + "の限定出荷解除"
+            label = f'{notice["maker"]}の原文（{notice["listed_at"]}掲載・PDF）'
+        elif target.get("seller"):
             action = "通常出荷への移行" if notice["event_type"] == "resumed" else "限定出荷"
             hint = f'{target["seller"]}販売分の{action}'
             label = f'{notice["maker"]}の{action}に関する案内（PDF）'
