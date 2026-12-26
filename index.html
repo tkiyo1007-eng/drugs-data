@@ -526,6 +526,9 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .xofluza-field details p{margin:0 0 8px;font-size:.9rem}
 .xofluza-field details b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pack-review.shared-limit a{display:inline-block;font-weight:700;padding:6px 0;line-height:1.6}
+.inquiry-packages a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.inquiry-packages .inquiry-source{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .7rem;font-size:.84rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.inquiry-packages small{font-size:.82rem}
 .pack-review p span{display:inline-block;max-width:100%}
 .pack-review,.sawai-pack-notice,.kenei-notice,.invega-notice{color:var(--ink);border-left:3px solid var(--blue-mid);padding:5px 0 5px 10px}
 .pack-review a,.sawai-pack-notice a,.kenei-notice a,.invega-notice a{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
@@ -3512,6 +3515,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.27</div>
+      <div class="news-body"><span class="news-tag">包装別の案内</span>問い合わせの多い製品で、品目全体の解除見込みと包装ごとのメーカー案内を分けて表示しました。JAN検索では、調べた包装の案内を先に確認できます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.26</div>
       <div class="news-body"><span class="news-tag">包装別の案内</span><a href="items/2659711N1033.html">ペキロンクリーム0.5％</a>の10g×10本・50本の案内を見比べられます。JAN検索では、調べた包装を先に表示します。</div>
     </div>
@@ -5065,7 +5072,7 @@ function janPackageForDetail(search, item){
   if(!search || search.items !== ITEMS || !janMatchesItem(search.record,item)
       || !(isTavneos(item) || isSawaiAlendronateDiscontinuedPackage(search.record,search.value)
         || xofluzaPacks.match(search.record,search.value)
-        || reviewedJanBindings.has(search.record.yj) || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
+        || isInquiryItem(item) || reviewedJanBindings.has(search.record.yj) || pairedPackageNotice(search.record,search.value) || reviewedPackNotices.matched(search.record) || keneiMagnesium.matchesRecord(search.record) || window.featuredPackageGuide?.slugFor(search.record.name))) return null;
   return search;
 }
 function janNoticeHtml(record, value, sourceDate, expanded = true, detail = false){
@@ -5084,7 +5091,7 @@ function janNoticeHtml(record, value, sourceDate, expanded = true, detail = fals
   const reviewed = reviewedPackNotices.matched(record);
   if(reviewed) return reviewedPackNotices.notice(reviewed,record,value);
   if(keneiMagnesium.matchesRecord(record)) return keneiMagnesium.notice(record,value);
-  if(!window.featuredPackageGuide?.slugFor(record.name)) return "";
+  if(!window.featuredPackageGuide?.slugFor(record.name)) return inquiryPanel(findByKey(record.yj),record,value);
   return `<dsn-box-notice${expanded ? " data-expanded" : ""} data-yj="${esc(record.yj)}" data-jan="${esc(value)}"
     data-name="${esc(record.name)}" data-maker="${esc(record.maker)}" data-seller="${esc(record.seller)}"
     data-spec="${esc(record.spec)}" data-source-date="${esc(sourceDate)}"></dsn-box-notice>`;
@@ -5118,7 +5125,8 @@ function showJan(query){
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+xofluzaPacks.janBadge(record,query.value)+'</p>'
       + tavneosRegulatoryHtml(item,"jan")
-      + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
+      + (isInquiryItem(item) ? '<div data-jan-outlook>'+supplyOutlookHtml(item,true)+'</div>' : "")
+      + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj) || usesInquiryPanel(item)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
       + window.comparisonPins.button(item,query.value) + packageComparisonLink(item);
   }).catch(()=>{
@@ -5661,7 +5669,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       ${reviewedPackNotices.summary(d)}
       ${keneiMagnesium.summary(d)}
       ${officialPackageSupplyHtml(d)}
-      ${supplyOutlookHtml(d, d.yj==="2659711N1033")}
+      ${supplyOutlookHtml(d, d.yj==="2659711N1033" || isInquiryItem(d))}
       <div class="drug-tags">${discontinuedBadge}${discrepancyBadge}${makerSupplyBadge}${changeBadge}${delistBadge}</div>
       <div class="drug-dates">
         ${listingDates(d,listingHistory)}
@@ -6038,13 +6046,18 @@ function refreshReleaseOutlookPill(enabled = true, count){
   }
   return ready;
 }
-function supplyOutlookHtml(item, showReportedUnknown = false){
+function reportedOutlook(item, showReportedUnknown){
   let outlook = releaseOutlookFor(item);
   if(!outlook && showReportedUnknown && LIVE && SOURCE_DATE && ["limited","stopped"].includes(item.s)){
     const field = item.row?.[CSV_HEAD.indexOf("代替候補")] || "";
     const reported = displayDetailFields("代替候補", field).find(([key])=>key === "解除・解消見込み");
+    if(reported && /^エ[.．]\s*[－-]$/u.test(reported[1]) && isInquiryItem(item)) outlook = "時期の記載なし（－）";
     if(reported && /^ウ[.．]\s*未定$/u.test(reported[1])) outlook = "未定";
   }
+  return outlook;
+}
+function supplyOutlookHtml(item, showReportedUnknown = false){
+  const outlook = reportedOutlook(item,showReportedUnknown);
   if(!outlook) return "";
   const label = item.s === "limited" ? "解除見込み" : "解消見込み";
   return `<p class="drug-outlook">品目全体の${label}　<strong>${esc(outlook)}</strong></p>`;
@@ -6599,13 +6612,25 @@ function manufacturerDiscontinuationKind(notice){
   return String(notice.title || "").normalize("NFKC")
     .match(/(製造販売中止|製造中止|販売中止|販売終了|包装中止|取扱い?中止)(?:の)?(予定)?/);
 }
+// 同じ原文に継続する包装も列挙される場合、見出しに中止・集約の対象だけを載せる。
+function actionPackages(notice,target){
+  const mixed = {
+    "shionogi-steroid-50ampoule-discontinuation-202601":{"2456405D1027":["087002676"],"2456405D2023":["087002690"]},
+    "sawai-aroti-limited-package-discontinuation-202305":{"2123014F2228":["080039136"]},
+    "towa-tamsulosin-od-02-package-consolidation-202206":{"2590008F2162":["155536065"]},
+    "towa-amalu3-package-consolidation-202212":{"2190103F1100":["155237085","155237092"]},
+    "towa-amalu4-package-consolidation-202303":{"2190104F1105":["155238099","155238082"]}
+  };
+  const codes = mixed[notice.id]?.[target?.yj_code];
+  return codes ? target.packages.filter(p=>codes.includes(String(p.unified_product_code || "").replace(/-/g,""))) : target?.packages;
+}
 function discontinuationForTarget(notice,target){
   // 供給継続包装も併記する文書では、規格ごとの中止予定だけを絞り込みに使う。
   if(notice.event_type==="supply" && notice.companion_document){
     const packages = target.packages.filter(p=>p.supply?.plans?.some(plan=>plan.event==="discontinuation"));
     return {kind:packages.length ? manufacturerDiscontinuationKind({event_type:"discontinued",title:target.display_title}) : null,packages};
   }
-  return {kind:manufacturerDiscontinuationKind(notice),packages:target?.packages};
+  return {kind:manufacturerDiscontinuationKind(notice),packages:actionPackages(notice,target)};
 }
 function lifecycleDiscontinuationLabel(lifecycle){
   const kind = String(lifecycle.title || "").normalize("NFKC").match(/製造販売中止|製造中止/)?.[0] || "販売中止";
@@ -6879,7 +6904,259 @@ function reviewedPackagingHtml(item,binding,box){
     + (supply.note ? `<p>${esc(supply.note)}</p>` : "")
     + source(notice,"") + "</div>";
 }
+// 問い合わせが多い品目。品目全体の見込みは公表データ、包装への対応は原文ごとに表示する。
+// 登録後の移管・規格変更で過去の案内を引き継がないよう、YJ以外の4項目も照合する。
+const inquiryIdentities = new Map([
+  ["1147700S1028",["ジクトルテープ75mg","久光製薬","久光製薬","75mg1枚"]],
+  ["1172014B2056",["ヒルナミン散50%","共和薬品工業","共和薬品工業","50%1g"]],
+  ["1172014C1055",["ヒルナミン細粒10%","共和薬品工業","共和薬品工業","10%1g"]],
+  ["1172014F1027",["ヒルナミン錠(5mg)","共和薬品工業","共和薬品工業","5mg1錠"]],
+  ["1172014F2139",["ヒルナミン錠(25mg)","共和薬品工業","共和薬品工業","25mg1錠"]],
+  ["1172014F3038",["ヒルナミン錠(50mg)","共和薬品工業","共和薬品工業","50mg1錠"]],
+  ["1179008F1022",["ルジオミール錠10mg","サンファーマ","サンファーマ","10mg1錠"]],
+  ["1179008F2029",["ルジオミール錠25mg","サンファーマ","サンファーマ","25mg1錠"]],
+  ["1179053G1023",["インヴェガ錠3mg","ヤンセンファーマ","ヤンセンファーマ","3mg1錠"]],
+  ["1179053G2020",["インヴェガ錠6mg","ヤンセンファーマ","ヤンセンファーマ","6mg1錠"]],
+  ["1179053G3026",["インヴェガ錠9mg","ヤンセンファーマ","ヤンセンファーマ","9mg1錠"]],
+  ["1190018F4197",["メマンチン塩酸塩OD錠5mg「トーワ」","東和薬品","共創未来ファーマ・東和薬品","5mg1錠"]],
+  ["1190018F5193",["メマンチン塩酸塩OD錠10mg「トーワ」","東和薬品","東和薬品・共創未来ファーマ","10mg1錠"]],
+  ["1190018F6190",["メマンチン塩酸塩OD錠20mg「トーワ」","東和薬品","東和薬品・共創未来ファーマ","20mg1錠"]],
+  ["1249009F1422",["エペリゾン塩酸塩錠50mg「トーワ」","東和薬品","東和薬品","50mg1錠"]],
+  ["2123014F1094",["アロチノロール塩酸塩錠5mg「DSP」","住友ファーマ","住友ファーマ","5mg1錠"]],
+  ["2123014F1108",["アロチノロール塩酸塩錠5mg「JG」","日本ジェネリック","日本ジェネリック","5mg1錠"]],
+  ["2123014F1116",["アロチノロール塩酸塩錠5mg「サワイ」","沢井製薬","沢井製薬","5mg1錠"]],
+  ["2123014F1132",["アロチノロール塩酸塩錠5mg「トーワ」","東和薬品","東和薬品","5mg1錠"]],
+  ["2123014F2201",["アロチノロール塩酸塩錠10mg「DSP」","住友ファーマ","住友ファーマ","10mg1錠"]],
+  ["2123014F2210",["アロチノロール塩酸塩錠10mg「JG」","日本ジェネリック","日本ジェネリック","10mg1錠"]],
+  ["2123014F2228",["アロチノロール塩酸塩錠10mg「サワイ」","沢井製薬","沢井製薬","10mg1錠"]],
+  ["2123014F2244",["アロチノロール塩酸塩錠10mg「トーワ」","東和薬品","東和薬品","10mg1錠"]],
+  ["2129007F1047",["シベンゾリンコハク酸塩錠50mg「サワイ」","沢井製薬","沢井製薬","50mg1錠"]],
+  ["2129007F1063",["シベンゾリンコハク酸塩錠50mg「トーワ」","東和薬品","東和薬品","50mg1錠"]],
+  ["2129007F2043",["シベンゾリンコハク酸塩錠100mg「サワイ」","沢井製薬","沢井製薬","100mg1錠"]],
+  ["2129007F2060",["シベンゾリンコハク酸塩錠100mg「トーワ」","東和薬品","東和薬品","100mg1錠"]],
+  ["2149117F1033",["テラムロ配合錠AP「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2149117F1041",["テラムロ配合錠AP「EE」","ニプロファーマ","エルメッド・日医工","1錠"]],
+  ["2149117F1050",["テラムロ配合錠AP「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2149117F1076",["テラムロ配合錠AP「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2149117F1084",["テラムロ配合錠AP「日医工」","日医工","日医工","1錠"]],
+  ["2149117F1092",["テラムロ配合錠AP「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2149117F1114",["テラムロ配合錠AP「NIG」","日医工岐阜工場","日医工","1錠"]],
+  ["2149117F2030",["テラムロ配合錠BP「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2149117F2048",["テラムロ配合錠BP「EE」","ニプロファーマ","エルメッド・日医工","1錠"]],
+  ["2149117F2056",["テラムロ配合錠BP「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2149117F2072",["テラムロ配合錠BP「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2149117F2080",["テラムロ配合錠BP「日医工」","日医工","日医工","1錠"]],
+  ["2149117F2099",["テラムロ配合錠BP「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2149117F2110",["テラムロ配合錠BP「NIG」","日医工岐阜工場","日医工","1錠"]],
+  ["2190101F1039",["アマルエット配合錠1番「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2190101F1063",["アマルエット配合錠1番「TCK」","辰巳化学","辰巳化学","1錠"]],
+  ["2190101F1071",["アマルエット配合錠1番「ケミファ」","日本ケミファ","日本ケミファ","1錠"]],
+  ["2190101F1080",["アマルエット配合錠1番「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2190101F1098",["アマルエット配合錠1番「サンド」","サンド","サンド","1錠"]],
+  ["2190101F1101",["アマルエット配合錠1番「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2190101F1110",["アマルエット配合錠1番「日医工」","日医工","日医工","1錠"]],
+  ["2190101F1128",["アマルエット配合錠1番「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2190102F1033",["アマルエット配合錠2番「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2190102F1068",["アマルエット配合錠2番「TCK」","辰巳化学","辰巳化学","1錠"]],
+  ["2190102F1076",["アマルエット配合錠2番「ケミファ」","日本ケミファ","日本ケミファ","1錠"]],
+  ["2190102F1084",["アマルエット配合錠2番「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2190102F1092",["アマルエット配合錠2番「サンド」","サンド","サンド","1錠"]],
+  ["2190102F1106",["アマルエット配合錠2番「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2190102F1114",["アマルエット配合錠2番「日医工」","日医工","日医工","1錠"]],
+  ["2190102F1122",["アマルエット配合錠2番「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2190103F1038",["アマルエット配合錠3番「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2190103F1062",["アマルエット配合錠3番「TCK」","辰巳化学","辰巳化学","1錠"]],
+  ["2190103F1070",["アマルエット配合錠3番「ケミファ」","日本ケミファ","日本ケミファ","1錠"]],
+  ["2190103F1089",["アマルエット配合錠3番「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2190103F1097",["アマルエット配合錠3番「サンド」","サンド","サンド","1錠"]],
+  ["2190103F1100",["アマルエット配合錠3番「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2190103F1119",["アマルエット配合錠3番「日医工」","日医工","日医工","1錠"]],
+  ["2190103F1127",["アマルエット配合錠3番「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2190104F1032",["アマルエット配合錠4番「DSEP」","第一三共エスファ","第一三共エスファ","1錠"]],
+  ["2190104F1067",["アマルエット配合錠4番「TCK」","辰巳化学","辰巳化学","1錠"]],
+  ["2190104F1075",["アマルエット配合錠4番「ケミファ」","日本ケミファ","日本ケミファ","1錠"]],
+  ["2190104F1083",["アマルエット配合錠4番「サワイ」","沢井製薬","沢井製薬","1錠"]],
+  ["2190104F1091",["アマルエット配合錠4番「サンド」","サンド","サンド","1錠"]],
+  ["2190104F1105",["アマルエット配合錠4番「トーワ」","東和薬品","東和薬品","1錠"]],
+  ["2190104F1113",["アマルエット配合錠4番「日医工」","日医工","日医工","1錠"]],
+  ["2190104F1121",["アマルエット配合錠4番「ニプロ」","ニプロ","ニプロ","1錠"]],
+  ["2359110B1037",["モビコール配合内用剤LD","EAファーマ","EAファーマ","6.8523g1包"]],
+  ["2359110B2025",["モビコール配合内用剤HD","EAファーマ","EAファーマ","13.7046g1包"]],
+  ["2399005F3020",["ナウゼリンOD錠5","協和キリン","協和キリン","5mg1錠"]],
+  ["2399005F4026",["ナウゼリンOD錠10","協和キリン","協和キリン","10mg1錠"]],
+  ["2399009D2020",["ペンタサ顆粒94%","フェリング・ファーマ","杏林製薬","94%1g"]],
+  ["2399009F1149",["ペンタサ錠250mg","フェリング・ファーマ","杏林製薬","250mg1錠"]],
+  ["2399009F2030",["ペンタサ錠500mg","フェリング・ファーマ","杏林製薬","500mg1錠"]],
+  ["2399715J1020",["ペンタサ坐剤1g","フェリング・ファーマ","杏林製薬","1g1個"]],
+  ["2399715X1023",["ペンタサ注腸1g","フェリング・ファーマ","杏林製薬","1g1個"]],
+  ["2454402A2037",["ケナコルト-A皮内用関節腔内用水懸注50mg/5mL","ブリストル・マイヤーズ スクイブ","ブリストル・マイヤーズ スクイブ","10mg1mLバイアル"]],
+  ["2454402A3033",["ケナコルト-A筋注用関節腔内用水懸注40mg/1mL","ブリストル・マイヤーズ スクイブ","ブリストル・マイヤーズ スクイブ","40mg1mL1瓶"]],
+  ["2454404A1064",["リンデロン注2mg(0.4%)","シオノギファーマ","塩野義製薬","2mg1管"]],
+  ["2454404A2060",["リンデロン注4mg(0.4%)","シオノギファーマ","塩野義製薬","4mg1管"]],
+  ["2454404A3067",["リンデロン注20mg(0.4%)","シオノギファーマ","塩野義製薬","20mg1管"]],
+  ["2454404A4039",["リンデロン注20mg(2%)","シオノギファーマ","塩野義製薬","20mg1mL1管"]],
+  ["2454404A5035",["リンデロン注100mg(2%)","シオノギファーマ","塩野義製薬","100mg5mL1管"]],
+  ["2456405D1027",["水溶性プレドニン10mg","シオノギファーマ","塩野義製薬","10mg1管"]],
+  ["2456405D2023",["水溶性プレドニン20mg","シオノギファーマ","塩野義製薬","20mg1管"]],
+  ["2456405D3020",["水溶性プレドニン50mg","シオノギファーマ","塩野義製薬","50mg1管"]],
+  ["2482800S1026",["メノエイドコンビパッチ","久光製薬","久光製薬","1枚"]],
+  ["2492422G1023",["インスリン リスプロBS注ソロスター HU「サノフィ」","サノフィ","サノフィ","300単位1キット"]],
+  ["2590008F1166",["タムスロシン塩酸塩OD錠0.1mg「トーワ」","東和薬品","東和薬品","0.1mg1錠"]],
+  ["2590008F2162",["タムスロシン塩酸塩OD錠0.2mg「トーワ」","東和薬品","東和薬品","0.2mg1錠"]],
+  ["2646730Q1026",["アンテベートローション0.05%","鳥居薬品","鳥居薬品","0.05%1g"]],
+  ["2649805M1026",["ユベラ軟膏","アルフレッサ ファーマ","エーザイ","1g"]],
+  ["3999001Q6029",["ラグノスNF経口ゼリー分包12g","三和化学研究所","三和化学研究所","54.167%12g1包"]],
+  ["3999451G1030",["エタネルセプトBS皮下注10mgシリンジ1.0mL「日医工」","日医工","日医工","10mg1mL1筒"]],
+  ["3999451G2037",["エタネルセプトBS皮下注25mgシリンジ0.5mL「日医工」","日医工","日医工","25mg0.5mL1筒"]],
+  ["3999451G3033",["エタネルセプトBS皮下注50mgシリンジ1.0mL「日医工」","日医工","日医工","50mg1mL1筒"]],
+  ["3999451G4030",["エタネルセプトBS皮下注50mgペン1.0mL「日医工」","日医工","日医工","50mg1mL1キット"]],
+  ["6141001D1033",["エリスロシンW顆粒20%","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","200mg1g"]],
+  ["6141001R1120",["エリスロシンドライシロップ10%","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","100mg1g"]],
+  ["6141001R2053",["エリスロシンドライシロップW20%","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","200mg1g"]],
+  ["6141004F1038",["エリスロシン錠100mg","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","100mg1錠"]],
+  ["6141004F2042",["エリスロシン錠200mg","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","200mg1錠"]],
+  ["6141400D1031",["エリスロシン点滴静注用500mg","ヴィアトリス・ヘルスケア合同会社","ヴィアトリス製薬合同会社","500mg1瓶"]],
+  ["6250047F2029",["ゾフルーザ錠20mg","塩野義製薬","塩野義製薬","20mg1錠"]],
+]);
+const inquiryReferences = new Map([
+  ["1190018F4197",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=12","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+  ["1190018F5193",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=12","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+  ["1190018F6190",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=13","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+  ["1249009F1422",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=3","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+  ["2190101F1039",["第一三共エスファの原文「販売終了製品のご案内」（2025年12月）","https://med.daiichisankyo-ep.co.jp/products/end_prdct_files/203/EPALL1N42601-1.pdf","PTP100錠の販売終了予定は2026年3月末。在庫状況により前後するとの案内で、実際の終了日は未確認です。"]],
+  ["2190101F1110",["日医工の原文「全製品の供給状況」（2026年11月5日版）","https://www.nichiiko.co.jp/medicine/significant/data/20261105.pdf#page=1","11月5日版では品目全体が供給停止。包装ごとの出荷状況は記載されていません。"]],
+  ["2190102F1033",["第一三共エスファの原文「販売終了製品のご案内」（2025年12月）","https://med.daiichisankyo-ep.co.jp/products/end_prdct_files/203/EPALL1N42601-1.pdf","PTP100錠の販売終了予定は2026年3月末。在庫状況により前後するとの案内で、実際の終了日は未確認です。"]],
+  ["2190104F1032",["第一三共エスファの原文「一部製品の限定出荷解除のお知らせ」（2026年3月）","https://med.daiichisankyo-ep.co.jp/information/files/2174/AMA_4_PTP100PTP500_E1_K.pdf","PTP100錠・500錠は2026年3月9日に限定出荷を解除。3月以降、在庫消尽をもって販売終了と案内。実際の終了日は未確認です。"]],
+  ["2590008F1166",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=7","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+  ["2590008F2162",["東和薬品の原文「全製品供給状況一覧」（2026年12月17日版）","https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=80558&t=6#page=7","12月17日版では品目全体が限定出荷。包装ごとの出荷状況は記載されていません。リンク先は随時更新されます。"]],
+]);
+function isInquiryItem(item){
+  const identity = inquiryIdentities.get(item?.yj);
+  return !!identity && !!item.row && ["商品名","製造メーカー","販売メーカー","規格"].every((key,i)=>
+    String(item.row[CSV_HEAD.indexOf(key)] || "").normalize("NFKC").trim() === identity[i]);
+}
+// 既存の製品別ガイド、専用の包装表示はそのまま使う。
+function usesInquiryPanel(item){
+  return isInquiryItem(item) && item.yj!=="6250047F2029" && !window.featuredPackageGuide?.slugFor(item.n);
+}
+function inquirySourceLink(label, url, title){
+  const href = manufacturerSourceURL(url);
+  if(!href) return "";
+  return '<a href="'+esc(href)+'" target="_blank" rel="noopener" data-dsn-event="official-source-open" title="'+esc(title || label)+'">'+esc(label)+'</a>';
+}
+function inquiryPackMatches(p,notice,record,jan){
+  if(!record) return true;
+  if(!/^4987\d{9}$/.test(jan)) return false;
+  const label = value=>value.normalize("NFKC").replace(/[\s,]/g,"");
+  // 7月の延長通知にはコードなし。5月の原文で照合した2包装に限る。
+  if(notice.id==="hisamitsu-menoaid-limited-extension-20260716" && record.yj==="2482800S1026"){
+    const size = {"4987188455005":"24枚","4987188455029":"96枚"}[jan];
+    return !!size && label(record.package)===size && label(p.package).startsWith(size+"(");
+  }
+  const code = String(p.unified_product_code || "").replace(/-/g,"");
+  if(code !== jan.slice(4)) return false;
+  const box = label(record.package);
+  const source = label(p.package);
+  if(source===box || source===box.replace(/^(\d+錠)\(PTP\)$/,"PTP$1")) return true;
+  // 同じコードでも「バラ」と「PTP」を数量だけで一致させない。
+  const aliases = {
+    "2482800S1026":["48枚","48枚(1枚/1袋×48袋)"],
+    "2492422G1023":["2キット","3mL×2本"],
+    "2454404A1064":["10管","0.5mL×10管"],
+    "2454404A2060":["1mL10管","1mL×10管"],
+    "2454404A3067":["5mL10管","5mL×10管"],
+    "2454404A4039":["1mL5管","1mL×5管"],
+    "2454404A5035":["5管","5mL×5管"]
+  };
+  const pair = aliases[record.yj];
+  return !!pair && pair[0]===box && pair[1]===source;
+}
+function inquiryAction(notice,p){
+  const s = validManufacturerPackageSupply(p.supply) ? p.supply : null;
+  const plans = (s?.plans || []).map(plan=>MANUFACTURER_PACKAGE_PLAN_LABELS[plan.event]+" "+plan.timing);
+  if(notice.id==="hisamitsu-menoaid-48-discontinued-20260525") return "販売中止の案内（現在の在庫は未確認）";
+  if(notice.id==="towa-amaluet2-resumed-with-limits-202611") return "出荷再開後も限定出荷（解除時期は未定）";
+  if(notice.id==="sawai-cibenzoline100-limited-202605") return "2026年5月21日に限定出荷で再開";
+  if(notice.id==="hisamitsu-menoaid-limited-extension-20260716") return "限定出荷を延長";
+  if(s?.status_text) return [s.status_text,...plans].join(" ／ ");
+  if(!plans.length) return "出荷状況は未確認";
+  const prefix = notice.event_type==="discontinued" && s.plans.some(x=>x.event==="stock_depletion") ? "販売中止の案内 ／ " : "";
+  return prefix+plans.join(" ／ ");
+}
+function inquiryPanel(item,record=null,jan=""){
+  if(!usesInquiryPanel(item) || (record && !janMatchesItem(record,item))) return "";
+  const supplemental = inquiryReferences.get(item.yj);
+  const blocks = [];
+  let matched = false;
+  let hasPlan = false;
+  let hasOther = false;
+  const seen = new Set();
+  const docs = manufacturerNoticesFor(item,true)
+    .filter(({notice})=>["limited","stopped","resumed","resumption_planned","supply","discontinued"].includes(notice.event_type))
+    .sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
+  const loading = MANUFACTURER_NOTICES_STATE==="loading" || MANUFACTURER_BULLETINS_STATE==="loading";
+  const stale = !LIVE || navigator.onLine===false || MANUFACTURER_NOTICES_STATE!=="loaded"
+    || MANUFACTURER_BULLETINS_STATE!=="loaded" || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
+    || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at) || MANUFACTURER_BULLETINS?.status==="failed";
+  for(const {notice,target} of docs){
+    const date = announcementDateLabel(notice.announced_at);
+    const day = normalizedPublicationDate(notice.verified_at);
+    const listed = normalizedPublicationDate(notice.listed_at);
+    const scope = target.packages.length ? "対象包装" : "品目全体";
+    if(!target.packages.length && supplemental && date.slice(0,7)<"2026-12") continue;
+    const rows = new Map();
+    for(const p of target.packages){
+      if(!p.package.trim()) continue;
+      if(!inquiryPackMatches(p,notice,record,jan)){ hasOther = true; continue; }
+      const key = String(p.unified_product_code || p.package).replace(/-/g,"");
+      if(seen.has(key)) continue;
+      seen.add(key);
+      const action = inquiryAction(notice,p);
+      if(!rows.has(action)) rows.set(action,[]);
+      rows.get(action).push(p.package);
+    }
+    if(target.packages.length && !rows.size) continue;
+    const link = inquirySourceLink(notice.maker+"の原文",notice.url,notice.title);
+    if(!link) continue;
+    const stamp = listed && listed<=day ? listed+"掲載" : date ? date+"の案内" : "日付未確認";
+    const source = '<div class="inquiry-source">'+link+'<span>'+esc(stamp)+'</span></div>';
+    if(stale || !date || !day || date>day.slice(0,date.length) || manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice)){
+      blocks.push('<p>'+esc(scope)+'の案内は再確認が必要です。</p>'+source);
+      continue;
+    }
+    if(!rows.size){
+      const subject = notice.event_type==="discontinued" ? "販売中止の案内" : notice.title;
+      blocks.push('<p>品目全体　'+esc(subject)+'</p>'+source);
+      continue;
+    }
+    matched = true;
+    const lines = [...rows].map(([action,boxes])=>'<p><b>'+esc(boxes.join("・"))+'</b>　'+esc(action)+'</p>');
+    if(target.packages.some(p=>p.supply?.plans?.length && inquiryPackMatches(p,notice,record,jan))) hasPlan = true;
+    blocks.push(lines.join("")+source);
+  }
+  if(supplemental){
+    const [label,url,note] = supplemental;
+    blocks.push((stale ? "" : '<p>'+esc(note)+'</p>')+inquirySourceLink(label,url));
+  }
+  let info = "";
+  if(loading) info = "メーカー案内を確認中です。";
+  else if(stale) info = "メーカー案内の最新状況を確認できません。";
+  else if(record && !matched) info = "この包装の出荷状況は未確認です。";
+  else if(!matched && !supplemental) info = "包装別の出荷状況は未確認です。";
+  if(!matched && record && hasOther){
+    const other = docs.find(({target})=>target.packages.length);
+    const n = other.notice;
+    blocks.push(inquirySourceLink(n.maker+"の原文（別包装の案内・"+(announcementDateLabel(n.announced_at) || "日付未確認")+"）",n.url,n.title));
+  }
+  if(!info && !blocks.length) return "";
+  return '<div class="drug-packages pack-review inquiry-packages"><strong>メーカー案内'+(matched ? "（案内時点）" : "")+'</strong>'
+    +(info ? '<p>'+info+'</p>' : "")+blocks.join("")
+    +(hasPlan ? '<small>案内時点の予定です。販売終了日や出荷再開の確定情報ではありません。</small>' : "")
+    +'</div>';
+}
 function manufacturerPackageSummaryHtml(item, includeShipment = false){
+  const inquiry = inquiryPanel(item);
+  if(inquiry) return inquiry;
   // 同じ品目・規格・メーカーに一致した供給案内のうち、文書に列挙された包装だけを示す。
   // 回収対象ロットや経過措置を出荷対応の対象と読ませない。
   const matches = manufacturerNoticesFor(item, true).filter(({notice,target})=>
@@ -6900,7 +7177,7 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   const verifiedDay = normalizedPublicationDate(notice.verified_at) || "";
   const zictorFourth = notice.id === "hisamitsu-zictor-fourth-202610";
   const reviewedBoxes = reviewedJanBindings.get(item.yj)?.id === notice.id;
-  const showShipment = includeShipment || hilnamin || zictorFourth || reviewedBoxes;
+  const showShipment = includeShipment || hilnamin || zictorFourth || reviewedBoxes || isInquiryItem(item);
   const sourceLink = showShipment
     ? `<a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー原文</a>` : "";
   const outdatedDetail = showShipment && (navigator.onLine === false || !recentDetailSource(MANUFACTURER_BULLETINS?.checked_at));
@@ -6954,7 +7231,9 @@ function manufacturerNoticeHTML(notice, target=null, yj=""){
   const targets = target ? [target] : notice.targets;
   const scopeLabel = t=>{
     if(!t.packages.length) return "品目単位の案内（包装別の内訳は未確認）";
-    const affected = t.packages.filter(p=>!p.supply?.reference_only);
+    const scoped = actionPackages(notice,t);
+    if(!scoped.length) return "対象包装は原文でご確認ください";
+    const affected = scoped.filter(p=>!p.supply?.reference_only);
     if(affected.length && affected.length<t.packages.length) return "対象包装　"+affected.map(p=>p.package).join("／");
     return t.packages.map(p=>p.package).join("／");
   };
@@ -7190,6 +7469,11 @@ function loadSupplementalData(){
         const periods = source.release_outlooks;
         if(periods && typeof periods === "object" && !Array.isArray(periods)){
           RELEASE_OUTLOOKS = {date: source.excel_date, periods};
+          if(janRun?.record && janRun.items===ITEMS){
+            const outlook = janResult.querySelector("[data-jan-outlook]");
+            const item = findByKey(janRun.record.yj);
+            if(outlook && isInquiryItem(item)) outlook.innerHTML = supplyOutlookHtml(item,true);
+          }
           if(refreshReleaseOutlookPill()){
             refreshIncomingSearchData(false);
           }
@@ -7307,7 +7591,7 @@ function loadSupplementalData(){
       }).catch(()=>{}),
   ]).then(()=>{
     // 先にJANを表示した場合も、コピーや検索欄のフォーカスを動かさず補足を反映。
-    if(janRun?.record && janRun.items === ITEMS && (janRun.record.maker === "サンド" || reviewedJanBindings.has(janRun.record.yj))){
+    if(janRun?.record && janRun.items === ITEMS && (janRun.record.maker === "サンド" || reviewedJanBindings.has(janRun.record.yj) || usesInquiryPanel(findByKey(janRun.record.yj)))){
       const panel = janResult.querySelector("[data-paired-package]");
       if(panel) panel.innerHTML = janNoticeHtml(janRun.record,janRun.value,janRun.sourceDate);
     }
@@ -9286,15 +9570,16 @@ function openDetail(d, opts={}){
   detailInquiry ??= createDetailInquiry();
   detailInquiry.bind(d, opts.packageSearch, opts.preserveView);
   const officialPackages = document.getElementById("mOfficialPackages");
-  const sharedLimitShown = currentDetailPackage && reviewedJanBindings.get(d.yj)?.sharedLimit;
-  const officialMarkup = (currentDetailPackage ? "" : xofluzaPacks.summary(d,true))
+  const sharedLimitShown = currentDetailPackage && (reviewedJanBindings.get(d.yj)?.sharedLimit || usesInquiryPanel(d));
+  const officialMarkup = (!winterOverview && isInquiryItem(d) ? supplyOutlookHtml(d,true) : "")
+    + (currentDetailPackage ? "" : xofluzaPacks.summary(d,true))
     + reviewedPackNotices.summary(d) + keneiMagnesium.summary(d) + invegaNotice + (invegaNotice ? invegaAlternativesHtml() : "") + officialPackageSupplyHtml(d, true)
-    + (!winterOverview && !sharedLimitShown && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj)) ? manufacturerPackageSummaryHtml(d, true) : "");
+    + (!winterOverview && !sharedLimitShown && (isHilnaminItem(d) || reviewedJanBindings.has(d.yj) || isInquiryItem(d)) ? manufacturerPackageSummaryHtml(d, true) : "");
   renderDetailPackage(officialPackages,officialMarkup + packageComparisonLink(d),opts.preserveView);
   const overview = document.getElementById("mWinterOverview");
   if(winterOverview && !invegaNotice){
     const reason = pairs.find(([label])=>label === "理由")?.[1];
-    const period = releaseOutlookFor(d);
+    const period = reportedOutlook(d,isInquiryItem(d));
     const outlookLabel = d.s === "stopped" ? "解消見込み" : "解除見込み";
     const confirmed = navigator.onLine !== false && recentDetailSource(SOURCE_DATE) && recentDetailSource(DATASET_DATE);
     const facts = confirmed
