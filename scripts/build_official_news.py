@@ -96,8 +96,16 @@ def maker_news(site, explanations):
         if xofluza and not reviewed_xofluza(row, bulletins):
             continue
         # A hash-bound explanation applies only to the corresponding reviewed source.
-        if note.get("sha256") and note["sha256"] != (pair or invega or xofluza or {}).get("sha256"):
-            note = {}
+        if note.get("sha256"):
+            # 自動収集した見出しには、原文照合済みの要約を流用しない。
+            source = pair or invega or xofluza or row
+            if (source.get("sha256") != note["sha256"]
+                    or not (pair or invega or xofluza or source.get("collection_mode") == "manual")
+                    or manufacturer_notice_changed(source, bulletins)
+                    or manufacturer_notice_needs_review(source, bulletins)
+                    or any(c.get("url") == url and (c.get("status") != "ok" or c.get("sha256") != note["sha256"])
+                           for c in (bulletins or {}).get("document_checks", []))):
+                note = {}
         if invega is not None:
             # A feed event with the same URL is not a second reviewed notice.
             if (row is not invega or manufacturer_notice_changed(row, bulletins)
