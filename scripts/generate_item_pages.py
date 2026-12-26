@@ -1821,6 +1821,11 @@ def manufacturer_notice_changed(notice: dict, bulletins=None) -> bool:
 
 
 def manufacturer_notice_needs_review(notice: dict, bulletins=None) -> bool:
+    if bulletins and notice.get("companion_document"):
+        expected = {doc["url"]: doc["sha256"] for doc in (notice, notice["companion_document"])}
+        if any(c.get("url") in expected and (c.get("status") != "ok" or c.get("sha256") != expected[c["url"]])
+               for c in bulletins.get("document_checks", [])):
+            return True
     return bool(bulletins and any(item.get("url") == notice.get("url")
                                 and item.get("review_status") == "needs_review"
                                 and item.get("review_reason") == "原典hashの今回確認が未完了。前回内容は保持"
@@ -1952,7 +1957,7 @@ def towa_od_end(notice):
 
 
 def society_listing(notice):
-    return urlsplit(notice.get("source_index_url") or "").hostname in {"www.js-adhd.org", "www.jrs.or.jp"}
+    return urlsplit(notice.get("source_index_url") or "").hostname in {"www.js-adhd.org", "www.jrs.or.jp", "www.jsmo.or.jp"}
 
 
 def is_mixed_sawai_notice(match):
@@ -2096,18 +2101,36 @@ REVIEWED_PACK_DOCUMENTS = frozenset({
 })
 
 
+# 既存の確認分と今回の続報を区別し、後続の資料があれば通常の案内欄に戻す。
+DECEMBER_FOLLOWUPS = frozenset({
+    "nichiiko-rosuvastatin-25-stop-202612",
+    "nichiiko-rosuvastatin-5-delay-202612",
+    "nichiiko-famotidine-delay-202612",
+    "msd-recarbrio-resume-20261221",
+    "kaigen-glucagon-limited-20261211",
+    "sandoz-valaciclovir-end-20261204",
+    "sandoz-memantine-od-20261204",
+    "pfizer-mtx-liquid-202612",
+    "novartis-tykerb-resume-202612",
+})
+PACKAGE_LEAD_IDS = REVIEWED_PACK_DOCUMENTS | DECEMBER_FOLLOWUPS
+
+
 def reviewed_package_lead(row, notices, bulletins, today):
     if not bulletins or bulletins.get("status") not in ("ok", "partial") or item_key(row) in TELMISARTAN_DOCS:
         return ""
     matches = matching_manufacturer_notices(row, notices, bulletins)
-    primary = [m for m in matches if m["notice"]["id"] in REVIEWED_PACK_DOCUMENTS]
+    primary = [m for m in matches if m["notice"]["id"] in PACKAGE_LEAD_IDS]
     if len(primary) != 1:
         return ""
     entry = primary[0]
     doc, target = entry["notice"], entry["target"]
     day = doc.get("listed_at") or doc["announced_at"]
     if (entry["source_changed"] or manufacturer_notice_needs_review(doc, bulletins)
-            or not day <= doc["verified_at"] <= today or doc.get("collection_mode") != "manual"
+            or not day <= doc["verified_at"] <= today
+            or not (doc.get("collection_mode") == "manual"
+                    or (doc["id"] in DECEMBER_FOLLOWUPS and doc.get("maker") == "サンド"
+                        and doc.get("companion_document")))
             or any(c.get("url") == doc["url"] and (c.get("status") != "ok" or c.get("sha256") != doc["sha256"])
                    for c in bulletins.get("document_checks", []))):
         return ""
@@ -3961,7 +3984,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     elif package_item and supplemental_trusted and not mhlw_package:
         top_packages = pack_view.panel(package_item, package_overview)
     if (not (top_packages or early_packages or package_overview or mhlw_package) and supplemental_trusted
-            and any(n["id"] in REVIEWED_PACK_DOCUMENTS for n in manufacturer_notices)):
+            and any(n["id"] in PACKAGE_LEAD_IDS for n in manufacturer_notices)):
         brief = reviewed_package_lead(row, manufacturer_notices, manufacturer_bulletins, jst_today)
         if limited_layout:
             package_overview = brief

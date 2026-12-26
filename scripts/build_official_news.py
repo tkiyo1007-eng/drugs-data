@@ -184,6 +184,18 @@ def recall_news(snapshot, explanations):
                        url=expected_url, date_label="掲載")
 
 
+# 予定だけを示す原文は、現在の供給区分を持つ行に混ぜない。
+# 原文・YJ・包装の組合せを限定し、在庫量や予定日から停止実績を推定しない。
+UPCOMING_STOPS = {
+    "pfizer-mtx-liquid-202612": (
+        "e59dfa31f07f1291946cedee614792e72994639ebd35a2019c6e4da230258c74",
+        {("4222400D1024", "114555106"), ("4222400D2020", "114552709")}, "出荷停止予定"),
+    "sandoz-memantine-od-20261204": (
+        "bf0ed3935b9813f6018251a8e8339c99b650c46001986996eafe0ec837bc1e4b",
+        {("1190018F4162", "614426715")}, "出荷一時停止予定"),
+}
+
+
 def reviewed_packages(site, today):
     """A separate stream of human-reviewed package evidence, never auto headlines.
 
@@ -206,7 +218,8 @@ def reviewed_packages(site, today):
     stock_url = None
     latest = {}
     for n in notices:
-        if n.get("event_type") not in ("supply", "stopped", "limited", "resumed", "resumption_planned"):
+        upcoming = UPCOMING_STOPS.get(n.get("id"))
+        if not upcoming and n.get("event_type") not in ("supply", "stopped", "limited", "resumed", "resumption_planned"):
             continue
         checked = n.get("verified_at")
         issued = n.get("listed_at") or n.get("announced_at")
@@ -249,6 +262,11 @@ def reviewed_packages(site, today):
                     latest[identity] = issued
                 detail = p.get("supply") or {}
                 status = detail.get("status")
+                if (upcoming and upcoming[0] == n["sha256"] and (yj, code) in upcoming[1]
+                        and status == "unconfirmed" and detail.get("note") and detail.get("plans") == []):
+                    packages.append(dict(identity=identity, name=p["package"], status="planned_stop",
+                                         text=upcoming[2], note=detail["note"], plans=[]))
+                    continue
                 if xofluza and url not in skipped and p["package"] == "PTP10錠" and status == "unconfirmed":
                     # The letter gives a future interruption. Depletion dates alone never imply a stop.
                     packages.append(dict(identity=identity, name=p["package"], status="planned_stop",
@@ -279,13 +297,19 @@ def reviewed_packages(site, today):
         if plans:
             # Keep the current-status array compatible with already-open Web clients.
             row["planned_packages"] = plans
+    # 旧画面の rows は現在の状態が1包装以上ある契約を維持する。
+    upcoming_rows = [r for r in rows if r["id"] in UPCOMING_STOPS and r.get("planned_packages")
+                     and not r["packages"] and r["url"] not in skipped]
     rows = [row for row in rows if row["packages"] and row["url"] not in skipped]
     if stock_url:
         for row in rows:
             if row["url"] == xofluza_item.NOTICE and row.get("planned_packages"):
                 row["stock_url"] = stock_url
     rows.sort(key=lambda r: (r["verified"], r["issued"]), reverse=True)
-    return dict(start=first, end=end, pending=len(skipped), rows=rows)
+    result = dict(start=first, end=end, pending=len(skipped), rows=rows)
+    if upcoming_rows:
+        result["upcoming"] = upcoming_rows
+    return result
 
 
 def build(site, today):

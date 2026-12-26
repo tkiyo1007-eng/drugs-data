@@ -273,7 +273,14 @@ MAKER_MANUAL_SOURCE_URLS = {
     'サンド': {
         'https://www.jrs.or.jp/information/file/3393d536942bdd85d8d84103c5d69b6e1dc48fc4.pdf',
     },
+    'ノバルティスファーマ': {
+        'https://www.jsmo.or.jp/wp/wp-content/uploads/7af47de7fc7b22a293ae9efe8cd4681c.pdf',
+    },
+    'カイゲンファーマ': {
+        'https://www.kaigen-pharma.co.jp/sys/wp-content/uploads/2026/12/5cb9fd44785dbe56b98db6efb5dcda06-1.pdf',
+    },
     'ファイザー': {
+        'https://www.jsmo.or.jp/wp/wp-content/uploads/1cc5faeaaa4bf01f6ff20c3d4ea364ea.pdf',
         'https://www.j-circ.or.jp/cms/wp-content/uploads/2024/07/C03DA02.pdf',
         'https://www.j-endo.jp/uploads/files/news/20250617-12.pdf',
         'https://www.kansensho.or.jp/uploads/files/news/gakkai/gakkai_230721_2.pdf',
@@ -319,6 +326,24 @@ def archived_identity(record, yj, label, errors):
         errors.append(label + ': invalid archived CSV date/identity')
         return False
     return True
+
+# 12月の日医工の続報に限り、停止・遅延の対象外の包装を補足として分離する。
+# 対象外というだけで、通常出荷・限定解除の根拠にはしない。
+NICHIIKO_SCOPE = {
+    "nichiiko-rosuvastatin-25-stop-202612": ("2189017F3181", "stopped", {"376111829"}, {"376111805", "376111812"}),
+    "nichiiko-rosuvastatin-5-delay-202612": ("2189017F4188", "limited", {"376111904", "376111928"}, {"376111911"}),
+}
+
+
+def is_nichiiko_scope(notice, target, codes, refs):
+    rule = NICHIIKO_SCOPE.get(str(notice.get("id")))
+    if not rule or notice.get("maker") != "日医工" or not isinstance(refs, list):
+        return False
+    yj, event, affected, excluded = rule
+    others = {str(r.get("unified_product_code", "")).replace("-", "") for r in refs if isinstance(r, dict)}
+    return (target.get("yj_code") == yj and notice.get("event_type") == event and codes == affected
+            and len(refs) == len(excluded) and others == excluded)
+
 
 def validate_package_supply(package, label, errors, notice_summary=None):
     """包装の資料時点の状態と予定を分離する。予定日から状態を推測しない。"""
@@ -470,7 +495,8 @@ def validate(document, rows):
                 if 'reference_packages' in t:
                     refs = t['reference_packages']
                     codes = {str(p.get('unified_product_code', '')).replace('-', '') for p in packages}
-                    if n.get('event_type') != 'discontinued' or not isinstance(refs, list) or not refs:
+                    if (not isinstance(refs, list) or not refs or
+                            (n.get('event_type') != 'discontinued' and not is_nichiiko_scope(n, t, codes, refs))):
                         errors.append(label + ': invalid continuation table')
                     else:
                         for ref in refs:
