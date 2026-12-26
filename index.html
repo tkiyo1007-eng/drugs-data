@@ -6525,17 +6525,22 @@ function validManufacturerNotice(n){
     && Array.isArray(n.cautions) && n.cautions.every(s=>typeof s === "string");
 }
 function manufacturerNoticeChanged(n){
-  if(n.companion_document && Array.isArray(MANUFACTURER_BULLETINS?.document_checks)
-      && MANUFACTURER_BULLETINS.document_checks.some(c=>c?.url===n.companion_document.url
-        && c.status==="ok" && c.sha256!==n.companion_document.sha256)) return true;
-  return Boolean(MANUFACTURER_BULLETINS && MANUFACTURER_BULLETINS.items.some(item=>
-    item.url === n.url && item.sha256 && item.sha256 !== n.sha256));
+  if(!MANUFACTURER_BULLETINS) return false;
+  const changed = doc=>MANUFACTURER_BULLETINS.items.some(item=>
+      item.url===doc.url && item.sha256 && item.sha256!==doc.sha256)
+    || (Array.isArray(MANUFACTURER_BULLETINS.document_checks)
+      && MANUFACTURER_BULLETINS.document_checks.some(c=>c?.url===doc.url
+        && c.status==="ok" && c.sha256!==doc.sha256));
+  return changed(n) || Boolean(n.companion_document && changed(n.companion_document));
 }
 function manufacturerNoticeNeedsReview(n){
   // 未登録の別案内と、登録済み原典の今回の確認未完了を混同しない。
-  return Boolean(MANUFACTURER_BULLETINS && MANUFACTURER_BULLETINS.items.some(item=>
-    item.url === n.url && item.review_status === "needs_review"
-    && item.review_reason === "原典hashの今回確認が未完了。前回内容は保持"));
+  if(!MANUFACTURER_BULLETINS) return false;
+  const matches = item=>item.url===n.url || (n.companion_document && item.url===n.companion_document.url);
+  return MANUFACTURER_BULLETINS.items.some(item=>matches(item) && item.review_status==="needs_review"
+      && item.review_reason==="原典hashの今回確認が未完了。前回内容は保持")
+    || Boolean(n.companion_document && Array.isArray(MANUFACTURER_BULLETINS.document_checks)
+      && MANUFACTURER_BULLETINS.document_checks.some(c=>c && matches(c) && c.status!=="ok"));
 }
 function manufacturerAutoCheckText(n){
   if(n.collection_mode === "manual") return "原典の自動再確認：対象外";
@@ -6636,6 +6641,19 @@ function isHilnaminItem(item){
 // 原文とJAN台帳で照合した販売包装。出荷対応や日付は再確認済みの同じ原文から読む。
 // 各行は [JAN, 台帳の包装, 原文の包装, 参考として挙げられた別包装か]。バラとPTPも区別する。
 const reviewedJanBindings = new Map([
+  ["2189017F3181", {id:"nichiiko-rosuvastatin-25-stop-202612", issuer:"日医工", reviewed:true, referenceEvent:"stopped", boxes:[["4987376111829","バラ500錠","バラ500錠"],["4987376111805","PTP100錠","PTP100錠",true],["4987376111812","PTP140錠","PTP140錠",true]]}],
+  ["2189017F4188", {id:"nichiiko-rosuvastatin-5-delay-202612", issuer:"日医工", reviewed:true, referenceEvent:"limited", boxes:[["4987376111904","PTP100錠","PTP100錠"],["4987376111928","バラ500錠","バラ500錠"],["4987376111911","PTP140錠","PTP140錠",true]]}],
+  ["2325401A3066", {id:"nichiiko-famotidine-delay-202612", issuer:"日医工", reviewed:true, boxes:[["4987376043809","20mL×10管","20mL×10管"]]}],
+  ["6129500D1027", {id:"msd-recarbrio-resume-20261221", issuer:"MSD", reviewed:true, boxes:[["4987185810623","10瓶","1バイアル×10"]]}],
+  ["7229400D1100", {id:"kaigen-glucagon-limited-20261211", issuer:"カイゲンファーマ", reviewed:true, boxes:[["4987040110745","1瓶","1瓶"],["4987040110752","10瓶","10瓶"]]}],
+  ["6250019F1365", {id:"sandoz-valaciclovir-end-20261204", issuer:"サンド", reviewed:true, paired:true, boxes:[["4987614439401","PTP42錠","PTP42錠"]]}],
+  ["1190018F4162", {id:"sandoz-memantine-od-20261204", issuer:"サンド", reviewed:true, paired:true, boxes:[["4987614426715","PTP56錠","PTP56錠"]]}],
+  ["1190018F7056", {id:"sandoz-memantine-od-20261204", issuer:"サンド", reviewed:true, paired:true, boxes:[["4987614426913","PTP56錠","PTP56錠"]]}],
+  ["1190018F5169", {id:"sandoz-memantine-od-20261204", issuer:"サンド", reviewed:true, paired:true, boxes:[["4987614426814","PTP56錠","PTP56錠"]]}],
+  ["1190018F6165", {id:"sandoz-memantine-od-20261204", issuer:"サンド", reviewed:true, paired:true, boxes:[["4987614427002","PTP56錠","PTP56錠"],["4987614427026","バラ100錠","バラ100錠"]]}],
+  ["4222400D1024", {id:"pfizer-mtx-liquid-202612", issuer:"ファイザー", reviewed:true, hasPrior:true, boxes:[["4987114555106","1瓶","1バイアル"]]}],
+  ["4222400D2020", {id:"pfizer-mtx-liquid-202612", issuer:"ファイザー", reviewed:true, hasPrior:true, boxes:[["4987114552709","1瓶","1バイアル"]]}],
+  ["4291022F1026", {id:"novartis-tykerb-resume-202612", issuer:"ノバルティスファーマ", reviewed:true, hasPrior:true, boxes:[["4987443368057","PTP100錠","100錠"]]}],
   ["6132005C1240", {id:"jg-cefaclor-pediatric-granules-release-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792657987","バラ100g","バラ100g"]]}],
   ["2149046F1147", {id:"jg-irbesartan-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100254","PTP100錠","PTP100錠"]]}],
   ["2149046F2143", {id:"jg-irbesartan-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100261","PTP100錠","PTP100錠"]]}],
@@ -6758,38 +6776,51 @@ function reviewedPackagingHtml(item,binding,box){
         const other = m.notice.listed_at || m.notice.announced_at;
         return !other || other >= listed.slice(0,other.length);
       })) return unknown;
-  const source = (n,label,page)=>{
+  const source = (n,label,page,documentURL=n.url)=>{
     const pageNumber = Number.isSafeInteger(page) && page>1 ? page : null;
-    const url = manufacturerSourceURL(n.url) + (pageNumber ? "#page="+pageNumber : "");
+    const url = manufacturerSourceURL(documentURL) + (pageNumber ? "#page="+pageNumber : "");
     const when = n.listed_at ? checkedDate(n)+" 掲載" : checkedDate(n)+" の資料";
     const format = url.endsWith(".xlsx") ? "・Excel" : "";
     return `<p><a href="${esc(url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(n.maker)}の原文（${esc(when)}${format}${label}${pageNumber ? " "+pageNumber+"ページ" : ""}）</a></p>`;
   };
   if(binding.reviewed){
     if(!["package","seller_route_and_package"].includes(target.scope)
-        || (target.seller && target.seller!==binding.issuer) || notice.collection_mode!=="manual") return unknown;
+        || (target.seller && target.seller!==binding.issuer)) return unknown;
+    const companion = notice.companion_document;
+    if(binding.paired){
+      if(!companion || notice.collection_mode==="manual" || companion.audience!=="特約店向け"
+          || !pairedNoticeURL(notice.maker,notice.url,companion.url)
+          || !/^[0-9a-f]{64}$/.test(companion.sha256)) return unknown;
+    }else if(notice.collection_mode!=="manual" || companion) return unknown;
     const heading = '<div class="drug-packages pack-review"><strong>メーカーの包装別案内</strong>';
     const refs = target.reference_packages || [];
     const label = target.seller ? "・"+esc(target.seller)+"販売分" : "";
-    const end = source(notice,label)+"</div>";
-    // 販売継続の参考包装と販売中止の対象包装を同じ行にしない。
+    const end = (companion ? source(notice,"・医療関係者向け")
+      +source(notice,"・特約店向け",null,companion.url) : source(notice,label))+"</div>";
+    // 対象外の包装を解除や通常出荷と読み替えず、照合した資料の補足だけを表示する。
+    if(!Array.isArray(refs) || (refs.length && notice.event_type!==(binding.referenceEvent || "discontinued"))) return unknown;
+    const codeOf = pack=>typeof pack?.unified_product_code==="string" ? pack.unified_product_code.replace(/-/g,"") : "";
+    if(refs.some(p=>typeof p?.note!=="string" || !p.note.trim()
+        || (binding.referenceEvent && !binding.boxes.some(([jan,,name,ref])=>ref && name===p.package && jan.slice(4)===codeOf(p)))
+        || target.packages.some(q=>q.package===p.package || codeOf(q)===codeOf(p)))) return unknown;
     if(box?.[3]){
-      const ref = refs.filter(p=>p.package===box[2] && p.unified_product_code.replace(/-/g,"")===box[0].slice(4));
-      if(ref.length!==1 || !ref[0].note || notice.event_type!=="discontinued") return unknown;
+      const ref = refs.filter(p=>p.package===box[2] && codeOf(p)===box[0].slice(4));
+      if(ref.length!==1) return unknown;
       return heading+`<p><b>${esc(box[2])}</b>　${esc(ref[0].note)}</p>`+end;
     }
     const packs = box ? target.packages.filter(p=>p.package===box[2]
-        && p.unified_product_code?.replace(/-/g,"")===box[0].slice(4)) : target.packages;
+        && codeOf(p)===box[0].slice(4)) : target.packages;
     if(!packs.length || (box && packs.length!==1)) return unknown;
     const lines = new Map();
     for(const p of packs){
       const info=p.supply;
       if(!validManufacturerPackageSupply(info) || !(info.status_text || info.note)) return unknown;
       let text = info.status_text || info.note;
-      if(info.status_text && info.note && (box || packs.length===1)) text += "。"+info.note;
+      if(info.status_text && info.note && !text.includes(info.note)) text += (text.endsWith("。")?"":"。")+info.note;
       if(notice.event_type==="discontinued" && info.status_text && !text.includes("中止")) text+="・販売中止予定";
       for(const plan of info.plans){
-        const month=plan.timing.match(/(\d{4})年(\d{1,2}月)/);
+        // 「1月上旬から延期」という説明でも、新しい再開予定の「1月18日頃」は残す。
+        const month=plan.event==="stock_depletion" && plan.timing.match(/(\d{4})年(\d{1,2}月)(?!\d|[上中下]旬)/);
         if(month && (text.includes(month[0]) || (text.includes(month[1]+"年") && text.includes("同年"+month[2])))) continue;
         if(!text.includes(plan.timing.split("（")[0])) text+="　"+MANUFACTURER_PACKAGE_PLAN_LABELS[plan.event]+"："+plan.timing;
       }
@@ -9454,19 +9485,24 @@ function openDetail(d, opts={}){
     : MANUFACTURER_NOTICES_STATE === "loaded" && MANUFACTURER_NOTICES_CACHED
       ? "メーカー資料は前回取得分です。最新の案内かは原典をご確認ください。" : "";
   // A revised edition only supersedes the earlier notice for this exact product and sales route.
-  const priorMovicolIds = new Set();
-  if(supplyReferenceId(d) === "movicolSupplyReference" && MANUFACTURER_NOTICES_STATE === "loaded"
+  const priorNoticeIds = new Set();
+  if((supplyReferenceId(d)==="movicolSupplyReference" || reviewedJanBindings.get(d.yj)?.hasPrior)
+      && MANUFACTURER_NOTICES_STATE === "loaded"
       && !MANUFACTURER_NOTICES_CACHED && MANUFACTURER_BULLETINS_STATE === "loaded"
       && !MANUFACTURER_BULLETINS_CACHED && MANUFACTURER_BULLETINS?.status !== "failed"){
     for(const {notice,target} of verifiedNotices){
-      if(target.previous_notice_id && !manufacturerNoticeNeedsReview(notice)) priorMovicolIds.add(target.previous_notice_id);
+      if(target.previous_notice_id && !manufacturerNoticeNeedsReview(notice)
+          && verifiedNotices.some(old=>old.notice.id===target.previous_notice_id
+            && old.notice.maker===notice.maker && old.target.seller===target.seller)){
+        priorNoticeIds.add(target.previous_notice_id);
+      }
     }
-    verifiedNotices.sort((a,b)=>Number(priorMovicolIds.has(a.notice.id))-Number(priorMovicolIds.has(b.notice.id)));
+    verifiedNotices.sort((a,b)=>Number(priorNoticeIds.has(a.notice.id))-Number(priorNoticeIds.has(b.notice.id)));
   }
   manufacturerNotes.innerHTML = (noticesAvailability ? `<p>${esc(noticesAvailability)}</p>` : "")
     + verifiedNotices.map(({notice,target})=>{
       const card = manufacturerNoticeHTML(notice, target, d.yj);
-      return priorMovicolIds.has(notice.id)
+      return priorNoticeIds.has(notice.id)
         ? `<details data-notice-history="${esc(notice.id)}"><summary>過去の案内（${esc(notice.announced_at)}）　${esc(notice.title)}</summary>${card}</details>` : card;
     }).join("") + pendingNotices;
   manufacturerNotes.hidden = !noticesAvailability && !verifiedNotices.length && !updatedNotices.length;
@@ -11913,13 +11949,14 @@ function checkedReviewStream(data){
       || !Number.isSafeInteger(data.pending) || data.pending<0 || !Array.isArray(data.rows)) return null;
   const validPack = p=>p && text(p.name) && text(p.text) && typeof p.note==="string" && Array.isArray(p.plans)
     && p.plans.every(v=>v && typeof v.event==="string" && Object.hasOwn(MANUFACTURER_PACKAGE_PLAN_LABELS,v.event) && text(v.timing));
+  const validRow = r=>r && [r.id,r.name,r.maker,r.issuer,r.url,r.yj].every(text) && manufacturerSourceURL(r.url)
+    && /^[0-9][A-Z0-9]{11}$/.test(r.yj) && typeof r.seller==="string"
+    && day(r.verified) && r.verified>=data.start && r.verified<=data.end
+    && text(r.issued) && announcementDateLabel(r.issued)===r.issued
+    && r.issued>=data.start.slice(0,r.issued.length) && r.issued<=data.end
+    && ["掲載","案内"].includes(r.label) && Array.isArray(r.packages);
   for(const r of data.rows){
-    if(!r || ![r.id,r.name,r.maker,r.issuer,r.url,r.yj].every(text) || !manufacturerSourceURL(r.url)
-      || !/^[0-9][A-Z0-9]{11}$/.test(r.yj) || typeof r.seller!=="string"
-      || !day(r.verified) || r.verified<data.start || r.verified>data.end
-      || !text(r.issued) || announcementDateLabel(r.issued)!==r.issued
-      || r.issued<data.start.slice(0,r.issued.length) || r.issued>data.end
-      || !["掲載","案内"].includes(r.label) || !Array.isArray(r.packages) || !r.packages.length
+    if(!validRow(r) || !r.packages.length
       || r.packages.some(p=>!validPack(p) || !["limited","stopped","normal"].includes(p.status))) return null;
     // 予定を現行の出荷区分に混ぜない。時期の裏付けがない予定や同一包装の矛盾は表示しない。
     if(Object.hasOwn(r,"planned_packages")){
@@ -11932,7 +11969,35 @@ function checkedReviewStream(data){
       }
     }
   }
-  return data;
+  // 予定だけの案内を、現行区分のある通常の行やゾフルーザの在庫消尽予定と分けて検証する。
+  if(!Object.hasOwn(data,"upcoming")) return data;
+  if(!Array.isArray(data.upcoming) || data.upcoming.length>3) return null;
+  const mtx = dose=>({
+    id:"pfizer-mtx-liquid-202612", maker:"ファイザー", name:"注射用メソトレキセート"+dose+"mg",
+    url:"https://www.jsmo.or.jp/wp/wp-content/uploads/1cc5faeaaa4bf01f6ff20c3d4ea364ea.pdf",
+    pack:"1バイアル", text:"出荷停止予定"
+  });
+  const expected = new Map([
+    ["4222400D1024",mtx(5)],["4222400D2020",mtx(50)],
+    ["1190018F4162",{
+      id:"sandoz-memantine-od-20261204", maker:"サンド", name:"メマンチン塩酸塩OD錠5mg「サンド」",
+      url:"https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_003.pdf",
+      pack:"PTP56錠", text:"出荷一時停止予定"
+    }]
+  ]);
+  const seen = new Set(data.rows.map(r=>r.yj));
+  for(const r of data.upcoming){
+    const doc = expected.get(r?.yj);
+    if(!doc || !validRow(r) || seen.has(r.yj) || r.id!==doc.id || r.url!==doc.url
+        || r.maker!==doc.maker || r.issuer!==doc.maker || r.seller || norm(r.name)!==norm(doc.name)
+        || r.issued!=="2026-12-04" || r.verified<r.issued || r.label!=="掲載"
+        || r.packages.length || !Array.isArray(r.planned_packages) || r.planned_packages.length!==1) return null;
+    const p = r.planned_packages[0];
+    if(!validPack(p) || p.status!=="planned_stop" || p.name!==doc.pack || p.plans.length
+        || p.text!==doc.text || !text(p.note)) return null;
+    seen.add(r.yj);
+  }
+  return {...data,rows:[...data.rows,...data.upcoming]};
 }
 function reviewIndex(items){
   const byKey = new Map();
