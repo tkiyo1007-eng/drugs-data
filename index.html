@@ -6635,8 +6635,14 @@ function isHilnaminItem(item){
   return item?.n?.startsWith("ヒルナミン") && supplyReferenceId(item) === "hilnaminSupplyReference";
 }
 // 原文とJAN台帳で照合した販売包装。出荷対応や日付は再確認済みの同じ原文から読む。
-// ケミファのJAN台帳は規格を包装名にも含む。ニプロのバラとPTPは同じ500錠でも別扱い。
+// 各行は [JAN, 台帳の包装, 原文の包装, 参考として挙げられた別包装か]。バラとPTPも区別する。
 const reviewedJanBindings = new Map([
+  ["2149042F2137", {id:"chemiphar-telmisartan-40-supply-202612", issuer:"日本ケミファ", advisory:true, boxes:[
+    ["4987171246108","PTP100錠","PTP100錠"],
+    ["4987171246146","PTP140錠","PTP140錠（代替包装）",true]
+  ]}],
+  ["2149042F3133", {id:"chemiphar-telmisartan-80-limited-202611", issuer:"日本ケミファ", advisory:true,
+    productList:"chemiphar-telmisartan-80-list-202612", boxes:[["4987171247105","PTP100錠","100錠"]]}],
   ["1190015M1088", {id:"kemifa-nalfurafine-14-202612", issuer:"日本ケミファ", boxes:[
     ["4987171801109","2.5μgケミファ PTP14カプセル","14カプセル"]
   ]}],
@@ -6648,7 +6654,7 @@ const reviewedJanBindings = new Map([
   ["259000BF2033", {id:"sawai-vardenafil10-released-20261109", issuer:"沢井製薬", boxes:[
     ["4987080160113","PTP20錠","PTP20錠"]
   ]}],
-  // 12月8日の同一文書で解除した包装。各行は [JAN, JAN台帳の表記, 案内データの表記]。
+  // 12月8日の同一文書で解除した包装。
   ...[
     ["2259701G1071", [["4987080025023","60管","60管"]]],
     ["1129008F1055", [["4987080124115","PTP100錠","PTP100錠"]]],
@@ -6666,10 +6672,15 @@ function reviewedJanNotice(record, jan){
   if(!binding) return "";
   const item = findByKey(record.yj);
   if(!janMatchesItem(record,item) || record.seller !== binding.issuer) return "";
+  const box = binding.boxes.find(([code,label])=>code===jan && record.package.normalize("NFKC").trim()===label);
+  if(!box) return "<p>この包装の出荷状況は未確認です。</p>";
+  return reviewedPackagingHtml(item,binding,box);
+}
+function reviewedPackagingHtml(item,binding,box){
   if(MANUFACTURER_NOTICES_STATE==="loading" || MANUFACTURER_BULLETINS_STATE==="loading"){
     return "<p>この包装のメーカー案内を確認中です。</p>";
   }
-  const unknown = "<p>この包装の出荷状況は未確認です。</p>";
+  const unknown = box ? "<p>この包装の出荷状況は未確認です。</p>" : "<p>包装別の出荷状況は未確認です。</p>";
   if(MANUFACTURER_NOTICES_STATE!=="loaded" || MANUFACTURER_BULLETINS_STATE!=="loaded"
       || MANUFACTURER_NOTICES_CACHED || MANUFACTURER_BULLETINS_CACHED
       || !["ok","partial"].includes(MANUFACTURER_BULLETINS?.status) || navigator.onLine===false
@@ -6681,23 +6692,49 @@ function reviewedJanNotice(record, jan){
   const exact = current.filter(({notice})=>notice.id===binding.id && notice.maker===binding.issuer);
   if(exact.length!==1) return unknown;
   const {notice,target} = exact[0];
-  const listed = normalizedPublicationDate(notice.listed_at);
-  if(!listed || !normalizedPublicationDate(notice.verified_at) || listed > normalizedPublicationDate(notice.verified_at)
-      || manufacturerNoticeChanged(notice) || manufacturerNoticeNeedsReview(notice)
-      || current.some(m=>{
-        if(m.notice===notice) return false;
+  const checkedDate = n=>{
+    const listed = normalizedPublicationDate(n.listed_at);
+    const verified = normalizedPublicationDate(n.verified_at);
+    return listed && verified && listed<=verified && !manufacturerNoticeChanged(n) && !manufacturerNoticeNeedsReview(n) ? listed : "";
+  };
+  const listed = checkedDate(notice);
+  // 製品一覧の「通常出荷」だけで、それ以前の包装別制限が解除されたとは判定しない。
+  const lists = binding.productList ? current.filter(m=>m.notice.id===binding.productList) : [];
+  const list = lists[0];
+  if(binding.productList && (lists.length!==1 || list.notice.maker!==binding.issuer
+      || list.notice.event_type!=="supply" || list.target.scope!=="product" || list.target.packages.length
+      || typeof list.target.summary!=="string" || !list.target.summary.trim() || checkedDate(list.notice)<=listed)) return unknown;
+  if(!listed || current.some(m=>{
+        if(m.notice===notice || m===list) return false;
         const other = m.notice.listed_at || m.notice.announced_at;
         return !other || other >= listed.slice(0,other.length);
       })) return unknown;
-  const box = binding.boxes.find(([code,label])=>code===jan && record.package.normalize("NFKC").trim()===label);
-  if(!box) return unknown;
+  const source = (n,label,page)=>{
+    const pageNumber = Number.isSafeInteger(page) && page>1 ? page : null;
+    const url = manufacturerSourceURL(n.url) + (pageNumber ? "#page="+pageNumber : "");
+    return `<p><a href="${esc(url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(n.maker)}の原文（${esc(normalizedPublicationDate(n.listed_at))} 掲載${label}${pageNumber ? " "+pageNumber+"ページ" : ""}）</a></p>`;
+  };
+  if(binding.advisory){
+    if(target.scope!=="package" || notice.event_type!==(list?"limited":"supply")) return unknown;
+    const rows = [];
+    for(const [code,,name,reference=false] of box ? [box] : binding.boxes){
+      const hits = target.packages.filter(p=>p.package===name && p.unified_product_code===code.slice(4));
+      const s = hits[0]?.supply;
+      if(hits.length!==1 || !validManufacturerPackageSupply(s) || Boolean(s.reference_only)!==reference
+          || (list ? s.status!=="limited" : s.status!=="unconfirmed" || !s.note)) return unknown;
+      rows.push(`<p><b>${esc(name)}</b>　${esc(list ? s.status_text : s.note)}</p>`);
+    }
+    return '<div class="drug-packages pack-review"><strong>メーカーの包装別案内</strong>'
+      + rows.join("") + source(notice,"・包装別")
+      + (list ? `<p>${esc(list.target.summary)}</p>` + source(list.notice,"・品目全体",list.target.source_pages?.[0]) : "") + "</div>";
+  }
   const hits = target.packages.filter(p=>p.package===box[2]
-      && (!p.unified_product_code || p.unified_product_code.replace(/-/g,"")===jan.slice(4)));
+      && (!p.unified_product_code || p.unified_product_code.replace(/-/g,"")===box[0].slice(4)));
   if(hits.length!==1 || !validManufacturerPackageSupply(hits[0].supply) || !hits[0].supply.status_text) return unknown;
   const {supply} = hits[0];
   return `<div class="drug-packages pack-review"><strong>${esc(box[2])}　${esc(supply.status_text)}</strong>`
     + (supply.note ? `<p>${esc(supply.note)}</p>` : "")
-    + `<p><a href="${esc(manufacturerSourceURL(notice.url))}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(notice.maker)}の原文（${esc(listed)} 掲載）</a></p></div>`;
+    + source(notice,"") + "</div>";
 }
 function manufacturerPackageSummaryHtml(item, includeShipment = false){
   // 同じ品目・規格・メーカーに一致した供給案内のうち、文書に列挙された包装だけを示す。
@@ -6710,6 +6747,8 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   if(!matches.length) return "";
   matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
   const {notice,target} = matches[0];
+  const binding = reviewedJanBindings.get(item.yj);
+  if(binding?.advisory && notice.id===binding.id) return reviewedPackagingHtml(item,binding,null);
   const hilnamin = isHilnaminItem(item);
   const heading = `<div class="drug-packages${hilnamin ? " hilnamin-packages" : ""}"><strong>メーカーの包装別案内</strong>`;
   const date = announcementDateLabel(notice.announced_at);
@@ -6768,6 +6807,12 @@ function manufacturerPackageSupplyHTML(notice, target){
 }
 function manufacturerNoticeHTML(notice, target=null, yj=""){
   const targets = target ? [target] : notice.targets;
+  const scopeLabel = t=>{
+    if(!t.packages.length) return "品目単位の案内（包装別の内訳は未確認）";
+    const affected = t.packages.filter(p=>!p.supply?.reference_only);
+    if(affected.length && affected.length<t.packages.length) return "対象包装　"+affected.map(p=>p.package).join("／");
+    return t.packages.map(p=>p.package).join("／");
+  };
   const groups = notice.alternatives.filter(g=>!yj || !g.target_yj_codes || g.target_yj_codes.includes(yj));
   const dates = [["文書年月日",notice.announced_at || "記載なし"],["公式掲載日",notice.listed_at || "確認できません"],["原文確認日",notice.verified_at]];
   const timing = notice.resumption && (typeof notice.resumption === "string" ? notice.resumption : notice.resumption.text)
@@ -6779,7 +6824,7 @@ function manufacturerNoticeHTML(notice, target=null, yj=""){
     + (manufacturerAutoCheckText(notice) ? `<p>${esc(manufacturerAutoCheckText(notice))}</p>` : "")
     + (manufacturerReviewAvailability() ? `<p><strong>${esc(manufacturerReviewAvailability())}</strong></p>` : "")
     + (manufacturerNoticeNeedsReview(notice) ? `<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>` : "")
-    + `<ul>${targets.map(t=>`<li>${esc(t.product_name)}：${t.packages.length ? t.packages.map(p=>esc(p.package)).join("／") : "品目単位の案内（包装別の内訳は未確認）"}`
+    + `<ul>${targets.map(t=>`<li>${esc(t.product_name)}：${esc(scopeLabel(t))}`
       + (t.seller ? `（販売経路：${esc(t.seller)}）` : "")
       + (t.planned_timing ? `。${/出荷停止中/.test(t.planned_timing) ? "案内の状況" : "案内の予定時期"}：${esc(t.planned_timing)}` : "")
       + (ITEMS.some(d=>d.yj === t.yj_code && norm(d.n) === norm(t.product_name))
