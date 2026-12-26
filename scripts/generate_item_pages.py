@@ -1992,11 +1992,83 @@ def manufacturer_discontinuation_labels(row, notices=(), bulletins=None):
     return list(labels)
 
 
+TELMISARTAN_40 = "2149042F2137"
+TELMISARTAN_80 = "2149042F3133"
+TELMISARTAN_DOCS = {
+    TELMISARTAN_40: ("chemiphar-telmisartan-40-supply-202612",),
+    TELMISARTAN_80: ("chemiphar-telmisartan-80-list-202612", "chemiphar-telmisartan-80-limited-202611"),
+}
+
+
+def telmisartan_brief(row, notices, bulletins, today):
+    """包装への注意、代替包装、品目全体の一覧をそれぞれの原文に結び付ける。"""
+    key = item_key(row)
+    expected = TELMISARTAN_DOCS.get(key)
+    if not expected or not bulletins or bulletins.get("status") not in ("ok", "partial"):
+        return ""
+    matches = matching_manufacturer_notices(row, notices, bulletins)
+    sources = {m["notice"]["id"]: m for m in matches}
+    if len(matches) != len(expected) or set(sources) != set(expected):
+        return ""
+    for match in matches:
+        n = match["notice"]
+        if (n["maker"] != "日本ケミファ" or not n.get("listed_at")
+                or not n["listed_at"] <= n["verified_at"] <= today or match["source_changed"]
+                or manufacturer_notice_needs_review(n, bulletins)
+                or any(c.get("url") == n["url"] and (c.get("status") != "ok" or c.get("sha256") != n["sha256"])
+                       for c in bulletins.get("document_checks", []))):
+            return ""
+
+    def link(match, label, fragment=""):
+        n = match["notice"]
+        return (f'<a class="source-link" href="{esc(n["url"])}{fragment}" data-dsn-event="official-source-open">'
+                f'{esc(notice_date_label(n["listed_at"]))}掲載　{label}</a>')
+
+    latest = sources[expected[0]]
+    target = latest["target"]
+    if latest["notice"]["event_type"] != "supply" or latest["notice"]["listed_at"] != "2026-12-22":
+        return ""
+    if key == TELMISARTAN_40:
+        boxes = target["packages"]
+        if (target["scope"] != "package" or len(boxes) != 2
+                or [(p["package"], p.get("unified_product_code")) for p in boxes]
+                != [("PTP100錠", "171246108"), ("PTP140錠（代替包装）", "171246146")]
+                or not all(valid_package_supply(p.get("supply")) and p["supply"]["status"] == "unconfirmed"
+                           and p["supply"].get("note") for p in boxes)
+                or boxes[0]["supply"].get("reference_only") or not boxes[1]["supply"].get("reference_only")):
+            return ""
+        body = "".join(f'<p><strong>{esc(p["package"])}</strong>　{esc(p["supply"]["note"])}</p>' for p in boxes)
+        body += link(latest, "日本ケミファの原文（100錠の供給について）")
+    else:
+        previous = sources[expected[1]]
+        packs = previous["target"]["packages"]
+        if (target["scope"] != "product" or target["packages"] or not target.get("summary")
+                or previous["notice"]["listed_at"] != "2026-11-18" or previous["notice"]["event_type"] != "limited"
+                or previous["target"]["scope"] != "package" or len(packs) != 1
+                or packs[0].get("unified_product_code") != "171247105"
+                or not valid_package_supply(packs[0].get("supply")) or packs[0]["supply"]["status"] != "limited"):
+            return ""
+        body = (f'<p>{esc(target["summary"])}</p>' + link(latest, "日本ケミファの供給状況一覧（2ページ）", "#page=2")
+                + f'<p><strong>PTP100錠</strong>　{esc(packs[0]["supply"]["status_text"])}</p>'
+                + link(previous, "日本ケミファの原文（100錠の供給について）"))
+    return ('<section class="official-packages package-brief" aria-labelledby="packageBriefTitle">'
+            f'<h2 id="packageBriefTitle">日本ケミファの包装別案内</h2>{body}</section>')
+
+
 def manufacturer_notice_scope_text(target: dict) -> str:
     scope = {"product": "品目", "package": "一部包装", "seller_route": "販売経路",
              "seller_route_and_package": "販売経路・一部包装"}[target["scope"]]
     packages = [str(package.get("package") or "") if isinstance(package, dict) else package
                 for package in target.get("packages", [])]
+    if target.get("yj_code") == TELMISARTAN_40 and target["scope"] == "package":
+        selected, references = [], []
+        for box, name in zip(target["packages"], packages):
+            if isinstance(box, dict) and (box.get("supply") or {}).get("reference_only"):
+                references.append(name.removesuffix("（代替包装）"))
+            else:
+                selected.append(name)
+        if selected and references:
+            return f'対象範囲：{scope}｜対象包装：{"／".join(selected)}｜代替包装：{"／".join(references)}'
     return (f'対象範囲：{scope}'
             + (f'｜販売元：{target["seller"]}' if target.get("seller") else "")
             + (f'｜対象包装：{"／".join(packages)}' if packages else '｜包装別の内訳は未確認' if target["scope"] == "product" else ""))
@@ -2586,7 +2658,7 @@ def manufacturer_notices_html(row: dict, notices=(), warning="", catalog_yj_code
             parts.append('<p><strong>最新の原典は再確認待ちです。</strong>以下は前回確認した案内です。現在の状況は原文やメーカーにご確認ください。</p>')
         reason_label = ("案内の要点" if notice.get("event_type") == "transitional_measure"
                         or package_reference_only(target) else "メーカー説明の理由")
-        if notice.get("id") == TOWA_STRENGTH_LIST:
+        if notice.get("id") in {TOWA_STRENGTH_LIST, TELMISARTAN_DOCS[TELMISARTAN_80][0]}:
             reason_label = "掲載資料"
         for label, value in (("案内の要点", notice.get("summary")), ("対象品目の案内", target.get("summary")),
                              (reason_label, notice.get("reason"))):
@@ -3680,6 +3752,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 "対象包装・出典と供給状況を確認できます。")
     # 原文が新しくなった場合・同月の資料が複数ある場合は標準の表示に戻す。
     early_packages = ""
+    if (key in TELMISARTAN_DOCS and status == "ok" and supplemental_trusted
+            and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)):
+        early_packages = telmisartan_brief(row, manufacturer_notices, manufacturer_bulletins, jst_today)
+        if early_packages:
+            topic = ("100錠の供給逼迫の見込みと代替包装の140錠" if key == TELMISARTAN_40
+                     else "100錠の11月の限定出荷案内と12月の品目全体の供給状況")
+            desc = f"{search_name}の品目全体は厚労省公表で「{st['label']}」。{topic}を日本ケミファの原文で確認できます。"
     if scoped:
         source = discrepancy_match["manufacturer"]
         lines = "".join(f'<p><strong>{esc(pack)}</strong>　{esc(label)}</p>' for pack, label in scoped)

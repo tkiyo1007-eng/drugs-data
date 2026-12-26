@@ -2,6 +2,94 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "chemiphar-telmisartan-40-supply-202612",
+      "maker": "日本ケミファ",
+      "title": "テルミサルタン錠40mg「ケミファ」100錠包装 製品供給に関するお知らせ",
+      "url": "https://www.nc-medical.com/product_topics/bfk4so00000008um-att/bfk4so00000008va.pdf",
+      "source_index_url": "https://www.nc-medical.com/product/information/?type=all&year=2026",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-22",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "eaae7caaf7144c8649f8c381f5239e9dcae4eaea4b1a5206f35e5d20b6d3948c",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "日本ケミファは自社の在庫状況から、100錠包装の供給が一時的に逼迫すると見込んでいます。",
+      "targets": [
+        {
+          "yj_code": "2149042F2137",
+          "product_name": "テルミサルタン錠４０ｍｇ「ケミファ」",
+          "maker": "日本ケミファ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "171246108",
+              "gs1_sales": "(01)14987171246105",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "一時的に供給が逼迫する見込みです。メーカーの次回入荷は1月初旬の予定です。卸の在庫・納品日は未確認です。"
+              }
+            },
+            {
+              "package": "PTP140錠（代替包装）",
+              "unified_product_code": "171246146",
+              "gs1_sales": "(01)14987171246143",
+              "supply": {
+                "status": "unconfirmed",
+                "reference_only": true,
+                "plans": [],
+                "note": "100錠の供給が滞った場合にメーカーが案内した代替包装です。140錠の出荷状況と卸の在庫は未確認です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "100錠の入荷予定はメーカーへの入荷時期です。薬局への納品日を示すものではありません。"
+      ]
+    },
+    {
+      "id": "chemiphar-telmisartan-80-list-202612",
+      "maker": "日本ケミファ",
+      "title": "日本ケミファ（株）取扱い製品供給状況一覧",
+      "url": "https://www.nc-medical.com/product_topics/f4bj0h000000dtwu-att/f4bj0h000000dtxi.pdf",
+      "source_index_url": "https://www.nc-medical.com/product/information/?type=all&year=2026",
+      "announced_at": "2026-12-22",
+      "listed_at": "2026-12-22",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "498a1500d52a1af64146cdcf712ade9d1fb5706f7b34f56c9710016b1c89f8ee",
+      "collection_mode": "manual",
+      "event_type": "supply",
+      "reason": "日本ケミファの供給状況一覧（2ページ目）には包装ごとの内訳がありません。",
+      "maker_supply_status": {
+        "handling": "① 通常出荷",
+        "volume": "A 出荷量通常"
+      },
+      "targets": [
+        {
+          "yj_code": "2149042F3133",
+          "product_name": "テルミサルタン錠８０ｍｇ「ケミファ」",
+          "maker": "日本ケミファ",
+          "scope": "product",
+          "source_pages": [
+            2
+          ],
+          "display_title": "テルミサルタン錠80mg「ケミファ」品目全体の供給状況",
+          "summary": "12月22日の一覧では80mgの品目全体が通常出荷です。100錠包装の限定出荷の解除日は未確認です。",
+          "packages": []
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
       "id": "sawai-six-packages-released-20261208",
       "maker": "沢井製薬",
       "title": "一部製品 限定出荷解除のお知らせ",
@@ -17591,7 +17679,8 @@
       "source_index_url": "https://www.nc-medical.com/sp/product/information/index.php?type=all&year=2026",
       "announced_at": "2026-11",
       "listed_at": "2026-11-18",
-      "verified_at": "2026-11-22",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
       "sha256": "5caea93647f0aed6bb0c8c5620259d076fc9e4d739f80592a33d9fb3b5514d29",
       "collection_mode": "manual",
       "event_type": "limited",
@@ -17610,11 +17699,12 @@
             {
               "package": "100錠",
               "unified_product_code": "171247105",
+              "gs1_sales": "(01)14987171247102",
               "supply": {
                 "status": "limited",
-                "status_text": "限定出荷（自社の事情）",
+                "status_text": "11月18日掲載時点で限定出荷（自社の事情）",
                 "plans": [],
-                "note": "販売包装単位コード 14987171247102。"
+                "note": "11月の案内時点の情報です。この包装の現在の出荷状況と解除日は未確認です。"
               }
             }
           ],
