@@ -371,12 +371,13 @@ ANSWERS = {
         "沢井製薬は2026年12月7日にPTP14錠とPTP140錠の出荷を再開しました。安定供給に必要な在庫が十分に確保できず、限定出荷です。",
         "11月は出荷前の試験で規格を満たさないロットがあり、在庫消尽後の一時停止を案内していました。"
         "出荷量は12月の再開案内では「減少」、厚労省の品目データでは「通常」です。再開案内に限定出荷の解除時期の記載はありません。",
-        (Source("沢井製薬の出荷再開案内（2026年12月）",
+        (Source("沢井製薬の出荷再開案内（2026年12月8日掲載）",
                 "https://med.sawai.co.jp/file/pr27_4623_2.pdf",
                 "5ea29ed0592cf25f474591f4c2ff149f1483b59f2cb7e8724cf970d7127b8d13"),
          Source("出荷停止の案内（2026年11月）",
                 "https://med.sawai.co.jp/file/pr27_4623_1.pdf",
                 "32b568910851d3f61afd35445d5927d334312b3b7e3c78cc615dcfa7a317bfde")),
+        "sawai-nalfurafine-od-20261208", ("PTP14錠", "PTP140錠"),
         headline="PTP14錠・PTP140錠　2026年12月7日に限定出荷で再開"),
     "2189008F1465": Answer(
         "プロブコール錠250mg「サワイ」", "沢井製薬", "沢井製薬", "stopped", "",
@@ -485,6 +486,7 @@ ADDITIONAL_NOTICES = {
 
 # 同じPDFでもYJごとに対象包装が異なる。複数品目を含む資料は品目IDも照合する。
 REVIEWED_FACTS = {
+    "sawai-nalfurafine-od-20261208": "400a1464fca6b7a18367404e2d9b48b91a1c6c3d2ceb4f190350d3f643d179ee",
     (PENTASA_GRANULES, "kyorin-pentasa-supply-20260703"): "1875dad3c7933c692fbd5faa2f8ff65b9db6518475f3ca323862133a81433f5e",
     (ECLAR_PATCH, "hisamitsu-eclar50-limited-202607"): "3b4157e3eb55fb05c421147f987eb6c45196b066c0685b1892973adb64b05471",
     (NEOMEDROL, "pfizer-neomedrol-limited-202609"): "61511438ed4788b029fc68d1a315cd2fa27623f7b73987c78c390badaf5b11de",

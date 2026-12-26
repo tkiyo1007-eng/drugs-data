@@ -16,6 +16,7 @@ SMALL, MEDIUM, LARGE = "2149042F1130", "2149042F2137", "2149042F3133"
 PRECAUTION = "chemiphar-telmisartan-40-supply-202612"
 LIST = "chemiphar-telmisartan-80-list-202612"
 HISTORICAL = "chemiphar-telmisartan-80-limited-202611"
+RELEASE = "chemiphar-sartans-release-20261201"
 
 
 class Telmisartan(unittest.TestCase):
@@ -24,7 +25,7 @@ class Telmisartan(unittest.TestCase):
         with (SITE / "drugs_app_ready.csv").open(encoding="utf-8-sig", newline="") as f:
             cls.rows = {r["YJコード"]: r for r in csv.DictReader(f) if r["YJコード"] in (SMALL, MEDIUM, LARGE)}
         notices = json.loads((SITE / "manufacturer_notices.json").read_text(encoding="utf-8"))["notices"]
-        cls.sources = {n["id"]: n for n in notices if n["id"] in (PRECAUTION, LIST, HISTORICAL)}
+        cls.sources = {n["id"]: n for n in notices if n["id"] in (PRECAUTION, LIST, HISTORICAL, RELEASE)}
 
     def setUp(self):
         self.docs = deepcopy(self.sources)
@@ -47,13 +48,24 @@ class Telmisartan(unittest.TestCase):
 
     def test_product_list_does_not_establish_release(self):
         html = self.render(LARGE)
-        for part in ("11月18日", "限定出荷", "12月22日", "品目全体が通常出荷", "解除日は未確認",
+        for part in ("11月18日", "限定出荷", "12月22日", "品目全体は通常出荷", "12月1日から出荷調整解除", self.docs[RELEASE]["url"],
                      self.docs[HISTORICAL]["url"], self.docs[LIST]["url"] + "#page=2"):
             self.assertIn(part, html)
         self.assertNotIn("140錠", html)
+        self.assertNotIn("解除日は未確認", html)
         answer = supply_answer_html(self.rows[LARGE], "ok", list(self.docs.values()), bulletins=self.feed)
         self.assertNotIn("メーカー説明の理由", answer)
         del self.docs[LIST]
+        self.assertFalse(self.render(LARGE))
+
+    def test_joint_release_requires_matching_pack_and_explicit_day(self):
+        release = self.docs.pop(RELEASE)
+        self.assertFalse(self.render(LARGE))
+        self.docs[RELEASE] = release
+        release["effective_at"] = ""
+        self.assertFalse(self.render(LARGE))
+        release["effective_at"] = "2026-12-01"
+        release["targets"][0]["packages"][0]["unified_product_code"] = "171786109"
         self.assertFalse(self.render(LARGE))
 
     def test_unverified_or_ambiguous(self):

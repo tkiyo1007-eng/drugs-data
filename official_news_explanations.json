@@ -1,4 +1,132 @@
 {
+  "https://www.nc-medical.com/product_topics/o5p12b00000003et-att/o5p12b00000003fh.pdf": {
+    "sha256": "c11f5cb280b3a4652123ce806e80dbcbfadca9f04d647427df73bdc866c38d86",
+    "title": "テルミサルタン錠・バルサルタン錠「ケミファ」各80mgの100錠包装で出荷調整解除",
+    "summary": "日本ケミファは12月1日、テルミサルタン錠80mgとバルサルタン錠80mgの各100錠包装の出荷調整を解除し、通常出荷に戻しました。"
+  },
+  "https://www.nc-medical.com/product_topics/bfk4so00000006um-att/bfk4so00000006va.pdf": {
+    "sha256": "d764764461770adb9ffb5ac65224961de68182a8b59fb097c1c688ed967f7b90",
+    "title": "メサラジン錠500mg「ケミファ」100錠・500錠は在庫消尽次第、供給停止",
+    "summary": "100錠・500錠は在庫消尽次第、供給停止の案内です。製造委託先からの入荷見通しは立っておらず、包装ごとの停止日は明記されていません。"
+  },
+  "https://med.skk-net.com/significant/item/distribution-list-2612-2.xlsx": {
+    "sha256": "c4c9c51e388d3aad8500c3e4c224e4e8a685eb1f9b7a354dd8be735fc395cf8d",
+    "title": "エブランチルカプセル30mg 一部包装の販売中止予定（医薬品出荷状況一覧）",
+    "summary": "三和化学研究所のPTP1,000カプセルは販売中止予定で、在庫消尽は2027年2月の見込みです。12月7日更新の一覧では通常出荷です。",
+    "event_type": "package_discontinued"
+  },
+  "https://medical.nihon-generic.co.jp/a.php?id=1898": {
+    "sha256": "e5504037caa20cce7659f792b9cae51b53efaedee4768569d10dae7e0f636951",
+    "title": "セファクロル細粒小児用10%「JG」バラ100gの限定出荷解除",
+    "summary": "バラ100gの限定出荷を解除し、出荷量通常・通常出荷とする案内です。12月24日は掲載日で、解除日の記載はありません。"
+  },
+  "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf": {
+    "sha256": "cfcc35b48bff948ee41b87451dd4a954033346e7e893065418f1bf88636884c1",
+    "title": "イルベサルタン錠「JG」3規格のPTP100錠は在庫消尽後に販売中止",
+    "summary": "50mg・100mg・200mgの各PTP100錠が対象です。在庫終了は各規格とも2027年2月頃の予定です。"
+  },
+  "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf": {
+    "sha256": "b6cba1f4fb26e9f56915320d22f48a2dc839baf04bd4835b118067d15296f41a",
+    "title": "イルアミクス配合錠LD・HD「JG」PTP100錠は在庫消尽後に販売中止",
+    "summary": "在庫終了はLDが2027年2月頃、HDが同年3月頃の予定です。いずれもPTP100錠が対象です。"
+  },
+  "https://medical.nihon-generic.co.jp/a.php?id=1893": {
+    "sha256": "ad5cd47ca39a915f85a9ce617e34ee0b0ae34c1aaccc9a0335c58c7c1c2933d3",
+    "title": "メマンチン塩酸塩OD錠「JG」3規格5包装の限定出荷",
+    "summary": "他社品の影響で限定出荷。5mg・10mgは出荷量減少、20mgは出荷量通常です。10mgは従来のPTP包装での代用から、バラ100錠とPTP14錠の両方が限定出荷となりました。"
+  },
+  "https://medical.nihon-generic.co.jp/a.php?id=1896": {
+    "sha256": "c11dacb766982424e1a65cedb1652401288f7274f97e76016e54bd97c4de3db2",
+    "title": "テルミサルタン錠「JG」3規格7包装の限定出荷",
+    "summary": "20mg・40mgは各PTP100錠、PTP500錠、バラ500錠、80mgはPTP100錠が対象です。他社品の影響で、出荷量は通常のまま限定出荷となります。"
+  },
+  "https://medical.nihon-generic.co.jp/a.php?id=1895": {
+    "sha256": "0d5fa4d5f83fa24662d10ce9ddf6842f4b2214f6f6ef4b18e874194be3428f51",
+    "title": "プラミペキソール塩酸塩錠0.125mg「JG」PTP100錠の限定出荷",
+    "summary": "他社品の限定出荷で注文が増えたため、0.125mgのPTP100錠を限定出荷とする案内です。出荷量は減少しています。"
+  },
+  "https://medical.nihon-generic.co.jp/a.php?id=1894": {
+    "sha256": "aebb2df37a37bcfa41f2d5cc0c4826bffb0d40ddc2a17adf73b6006f1b6b21df",
+    "title": "メトホルミン塩酸塩錠250mgMT「JG」3包装の限定出荷",
+    "summary": "製造工場の生産余力が限られるため、PTP100錠、PTP500錠、バラ500錠を限定出荷とする案内です。出荷量は減少しています。"
+  },
+  "https://med.sawai.co.jp/file/pr27_1343_2.pdf": {
+    "sha256": "851e388464a1037907058b3fa33d180a87222643ba25c4e77e50e36e6dabe3e6",
+    "title": "カンレノ酸カリウム静注用100mg「サワイ」10瓶の限定出荷",
+    "summary": "100mgの10瓶を限定出荷。沢井製薬は従来量を超える注文や新規採用を控えるよう求めています。解除時期は改めて案内する予定です。"
+  },
+  "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001aYCcbIAG": {
+    "sha256": "a365845cde7483fcec9aed93bb63ab24b038e8e8798c3cddacab56576237de7c",
+    "title": "セフタジジム静注用「NP」両規格を限定出荷、1gは在庫消尽後に一時停止予定",
+    "summary": "1gは新規注文を辞退し、2027年1月の在庫消尽後に一時停止する見込みです。1月下旬に限定出荷で再開予定です。0.5gは限定出荷で、在庫消尽の予定はありません。"
+  },
+  "https://med.sawai.co.jp/file/pr27_4623_2.pdf": {
+    "sha256": "5ea29ed0592cf25f474591f4c2ff149f1483b59f2cb7e8724cf970d7127b8d13",
+    "title": "ナルフラフィン塩酸塩OD錠2.5μg「サワイ」12月7日から限定出荷で再開",
+    "summary": "PTP14錠とPTP140錠は12月7日から限定出荷で再開しました。案内掲載日は12月8日です。"
+  },
+  "https://med.sawai.co.jp/file/pr27_4695_2.pdf": {
+    "sha256": "77e8303ef7904fab971e6d23d7ae1e898af1776d850cc7516ef94be959717786",
+    "title": "バゼドキシフェン錠20mg「サワイ」PTP100錠・500錠を限定出荷",
+    "summary": "工場の生産能力が逼迫し、PTP100錠とPTP500錠を限定出荷。既に採用している医療機関を優先し、解除時期は改めて案内する予定です。"
+  },
+  "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001ZhGRVIA3": {
+    "sha256": "0c991b7f94cc3f170605826c0f00d17bb753a816934a928853185b1b32701de0",
+    "title": "レボホリナート点滴静注用「NP」在庫消尽後に販売中止予定（12月更新）",
+    "summary": "在庫消尽は25mgの10バイアルが2027年4月、100mgの5バイアルが同年3月の見込みです。両規格とも在庫がなくなり次第、販売中止の予定です。"
+  },
+  "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001ZjLI9IAN": {
+    "sha256": "f27517e85dae3f5b1457d75f4709b10fe31660f7b98323f11b5ca13e940e2ea2",
+    "title": "アンブロキソール塩酸塩錠15mg「NP」PTP1000錠の包装中止とPTP500錠の発売",
+    "summary": "PTP1000錠は2027年1月に在庫消尽の見込みです。PTP100錠は販売継続。新包装のPTP500錠の発売日は2026年12月4日です。",
+    "event_type": "package_discontinued"
+  },
+  "https://med.sawai.co.jp/file/pr27_87_2.pdf": {
+    "sha256": "fffb0132ba5afe30c54d115b2507fa09f0a367ebf52c45bc74f6ebd748117048",
+    "title": "チメピジウム臭化物錠30mg「サワイ」PTP100錠の限定出荷",
+    "summary": "PTP100錠を限定出荷（他社品の影響）。沢井製薬は従来量を超える注文や新規採用を控えるよう求めています。"
+  },
+  "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001YNBukIAH": {
+    "sha256": "1f71f2adc296bdae978a2c4185c9a08040cea77dcb8a0ae4997686ad260826e6",
+    "title": "セスデンカプセル30mgの限定出荷と在庫消尽後の出荷停止予定",
+    "summary": "在庫消尽はPTP100カプセルが2027年1月、PTP1000カプセルが同年3月の見込みです。それぞれ在庫消尽後に出荷停止の予定で、再開のめどは立っていません。"
+  },
+  "https://med.sawai.co.jp/file/pr27_4716_2.pdf": {
+    "sha256": "210853758f2f0448cbdf57d89bd6ad99f422e09ed1b6e9bc87453f2616fba681",
+    "title": "ファモチジン静注液「サワイ」各10管は限定出荷で再開、20mgの50管は停止継続",
+    "summary": "10mg・20mgの各10管（10A）は12月1日から限定出荷で再開しました。20mgの50管（50A）は引き続き出荷停止です。"
+  },
+  "https://med.sawai.co.jp/file/pr27_1016_3.pdf": {
+    "sha256": "581a5afa253e30101dd068206d8ee085db062d641526b49e0fcce52596d9d1ef",
+    "title": "オメプラゾール錠20「SW」3包装の通常出荷を再開",
+    "summary": "沢井製薬は12月1日からPTP100錠・PTP500錠・バラ500錠の通常出荷を再開しました。"
+  },
+  "https://med.sawai.co.jp/file/pr27_1068_3.pdf": {
+    "sha256": "3c55cb03733dee1a2d7d82b6b3fa685d5783678d40e708716a6f8a3582acf550",
+    "title": "ダルテパリンNa静注5000単位/5mL「サワイ」10瓶の通常出荷を再開",
+    "summary": "12月1日から通常出荷を再開しました。対象は5000単位/5mLの10瓶（10V）です。"
+  },
+  "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf": {
+    "sha256": "f351fba15ab151e0bf56839958aefc6c359e4760d70fc1bc154033700fc0deb2",
+    "title": "バラシクロビル錠500mg・ボリコナゾール錠200mg「DSEP」の限定出荷解除",
+    "summary": "12月14日、バラシクロビル錠500mgのPTP42錠とボリコナゾール錠200mgのPTP50錠は通常出荷に戻りました。ボリコナゾール錠200mgの供給停止・欠品の見込みは、2027年1月末頃から同年6月頃に変更されました。"
+  },
+  "https://www.nichiiko.co.jp/medicine/file/71000/information/20261209cI1.pdf": {
+    "sha256": "730bd9026a717a039eed93f2d54f099201736b6cea7e55bd78ae7c09644a6440",
+    "title": "アレンドロン酸錠35mg「NIG」の限定出荷",
+    "summary": "日医工は他社品の出荷調整に伴う注文増により、PTP20錠を限定出荷とし、新規採用を辞退しています。同じ35mgでも「日医工」はこの制限の対象外です。"
+  },
+  "https://www.nichiiko.co.jp/medicine/file/05620/information/20261209cI2.pdf": {
+    "sha256": "cd1a536c84078371b6651a29829187cd22eb23c4520ccea7bfc12e4ffa3622b2",
+    "title": "トコフェロールニコチン酸エステルカプセル200mg「日医工」の限定出荷",
+    "summary": "他社品の出荷調整に伴い注文が増えたため、日医工はPTP100カプセルとPTP1000カプセルを限定出荷とし、新規採用を辞退しています。解除時期の記載はありません。"
+  },
+  "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83829&t=4&f=20261207_%E3%82%BB%E3%83%AC%E3%82%B3%E3%82%AD%E3%82%B7%E3%83%96%E9%8C%A0200mg%E3%80%8C%E3%83%88%E3%83%BC%E3%83%AF%E3%80%8D_%E4%B8%80%E9%83%A8%E5%8C%85%E8%A3%85%E3%81%AE%E8%B2%A9%E5%A3%B2%E4%B8%AD%E6%AD%A2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf": {
+    "sha256": "03e026f9f869de22838d193acb871dca8aa976bee52556ce302422105b78877c",
+    "title": "セレコキシブ錠200mg「トーワ」バラ300錠の販売中止予定",
+    "summary": "バラ300錠は在庫がなくなり次第、販売終了の予定です。東和薬品は在庫消尽を2027年1月と見込んでいます。PTP100錠とPTP140錠は販売を継続します。",
+    "event_type": "package_discontinued"
+  },
   "https://www.nc-medical.com/product_topics/bfk4so00000008um-att/bfk4so00000008va.pdf": {
     "sha256": "eaae7caaf7144c8649f8c381f5239e9dcae4eaea4b1a5206f35e5d20b6d3948c",
     "title": "テルミサルタン錠40mg「ケミファ」100錠包装の供給が一時的に逼迫する見込み",
