@@ -1,4 +1,49 @@
 {
+  "https://www.nichiiko.co.jp/medicine/file/11180/information/20261222cI4.pdf": {
+    "sha256": "416d91b1d528e9eb1b18c18d2f308a0ac1a7501a7d14b1a7b3c21133509da687",
+    "title": "ロスバスタチンOD錠2.5mg「日医工」バラ500錠の出荷再開予定を変更",
+    "summary": "バラ500錠は12月に出荷停止。再開予定は2027年1月上旬から1月18日頃に延期されました。PTP100錠・140錠はこの停止案内の対象外です。"
+  },
+  "https://www.nichiiko.co.jp/medicine/file/11190/information/20261222cI5.pdf": {
+    "sha256": "5c514c2c6de1f01b2657e841dd54bdddcde5d137a1be95cc1a35e9d33d638266",
+    "title": "ロスバスタチンOD錠5mg「日医工」PTP100錠・バラ500錠の出荷遅延",
+    "summary": "2包装の次回出荷は2027年1月18日頃の予定で、初報から変更はありません。PTP140錠は今回の遅延案内の対象外です。限定出荷の解除日は示されていません。"
+  },
+  "https://www.nichiiko.co.jp/medicine/file/04380/information/20261222cI2.pdf": {
+    "sha256": "8c216c9d53f98663175ccba570c03ce58f399fb936a33c6bb99804df99cd9a0c",
+    "title": "ファモチジン静注液20mg「日医工」20mL×10管の出荷遅延",
+    "summary": "20mL×10管は限定出荷中で、一時的に出荷が遅れています。次回出荷は2027年1月13日頃の予定です。"
+  },
+  "https://www.msdconnect.jp/wp-content/uploads/sites/5/2026/12/recarbrio-shipment-resumption202612.pdf": {
+    "sha256": "baa8c8a2464749f1fc356b011ae611a989cf2caa1a680aff8a5eebfc302ce1cc",
+    "title": "レカルブリオ配合点滴静注用、2027年1月6日に特約店への出荷再開予定",
+    "summary": "1バイアル×10は10月27日から特約店への出荷を一時停止。2027年1月6日から再開予定です。個別の納入日は取引先の卸にご確認ください。"
+  },
+  "https://www.kaigen-pharma.co.jp/sys/wp-content/uploads/2026/12/5cb9fd44785dbe56b98db6efb5dcda06-1.pdf": {
+    "sha256": "a6297f672acbe9c5c4c869a962dbbe5fa1dd4799da043eaffdd4b80fd99ca7ac",
+    "title": "グルカゴン注射用1単位「ILS」1瓶・10瓶を12月14日から限定出荷",
+    "summary": "発売元のカイゲンファーマは、1瓶・10瓶を12月14日から限定出荷とし、新規採用の辞退を案内しました。解除時期は未定です。"
+  },
+  "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_001.pdf": {
+    "sha256": "d614f6b450a87ea88750849f0e1560ba4d3f98c484e2342ba090231a70178d3c",
+    "title": "バラシクロビル錠500mg「SPKK」PTP42錠は出荷終了",
+    "summary": "サンドは12月にメーカー在庫がなくなり、PTP42錠の出荷を終了したと発表しました。卸や薬局の在庫状況は含みません。"
+  },
+  "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_003.pdf": {
+    "sha256": "bf0ed3935b9813f6018251a8e8339c99b650c46001986996eafe0ec837bc1e4b",
+    "title": "メマンチン塩酸塩OD錠5mg「サンド」PTP56錠は2027年1月から一時出荷停止予定",
+    "summary": "5mgの再開時期は未定です。12月の案内では15mgは7月から出荷停止、10mg・20mgは通常出荷です。"
+  },
+  "https://www.jsmo.or.jp/wp/wp-content/uploads/1cc5faeaaa4bf01f6ff20c3d4ea364ea.pdf": {
+    "sha256": "e59dfa31f07f1291946cedee614792e72994639ebd35a2019c6e4da230258c74",
+    "title": "注射用メソトレキセート5mg・50mgは製造終了、12月4日に液剤発売",
+    "summary": "凍結乾燥製剤はメーカー在庫がなくなり次第出荷停止、その後に販売中止予定です。液剤の発売日は2026年12月4日です。原文は日本臨床腫瘍学会に掲載されています。"
+  },
+  "https://www.jsmo.or.jp/wp/wp-content/uploads/7af47de7fc7b22a293ae9efe8cd4681c.pdf": {
+    "sha256": "406a4802e7a924e7fb07d946d47ca772ad4b6632f6ab141e30c6abe6883a01d5",
+    "title": "タイケルブ錠250mg 100錠は12月1日に通常出荷再開",
+    "summary": "溶出試験の規格外に対する対策を経て、12月1日に通常出荷を再開しました。日本臨床腫瘍学会への掲載は12月3日です。"
+  },
   "https://www.nc-medical.com/product_topics/o5p12b00000003et-att/o5p12b00000003fh.pdf": {
     "sha256": "c11f5cb280b3a4652123ce806e80dbcbfadca9f04d647427df73bdc866c38d86",
     "title": "テルミサルタン錠・バルサルタン錠「ケミファ」各80mgの100錠包装で出荷調整解除",

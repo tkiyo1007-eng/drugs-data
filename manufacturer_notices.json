@@ -2,6 +2,542 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "nichiiko-rosuvastatin-25-stop-202612",
+      "maker": "日医工",
+      "title": "ロスバスタチンOD錠2.5mg「日医工」一部包装規格の出荷停止に関するお知らせ（続報）",
+      "url": "https://www.nichiiko.co.jp/medicine/file/11180/information/20261222cI4.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "416d91b1d528e9eb1b18c18d2f308a0ac1a7501a7d14b1a7b3c21133509da687",
+      "event_type": "stopped",
+      "reason": "製造委託先からの納期が遅れたため、出荷再開予定が変更されました。",
+      "targets": [
+        {
+          "yj_code": "2189017F3181",
+          "product_name": "ロスバスタチンＯＤ錠２．５ｍｇ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "376111829",
+              "supply": {
+                "status": "stopped",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月18日頃"
+                  }
+                ],
+                "note": "2026年12月に停止。委託先の納期遅延により、当初の1月上旬から再開が延期されました。",
+                "status_text": "出荷停止"
+              }
+            }
+          ],
+          "summary": "出荷停止の対象はバラ500錠です。PTP100錠・140錠の限定出荷解除を示す案内ではありません。",
+          "display_title": "バラ500錠の出荷停止と再開予定の変更",
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376111805",
+              "note": "バラ500錠の出荷停止の対象外です。限定出荷の解除を示すものではありません。"
+            },
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "376111812",
+              "note": "バラ500錠の出荷停止の対象外です。限定出荷の解除を示すものではありません。"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/information",
+      "collection_mode": "manual"
+    },
+    {
+      "id": "nichiiko-rosuvastatin-5-delay-202612",
+      "maker": "日医工",
+      "title": "ロスバスタチンOD錠5mg「日医工」一部包装規格の出荷遅延に関するお知らせ（続報）",
+      "url": "https://www.nichiiko.co.jp/medicine/file/11190/information/20261222cI5.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "5c514c2c6de1f01b2657e841dd54bdddcde5d137a1be95cc1a35e9d33d638266",
+      "event_type": "limited",
+      "reason": "他社品の出荷調整による需要増で限定出荷中に、一部の包装で出荷が遅れています。",
+      "targets": [
+        {
+          "yj_code": "2189017F4188",
+          "product_name": "ロスバスタチンＯＤ錠５ｍｇ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "376111904",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "note": "次回出荷は2027年1月18日頃の予定です。限定出荷の解除日は未確認です。",
+                "status_text": "限定出荷・一時的な出荷遅延"
+              }
+            },
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "376111928",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "note": "次回出荷は2027年1月18日頃の予定です。限定出荷の解除日は未確認です。",
+                "status_text": "限定出荷・一時的な出荷遅延"
+              }
+            }
+          ],
+          "summary": "PTP100錠・バラ500錠のみが今回の遅延案内の対象です。次回出荷予定は限定出荷の解除予定ではありません。",
+          "display_title": "PTP100錠・バラ500錠の一時的な出荷遅延",
+          "reference_packages": [
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "376111911",
+              "note": "今回の出荷遅延案内の対象外です。限定出荷の解除を示すものではありません。"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/information",
+      "collection_mode": "manual"
+    },
+    {
+      "id": "nichiiko-famotidine-delay-202612",
+      "maker": "日医工",
+      "title": "ファモチジン静注液20mg「日医工」出荷遅延に関するお知らせ",
+      "url": "https://www.nichiiko.co.jp/medicine/file/04380/information/20261222cI2.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "8c216c9d53f98663175ccba570c03ce58f399fb936a33c6bb99804df99cd9a0c",
+      "event_type": "limited",
+      "reason": "他社品の出荷調整による需要増で、10月から限定出荷。受注が想定を上回り、出荷に遅れが生じています。",
+      "targets": [
+        {
+          "yj_code": "2325401A3066",
+          "product_name": "ファモチジン静注液２０ｍｇ「日医工」",
+          "maker": "日医工",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "20mL×10管",
+              "unified_product_code": "376043809",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "note": "次回出荷は2027年1月13日頃の予定です。限定出荷の解除日は未確認です。",
+                "status_text": "限定出荷・一時的な出荷遅延"
+              }
+            }
+          ],
+          "summary": "20mgの20mL×10管が対象です。次回出荷予定は限定出荷の解除予定ではありません。",
+          "display_title": "20mL×10管の出荷遅延"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/information",
+      "collection_mode": "manual"
+    },
+    {
+      "id": "msd-recarbrio-resume-20261221",
+      "maker": "MSD",
+      "title": "レカルブリオ配合点滴静注用　特約店への出荷再開について",
+      "url": "https://www.msdconnect.jp/wp-content/uploads/sites/5/2026/12/recarbrio-shipment-resumption202612.pdf",
+      "announced_at": "2026-12-21",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "baa8c8a2464749f1fc356b011ae611a989cf2caa1a680aff8a5eebfc302ce1cc",
+      "event_type": "resumption_planned",
+      "reason": "年内に出荷再開の準備が整う見通しが立ったため、特約店への出荷再開予定が示されました。",
+      "targets": [
+        {
+          "yj_code": "6129500D1027",
+          "product_name": "レカルブリオ配合点滴静注用",
+          "maker": "MSD",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1バイアル×10",
+              "unified_product_code": "185810623",
+              "supply": {
+                "status": "stopped",
+                "plans": [
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "2027年1月6日"
+                  }
+                ],
+                "note": "2026年10月27日から停止。納入日は取引先の卸にご確認ください。",
+                "status_text": "特約店への出荷一時停止"
+              }
+            }
+          ],
+          "summary": "2027年1月6日は特約店への出荷再開予定日です。医療機関や薬局への納入日とは異なります。",
+          "display_title": "特約店への出荷再開予定"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "collection_mode": "manual"
+    },
+    {
+      "id": "kaigen-glucagon-limited-20261211",
+      "maker": "カイゲンファーマ",
+      "title": "グルカゴン注射用1単位「ILS」限定出荷のご案内",
+      "url": "https://www.kaigen-pharma.co.jp/sys/wp-content/uploads/2026/12/5cb9fd44785dbe56b98db6efb5dcda06-1.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "a6297f672acbe9c5c4c869a962dbbe5fa1dd4799da043eaffdd4b80fd99ca7ac",
+      "event_type": "limited",
+      "reason": "他社品の影響で需要が当初の想定を上回ったためです。",
+      "targets": [
+        {
+          "yj_code": "7229400D1100",
+          "product_name": "グルカゴン注射用１単位「ＩＬＳ」",
+          "maker": "ILS",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "1瓶",
+              "unified_product_code": "040110745",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "note": "2026年12月14日から。新規採用を辞退し、解除時期は未定です。",
+                "status_text": "限定出荷（他社品の影響）"
+              }
+            },
+            {
+              "package": "10瓶",
+              "unified_product_code": "040110752",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "note": "2026年12月14日から。新規採用を辞退し、解除時期は未定です。",
+                "status_text": "限定出荷（他社品の影響）"
+              }
+            }
+          ],
+          "summary": "製造販売元はILS、発売元はカイゲンファーマです。新規採用を辞退しています。",
+          "display_title": "1瓶・10瓶の限定出荷",
+          "seller": "カイゲンファーマ"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.kaigen-pharma.co.jp/news_release/",
+      "listed_at": "2026-12-11",
+      "collection_mode": "manual"
+    },
+    {
+      "id": "sandoz-valaciclovir-end-20261204",
+      "maker": "サンド",
+      "title": "バラシクロビル錠500mg「SPKK」販売中止に伴う在庫消尽のお知らせ",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_001.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "d614f6b450a87ea88750849f0e1560ba4d3f98c484e2342ba090231a70178d3c",
+      "event_type": "stopped",
+      "reason": "販売中止に伴い、メーカーの在庫がなくなったためです。",
+      "targets": [
+        {
+          "yj_code": "6250019F1365",
+          "product_name": "バラシクロビル錠５００ｍｇ「ＳＰＫＫ」",
+          "maker": "サンドファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP42錠",
+              "unified_product_code": "614439401",
+              "supply": {
+                "status": "stopped",
+                "plans": [],
+                "note": "販売中止に伴い、2026年12月にメーカー在庫が消尽しました。",
+                "status_text": "出荷終了"
+              }
+            }
+          ],
+          "summary": "サンドが販売するPTP42錠について、メーカーの在庫消尽と出荷終了が確認されています。",
+          "display_title": "PTP42錠の在庫消尽・出荷終了",
+          "seller": "サンド"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "listed_at": "2026-12-04",
+      "companion_document": {
+        "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_002.pdf",
+        "sha256": "d2c0bc57ef00845ee0e0d6f1446313aec87d877f6c46095212433c68df5d6e02",
+        "audience": "特約店向け"
+      }
+    },
+    {
+      "id": "sandoz-memantine-od-20261204",
+      "maker": "サンド",
+      "title": "メマンチン塩酸塩OD錠5mg「サンド」（PTP56錠）一時出荷停止（予定）のお詫びとご案内",
+      "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_003.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "bf0ed3935b9813f6018251a8e8339c99b650c46001986996eafe0ec837bc1e4b",
+      "event_type": "supply",
+      "reason": "5mgの一時出荷停止予定について、サンドは「諸般の事情」とし、詳細は示していません。",
+      "targets": [
+        {
+          "yj_code": "1190018F4162",
+          "product_name": "メマンチン塩酸塩ＯＤ錠５ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP56錠",
+              "unified_product_code": "614426715",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "2027年1月から一時出荷停止予定。再開時期は未定です。"
+              }
+            }
+          ],
+          "summary": "2027年1月から一時出荷停止予定。再開時期は未定です。",
+          "display_title": "5mgの一時出荷停止予定"
+        },
+        {
+          "yj_code": "1190018F7056",
+          "product_name": "メマンチン塩酸塩ＯＤ錠１５ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP56錠",
+              "unified_product_code": "614426913",
+              "supply": {
+                "status": "stopped",
+                "plans": [],
+                "note": "2026年7月から停止。5mgの12月の案内にも記載されています。",
+                "status_text": "出荷停止"
+              }
+            }
+          ],
+          "summary": "2026年7月から停止。5mgの12月の案内にも記載されています。",
+          "display_title": "15mgの出荷停止"
+        },
+        {
+          "yj_code": "1190018F5169",
+          "product_name": "メマンチン塩酸塩ＯＤ錠１０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP56錠",
+              "unified_product_code": "614426814",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "2026年12月のメーカー案内時点。5mgの一時出荷停止予定の対象外です。",
+                "status_text": "通常出荷"
+              }
+            }
+          ],
+          "summary": "2026年12月のメーカー案内時点。5mgの一時出荷停止予定の対象外です。",
+          "display_title": "10mgの通常出荷"
+        },
+        {
+          "yj_code": "1190018F6165",
+          "product_name": "メマンチン塩酸塩ＯＤ錠２０ｍｇ「サンド」",
+          "maker": "サンド",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP56錠",
+              "unified_product_code": "614427002",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "2026年12月のメーカー案内時点。5mgの一時出荷停止予定の対象外です。",
+                "status_text": "通常出荷"
+              }
+            },
+            {
+              "package": "バラ100錠",
+              "unified_product_code": "614427026",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "2026年12月のメーカー案内時点。5mgの一時出荷停止予定の対象外です。",
+                "status_text": "通常出荷"
+              }
+            }
+          ],
+          "summary": "2026年12月のメーカー案内時点。5mgの一時出荷停止予定の対象外です。",
+          "display_title": "20mgの通常出荷"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.sandoz.com/jp-ja/medical/product-notice/?tab=tab2",
+      "listed_at": "2026-12-04",
+      "companion_document": {
+        "url": "https://sandoz-jp.cms.sandoz.com/sites/default/files/Media%20Documents/news_20261204_004.pdf",
+        "sha256": "f2a349bcc4ae0931da653a0c907f9cdf05f10b6e3d614b0b683239e54ca11014",
+        "audience": "特約店向け"
+      }
+    },
+    {
+      "id": "pfizer-mtx-liquid-202612",
+      "maker": "ファイザー",
+      "title": "メソトレキセート注射液5mg/2mL・同50mg/2mL新発売及び注射用メソトレキセート5mg・同50mg出荷停止と切替のご案内",
+      "url": "https://www.jsmo.or.jp/wp/wp-content/uploads/1cc5faeaaa4bf01f6ff20c3d4ea364ea.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "e59dfa31f07f1291946cedee614792e72994639ebd35a2019c6e4da230258c74",
+      "event_type": "discontinued",
+      "reason": "製造・品質管理の要件を踏まえ、海外の委託先で凍結乾燥製剤の製造継続が難しくなったためです。",
+      "targets": [
+        {
+          "yj_code": "4222400D1024",
+          "product_name": "注射用メソトレキセート５ｍｇ",
+          "maker": "ファイザー",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2
+          ],
+          "packages": [
+            {
+              "package": "1バイアル",
+              "unified_product_code": "114555106",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "凍結乾燥製剤は製造終了。メーカー在庫がなくなり次第出荷停止、その後に販売中止予定です。液剤のメソトレキセート注射液5mg/2mLは2026年12月4日に発売されました。"
+              }
+            }
+          ],
+          "summary": "12月の案内時点のメーカー在庫は、通常の需要で2027年2月中頃までに相当する数量です。出荷停止日・販売終了日は示されていません。",
+          "display_title": "凍結乾燥製剤の製造終了と液剤の発売",
+          "previous_notice_id": "pfizer-methotrexate-lyophilized-limited-202609"
+        },
+        {
+          "yj_code": "4222400D2020",
+          "product_name": "注射用メソトレキセート５０ｍｇ",
+          "maker": "ファイザー",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2
+          ],
+          "packages": [
+            {
+              "package": "1バイアル",
+              "unified_product_code": "114552709",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "凍結乾燥製剤は製造終了。メーカー在庫がなくなり次第出荷停止、その後に販売中止予定です。液剤のメソトレキセート注射液50mg/2mLは2026年12月4日に発売されました。"
+              }
+            }
+          ],
+          "summary": "12月の案内時点のメーカー在庫は、通常の需要で2027年5月頃までに相当する数量です。出荷停止日・販売終了日は示されていません。",
+          "display_title": "凍結乾燥製剤の製造終了と液剤の発売",
+          "previous_notice_id": "pfizer-methotrexate-lyophilized-limited-202609"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.jsmo.or.jp/info/",
+      "listed_at": "2026-12-04",
+      "collection_mode": "manual"
+    },
+    {
+      "id": "novartis-tykerb-resume-202612",
+      "maker": "ノバルティスファーマ",
+      "title": "「タイケルブ錠250mg」通常出荷再開に関するご案内",
+      "url": "https://www.jsmo.or.jp/wp/wp-content/uploads/7af47de7fc7b22a293ae9efe8cd4681c.pdf",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "406a4802e7a924e7fb07d946d47ca772ad4b6632f6ab141e30c6abe6883a01d5",
+      "event_type": "resumed",
+      "reason": "原材料の選定基準を厳しくし、対策後の製品で溶出の低下がないことを確認したためです。",
+      "targets": [
+        {
+          "yj_code": "4291022F1026",
+          "product_name": "タイケルブ錠２５０ｍｇ",
+          "maker": "ノバルティスファーマ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "100錠",
+              "unified_product_code": "443368057",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "2026年12月1日に再開しました。",
+                "status_text": "通常出荷再開"
+              }
+            }
+          ],
+          "summary": "12月1日から通常出荷を再開しました。卸や薬局の在庫を示すものではありません。",
+          "display_title": "100錠の通常出荷再開",
+          "previous_notice_id": "novartis-tykerb250-supply-outlook-202609"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "source_index_url": "https://www.jsmo.or.jp/info/",
+      "listed_at": "2026-12-03",
+      "collection_mode": "manual"
+    },
+    {
       "id": "jg-cefaclor-pediatric-granules-release-20261224",
       "maker": "日本ジェネリック",
       "title": "セファクロル細粒小児用10%「JG」 限定出荷解除のご案内",

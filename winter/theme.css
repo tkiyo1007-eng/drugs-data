@@ -611,7 +611,7 @@ html.season-winter[data-winter-appearance="dark"] {
   background: var(--tint);
   border-color: var(--line);
 }
-.season-winter[data-winter-appearance="dark"] .wrap .public-status { color: var(--amber); }
+.season-winter[data-winter-appearance="dark"] .wrap :is(.public-status,.stbox.delist-box) { color: var(--amber); }
 .season-winter[data-winter-appearance="dark"] .wrap :is(.strength-nav a,.strength-links a,.seller-picker summary) {
   color: var(--winter-link);
   background: var(--tint);
