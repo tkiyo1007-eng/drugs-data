@@ -4824,7 +4824,6 @@ const reviewedPackNotices = (() => {
     "1124003F2265": {"name": "ニトラゼパム錠5mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "5mg1錠", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792112714", "PTP100錠", "通常出荷"], ["4987792112752", "PTP500錠", "包装中止（供給停止）"]]},
     "1124003F3156": {"name": "ニトラゼパム錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 6, "boxes": [["4987792112813", "PTP100錠", "通常出荷"], ["4987792112851", "PTP500錠", "包装中止（供給停止）"]]},
     "2325003F4163": {"name": "ファモチジンOD錠20mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "20mg1錠", "issuer": "日本ジェネリック", "page": 7, "boxes": [["4987792211004", "PTP1000錠", "包装中止（供給停止）"], ["4987792211080", "バラ500錠", "包装中止（供給停止）"], ["4987792104467", "PTP100錠", "通常出荷"], ["4987792104474", "PTP500錠", "供給停止（出荷停止）"]]},
-    "1190018F5045": {"name": "メマンチン塩酸塩OD錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792102227", "PTP14錠", "通常出荷"], ["4987792102234", "バラ100錠", "限定出荷（自社の事情）"]]},
     "1139015F2031": {"name": "ラコサミド錠100mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "100mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792104054", "PTP100錠", "通常出荷"], ["4987792104061", "PTP500錠", "限定出荷（自社の事情）"], ["4987792104078", "バラ200錠", "通常出荷"]]},
     "3339003F3035": {"name": "リバーロキサバンOD錠10mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "10mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792103750", "PTP100錠", "通常出荷"], ["4987792103767", "PTP500錠", "包装中止（供給停止）"], ["4987792103774", "バラ200錠", "通常出荷"]]},
     "3339003F4031": {"name": "リバーロキサバンOD錠15mg「JG」", "maker": "日本ジェネリック", "seller": "日本ジェネリック", "spec": "15mg1錠", "issuer": "日本ジェネリック", "page": 9, "boxes": [["4987792103781", "PTP100錠", "通常出荷"], ["4987792103798", "PTP500錠", "包装中止（供給停止）"], ["4987792103804", "バラ200錠", "通常出荷"]]},
@@ -6637,12 +6636,48 @@ function isHilnaminItem(item){
 // 原文とJAN台帳で照合した販売包装。出荷対応や日付は再確認済みの同じ原文から読む。
 // 各行は [JAN, 台帳の包装, 原文の包装, 参考として挙げられた別包装か]。バラとPTPも区別する。
 const reviewedJanBindings = new Map([
+  ["6132005C1240", {id:"jg-cefaclor-pediatric-granules-release-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792657987","バラ100g","バラ100g"]]}],
+  ["2149046F1147", {id:"jg-irbesartan-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100254","PTP100錠","PTP100錠"]]}],
+  ["2149046F2143", {id:"jg-irbesartan-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100261","PTP100錠","PTP100錠"]]}],
+  ["2149046F3140", {id:"jg-irbesartan-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100285","PTP100錠","PTP100錠"]]}],
+  ["2149118F1054", {id:"jg-iluamix-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100704","PTP100錠","PTP100錠"]]}],
+  ["2149118F2050", {id:"jg-iluamix-discontinuation-20261224", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792100728","PTP100錠","PTP100錠"]]}],
+  ["2133400D4022", {id:"sawai-canrenoate-100-20261222", issuer:"沢井製薬", reviewed:true, boxes:[["4987080723028","10瓶","10瓶"]]}],
+  ["1190018F4049", {id:"jg-memantine-od-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792102210","PTP14錠","PTP14錠"]]}],
+  ["1190018F5045", {id:"jg-memantine-od-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792102227","PTP14錠","PTP14錠"],["4987792102234","バラ100錠","バラ100錠"]]}],
+  ["1190018F6041", {id:"jg-memantine-od-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792102241","PTP56錠","PTP56錠"],["4987792102258","バラ100錠","バラ100錠"]]}],
+  ["2149042F1068", {id:"jg-telmisartan-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792221515","PTP100錠","PTP100錠"],["4987792221553","PTP500錠","PTP500錠"],["4987792221584","バラ500錠","バラ500錠"]]}],
+  ["2149042F2064", {id:"jg-telmisartan-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792221614","PTP100錠","PTP100錠"],["4987792221652","PTP500錠","PTP500錠"],["4987792221683","バラ500錠","バラ500錠"]]}],
+  ["2149042F3060", {id:"jg-telmisartan-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792221713","PTP100錠","PTP100錠"]]}],
+  ["1169012F1073", {id:"jg-pramipexole-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792114015","PTP100錠","PTP100錠"]]}],
+  ["3962002F2043", {id:"jg-metformin-mt-limited-20261217", issuer:"日本ジェネリック", reviewed:true, boxes:[["4987792313210","PTP100錠","PTP100錠"],["4987792313258","PTP500錠","PTP500錠"],["4987792313289","バラ500錠","バラ500錠"]]}],
+  ["2399009F2064", {id:"chemiphar-mesalazine500-depletion-202612", issuer:"日本ケミファ", reviewed:true, boxes:[["4987171595107","PTP100錠","PTP100錠"],["4987171595305","PTP500錠","PTP500錠"]]}],
+  ["6250019F1055", {id:"dsep-valaciclovir-voriconazole-release-20261214", issuer:"第一三共エスファ", reviewed:true, boxes:[["4987081183081","PTP42錠","PTP42錠"]]}],
+  ["6179001F2038", {id:"dsep-valaciclovir-voriconazole-release-20261214", issuer:"第一三共エスファ", reviewed:true, boxes:[["4987081185757","PTP50錠","PTP50錠"]]}],
+  ["6132418F2110", {id:"nipro-ceftazidime-20261211", issuer:"ニプロ", reviewed:true, boxes:[["4987190043917","1g(力価)×10バイアル","1g(力価)×10バイアル"]]}],
+  ["6132418F1122", {id:"nipro-ceftazidime-20261211", issuer:"ニプロ", reviewed:true, boxes:[["4987190039118","0.5g(力価)×10バイアル","0.5g(力価)×10バイアル"]]}],
+  ["1190015F1038", {id:"sawai-nalfurafine-od-20261208", issuer:"沢井製薬", reviewed:true, boxes:[["4987080266365","PTP14錠","PTP14錠"],["4987080266372","PTP140T","PTP140錠"]]}],
+  ["3999027F1039", {id:"sawai-bazedoxifene-20-20261208", issuer:"沢井製薬", reviewed:true, boxes:[["4987080199113","PTP100錠","PTP100錠"],["4987080199120","PTP500錠","PTP500錠"]]}],
+  ["2149020N2038", {id:"sanwa-ebrantil30-end-20261207", issuer:"三和化学研究所", reviewed:true, boxes:[["4987086511124","1000カプセル(PTP10カプセル×100)","PTP1,000カプセル"]]}],
+  ["3929407D1071", {id:"nipro-levofolinate-20261207", issuer:"ニプロ", reviewed:true, boxes:[["4987190121219","10バイアル","10バイアル"]]}],
+  ["3929407D2086", {id:"nipro-levofolinate-20261207", issuer:"ニプロ", reviewed:true, boxes:[["4987190121301","5バイアル","5バイアル"]]}],
+  ["2239001F1750", {id:"nipro-ambroxol-15-20261207", issuer:"ニプロ", reviewed:true, boxes:[["4987190013958","1000錠(PTP)","PTP1000錠"],["4987190013903","100錠(PTP)","PTP100錠",true]]}],
+  ["1249005F1122", {id:"sawai-timepidium-30-20261204", issuer:"沢井製薬", reviewed:true, boxes:[["4987080022619","PTP100錠","PTP100錠"]]}],
+  ["2149041F3201", {id:"chemiphar-sartans-release-20261201", issuer:"日本ケミファ", reviewed:true, boxes:[["4987171786109","PTP100錠","PTP100錠"]]}],
+  ["1249005M1083", {id:"nipro-sesden-30-20261201", issuer:"ニプロ", reviewed:true, boxes:[["4987190005687","PTP100カプセル","PTP100カプセル"]]}],
+  ["2325401A4054", {id:"sawai-famotidine-injection-20261201", issuer:"沢井製薬", reviewed:true, boxes:[["4987080682912","10A","10A"]]}],
+  ["2325401A3058", {id:"sawai-famotidine-injection-20261201", issuer:"沢井製薬", reviewed:true, boxes:[["4987080683919","10A","10A"],["4987080683926","50A","50A"]]}],
+  ["2329022H1094", {id:"sawai-omeprazole-20-20261201", issuer:"沢井製薬", reviewed:true, boxes:[["4987080957317","PTP100錠","PTP100錠"],["4987080957324","PTP500錠","PTP500錠"],["4987080957355","バラ500錠","バラ500錠"]]}],
+  ["3334403A2194", {id:"sawai-dalteparin-5000-20261201", issuer:"沢井製薬", reviewed:true, boxes:[["4987080645016","10瓶","10瓶"]]}],
+  ["3999018F2192", {id:"nichiiko-alendronate-nig-35-limited-202612", issuer:"日医工", reviewed:true, boxes:[["4987376710015","PTP20錠","PTP20錠"]]}],
+  ["2190006M2233", {id:"nichiiko-tocopherol-200-limited-202612", issuer:"日医工", reviewed:true, boxes:[["4987376056212","PTP100P","PTP100カプセル"],["4987376056229","PTP1000錠","PTP1000カプセル"]]}],
+  ["1149037F2140", {id:"towa-celecoxib-200-package-end-202612", issuer:"東和薬品", reviewed:true, boxes:[["4987155150315","バラ300錠","バラ300錠"],["4987155150292","PTP100錠","PTP100錠",true],["4987155150308","PTP140錠","PTP140錠",true]]}],
   ["2149042F2137", {id:"chemiphar-telmisartan-40-supply-202612", issuer:"日本ケミファ", advisory:true, boxes:[
     ["4987171246108","PTP100錠","PTP100錠"],
     ["4987171246146","PTP140錠","PTP140錠（代替包装）",true]
   ]}],
   ["2149042F3133", {id:"chemiphar-telmisartan-80-limited-202611", issuer:"日本ケミファ", advisory:true,
-    productList:"chemiphar-telmisartan-80-list-202612", boxes:[["4987171247105","PTP100錠","100錠"]]}],
+    release:"chemiphar-sartans-release-20261201", productList:"chemiphar-telmisartan-80-list-202612", boxes:[["4987171247105","PTP100錠","100錠"]]}],
   ["1190015M1088", {id:"kemifa-nalfurafine-14-202612", issuer:"日本ケミファ", boxes:[
     ["4987171801109","2.5μgケミファ PTP14カプセル","14カプセル"]
   ]}],
@@ -6671,7 +6706,8 @@ function reviewedJanNotice(record, jan){
   const binding = reviewedJanBindings.get(record.yj);
   if(!binding) return "";
   const item = findByKey(record.yj);
-  if(!janMatchesItem(record,item) || record.seller !== binding.issuer) return "";
+  if(!janMatchesItem(record,item) || !(binding.reviewed
+       ? record.seller.split("・").includes(binding.issuer) : record.seller === binding.issuer)) return "";
   const box = binding.boxes.find(([code,label])=>code===jan && record.package.normalize("NFKC").trim()===label);
   if(!box) return "<p>この包装の出荷状況は未確認です。</p>";
   return reviewedPackagingHtml(item,binding,box);
@@ -6693,8 +6729,11 @@ function reviewedPackagingHtml(item,binding,box){
   if(exact.length!==1) return unknown;
   const {notice,target} = exact[0];
   const checkedDate = n=>{
-    const listed = normalizedPublicationDate(n.listed_at);
+    const listed = normalizedPublicationDate(n.listed_at)
+      || (binding.reviewed && !n.listed_at ? announcementDateLabel(n.announced_at) : "");
     const verified = normalizedPublicationDate(n.verified_at);
+    if((n.observed_source_sha256 && n.observed_source_sha256!==n.sha256)
+        || MANUFACTURER_BULLETINS.document_checks?.some(c=>c.url===n.url && (c.status!=="ok" || c.sha256!==n.sha256))) return "";
     return listed && verified && listed<=verified && !manufacturerNoticeChanged(n) && !manufacturerNoticeNeedsReview(n) ? listed : "";
   };
   const listed = checkedDate(notice);
@@ -6704,16 +6743,63 @@ function reviewedPackagingHtml(item,binding,box){
   if(binding.productList && (lists.length!==1 || list.notice.maker!==binding.issuer
       || list.notice.event_type!=="supply" || list.target.scope!=="product" || list.target.packages.length
       || typeof list.target.summary!=="string" || !list.target.summary.trim() || checkedDate(list.notice)<=listed)) return unknown;
+  // 同じ規格・包装の解除日を明記した原文がある場合だけ、過去の制限と並べる。
+  const lifted = binding.release ? current.filter(m=>m.notice.id===binding.release) : [];
+  const release = lifted[0];
+  if(binding.release && (lifted.length!==1 || release.notice.maker!==binding.issuer
+      || release.notice.event_type!=="resumed" || checkedDate(release.notice)!=="2026-12-01"
+      || release.notice.effective_at!=="2026-12-01" || release.target.scope!=="package"
+      || release.target.packages.length!==1 || release.target.packages[0].unified_product_code!=="171247105"
+      || release.target.packages[0].package!=="PTP100錠"
+      || !validManufacturerPackageSupply(release.target.packages[0].supply)
+      || release.target.packages[0].supply.status!=="normal")) return unknown;
   if(!listed || current.some(m=>{
-        if(m.notice===notice || m===list) return false;
+        if(m.notice===notice || m===list || m===release) return false;
         const other = m.notice.listed_at || m.notice.announced_at;
         return !other || other >= listed.slice(0,other.length);
       })) return unknown;
   const source = (n,label,page)=>{
     const pageNumber = Number.isSafeInteger(page) && page>1 ? page : null;
     const url = manufacturerSourceURL(n.url) + (pageNumber ? "#page="+pageNumber : "");
-    return `<p><a href="${esc(url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(n.maker)}の原文（${esc(normalizedPublicationDate(n.listed_at))} 掲載${label}${pageNumber ? " "+pageNumber+"ページ" : ""}）</a></p>`;
+    const when = n.listed_at ? checkedDate(n)+" 掲載" : checkedDate(n)+" の資料";
+    const format = url.endsWith(".xlsx") ? "・Excel" : "";
+    return `<p><a href="${esc(url)}" target="_blank" rel="noopener" data-dsn-event="official-source-open">${esc(n.maker)}の原文（${esc(when)}${format}${label}${pageNumber ? " "+pageNumber+"ページ" : ""}）</a></p>`;
   };
+  if(binding.reviewed){
+    if(!["package","seller_route_and_package"].includes(target.scope)
+        || (target.seller && target.seller!==binding.issuer) || notice.collection_mode!=="manual") return unknown;
+    const heading = '<div class="drug-packages pack-review"><strong>メーカーの包装別案内</strong>';
+    const refs = target.reference_packages || [];
+    const label = target.seller ? "・"+esc(target.seller)+"販売分" : "";
+    const end = source(notice,label)+"</div>";
+    // 販売継続の参考包装と販売中止の対象包装を同じ行にしない。
+    if(box?.[3]){
+      const ref = refs.filter(p=>p.package===box[2] && p.unified_product_code.replace(/-/g,"")===box[0].slice(4));
+      if(ref.length!==1 || !ref[0].note || notice.event_type!=="discontinued") return unknown;
+      return heading+`<p><b>${esc(box[2])}</b>　${esc(ref[0].note)}</p>`+end;
+    }
+    const packs = box ? target.packages.filter(p=>p.package===box[2]
+        && p.unified_product_code?.replace(/-/g,"")===box[0].slice(4)) : target.packages;
+    if(!packs.length || (box && packs.length!==1)) return unknown;
+    const lines = new Map();
+    for(const p of packs){
+      const info=p.supply;
+      if(!validManufacturerPackageSupply(info) || !(info.status_text || info.note)) return unknown;
+      let text = info.status_text || info.note;
+      if(info.status_text && info.note && (box || packs.length===1)) text += "。"+info.note;
+      if(notice.event_type==="discontinued" && info.status_text && !text.includes("中止")) text+="・販売中止予定";
+      for(const plan of info.plans){
+        const month=plan.timing.match(/(\d{4})年(\d{1,2}月)/);
+        if(month && (text.includes(month[0]) || (text.includes(month[1]+"年") && text.includes("同年"+month[2])))) continue;
+        if(!text.includes(plan.timing.split("（")[0])) text+="　"+MANUFACTURER_PACKAGE_PLAN_LABELS[plan.event]+"："+plan.timing;
+      }
+      if(!lines.has(text)) lines.set(text,[]);
+      lines.get(text).push(p.package);
+    }
+    const html = [...lines].map(([text,names])=>`<p><b>${esc(names.join("・"))}</b>　${esc(text)}</p>`).join("");
+    const other = box ? "" : refs.map(p=>`<p><b>${esc(p.package)}</b>　${esc(p.note)}</p>`).join("");
+    return heading + html + other + end;
+  }
   if(binding.advisory){
     if(target.scope!=="package" || notice.event_type!==(list?"limited":"supply")) return unknown;
     const rows = [];
@@ -6725,6 +6811,8 @@ function reviewedPackagingHtml(item,binding,box){
       rows.push(`<p><b>${esc(name)}</b>　${esc(list ? s.status_text : s.note)}</p>`);
     }
     return '<div class="drug-packages pack-review"><strong>メーカーの包装別案内</strong>'
+      + (release ? `<p><b>PTP100錠</b>　${esc(release.target.packages[0].supply.status_text)}</p>`
+          + source(release.notice,"・出荷調整解除") : "")
       + rows.join("") + source(notice,"・包装別")
       + (list ? `<p>${esc(list.target.summary)}</p>` + source(list.notice,"・品目全体",list.target.source_pages?.[0]) : "") + "</div>";
   }
@@ -6748,7 +6836,9 @@ function manufacturerPackageSummaryHtml(item, includeShipment = false){
   matches.sort((a,b)=>announcementDateLabel(b.notice.announced_at).localeCompare(announcementDateLabel(a.notice.announced_at)));
   const {notice,target} = matches[0];
   const binding = reviewedJanBindings.get(item.yj);
-  if(binding?.advisory && notice.id===binding.id) return reviewedPackagingHtml(item,binding,null);
+  if(binding?.reviewed || binding?.release || (binding?.advisory && notice.id===binding.id)){
+    return reviewedPackagingHtml(item,binding,null);
+  }
   const hilnamin = isHilnaminItem(item);
   const heading = `<div class="drug-packages${hilnamin ? " hilnamin-packages" : ""}"><strong>メーカーの包装別案内</strong>`;
   const date = announcementDateLabel(notice.announced_at);
