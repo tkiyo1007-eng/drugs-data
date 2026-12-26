@@ -123,6 +123,12 @@ def maker_news(site, explanations):
         detected = row.get("first_seen") or entries.get(url, {}).get("date")
         day = posted or (announced if title_confirms_day else detected or announced)
         date_label = "掲載" if posted else "案内" if title_confirms_day or not detected else "確認"
+        # 原文が月表記だけなら、既存の確認日を保持する。資料の確認日を実施日にしない。
+        manual_note = bool(row.get("collection_mode") == "manual" and note.get("sha256") and note.get("summary"))
+        if (manual_note and not posted and not detected and valid_date(announced, month=True)
+                and len(announced) == 7 and valid_date(row.get("verified_at"))
+                and row["verified_at"].startswith(announced)):
+            day, date_label = row["verified_at"], "原文確認"
         if invega is not None and not posted:
             if valid_date(announced):
                 day, date_label = announced, "案内"
@@ -132,8 +138,12 @@ def maker_news(site, explanations):
             continue
         # Keep one card per source. An editorial title can name multiple
         # products when the manufacturer's source is a shared list.
-        if url in entries and not (row.get("listed_at") and entries[url]["date_label"] != "掲載"):
-            continue
+        if url in entries:
+            old = entries[url]
+            if not (row.get("listed_at") and old["date_label"] != "掲載"):
+                if not (manual_note and not old["summary"] and old["source"] == maker):
+                    continue
+                day, date_label = old["date"], old["date_label"]
         editorial_title = note.get("title")
         title = editorial_title.strip() if isinstance(editorial_title, str) and editorial_title.strip() else row["title"]
         entries[url] = dict(date=day, kind="maker", tag=label, source=maker, title=title,

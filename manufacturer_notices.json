@@ -2,6 +2,1671 @@
   "schema_version": 1,
   "notices": [
     {
+      "id": "jg-cefaclor-pediatric-granules-release-20261224",
+      "maker": "日本ジェネリック",
+      "title": "セファクロル細粒小児用10%「JG」 限定出荷解除のご案内",
+      "url": "https://medical.nihon-generic.co.jp/a.php?id=1898",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-24",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "e5504037caa20cce7659f792b9cae51b53efaedee4768569d10dae7e0f636951",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "他社品の限定出荷などの影響で行っていた出荷制限を解除すると案内しています。",
+      "targets": [
+        {
+          "yj_code": "6132005C1240",
+          "product_name": "セファクロル細粒小児用１０％「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "previous_notice_id": "jg-supply-list-20261120",
+          "display_title": "セファクロル細粒小児用10%「JG」 限定出荷解除",
+          "summary": "日本ジェネリックは12月24日、バラ100gの限定出荷を解除し、通常出荷とする案内を掲載しました。解除日の記載はありません。",
+          "packages": [
+            {
+              "package": "バラ100g",
+              "unified_product_code": "792657987",
+              "supply": {
+                "status": "normal",
+                "status_text": "限定出荷解除・通常出荷（出荷量通常）",
+                "plans": [],
+                "note": "12月24日は案内の掲載日です。解除日の記載はありません。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "jg-irbesartan-discontinuation-20261224",
+      "maker": "日本ジェネリック",
+      "title": "イルベサルタン錠50mg・100mg・200mg「JG」 販売中止のご案内",
+      "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/IRBSJ00_CHUUSHI_2612.pdf",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-24",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "cfcc35b48bff948ee41b87451dd4a954033346e7e893065418f1bf88636884c1",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "在庫がなくなり次第、販売を中止します。原文では「諸般の事情」としており、具体的な理由の記載はありません。",
+      "targets": [
+        {
+          "yj_code": "2149046F1147",
+          "product_name": "イルベサルタン錠５０ｍｇ「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "display_title": "イルベサルタン錠50mg「JG」 在庫消尽後に販売中止",
+          "summary": "PTP100錠は在庫がなくなり次第、販売中止となります。在庫終了は2027年2月頃の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792100254",
+              "gs1_sales": "(01)14987792100251",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（予定）"
+                  }
+                ],
+                "note": "在庫がなくなり次第、販売中止。在庫終了は2027年2月頃の予定です。現在の出荷状況は未確認です。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149046F2143",
+          "product_name": "イルベサルタン錠１００ｍｇ「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "display_title": "イルベサルタン錠100mg「JG」 在庫消尽後に販売中止",
+          "summary": "PTP100錠は在庫がなくなり次第、販売中止となります。在庫終了は2027年2月頃の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792100261",
+              "gs1_sales": "(01)14987792100268",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（予定）"
+                  }
+                ],
+                "note": "在庫がなくなり次第、販売中止。在庫終了は2027年2月頃の予定です。現在の出荷状況は未確認です。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149046F3140",
+          "product_name": "イルベサルタン錠２００ｍｇ「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "display_title": "イルベサルタン錠200mg「JG」 在庫消尽後に販売中止",
+          "summary": "PTP100錠は在庫がなくなり次第、販売中止となります。在庫終了は2027年2月頃の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792100285",
+              "gs1_sales": "(01)14987792100282",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（予定）"
+                  }
+                ],
+                "note": "在庫がなくなり次第、販売中止。在庫終了は2027年2月頃の予定です。現在の出荷状況は未確認です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "経過措置期間は2028年3月31日までの予定です。確定日は別途案内されます。",
+        "メーカーが案内する代替品と包装は原文の「代替品について」をご確認ください。"
+      ]
+    },
+    {
+      "id": "jg-iluamix-discontinuation-20261224",
+      "maker": "日本ジェネリック",
+      "title": "イルアミクス配合錠LD・HD「JG」 販売中止のご案内",
+      "url": "https://medical.nihon-generic.co.jp/uploadfiles/medicine/ILUAM00_CHUUSHI_2612.pdf",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-24",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "b6cba1f4fb26e9f56915320d22f48a2dc839baf04bd4835b118067d15296f41a",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "在庫がなくなり次第、販売を中止します。原文では「諸般の事情」としており、具体的な理由の記載はありません。",
+      "targets": [
+        {
+          "yj_code": "2149118F1054",
+          "product_name": "イルアミクス配合錠ＬＤ「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "display_title": "イルアミクス配合錠LD「JG」 在庫消尽後に販売中止",
+          "summary": "PTP100錠は在庫がなくなり次第、販売中止となります。在庫終了は2027年2月頃の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792100704",
+              "gs1_sales": "(01)14987792100701",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月頃（予定）"
+                  }
+                ],
+                "note": "在庫がなくなり次第、販売中止。在庫終了は2027年2月頃の予定です。現在の出荷状況は未確認です。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149118F2050",
+          "product_name": "イルアミクス配合錠ＨＤ「ＪＧ」",
+          "maker": "長生堂製薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ジェネリック",
+          "display_title": "イルアミクス配合錠HD「JG」 在庫消尽後に販売中止",
+          "summary": "PTP100錠は在庫がなくなり次第、販売中止となります。在庫終了は2027年3月頃の予定です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792100728",
+              "gs1_sales": "(01)14987792100725",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年3月頃（予定）"
+                  }
+                ],
+                "note": "在庫がなくなり次第、販売中止。在庫終了は2027年3月頃の予定です。現在の出荷状況は未確認です。"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "経過措置期間は2028年3月31日までの予定です。確定日は別途案内されます。",
+        "メーカーが案内する代替品と包装は原文の「代替品について」をご確認ください。"
+      ]
+    },
+    {
+      "id": "sawai-canrenoate-100-20261222",
+      "maker": "沢井製薬",
+      "title": "カンレノ酸カリウム静注用100mg「サワイ」の供給に関するお詫びとお願い",
+      "url": "https://med.sawai.co.jp/file/pr27_1343_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-22",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "851e388464a1037907058b3fa33d180a87222643ba25c4e77e50e36e6dabe3e6",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "想定を上回る注文で品薄となり、既に採用している医療機関への供給を優先するためです。",
+      "targets": [
+        {
+          "yj_code": "2133400D4022",
+          "product_name": "カンレノ酸カリウム静注用１００ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "カンレノ酸カリウム静注用100mg「サワイ」　10瓶は限定出荷。200mgは対象外です。",
+          "summary": "10瓶は限定出荷。200mgは対象外です。",
+          "packages": [
+            {
+              "package": "10瓶",
+              "unified_product_code": "080723028",
+              "supply": {
+                "status": "limited",
+                "note": "100mgの10瓶（10V）が対象です。解除時期は別途案内の予定です。",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）"
+              },
+              "gs1_sales": "(01)14987080723025"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ]
+    },
+    {
+      "id": "jg-memantine-od-limited-20261217",
+      "maker": "日本ジェネリック",
+      "title": "メマンチン塩酸塩OD錠5mg・10mg・20mg「JG」 供給に関するお詫びとご案内",
+      "url": "https://medical.nihon-generic.co.jp/a.php?id=1893",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-17",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "ad5cd47ca39a915f85a9ce617e34ee0b0ae34c1aaccc9a0335c58c7c1c2933d3",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の限定出荷で受注が想定を上回り、生産計画と在庫から、すべての注文には応じられない見込みです。",
+      "targets": [
+        {
+          "yj_code": "1190018F4049",
+          "product_name": "メマンチン塩酸塩ＯＤ錠５ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "メマンチン塩酸塩OD錠5mg「JG」 限定出荷",
+          "summary": "PTP14錠は限定出荷（他社品の影響）です。出荷量は減少と案内されています。",
+          "packages": [
+            {
+              "package": "PTP14錠",
+              "unified_product_code": "792102210",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量減少",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1190018F5045",
+          "product_name": "メマンチン塩酸塩ＯＤ錠１０ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "previous_notice_id": "jg-memantine-od-10-package-allocation-20261105",
+          "display_title": "メマンチン塩酸塩OD錠10mg「JG」 限定出荷",
+          "summary": "PTP14錠・バラ100錠は限定出荷（他社品の影響）です。出荷量は減少と案内されています。従来のPTP包装による代用のお願いから、両包装の限定出荷へ移行しました。",
+          "packages": [
+            {
+              "package": "PTP14錠",
+              "unified_product_code": "792102227",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量減少",
+                "plans": [],
+                "note": "PTP14錠・バラ100錠ともに限定出荷の対象です。"
+              }
+            },
+            {
+              "package": "バラ100錠",
+              "unified_product_code": "792102234",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量減少",
+                "plans": [],
+                "note": "PTP14錠・バラ100錠ともに限定出荷の対象です。"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "1190018F6041",
+          "product_name": "メマンチン塩酸塩ＯＤ錠２０ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "メマンチン塩酸塩OD錠20mg「JG」 限定出荷",
+          "summary": "PTP56錠・バラ100錠は限定出荷（他社品の影響）です。出荷量は通常と案内されています。",
+          "packages": [
+            {
+              "package": "PTP56錠",
+              "unified_product_code": "792102241",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            },
+            {
+              "package": "バラ100錠",
+              "unified_product_code": "792102258",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本ジェネリックは従来の数量を超える注文と新規採用を控えるよう求めています。"
+      ]
+    },
+    {
+      "id": "jg-telmisartan-limited-20261217",
+      "maker": "日本ジェネリック",
+      "title": "テルミサルタン錠20mg・40mg・80mg「JG」 供給に関するお詫びとご案内",
+      "url": "https://medical.nihon-generic.co.jp/a.php?id=1896",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-17",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "c11dacb766982424e1a65cedb1652401288f7274f97e76016e54bd97c4de3db2",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の限定出荷で受注が想定を上回り、生産計画と在庫から、すべての注文には応じられない見込みです。",
+      "targets": [
+        {
+          "yj_code": "2149042F1068",
+          "product_name": "テルミサルタン錠２０ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "テルミサルタン錠20mg「JG」 限定出荷",
+          "summary": "PTP100錠・PTP500錠・バラ500錠は限定出荷（他社品の影響）です。出荷量は通常と案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792221515",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "792221553",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            },
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "792221584",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149042F2064",
+          "product_name": "テルミサルタン錠４０ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "テルミサルタン錠40mg「JG」 限定出荷",
+          "summary": "PTP100錠・PTP500錠・バラ500錠は限定出荷（他社品の影響）です。出荷量は通常と案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792221614",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "792221652",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            },
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "792221683",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "2149042F3060",
+          "product_name": "テルミサルタン錠８０ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "テルミサルタン錠80mg「JG」 限定出荷",
+          "summary": "PTP100錠は限定出荷（他社品の影響）です。出荷量は通常と案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792221713",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量通常",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本ジェネリックは従来の数量を超える注文と新規採用を控えるよう求めています。"
+      ]
+    },
+    {
+      "id": "jg-pramipexole-limited-20261217",
+      "maker": "日本ジェネリック",
+      "title": "プラミペキソール塩酸塩錠0.125mg「JG」 供給に関するお詫びとご案内",
+      "url": "https://medical.nihon-generic.co.jp/a.php?id=1895",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-17",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "0d5fa4d5f83fa24662d10ce9ddf6842f4b2214f6f6ef4b18e874194be3428f51",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の限定出荷で受注が想定を上回り、生産計画と在庫から、すべての注文には応じられない見込みです。",
+      "targets": [
+        {
+          "yj_code": "1169012F1073",
+          "product_name": "プラミペキソール塩酸塩錠０．１２５ｍｇ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "プラミペキソール塩酸塩錠0.125mg「JG」 限定出荷",
+          "summary": "PTP100錠は限定出荷（他社品の影響）です。出荷量は減少と案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792114015",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（他社品の影響）・出荷量減少",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "日本ジェネリックは従来の数量を超える注文と新規採用を控えるよう求めています。"
+      ]
+    },
+    {
+      "id": "jg-metformin-mt-limited-20261217",
+      "maker": "日本ジェネリック",
+      "title": "メトホルミン塩酸塩錠250mgMT「JG」 供給に関するお詫びとご案内",
+      "url": "https://medical.nihon-generic.co.jp/a.php?id=1894",
+      "source_index_url": "https://medical.nihon-generic.co.jp/news/",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-17",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "aebb2df37a37bcfa41f2d5cc0c4826bffb0d40ddc2a17adf73b6006f1b6b21df",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "製造工場の生産余力が限られ、現在の生産計画と在庫では安定供給が難しくなると見込まれています。",
+      "targets": [
+        {
+          "yj_code": "3962002F2043",
+          "product_name": "メトホルミン塩酸塩錠２５０ｍｇＭＴ「ＪＧ」",
+          "maker": "日本ジェネリック",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "メトホルミン塩酸塩錠250mgMT「JG」 限定出荷",
+          "summary": "PTP100錠・PTP500錠・バラ500錠は限定出荷（自社の事情）です。出荷量は減少と案内されています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "792313210",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（自社の事情）・出荷量減少",
+                "plans": []
+              }
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "792313258",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（自社の事情）・出荷量減少",
+                "plans": []
+              }
+            },
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "792313289",
+              "supply": {
+                "status": "limited",
+                "status_text": "限定出荷（自社の事情）・出荷量減少",
+                "plans": []
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "chemiphar-mesalazine500-depletion-202612",
+      "maker": "日本ケミファ",
+      "title": "メサラジン錠500mg「ケミファ」出荷停止のお知らせ",
+      "url": "https://www.nc-medical.com/product_topics/bfk4so00000006um-att/bfk4so00000006va.pdf",
+      "source_index_url": "https://www.nc-medical.com/product/information/?type=all&year=2026",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-15",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "d764764461770adb9ffb5ac65224961de68182a8b59fb097c1c688ed967f7b90",
+      "collection_mode": "manual",
+      "event_type": "stopped",
+      "reason": "製造委託先からの入荷見通しが立たないためです。",
+      "summary": "100錠・500錠は在庫消尽次第、供給停止の案内です。製造委託先からの入荷見通しは立っておらず、包装ごとの停止日は明記されていません。",
+      "targets": [
+        {
+          "yj_code": "2399009F2064",
+          "product_name": "メサラジン錠５００ｍｇ「ケミファ」",
+          "maker": "日本ケミファ",
+          "scope": "seller_route_and_package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "171595107",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫がなくなり次第、供給停止。包装ごとの停止日は未確認です。"
+              },
+              "gs1_sales": "(01)14987171595104"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "171595305",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [],
+                "note": "在庫がなくなり次第、供給停止。包装ごとの停止日は未確認です。"
+              },
+              "gs1_sales": "(01)14987171595302"
+            }
+          ],
+          "summary": "日本ケミファ販売分の100錠・500錠が対象です。包装ごとの停止日は未確認です。",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ケミファ"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "maker_supply_status": {
+        "handling": "⑤ 供給停止",
+        "volume": "C 出荷停止"
+      }
+    },
+    {
+      "id": "dsep-valaciclovir-voriconazole-release-20261214",
+      "maker": "第一三共エスファ",
+      "title": "一部製品の限定出荷解除のお知らせ",
+      "url": "https://med.daiichisankyo-ep.co.jp/information/files/2319/VAL_500_PTP42_VOR_200_PTP50_E1_K.pdf",
+      "source_index_url": "https://med.daiichisankyo-ep.co.jp/information/",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "f351fba15ab151e0bf56839958aefc6c359e4760d70fc1bc154033700fc0deb2",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "第一三共エスファは12月14日、対象2包装の限定出荷を解除しました。解除の理由は記載されていません。",
+      "targets": [
+        {
+          "yj_code": "6250019F1055",
+          "product_name": "バラシクロビル錠５００ｍｇ「ＤＳＥＰ」",
+          "maker": "第一三共エスファ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP42錠",
+              "unified_product_code": "081183081",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "status_text": "12月14日から限定出荷解除（通常出荷）"
+              }
+            }
+          ],
+          "summary": "第一三共エスファは12月14日、PTP42錠の限定出荷を解除しました。",
+          "display_title": "バラシクロビル錠500mg「DSEP」PTP42錠の限定出荷解除"
+        },
+        {
+          "yj_code": "6179001F2038",
+          "product_name": "ボリコナゾール錠２００ｍｇ「ＤＳＥＰ」",
+          "maker": "第一三共エスファ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP50錠",
+              "unified_product_code": "081185757",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年6月頃に供給停止・欠品の見込み"
+                  }
+                ],
+                "status_text": "12月14日から限定出荷解除（通常出荷）",
+                "note": "供給停止・欠品の見込みは2027年1月末頃から同年6月頃に変更されました。50mg錠は今回の案内の対象外です。"
+              }
+            }
+          ],
+          "summary": "12月14日にPTP50錠の限定出荷を解除しました。供給停止・欠品の見込みは、在庫状況を踏まえて2027年1月末頃から同年6月頃に変わりました。",
+          "display_title": "ボリコナゾール錠200mg「DSEP」PTP50錠の限定出荷解除と供給停止時期の変更"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "listed_at": "2026-12-14",
+      "effective_at": "2026-12-14",
+      "maker_supply_status": {
+        "handling": "① 通常出荷",
+        "volume": "A 出荷量通常"
+      }
+    },
+    {
+      "id": "nipro-ceftazidime-20261211",
+      "maker": "ニプロ",
+      "title": "供給に関するお詫び『セフタジジム静注用1g／0.5g「NP」』",
+      "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001aYCcbIAG",
+      "source_index_url": "https://med.nipro.co.jp/pharmaceuticals/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-11",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "a365845cde7483fcec9aed93bb63ab24b038e8e8798c3cddacab56576237de7c",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "1gはニプログループの工場からの納品が遅れています。0.5gも1gの需要を補えるだけの在庫がないため、出荷数を割り当てます。",
+      "targets": [
+        {
+          "yj_code": "6132418F2110",
+          "product_name": "セフタジジム静注用１ｇ「ＮＰ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "セフタジジム静注用1g「NP」　限定出荷。メーカー在庫がなくなり次第、一時停止予定です。",
+          "summary": "限定出荷。メーカー在庫がなくなり次第、一時停止予定です。",
+          "packages": [
+            {
+              "package": "1g(力価)×10バイアル",
+              "unified_product_code": "190-04391-7",
+              "supply": {
+                "status": "limited",
+                "note": "新規注文は辞退。2027年1月に在庫消尽の見込みで、1月下旬に限定出荷で再開予定です。再開日は未確定です。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月見込み"
+                  },
+                  {
+                    "event": "shipment_resumption",
+                    "timing": "1月下旬に限定出荷で再開予定。日付は未確定"
+                  }
+                ],
+                "status_text": "限定出荷・在庫消尽後に一時停止予定"
+              }
+            }
+          ]
+        },
+        {
+          "yj_code": "6132418F1122",
+          "product_name": "セフタジジム静注用０．５ｇ「ＮＰ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "セフタジジム静注用0.5g「NP」　限定出荷。在庫消尽の予定はありません。",
+          "summary": "限定出荷。在庫消尽の予定はありません。",
+          "packages": [
+            {
+              "package": "0.5g(力価)×10バイアル",
+              "unified_product_code": "190-03911-8",
+              "supply": {
+                "status": "limited",
+                "note": "0.5gは在庫消尽の予定はありません。一時停止の予定は1gのみです。",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ]
+    },
+    {
+      "id": "sawai-nalfurafine-od-20261208",
+      "maker": "沢井製薬",
+      "title": "ナルフラフィン塩酸塩OD錠2.5μg「サワイ」限定出荷による出荷再開のご案内",
+      "url": "https://med.sawai.co.jp/file/pr27_4623_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-08",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "5ea29ed0592cf25f474591f4c2ff149f1483b59f2cb7e8724cf970d7127b8d13",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "11月に出荷停止を案内した製品です。安定供給に必要な在庫を十分に確保できず、出荷を再開した後も出荷数を制限しています。",
+      "targets": [
+        {
+          "yj_code": "1190015F1038",
+          "product_name": "ナルフラフィン塩酸塩ＯＤ錠２．５μｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "ナルフラフィン塩酸塩OD錠2.5μg「サワイ」　両包装とも12月7日から限定出荷で再開しました。",
+          "summary": "両包装とも12月7日から限定出荷で再開しました。",
+          "packages": [
+            {
+              "package": "PTP14錠",
+              "unified_product_code": "080266365",
+              "supply": {
+                "status": "limited",
+                "note": "安定供給に必要な在庫が十分に確保できていません。",
+                "plans": [],
+                "status_text": "12月7日から限定出荷で再開"
+              },
+              "gs1_sales": "(01)14987080266362"
+            },
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "080266372",
+              "supply": {
+                "status": "limited",
+                "note": "安定供給に必要な在庫が十分に確保できていません。",
+                "plans": [],
+                "status_text": "12月7日から限定出荷で再開"
+              },
+              "gs1_sales": "(01)14987080266379"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ],
+      "effective_at": "2026-12-07"
+    },
+    {
+      "id": "sawai-bazedoxifene-20-20261208",
+      "maker": "沢井製薬",
+      "title": "バゼドキシフェン錠20mg「サワイ」の供給に関するお詫びとお願い",
+      "url": "https://med.sawai.co.jp/file/pr27_4695_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-08",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "77e8303ef7904fab971e6d23d7ae1e898af1776d850cc7516ef94be959717786",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "製造工場の生産能力に余裕がなく、継続的な製造体制を維持するのが難しくなったためです。",
+      "targets": [
+        {
+          "yj_code": "3999027F1039",
+          "product_name": "バゼドキシフェン錠２０ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "バゼドキシフェン錠20mg「サワイ」　PTP100錠・500錠を限定出荷しています。",
+          "summary": "PTP100錠・500錠を限定出荷しています。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080199113",
+              "supply": {
+                "status": "limited",
+                "note": "解除時期は別途案内の予定です。",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）"
+              },
+              "gs1_sales": "(01)14987080199110"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "080199120",
+              "supply": {
+                "status": "limited",
+                "note": "解除時期は別途案内の予定です。",
+                "plans": [],
+                "status_text": "限定出荷（自社の事情）"
+              },
+              "gs1_sales": "(01)14987080199127"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ]
+    },
+    {
+      "id": "sanwa-ebrantil30-end-20261207",
+      "maker": "三和化学研究所",
+      "title": "エブランチルカプセル30mg 一部包装の販売中止予定（医薬品出荷状況一覧）",
+      "url": "https://med.skk-net.com/significant/item/distribution-list-2612-2.xlsx",
+      "source_index_url": "https://med.skk-net.com/significant/083786.html",
+      "announced_at": "2026-12-07",
+      "listed_at": "2026-12-07",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "c4c9c51e388d3aad8500c3e4c224e4e8a685eb1f9b7a354dd8be735fc395cf8d",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "12月7日更新の出荷状況一覧に販売中止の理由は記載されていません。",
+      "summary": "三和化学研究所のPTP1,000カプセルは販売中止予定で、在庫消尽は2027年2月の見込みです。12月7日更新の一覧では通常出荷です。",
+      "targets": [
+        {
+          "yj_code": "2149020N2038",
+          "product_name": "エブランチルカプセル３０ｍｇ",
+          "maker": "科研製薬",
+          "scope": "seller_route_and_package",
+          "packages": [
+            {
+              "package": "PTP1,000カプセル",
+              "unified_product_code": "086511124",
+              "supply": {
+                "status": "normal",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年2月見込み"
+                  }
+                ],
+                "note": "この包装は販売中止予定です。",
+                "status_text": "一覧更新時は通常出荷"
+              }
+            }
+          ],
+          "summary": "三和化学研究所のPTP1,000カプセル（10カプセル×100）が対象です。",
+          "seller": "三和化学研究所"
+        }
+      ],
+      "alternatives": [],
+      "cautions": []
+    },
+    {
+      "id": "nipro-levofolinate-20261207",
+      "maker": "ニプロ",
+      "title": "レボホリナート点滴静注用25mg／100mg「NP」販売中止品のご案内",
+      "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001ZhGRVIA3",
+      "source_index_url": "https://med.nipro.co.jp/pharmaceuticals/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-07",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "0c991b7f94cc3f170605826c0f00d17bb753a816934a928853185b1b32701de0",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "10月に案内した販売中止に関する続報です。ニプロは代替候補品の発売に伴い流通コードを追記しました。販売中止の理由はこの資料に記載されていません。",
+      "targets": [
+        {
+          "yj_code": "3929407D1071",
+          "product_name": "レボホリナート点滴静注用２５ｍｇ「ＮＰ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "レボホリナート点滴静注用25mg「NP」　10バイアルは2027年4月に在庫消尽の見込みです。",
+          "summary": "10バイアルは2027年4月に在庫消尽の見込みです。",
+          "packages": [
+            {
+              "package": "10バイアル",
+              "unified_product_code": "190-12121-9",
+              "supply": {
+                "status": "unconfirmed",
+                "note": "在庫がなくなり次第、販売中止予定です。現在の出荷状況は未確認です。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年4月見込み"
+                  }
+                ]
+              },
+              "gs1_sales": "(01)14987190121216"
+            }
+          ]
+        },
+        {
+          "yj_code": "3929407D2086",
+          "product_name": "レボホリナート点滴静注用１００ｍｇ「ＮＰ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "レボホリナート点滴静注用100mg「NP」　5バイアルは2027年3月に在庫消尽の見込みです。",
+          "summary": "5バイアルは2027年3月に在庫消尽の見込みです。",
+          "packages": [
+            {
+              "package": "5バイアル",
+              "unified_product_code": "190-12130-1",
+              "supply": {
+                "status": "unconfirmed",
+                "note": "在庫がなくなり次第、販売中止予定です。現在の出荷状況は未確認です。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年3月見込み"
+                  }
+                ]
+              },
+              "gs1_sales": "(01)14987190121308"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "経過措置期限は2028年3月末の予定です。在庫消尽の見込みや実際の販売終了日とは異なります。"
+      ]
+    },
+    {
+      "id": "nipro-ambroxol-15-20261207",
+      "maker": "ニプロ",
+      "title": "アンブロキソール塩酸塩錠15mg「NP」一部包装の中止（PTP1000錠）、新包装の発売（PTP500錠）および包装変更のご案内",
+      "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001ZjLI9IAN",
+      "source_index_url": "https://med.nipro.co.jp/pharmaceuticals/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-07",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "f27517e85dae3f5b1457d75f4709b10fe31660f7b98323f11b5ca13e940e2ea2",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "ニプロはPTP1000錠の包装中止と新しいPTP500錠の発売を案内しました。包装中止の理由はこの資料に記載されていません。",
+      "targets": [
+        {
+          "yj_code": "2239001F1750",
+          "product_name": "アンブロキソール塩酸塩錠１５ｍｇ「ＮＰ」",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1,
+            2
+          ],
+          "display_title": "アンブロキソール塩酸塩錠15mg「NP」　PTP1000錠のみ包装中止予定。PTP100錠は販売継続、PTP500錠は新包装です。",
+          "summary": "PTP1000錠のみ包装中止予定。PTP100錠は販売継続、PTP500錠は新包装です。",
+          "packages": [
+            {
+              "package": "PTP1000錠",
+              "unified_product_code": "190-01395-8",
+              "supply": {
+                "status": "unconfirmed",
+                "note": "PTP1000錠の包装中止予定です。現在の出荷状況は未確認です。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月見込み"
+                  }
+                ]
+              },
+              "gs1_sales": "(01)14987190013955"
+            }
+          ],
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "190-01390-3",
+              "gs1_sales": "(01)14987190013900",
+              "note": "販売継続。PTPシート変更品は2027年5月出荷予定です。"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "190-01391-0",
+              "gs1_sales": "(01)14987190013917",
+              "note": "新包装の発売日は2026年12月4日です。"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "PTP1000錠の在庫消尽時期は予測です。PTP100錠の変更品出荷予定やPTP500錠の発売日から、現在の在庫は判断できません。"
+      ]
+    },
+    {
+      "id": "sawai-timepidium-30-20261204",
+      "maker": "沢井製薬",
+      "title": "チメピジウム臭化物錠30mg「サワイ」の供給に関するお詫びとお願い",
+      "url": "https://med.sawai.co.jp/file/pr27_87_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-04",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "fffb0132ba5afe30c54d115b2507fa09f0a367ebf52c45bc74f6ebd748117048",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "想定を上回る注文で一時的に品薄となり、既に採用している医療機関への供給を優先するためです。",
+      "targets": [
+        {
+          "yj_code": "1249005F1122",
+          "product_name": "チメピジウム臭化物錠３０ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "チメピジウム臭化物錠30mg「サワイ」　限定出荷の対象はPTP100錠です。",
+          "summary": "限定出荷の対象はPTP100錠です。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080022619",
+              "supply": {
+                "status": "limited",
+                "note": "この案内に記載があるのはPTP100錠です。",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）"
+              },
+              "gs1_sales": "(01)14987080022616"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ]
+    },
+    {
+      "id": "chemiphar-sartans-release-20261201",
+      "maker": "日本ケミファ",
+      "title": "出荷調整解除のお知らせ",
+      "url": "https://www.nc-medical.com/product_topics/o5p12b00000003et-att/o5p12b00000003fh.pdf",
+      "source_index_url": "https://www.nc-medical.com/product/information/?type=all&year=2026",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-01",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "c11f5cb280b3a4652123ce806e80dbcbfadca9f04d647427df73bdc866c38d86",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "供給体制が整ったためです。",
+      "summary": "日本ケミファは12月1日、テルミサルタン錠80mgとバルサルタン錠80mgの各100錠包装の出荷調整を解除し、通常出荷に戻しました。",
+      "targets": [
+        {
+          "yj_code": "2149042F3133",
+          "product_name": "テルミサルタン錠８０ｍｇ「ケミファ」",
+          "maker": "日本ケミファ",
+          "scope": "package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "171247105",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "メーカーの出荷量区分は通常です。卸の在庫は別途ご確認ください。",
+                "status_text": "12月1日から出荷調整解除（通常出荷）"
+              },
+              "gs1_sales": "(01)14987171247102"
+            }
+          ],
+          "summary": "日本ケミファはテルミサルタン錠80mg「ケミファ」の100錠包装について、12月1日に出荷調整を解除しました。",
+          "display_title": "テルミサルタン錠80mg「ケミファ」100錠の出荷調整解除",
+          "source_pages": [
+            1
+          ]
+        },
+        {
+          "yj_code": "2149041F3201",
+          "product_name": "バルサルタン錠８０ｍｇ「ケミファ」",
+          "maker": "日本ケミファ",
+          "scope": "seller_route_and_package",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "171786109",
+              "supply": {
+                "status": "normal",
+                "plans": [],
+                "note": "メーカーの出荷量区分は通常です。卸の在庫は別途ご確認ください。",
+                "status_text": "12月1日から出荷調整解除（通常出荷）"
+              },
+              "gs1_sales": "(01)14987171786106"
+            }
+          ],
+          "summary": "日本ケミファはバルサルタン錠80mg「ケミファ」の100錠包装について、12月1日に出荷調整を解除しました。",
+          "display_title": "バルサルタン錠80mg「ケミファ」100錠の出荷調整解除",
+          "source_pages": [
+            1
+          ],
+          "seller": "日本ケミファ"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "effective_at": "2026-12-01",
+      "maker_supply_status": {
+        "handling": "① 通常出荷",
+        "volume": "A 出荷量通常"
+      }
+    },
+    {
+      "id": "nipro-sesden-30-20261201",
+      "maker": "ニプロ",
+      "title": "供給に関するお詫び『セスデンカプセル30mg』",
+      "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001YNBukIAH",
+      "source_index_url": "https://med.nipro.co.jp/pharmaceuticals/news",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-01",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "1f71f2adc296bdae978a2c4185c9a08040cea77dcb8a0ae4997686ad260826e6",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "製造委託先から次に納品される予定のロットが出荷できなくなったため、ニプロは既存の医療機関への供給を優先し、新規注文を辞退しています。",
+      "targets": [
+        {
+          "yj_code": "1249005M1083",
+          "product_name": "セスデンカプセル３０ｍｇ",
+          "maker": "ニプロ",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "セスデンカプセル30mg　限定出荷。各包装とも在庫がなくなり次第、出荷停止の予定です。",
+          "summary": "限定出荷。各包装とも在庫がなくなり次第、出荷停止の予定です。",
+          "packages": [
+            {
+              "package": "PTP100カプセル",
+              "unified_product_code": "190-00568-7",
+              "supply": {
+                "status": "limited",
+                "note": "2027年1月分の割当を減らし、同月に在庫消尽の見込みです。再開のめどは立っていません。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年1月見込み"
+                  }
+                ],
+                "status_text": "限定出荷・在庫消尽後に出荷停止予定"
+              }
+            },
+            {
+              "package": "PTP1000カプセル",
+              "unified_product_code": "190-00569-4",
+              "supply": {
+                "status": "limited",
+                "note": "2027年3月分の割当を減らし、同月に在庫消尽の見込みです。再開のめどは立っていません。",
+                "plans": [
+                  {
+                    "event": "stock_depletion",
+                    "timing": "2027年3月見込み"
+                  }
+                ],
+                "status_text": "限定出荷・在庫消尽後に出荷停止予定"
+              }
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ]
+    },
+    {
+      "id": "sawai-famotidine-injection-20261201",
+      "maker": "沢井製薬",
+      "title": "ファモチジン静注液10mg／20mg「サワイ」限定出荷による出荷再開のご案内",
+      "url": "https://med.sawai.co.jp/file/pr27_4716_2.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-01",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "210853758f2f0448cbdf57d89bd6ad99f422e09ed1b6e9bc87453f2616fba681",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "11月から出荷を一時停止していた製品です。安定供給に必要な在庫が十分に確保できず、再開する包装も当面は出荷数を制限します。",
+      "targets": [
+        {
+          "yj_code": "2325401A4054",
+          "product_name": "ファモチジン静注液１０ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "ファモチジン静注液10mg「サワイ」　10管は12月1日から限定出荷で再開しました。",
+          "summary": "10管は12月1日から限定出荷で再開しました。",
+          "packages": [
+            {
+              "package": "10A",
+              "unified_product_code": "080682912",
+              "supply": {
+                "status": "limited",
+                "note": "10mgの10管包装は出荷数を制限しています。",
+                "plans": [],
+                "status_text": "12月1日から限定出荷で再開"
+              },
+              "gs1_sales": "(01)14987080682919"
+            }
+          ]
+        },
+        {
+          "yj_code": "2325401A3058",
+          "product_name": "ファモチジン静注液２０ｍｇ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "ファモチジン静注液20mg「サワイ」　10管は限定出荷で再開、50管は出荷停止が続きます。",
+          "summary": "10管は限定出荷で再開、50管は出荷停止が続きます。",
+          "packages": [
+            {
+              "package": "10A",
+              "unified_product_code": "080683919",
+              "supply": {
+                "status": "limited",
+                "note": "20mgの再開対象は10管包装です。",
+                "plans": [],
+                "status_text": "12月1日から限定出荷で再開"
+              },
+              "gs1_sales": "(01)14987080683916"
+            },
+            {
+              "package": "50A",
+              "unified_product_code": "080683926",
+              "supply": {
+                "status": "stopped",
+                "note": "20mgの50管包装は12月1日の再開対象に含まれません。",
+                "plans": [],
+                "status_text": "出荷停止継続"
+              },
+              "gs1_sales": "(01)14987080683923"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ],
+      "effective_at": "2026-12-01"
+    },
+    {
+      "id": "sawai-omeprazole-20-20261201",
+      "maker": "沢井製薬",
+      "title": "オメプラゾール錠20「SW」出荷再開のご案内",
+      "url": "https://med.sawai.co.jp/file/pr27_1016_3.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-01",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "581a5afa253e30101dd068206d8ee085db062d641526b49e0fcce52596d9d1ef",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "10月から一時停止していましたが、安定供給の体制が整いました。",
+      "targets": [
+        {
+          "yj_code": "2329022H1094",
+          "product_name": "オメプラゾール錠２０「ＳＷ」",
+          "maker": "メディサ新薬",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "オメプラゾール錠20「SW」　対象の3包装は12月1日から通常出荷を再開しました。",
+          "summary": "対象の3包装は12月1日から通常出荷を再開しました。",
+          "packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "080957317",
+              "supply": {
+                "status": "normal",
+                "note": "10月から出荷を一時停止していた包装です。",
+                "plans": [],
+                "status_text": "12月1日から通常出荷を再開"
+              },
+              "gs1_sales": "(01)14987080957314"
+            },
+            {
+              "package": "PTP500錠",
+              "unified_product_code": "080957324",
+              "supply": {
+                "status": "normal",
+                "note": "10月から出荷を一時停止していた包装です。",
+                "plans": [],
+                "status_text": "12月1日から通常出荷を再開"
+              },
+              "gs1_sales": "(01)14987080957321"
+            },
+            {
+              "package": "バラ500錠",
+              "unified_product_code": "080957355",
+              "supply": {
+                "status": "normal",
+                "note": "10月から出荷を一時停止していた包装です。",
+                "plans": [],
+                "status_text": "12月1日から通常出荷を再開"
+              },
+              "gs1_sales": "(01)14987080957352"
+            }
+          ],
+          "seller": "沢井製薬"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ],
+      "effective_at": "2026-12-01"
+    },
+    {
+      "id": "sawai-dalteparin-5000-20261201",
+      "maker": "沢井製薬",
+      "title": "ダルテパリンNa静注5000単位/5mL「サワイ」出荷再開のご案内",
+      "url": "https://med.sawai.co.jp/file/pr27_1068_3.pdf",
+      "source_index_url": "https://med.sawai.co.jp/con_list.php?cate=5",
+      "announced_at": "2026-12",
+      "listed_at": "2026-12-01",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "3c55cb03733dee1a2d7d82b6b3fa685d5783678d40e708716a6f8a3582acf550",
+      "collection_mode": "manual",
+      "event_type": "resumed",
+      "reason": "供給体制が整い、一時停止していた包装の出荷を再開しました。",
+      "targets": [
+        {
+          "yj_code": "3334403A2194",
+          "product_name": "ダルテパリンＮａ静注５０００単位／５ｍＬ「サワイ」",
+          "maker": "沢井製薬",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "display_title": "ダルテパリンNa静注5000単位/5mL「サワイ」　10瓶は12月1日から通常出荷を再開しました。",
+          "summary": "10瓶は12月1日から通常出荷を再開しました。",
+          "packages": [
+            {
+              "package": "10瓶",
+              "unified_product_code": "080645016",
+              "supply": {
+                "status": "normal",
+                "note": "案内の10Vは10瓶包装です。",
+                "plans": [],
+                "status_text": "12月1日から通常出荷を再開"
+              },
+              "gs1_sales": "(01)14987080645013"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "メーカー案内時点の対象包装の情報です。卸の在庫や受注の可否は取引先にご確認ください。"
+      ],
+      "effective_at": "2026-12-01"
+    },
+    {
+      "id": "nichiiko-alendronate-nig-35-limited-202612",
+      "maker": "日医工",
+      "title": "アレンドロン酸錠35mg「NIG」 限定出荷に関するお知らせ",
+      "url": "https://www.nichiiko.co.jp/medicine/file/71000/information/20261209cI1.pdf",
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/71000",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "730bd9026a717a039eed93f2d54f099201736b6cea7e55bd78ae7c09644a6440",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の出荷調整により想定を上回る注文があり、日医工は安定供給の体制が整うまで限定出荷とし、新規採用を辞退しています。",
+      "targets": [
+        {
+          "yj_code": "3999018F2192",
+          "product_name": "アレンドロン酸錠３５ｍｇ「ＮＩＧ」",
+          "maker": "日医工岐阜工場",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP20錠",
+              "unified_product_code": "376710015",
+              "gs1_sales": "(01)14987376710012",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）",
+                "note": "新規採用を辞退。解除時期の記載はありません。"
+              }
+            }
+          ],
+          "summary": "日医工は他社品の出荷調整に伴う注文増により、PTP20錠を限定出荷とし、新規採用を辞退しています。同じ35mgでも「日医工」はこの制限の対象外です。",
+          "display_title": "アレンドロン酸錠35mg「NIG」の限定出荷",
+          "seller": "日医工"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "同じ35mgの「日医工」は、案内時点で通常出荷です。"
+      ],
+      "maker_supply_status": {
+        "handling": "③ 限定出荷（他社品の影響）",
+        "volume": "Aプラス 出荷量増加"
+      }
+    },
+    {
+      "id": "nichiiko-tocopherol-200-limited-202612",
+      "maker": "日医工",
+      "title": "トコフェロールニコチン酸エステルカプセル200mg「日医工」 限定出荷に関するお知らせ",
+      "url": "https://www.nichiiko.co.jp/medicine/file/05620/information/20261209cI2.pdf",
+      "source_index_url": "https://www.nichiiko.co.jp/medicine/product/05620",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "cd1a536c84078371b6651a29829187cd22eb23c4520ccea7bfc12e4ffa3622b2",
+      "collection_mode": "manual",
+      "event_type": "limited",
+      "reason": "他社品の出荷調整により想定を上回る注文があり、日医工は安定供給の体制が整うまで限定出荷とし、新規採用を辞退しています。",
+      "targets": [
+        {
+          "yj_code": "2190006M2233",
+          "product_name": "トコフェロールニコチン酸エステルカプセル２００ｍｇ「日医工」",
+          "maker": "日医工ファーマ",
+          "scope": "seller_route_and_package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "PTP100カプセル",
+              "unified_product_code": "376056212",
+              "gs1_sales": "(01)14987376056219",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）",
+                "note": "新規採用を辞退。解除時期の記載はありません。"
+              }
+            },
+            {
+              "package": "PTP1000カプセル",
+              "unified_product_code": "376056229",
+              "gs1_sales": "(01)14987376056226",
+              "supply": {
+                "status": "limited",
+                "plans": [],
+                "status_text": "限定出荷（他社品の影響）",
+                "note": "新規採用を辞退。解除時期の記載はありません。"
+              }
+            }
+          ],
+          "summary": "他社品の出荷調整に伴い注文が増えたため、日医工はPTP100カプセルとPTP1000カプセルを限定出荷とし、新規採用を辞退しています。解除時期の記載はありません。",
+          "display_title": "トコフェロールニコチン酸エステルカプセル200mg「日医工」の限定出荷",
+          "seller": "日医工"
+        }
+      ],
+      "alternatives": [],
+      "cautions": [],
+      "maker_supply_status": {
+        "handling": "③ 限定出荷（他社品の影響）",
+        "volume": "A 出荷量通常"
+      }
+    },
+    {
+      "id": "towa-celecoxib-200-package-end-202612",
+      "maker": "東和薬品",
+      "title": "セレコキシブ錠200mg「トーワ」バラ300錠の販売中止予定",
+      "url": "https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=83829&t=4&f=20261207_%E3%82%BB%E3%83%AC%E3%82%B3%E3%82%AD%E3%82%B7%E3%83%96%E9%8C%A0200mg%E3%80%8C%E3%83%88%E3%83%BC%E3%83%AF%E3%80%8D_%E4%B8%80%E9%83%A8%E5%8C%85%E8%A3%85%E3%81%AE%E8%B2%A9%E5%A3%B2%E4%B8%AD%E6%AD%A2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B.pdf",
+      "source_index_url": "https://med.towayakuhin.co.jp/medical/product/info.php?tab=5",
+      "announced_at": "2026-12",
+      "verified_at": "2026-12-26",
+      "content_updated_at": "2026-12-26",
+      "sha256": "03e026f9f869de22838d193acb871dca8aa976bee52556ce302422105b78877c",
+      "collection_mode": "manual",
+      "event_type": "discontinued",
+      "reason": "東和薬品は需要と生産効率を考慮して包装の種類を減らすため、バラ300錠の販売を在庫消尽次第終了する予定です。",
+      "targets": [
+        {
+          "yj_code": "1149037F2140",
+          "product_name": "セレコキシブ錠２００ｍｇ「トーワ」",
+          "maker": "東和薬品",
+          "scope": "package",
+          "source_pages": [
+            1
+          ],
+          "packages": [
+            {
+              "package": "バラ300錠",
+              "unified_product_code": "155150315",
+              "gs1_sales": "(01)14987155150312",
+              "supply": {
+                "status": "unconfirmed",
+                "plans": [
+                  {
+                    "event": "discontinuation",
+                    "timing": "在庫消尽次第（2027年1月見込み）"
+                  }
+                ],
+                "note": "バラ300錠は在庫消尽次第、販売中止の予定です。在庫消尽は2027年1月の見込みで、流通状況により前後します。最終製造番号はA0035、使用期限は2028年4月です。"
+              }
+            }
+          ],
+          "summary": "バラ300錠は在庫がなくなり次第、販売終了の予定です。東和薬品は在庫消尽を2027年1月と見込んでいます。PTP100錠とPTP140錠は販売を継続します。",
+          "display_title": "セレコキシブ錠200mg「トーワ」バラ300錠の販売中止予定",
+          "reference_packages": [
+            {
+              "package": "PTP100錠",
+              "unified_product_code": "155150292",
+              "gs1_sales": "(01)14987155150299",
+              "note": "12月の案内で販売継続と明記。包装別の出荷状況は未確認です。"
+            },
+            {
+              "package": "PTP140錠",
+              "unified_product_code": "155150308",
+              "gs1_sales": "(01)14987155150305",
+              "note": "12月の案内で販売継続と明記。包装別の出荷状況は未確認です。"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "cautions": [
+        "PTP100錠とPTP140錠は販売継続包装です。卸や薬局の在庫は取引先へご確認ください。"
+      ]
+    },
+    {
       "id": "chemiphar-telmisartan-40-supply-202612",
       "maker": "日本ケミファ",
       "title": "テルミサルタン錠40mg「ケミファ」100錠包装 製品供給に関するお知らせ",
@@ -82,7 +1747,7 @@
             2
           ],
           "display_title": "テルミサルタン錠80mg「ケミファ」品目全体の供給状況",
-          "summary": "12月22日の一覧では80mgの品目全体が通常出荷です。100錠包装の限定出荷の解除日は未確認です。",
+          "summary": "12月22日掲載の一覧でも、80mgの品目全体は通常出荷です。",
           "packages": []
         }
       ],
@@ -17704,7 +19369,7 @@
                 "status": "limited",
                 "status_text": "11月18日掲載時点で限定出荷（自社の事情）",
                 "plans": [],
-                "note": "11月の案内時点の情報です。この包装の現在の出荷状況と解除日は未確認です。"
+                "note": "11月時点の経緯です。12月1日付の出荷調整解除のお知らせもご確認ください。"
               }
             }
           ],

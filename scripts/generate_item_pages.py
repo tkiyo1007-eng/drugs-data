@@ -1997,7 +1997,8 @@ TELMISARTAN_40 = "2149042F2137"
 TELMISARTAN_80 = "2149042F3133"
 TELMISARTAN_DOCS = {
     TELMISARTAN_40: ("chemiphar-telmisartan-40-supply-202612",),
-    TELMISARTAN_80: ("chemiphar-telmisartan-80-list-202612", "chemiphar-telmisartan-80-limited-202611"),
+    TELMISARTAN_80: ("chemiphar-telmisartan-80-list-202612", "chemiphar-telmisartan-80-limited-202611",
+                     "chemiphar-sartans-release-20261201"),
 }
 
 
@@ -2043,17 +2044,114 @@ def telmisartan_brief(row, notices, bulletins, today):
     else:
         previous = sources[expected[1]]
         packs = previous["target"]["packages"]
+        release = sources[expected[2]]
+        lifted = release["target"]["packages"]
         if (target["scope"] != "product" or target["packages"] or not target.get("summary")
+                or release["notice"]["event_type"] != "resumed" or release["target"]["scope"] != "package"
+                or release["notice"].get("effective_at") != "2026-12-01" or release["notice"]["listed_at"] != "2026-12-01"
+                or len(lifted) != 1 or lifted[0].get("unified_product_code") != "171247105"
+                or lifted[0]["package"] != "PTP100錠" or not valid_package_supply(lifted[0].get("supply"))
+                or lifted[0]["supply"]["status"] != "normal"
                 or previous["notice"]["listed_at"] != "2026-11-18" or previous["notice"]["event_type"] != "limited"
                 or previous["target"]["scope"] != "package" or len(packs) != 1
                 or packs[0].get("unified_product_code") != "171247105"
                 or not valid_package_supply(packs[0].get("supply")) or packs[0]["supply"]["status"] != "limited"):
             return ""
-        body = (f'<p>{esc(target["summary"])}</p>' + link(latest, "日本ケミファの供給状況一覧（2ページ）", "#page=2")
+        body = (f'<p><strong>PTP100錠</strong>　{esc(lifted[0]["supply"]["status_text"])}</p>'
+                + link(release, "日本ケミファの原文（出荷調整解除）")
+                + f'<p>{esc(target["summary"])}</p>' + link(latest, "日本ケミファの供給状況一覧（2ページ）", "#page=2")
                 + f'<p><strong>PTP100錠</strong>　{esc(packs[0]["supply"]["status_text"])}</p>'
                 + link(previous, "日本ケミファの原文（100錠の供給について）"))
     return ('<section class="official-packages package-brief" aria-labelledby="packageBriefTitle">'
             f'<h2 id="packageBriefTitle">日本ケミファの包装別案内</h2>{body}</section>')
+
+
+# 確認した原文だけを先頭に出す。後続文書がある場合は標準の案内欄に戻す。
+REVIEWED_PACK_DOCUMENTS = frozenset({
+    "jg-cefaclor-pediatric-granules-release-20261224",
+    "jg-irbesartan-discontinuation-20261224",
+    "jg-iluamix-discontinuation-20261224",
+    "sawai-canrenoate-100-20261222",
+    "jg-memantine-od-limited-20261217",
+    "jg-telmisartan-limited-20261217",
+    "jg-pramipexole-limited-20261217",
+    "jg-metformin-mt-limited-20261217",
+    "chemiphar-mesalazine500-depletion-202612",
+    "dsep-valaciclovir-voriconazole-release-20261214",
+    "nipro-ceftazidime-20261211",
+    "sawai-nalfurafine-od-20261208",
+    "sawai-bazedoxifene-20-20261208",
+    "sanwa-ebrantil30-end-20261207",
+    "nipro-levofolinate-20261207",
+    "nipro-ambroxol-15-20261207",
+    "sawai-timepidium-30-20261204",
+    "chemiphar-sartans-release-20261201",
+    "nipro-sesden-30-20261201",
+    "sawai-famotidine-injection-20261201",
+    "sawai-omeprazole-20-20261201",
+    "sawai-dalteparin-5000-20261201",
+    "nichiiko-alendronate-nig-35-limited-202612",
+    "nichiiko-tocopherol-200-limited-202612",
+    "towa-celecoxib-200-package-end-202612",
+})
+
+
+def reviewed_package_lead(row, notices, bulletins, today):
+    if not bulletins or bulletins.get("status") not in ("ok", "partial") or item_key(row) in TELMISARTAN_DOCS:
+        return ""
+    matches = matching_manufacturer_notices(row, notices, bulletins)
+    primary = [m for m in matches if m["notice"]["id"] in REVIEWED_PACK_DOCUMENTS]
+    if len(primary) != 1:
+        return ""
+    entry = primary[0]
+    doc, target = entry["notice"], entry["target"]
+    day = doc.get("listed_at") or doc["announced_at"]
+    if (entry["source_changed"] or manufacturer_notice_needs_review(doc, bulletins)
+            or not day <= doc["verified_at"] <= today or doc.get("collection_mode") != "manual"
+            or any(c.get("url") == doc["url"] and (c.get("status") != "ok" or c.get("sha256") != doc["sha256"])
+                   for c in bulletins.get("document_checks", []))):
+        return ""
+    for other in matches:
+        if other is entry:
+            continue
+        prior = other["notice"].get("listed_at") or other["notice"]["announced_at"]
+        if prior >= day[:len(prior)]:
+            return ""
+    groups = {}
+    for box in target["packages"]:
+        info = box.get("supply")
+        if not valid_package_supply(info):
+            return ""
+        status = info.get("status_text") or info.get("note")
+        if not status:
+            return ""
+        if info.get("status_text") and info.get("note"):
+            status += "。" + info["note"]
+        if doc["event_type"] == "discontinued" and "中止" not in status and "終了" not in status:
+            status += "・販売中止予定"
+        for plan in info["plans"]:
+            timing = plan["timing"]
+            if timing.split("（")[0] in status:
+                continue
+            # 「2027年2月頃（予定）」など、補足文ですでに示した時期は繰り返さない。
+            month = re.search(r"(?:(\d{4})年)?(\d{1,2}月)", timing)
+            if month and (month[0] in status or (month[1] and month[1] + "年" in status and "同年" + month[2] in status)):
+                continue
+            status += f'　{PACKAGE_PLAN_LABELS[plan["event"]]}：{timing}'
+        groups.setdefault(status, []).append(box["package"])
+    if not groups:
+        return ""
+    lines = f'<p>{esc(target["seller"])}販売分</p>' if target.get("seller") else ""
+    lines += "".join(f'<p><strong>{esc("・".join(labels))}</strong>　{esc(status)}</p>'
+                     for status, labels in groups.items())
+    for ref in target.get("reference_packages", []):
+        lines += f'<p><strong>{esc(ref["package"])}</strong>　{esc(ref["note"])}</p>'
+    origin = notice_date_label(day) + ("掲載" if doc.get("listed_at") else "の資料")
+    fmt = "（Excel）" if doc["url"].endswith(".xlsx") else ""
+    return ('<section class="official-packages package-brief" aria-labelledby="packageBriefTitle">'
+            f'<h2 id="packageBriefTitle">{esc(doc["maker"])}の包装別案内</h2>{lines}'
+            f'<a class="source-link" href="{esc(doc["url"])}" data-dsn-event="official-source-open">'
+            f'{esc(origin)}　メーカーの原文{fmt}</a></section>')
 
 
 def manufacturer_notice_scope_text(target: dict) -> str:
@@ -3758,7 +3856,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         early_packages = telmisartan_brief(row, manufacturer_notices, manufacturer_bulletins, jst_today)
         if early_packages:
             topic = ("100錠の供給逼迫の見込みと代替包装の140錠" if key == TELMISARTAN_40
-                     else "100錠の11月の限定出荷案内と12月の品目全体の供給状況")
+                     else "100錠包装の12月1日の出荷調整解除と12月22日掲載の品目全体の供給状況")
             desc = f"{search_name}の品目全体は厚労省公表で「{st['label']}」。{topic}を日本ケミファの原文で確認できます。"
     if scoped:
         source = discrepancy_match["manufacturer"]
@@ -3862,6 +3960,13 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         top_packages = daiphen_packages.panel(row)
     elif package_item and supplemental_trusted and not mhlw_package:
         top_packages = pack_view.panel(package_item, package_overview)
+    if (not (top_packages or early_packages or package_overview or mhlw_package) and supplemental_trusted
+            and any(n["id"] in REVIEWED_PACK_DOCUMENTS for n in manufacturer_notices)):
+        brief = reviewed_package_lead(row, manufacturer_notices, manufacturer_bulletins, jst_today)
+        if limited_layout:
+            package_overview = brief
+        else:
+            early_packages = brief
     if top_packages and (limited_layout or xofluza):
         links = '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a>' if has_package_jan else ""
         if xofluza_questions:
@@ -4187,7 +4292,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                 and not supplemental_trusted and invega_product):
             notice_status = (manual_invega_confirmation_note(
                 row, manufacturer_notices, manufacturer_bulletins, jst_today) or notice_status)
-        if manufacturer_box and not package_overview:
+        # 再開と一時停止の両資料を並べた冒頭に直接案内する。
+        if answer and key == answers.NALFURAFINE and package_overview:
+            shortcuts.append(("packageBriefTitle", "出荷再開と一時停止の原文"))
+        elif manufacturer_box and not package_overview:
             shortcuts.append(("manufacturerNoticesTitle", "メーカー案内"))
         elif package_overview and manufacturer_box:
             label = "メーカー案内の詳細" if 'id="limitedManufacturerTitle"' in package_overview else "包装別の出荷対応"
