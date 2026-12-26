@@ -33,6 +33,7 @@ SENEGA = "2231001Q1109"
 PENTASA = "2399715J1020"
 MENTAX = "2659708N1082"
 PERIACTIN = "4419005F1047"
+PEKIRON = "2659711N1033"
 ASTAT = "2655710N1030"
 ILUAMIX = "2149118F1119"
 MICAMLO = "2149117F2021"
@@ -201,6 +202,15 @@ ANSWERS = {
                 "https://www.nichiiko.co.jp/medicine/file/10500/information/FD2512-02.pdf#page=2",
                 "17cacd7f3d38cbe88de6c97afcb16744afd9014fc0af243a787042fea65bebfc")),
         headline="PTP100錠は販売中止。2026年1月の案内で在庫消尽済み"),
+    PEKIRON: Answer(
+        "ペキロンクリーム0.5%", "テイカ製薬", "テイカ製薬", "limited", "",
+        "出荷調整はいつまで？",
+        "解除時期は未定です。テイカ製薬は2026年6月1日から10g×10本と10g×50本を限定出荷としました。",
+        "他社の類似薬の供給停止で需要が急増したためです。通常出荷に戻す時期は、他社の供給状況を踏まえて改めて案内する予定です。",
+        (Source("テイカ製薬の原文「限定出荷のお知らせ」（2026年6月1日掲載）",
+                "https://teika-products.jp/upFiles/1780270645.pdf",
+                "24d7796196d1aa0695848e6eaaa0f4bcd94d1b76be2b41051e2bdbf7d81ca91e"),),
+        "teika-pequiron-limited-202606", ("10g×10本", "10g×50本")),
     ASTAT: Answer(
         "アスタットクリーム1%", "マルホ", "マルホ", "limited", "",
         "10g×10の出荷調整開始日と理由",
@@ -494,6 +504,7 @@ REVIEWED_FACTS = {
     (FLUMETA, "shionogi-flumeta-lotion-limited-202609"): "9f786836c2018afe96f917f085af1a37b7dd1c4f75442f671c09c0de0444f353",
     (PENTASA, "kyorin-pentasa-supply-20260703"): "2065685f046cfa2483c406d3633f23b0351a66f1657563d4a7ca1dcb05540374",
     (MENTAX, "kaken-mentax-cream-package-discontinuation-202610"): "d76ee5161364d6f3e8aa6698ce731cd21b4cf0e9e7a2f693ad487fa50dd5f6de",
+    (PEKIRON, "teika-pequiron-limited-202606"): "60d791c5ebcff821e9cee216af13c29c6bae42ac4742d5712994e1bccf08af1d",
     (ASTAT, "maruho-astat-cream-ointment-limited-202602"): "2002f8ce1f3ca65960ebf442feca6969a7885fbaff65806799edea3f03ce054c",
     (ILUAMIX, "sawai-irbe-amlo-202609"): "80ffa9fe80e91e3f471ed33bad7169919e6d40e046f5dd8e0d7b0369831f0a72",
     (MICAMLO, "bi-micamlo-limited-202505"): "2b80d1eef6cc93dff898d49bba36b4faf21de280c9115dfa096d07e8f6bdb044",
@@ -532,6 +543,7 @@ SUPPLY_FACTS = {
     FLUMETA: ("１．需要増", "Aプラス．出荷量増加"),
     PENTASA: ("４．品質トラブル（製造委託を含む）", "A．出荷量通常"),
     MENTAX: ("１．需要増", "Aプラス．出荷量増加"),
+    PEKIRON: ("１．需要増", "A．出荷量通常"),
     ASTAT: ("１．需要増", "A．出荷量通常"),
     ILUAMIX: ("８．その他の理由", "A．出荷量通常"),
     MICAMLO: ("１．需要増", "Aプラス．出荷量増加"),
@@ -571,6 +583,7 @@ REVIEWED_HANDLING = {
     PENTASA: "②限定出荷（自社の事情）",
     MENTAX: "③限定出荷（他社品の影響）",
     PERIACTIN: "⑤供給停止",
+    PEKIRON: "③限定出荷（他社品の影響）",
     ASTAT: "③限定出荷（他社品の影響）",
     ILUAMIX: "②限定出荷（自社の事情）",
     MICAMLO: "③限定出荷（他社品の影響）",
@@ -683,15 +696,17 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
     return a
 
 
-def content(a, status_label):
-    title = f"{a.name}｜{a.subject}｜医薬品供給ナビ"
+def content(a, status_label, *, packaging_first=False):
+    separator = "の" if a.subject.endswith("？") else "｜"
+    title = f"{a.name}{separator}{a.subject}｜医薬品供給ナビ"
     desc = f"{a.name}。{a.summary}厚労省の品目全体の区分は「{status_label}」です。"
     references = [(s.label, s.url) for s in a.sources]
     if a.manual_link:
         references.insert(0, a.manual_link)
     links = "".join(f'<a class="source-link" data-dsn-event="official-source-open" href="{escape(url)}">'
                     f'{escape(label)}</a>' for label, url in references)
-    section = ('<section class="package-brief supply-answer" aria-labelledby="packageBriefTitle">'
+    panel_id = ' id="package-supply"' if packaging_first else ""
+    section = (f'<section{panel_id} class="package-brief supply-answer" aria-labelledby="packageBriefTitle">'
                f'<h2 id="packageBriefTitle">{escape(a.subject)}</h2>'
                f'<p>{escape(a.summary)}</p><p>{escape(a.detail)}</p>'
                f'<div class="answer-sources">{links}</div></section>')
