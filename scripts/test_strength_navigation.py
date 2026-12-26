@@ -204,15 +204,16 @@ class StrengthNavigationTests(unittest.TestCase):
                     self.assertIn(f'const watchKey = "{key}"', page)
                     hint = "次回このブラウザで供給区分の変更を確認できます"
                     edit = "2026-12-22" if slug in DECEMBER_22 else COMPARISON_EDIT_DATE
-                    if slug in DECEMBER_26:
-                        edit = "2026-12-26"
-                        if key == "6250047F2029":
-                            hint = "次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます"
-                            self.assertEqual(item_page_lastmod(row), "2026-12-25")
-                    elif key == "2399009D2020":
+                    if key in {"6250047F2029", "2399009D2020"}:
                         hint = "次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます"
-                        edit = "2026-12-24"
+                    if (slug in {"erythrocin", "etanercept-nichiiko", "ludiomil"}
+                            or key in {"6250047F2029", "2646730Q1026", "2399009F1149", "2399009F2030",
+                                       "2399009D2020", "2399715J1020"}):
+                        edit = "2026-12-27"
                         self.assertEqual(item_page_lastmod(row), edit)
+                        self.assertIn('class="inq-answer"', page)
+                    elif slug in DECEMBER_26:
+                        edit = "2026-12-26"
                     else:
                         self.assertLess(item_page_lastmod(row), COMPARISON_EDIT_DATE)
                     self.assertLess(page.index(hint), page.index('class="item-freshness"'))

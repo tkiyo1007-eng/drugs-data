@@ -32,6 +32,8 @@ def reference(p):
     if url.scheme != "https" or not url.hostname:
         raise ValueError("包装別案内の原文URLを確認してください")
     label = "旧添付文書" if p.get("sourceKind") == "archived-insert" else p.get("sourceIssuer", "原文")
+    if label not in {"原文", "旧添付文書"}:
+        label += "の原文"
     return (f'<a href="{escape(p["url"])}" data-dsn-event="official-source-open">'
             f'{escape(label)}（{escape(p["date"])}）</a>')
 
