@@ -2182,6 +2182,9 @@ def manufacturer_notice_scope_text(target: dict) -> str:
              "seller_route_and_package": "販売経路・一部包装"}[target["scope"]]
     packages = [str(package.get("package") or "") if isinstance(package, dict) else package
                 for package in target.get("packages", [])]
+    if (target.get("yj_code") == answers.PEKIRON and target["scope"] == "package"
+            and tuple(packages) == answers.ANSWERS[answers.PEKIRON].packages):
+        scope = "案内記載の2包装"
     if target.get("yj_code") == TELMISARTAN_40 and target["scope"] == "package":
         selected, references = [], []
         for box, name in zip(target["packages"], packages):
@@ -3265,6 +3268,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
         dates.append("2026-12-22" if item_key(row) in answers.DEC22_REVIEWS else answers.EDITED)
+    if item_key(row) == answers.PEKIRON:
+        dates.append("2026-12-26")  # ページの改訂日。6月の案内の掲載日とは区別。
     if item_key(row) in answers.PACK_COMPARISONS:
         dates.append(answers.PACK_EDITED)
     if comparison_link:
@@ -3938,6 +3943,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             elif key == focus.ACT:
                 package_overview = focus.overview(key, candidate)
     answer = None
+    top_packages = ""
     checked = answers.ANSWERS.get(key)
     if (checked and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
             and status == checked.status and delist == (key not in answers.SUPPLY_FACTS)):
@@ -3945,8 +3951,12 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today,
                                          dated_pdf_check=dated_pdf_unchanged_before_daily_limit)
         if answer:
-            title, desc, brief = answers.content(answer, st["label"])
-            if limited_layout:
+            first = key == answers.PEKIRON
+            title, desc, brief = answers.content(answer, st["label"], packaging_first=first)
+            if first:
+                display_name = answer.name
+                top_packages = brief
+            elif limited_layout:
                 package_overview = brief
             else:
                 early_packages = brief
@@ -3963,7 +3973,6 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                       + maker_lead)
     daiphen = key == row.get("YJコード") and daiphen_packages.matches(row)
     package_watch = daiphen or xofluza or package_item is not None or key in answers.PACK_COMPARISONS
-    top_packages = ""
     # 登録済みの同じ資料は冒頭だけに表示。別の案内や原典の変更があれば通常の確認欄に戻す。
     xofluza_panel = (xofluza and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
                      and (not manufacturer_notices or reviewed_xofluza_set(manufacturer_notices, manufacturer_bulletins)))

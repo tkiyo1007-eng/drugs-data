@@ -151,6 +151,31 @@ class ItemSupplyAnswersTest(unittest.TestCase):
                                    lambda ns,n,t: ns.append(dict(n, id="next", announced_at="2027-01"))):
                         self.assertNotIn(a.summary, self.render(key, mutate=change))
 
+    def test_pekiron_package_answer_and_freshness(self):
+        key = "2659711N1033"
+        page = self.render(key, has_package_jan=True)
+        title = "ペキロンクリーム0.5%の出荷調整はいつまで？"
+        self.assertIn("<title>" + title, page)
+        self.assertIn('<meta property="og:title" content="' + title, page)
+        lead, rest = page.split('<main', 1)[1].split('<section class="summary"', 1)
+        for text in ("出荷調整はいつまで？", "解除時期は未定", "10g×10本", "10g×50本",
+                     "2026年6月1日", "テイカ製薬の原文", "https://teika-products.jp/upFiles/1780270645.pdf",
+                     'href="#item-jans"'):
+            self.assertIn(text, lead)
+        self.assertIn("③限定出荷（他社品の影響）", rest)
+        self.assertIn("A．出荷量通常", rest)
+        self.assertIn("対象包装：10g×10本／10g×50本", rest)
+        self.assertNotIn("対象範囲：一部包装", rest)
+        self.assertEqual(rest.count('<dsn-package-jans id="item-jans" data-yj="2659711N1033"'), 1)
+        self.assertNotIn('href="#item-jans"', self.render(key))
+        for change in (dict(patch={"供給状況": "②限定出荷（自社の事情）"}),
+                       dict(patch={"代替候補": "解除/解消見込み: ア. あり / 出荷量状況: A．出荷量通常"}),
+                       dict(mutate=lambda ns,n,t: t["packages"].pop()),
+                       dict(mutate=lambda ns,n,t: t["packages"][0]["supply"].update(status="normal"))):
+            changed = self.render(key, **change)
+            self.assertNotIn(title, changed)
+            self.assertNotIn(ANSWERS[key].summary, changed)
+
     def test_confirmed_scope_and_timing(self):
         nitro = self.render(answers.NITRO)
         self.assertIn("140枚", nitro)
