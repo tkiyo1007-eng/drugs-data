@@ -23,6 +23,7 @@ from jst_time import jst_today
 from featured_package_guide import write_guide
 from invega_notices import INVEGA_STRENGTHS, INSERT_V5, INSERT_V6, MAKER as INVEGA_MAKER, reviewed_invega
 from generate_item_pages import (
+    BOARD_ENTRY, BOARD_ENTRY_STYLE,
     dataset_dates_html, mhlw_excel_date, version_date, load_manufacturer_notices,
     load_status_changes, latest_changes_by_key, verified_transitions,
     load_manufacturer_bulletins, lifecycle_for_display, supplemental_context,
@@ -1242,7 +1243,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
                            for kind, name in (("limited", "限定出荷"), ("stopped", "供給停止"))
                            if any(strict_status(r.get("供給状況")) == kind for r in rows))
     body = f"""<!DOCTYPE html><html lang="ja"><head>
-{head}{assets}<style>{STYLE}{strengths.STYLE}{intro_style}</style></head><body>
+{head}{assets}{BOARD_ENTRY_STYLE}<style>{STYLE}{strengths.STYLE}{intro_style}</style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
 <main>{intro}{more}
 <section aria-labelledby="productItems">
@@ -1252,6 +1253,7 @@ def strength_comparison_page(product, rows, generated_keys, lifecycle, source_da
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
 <div class="sc-tools">{jan_link}{ingredient_link}{share_control("比較を共有")}</div>
+{BOARD_ENTRY.format(entry="product")}
 {"".join(section for _, section in archived.values())}{strengths.package_references(product, rows, evidence)}{reviewed}
 {snapshot}
 <nav class="sc-tools" aria-label="ほかの品目を確認">{status_links}<a href="../categories/index.html">薬効分類別の供給状況</a><a href="{MHLW_SUPPLY_URL}" data-dsn-event="official-source-open">厚労省の公式システム</a></nav>
@@ -1464,12 +1466,13 @@ def product_page(product: dict, rows: list[dict[str, str]], generated_keys: set[
         )
         intent = f'<details class="intent-details"><summary>代替を検討するときの確認事項</summary>{intent}</details>'
     body = f"""<!DOCTYPE html><html lang="ja"><head>
-{common_head(title, description, canonical, 'website', [collection, breadcrumb])}<style>{STYLE}{PRODUCT_ENTRY_STYLE}{extra_style}</style></head><body>
+{common_head(title, description, canonical, 'website', [collection, breadcrumb])}{BOARD_ENTRY_STYLE}<style>{STYLE}{PRODUCT_ENTRY_STYLE}{extra_style}</style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › {esc(label)}</nav><main>
 <section class="hero">{hero_intro}
 {share_control("この供給状況を共有")}</section>
 {snapshot_before_items}{items_section}{ingredient_link}{package_snapshot}
+{BOARD_ENTRY.format(entry="product")}
 {intent}
 <div class="cta"><strong>Web版で絞り込んで確認</strong><p>公表理由やメーカー案内を確認できます。同成分・同剤形の確認候補がある場合はあわせて表示します。</p><a href="{query_link}" data-dsn-event="search-cta-open">この製品を検索する</a></div>
 </main><footer><p>厚生労働省公表データをもとにした非公式情報です。実際の流通状況は卸・メーカーにもご確認ください。</p><a href="../guides/{GUIDE_SLUG}.html">供給情報の確認ガイド</a>｜<a href="../categories/index.html">薬効分類別の供給状況</a>｜<a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
@@ -1664,7 +1667,7 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
         if slug == "teramuro" or package_keys or controls else ""
     )
     return f"""<!DOCTYPE html><html lang="ja"><head>
-{common_head(title, description, canonical, 'website', [collection, breadcrumb])}<style>{STYLE}
+{common_head(title, description, canonical, 'website', [collection, breadcrumb])}{BOARD_ENTRY_STYLE}<style>{STYLE}
 .strength-nav{{display:flex;gap:10px;flex-wrap:wrap}}.strength-nav a{{display:inline-flex;min-height:44px;min-width:72px;justify-content:center;align-items:center;border:1px solid #9eb7ed;border-radius:10px;font-weight:750;color:#244b9e}}
 .strength-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}}.strength-item{{display:grid;gap:2px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}}.strength-item strong{{color:#244b9e;text-decoration:underline;text-underline-offset:3px}}.strength-item span{{font-size:13px;color:var(--sub)}}.strength-item .supply{{color:var(--ink);font-weight:650}}a:focus-visible{{outline:3px solid #346bd6;outline-offset:2px}}
 {package_style}{seller_style}{WATCH_STYLE if controls else ""}</style></head><body><div class="wrap"><header class="site"><a href="../">医薬品供給ナビ</a></header>
@@ -1672,6 +1675,8 @@ def strength_hub_page(slug: str, rows: list[dict[str, str]], generated_keys: set
 <header class="hero"><h1>{esc(heading)}</h1><p class="note">厚労省の公表データ　基準日 {esc(source_date or '未確認')}{workbook_link}</p>{purpose}{seller_picker}{picker}</header>
 {package_snapshot if slug == "movicol" else ""}{WATCH_HINT if controls else ""}{"".join(sections)}{ingredient_link}{maker_supply_note}{package_snapshot if slug != "movicol" else ""}{packaging_change}
 <p class="source"><a href="{MHLW_SUPPLY_URL}" target="_blank" rel="noopener" data-dsn-event="official-source-open">厚生労働省の公表情報を確認</a></p>
+
+{BOARD_ENTRY.format(entry="product")}
 {share_control("この供給状況を共有")}</main><footer><a href="../about.html">運営情報・編集方針</a>｜<a href="../privacy.html">プライバシー</a></footer></div>
 {WATCH_SCRIPT if controls else ""}{analytics_footer()}</body></html>"""
 
@@ -1842,7 +1847,7 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
                     if alternative_sections else "")
     return f"""<!DOCTYPE html><html lang="ja"><head>
 {common_head(title, description, canonical, "website", structured)}
-<style>{STYLE}{WATCH_STYLE if controls else ""}
+{BOARD_ENTRY_STYLE}<style>{STYLE}{WATCH_STYLE if controls else ""}
 .hero h1 span{{display:inline-block}}
 .supply-table{{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(14px,2.5vw,16px);line-height:1.5}}
 .supply-table caption{{text-align:left;font-size:18px;font-weight:700;margin:16px 0 8px}}
@@ -1864,7 +1869,9 @@ def invega_page(rows, generated_keys, source_date, mhlw_source, histories, *, in
 <p class="source">厚労省原表の基準日　{esc(source_date or "未確認")}<br><a href="{esc(mhlw_url)}" data-dsn-event="official-source-open">{mhlw_label}</a></p>
 {WATCH_HINT if controls else ""}<table class="supply-table" aria-label="規格ごとの公表区分と更新日"><thead><tr><th scope="col">規格</th><th scope="col">供給区分</th><th scope="col">公表行更新日</th></tr></thead>
 <tbody>{"".join(public_rows)}</tbody></table>
-{ingredient_link}</section><details class="intent"><summary>PTP1000錠の取り扱い</summary>
+{ingredient_link}</section>
+{BOARD_ENTRY.format(entry="product")}
+<details class="intent"><summary>PTP1000錠の取り扱い</summary>
 <p><strong>3mg・6mg・9mgともに、1,000錠包装の販売終了時期と現在の出荷状況は未確認です。</strong>100錠包装の出荷予定は適用していません。</p>
 <p>ヤンセンファーマの<a href="https://www.jnj.com/innovativemedicine/japan/press-release/20110117" data-dsn-event="official-source-open">2011年の発売資料</a>には、全3規格に1,000錠包装があります。その後、添付文書の包装欄が次のように変わりました。</p>
 <ul><li><a href="{INSERT_V5}" data-dsn-event="official-source-open">2013年11月改訂・第5版</a><br>100錠と1,000錠（10錠×100）</li>

@@ -129,6 +129,16 @@ footer a{color:var(--sub)}
 #watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
 .watch-quick:has(#watchQuick[aria-pressed=true])+#watchQuickStatus{color:var(--blue);font-weight:700}
 :is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style><style>
+a[data-board-entry]{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin:16px 0;padding:11px 14px;border:1px solid #abc4fc;border-radius:10px;background:#eff5ff;color:#1747ab;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+a[data-board-entry] strong{display:flex;align-items:center;gap:7px;color:inherit}
+a[data-board-entry] svg{flex:none}
+a[data-board-entry] small{display:block;color:#3f5579;font-size:13px;margin-top:3px}
+a[data-board-entry]>b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+a[data-board-entry]:focus-visible{outline:3px solid #2f63e8;outline-offset:3px}
+a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media(prefers-color-scheme:dark){a[data-board-entry]{background:#162f54;color:#c5dcff;border-color:#587db6}a[data-board-entry] small{color:#c9d8ed}}
+@media print{a[data-board-entry]{display:none}}
 </style>
 </head>
 <body>
@@ -145,6 +155,11 @@ footer a{color:var(--sub)}
 <dsn-package-jans data-yj="3943001F2280" data-name="アロプリノール錠５０ｍｇ「ツルハラ」" data-maker="鶴原製薬" data-seller="鶴原製薬" data-spec="５０ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-25</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>３．製造トラブル（製造委託を含む）</strong>」です。品目行の更新日：2024-09-09。</p><p><strong>解消見込み（厚労省の公表区分）</strong>　ウ. 未定</p>
     </div>
+<a href="../#board-item" data-board-entry="item">
+<span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+<small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
+<b>欠品・出荷調整速報を開く <span aria-hidden="true">›</span></b>
+</a>
 
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
@@ -158,6 +173,7 @@ footer a{color:var(--sub)}
         <a href="https://kyokyu-navi.jp/#item=3943001F2280" data-dsn-event="item-web-open">Web版で同じ品目の現在の表示を確認</a>
       </div>
     </section>
+
 
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="アロプリノール錠50mg「ツルハラ」" hidden>☆ 監視に追加</button>

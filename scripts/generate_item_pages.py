@@ -3674,6 +3674,25 @@ def package_jan_markup(row, key):
     return assets, f'<dsn-package-jans{attrs} data-detail></dsn-package-jans>'
 
 
+# 掲示板は全品目共通。リンクは入口の種類だけにし、品名・YJ・検索条件を渡さない。
+BOARD_ENTRY_STYLE = """<style>
+a[data-board-entry]{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin:16px 0;padding:11px 14px;border:1px solid #abc4fc;border-radius:10px;background:#eff5ff;color:#1747ab;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+a[data-board-entry] strong{display:flex;align-items:center;gap:7px;color:inherit}
+a[data-board-entry] svg{flex:none}
+a[data-board-entry] small{display:block;color:#3f5579;font-size:13px;margin-top:3px}
+a[data-board-entry]>b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+a[data-board-entry]:focus-visible{outline:3px solid #2f63e8;outline-offset:3px}
+a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media(prefers-color-scheme:dark){a[data-board-entry]{background:#162f54;color:#c5dcff;border-color:#587db6}a[data-board-entry] small{color:#c9d8ed}}
+@media print{a[data-board-entry]{display:none}}
+</style>"""
+BOARD_ENTRY = """<a href="../#board-{entry}" data-board-entry="{entry}">
+<span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+<small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
+<b>欠品・出荷調整速報を開く <span aria-hidden="true">›</span></b>
+</a>"""
+
+
 WATCH_CONTROL = """<div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
@@ -4626,6 +4645,9 @@ footer a{{color:var(--sub)}}
             styles += MOVICOL_STYLE
 
     watch_name = unicodedata.normalize("NFKC", display_name)
+    # 公式案内が後段にあればそちらを優先。なければFAQの前から掲示板へ進める。
+    board = BOARD_ENTRY.format(entry="item")
+    board_after_notice = bool(lifecycle_box or discrepancy_box or manufacturer_box or hospital_box or delist_box)
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -4652,13 +4674,14 @@ footer a{{color:var(--sub)}}
 <script type="application/ld+json">{breadcrumb_ld}</script>
 <script type="application/ld+json">{webpage_ld}</script>
 <script src="../analytics.js"></script>
-{styles}{jan_assets}{WATCH_STYLE}
+{styles}{jan_assets}{WATCH_STYLE}{BOARD_ENTRY_STYLE}
 </head>
 <body>
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
 {intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{tavneos_item.DETAILS if tavneos else ""}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
+{board if not board_after_notice else ""}
 {xofluza_questions}{pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
@@ -4673,6 +4696,7 @@ footer a{{color:var(--sub)}}
       </div>
     </section>
 {invega_history}{delist_box}{supplemental_checked}{lifecycle_box}{discrepancy_box}{manufacturer_box}{hospital_box}
+{board if board_after_notice else ""}
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="{esc(watch_name)}" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>
