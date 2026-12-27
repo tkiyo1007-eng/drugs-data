@@ -69,7 +69,7 @@
         {
           "@type": "Question",
           "name": "Web版とiOSアプリ版で機能に違いはありますか？",
-          "acceptedAnswer": { "@type": "Answer", "text": "検索・供給ステータスの確認・監視リスト登録による定点観測（ブラウザ保存）・CSV保存はWeb版でもご利用いただけます。Web版の監視リストは再訪時に変化を確認する機能で、「ニュース」からiOS版と共通の掲示板を閲覧できます。掲示板への投稿・通報とプッシュ通知はiOSアプリ限定です。" }
+          "acceptedAnswer": { "@type": "Answer", "text": "検索・供給ステータスの確認・監視リスト登録による定点観測（ブラウザ保存）・CSV保存はWeb版でもご利用いただけます。Web版の監視リストは再訪時に変化を確認する機能で、ホームと「ニュース」からiOS版と共通の掲示板を開けます。閲覧はログイン不要で、投稿・通報にはメールでのログインが必要です。プッシュ通知はiOSアプリ限定です。" }
         },
         {
           "@type": "Question",
@@ -2002,7 +2002,7 @@ footer a:hover{color:var(--blue)}
 }
 </style>
 <style id="communityBoardStyle">
-/* 公式ニュースの絞り込みとは独立した、閲覧専用の掲示板 */
+/* 公式ニュースとは区別し、iOS版と共通の掲示板を開く */
 .board-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .board-entry .sec-eyebrow{margin:0;color:var(--desk-link)}
 #boardOpen,#boardDialog button{
@@ -2066,6 +2066,70 @@ html:has(#boardDialog[open]){overflow:hidden}
 @media(max-width:360px){#boardDialog .board-rooms button{font-size:.81rem;gap:4px}}
 @media(hover:hover){
   #boardOpen:hover,#boardDialog button:enabled:not([aria-pressed=true]):hover{background:var(--desk-tint);border-color:var(--blue-mid)}
+}
+#boardHome{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px 8px;
+  flex-wrap:wrap;padding:8px 12px;min-height:46px;color:var(--desk-link);font-size:.9rem;
+  background:var(--desk-tint);border:1px solid var(--blue-light);border-radius:10px
+}
+#boardHome strong{min-width:0}
+#boardHome svg{flex:none}
+#boardHome:focus-visible{outline:3px solid var(--desk-link);outline-offset:2px}
+#boardHome:hover{box-shadow:inset 0 0 0 1px var(--desk-link)}
+#boardHome[hidden],.board-new[hidden]{display:none}
+#boardOpen,#boardDialog .board-rooms button{flex-wrap:wrap;row-gap:3px}
+#boardHome .board-new,#boardOpen .board-new,#boardDialog .board-new{
+  font:700 .76rem/1.4 system-ui,sans-serif;letter-spacing:.03em;
+  color:#fff;background:#2353bf;border-radius:6px;padding:1px 6px
+}
+#boardDialog [aria-pressed="true"] .board-new{background:#fff;color:#2353bf}
+@media(max-width:640px){
+  #boardHome{font-size:.875rem;justify-content:center;padding:8px}
+}
+#boardDialog [hidden]{display:none!important}
+#boardHome{cursor:pointer;font-family:inherit}
+#boardHome strong::after{content:"";width:7px;height:7px;transform:rotate(45deg);border-top:2px solid;border-right:2px solid;margin-left:3px}
+#boardDialog .board-head span{font-size:.8rem}
+.board-actions,.board-controls,.board-modes,.board-row-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.board-actions{margin:12px 0 6px;justify-content:space-between;gap:6px}
+.board-actions span,#boardPanel p,#boardCount,.board-help details{font-size:.87rem;color:var(--desk-sub)}
+#boardDialog .board-primary{background:#2455c3;color:#fff;border-color:#2455c3}
+#boardDialog .board-primary:enabled:hover{background:#1a43a1;color:#fff}
+#boardDialog .board-primary:disabled{background:var(--desk-tint);border-color:var(--desk-edge);color:var(--desk-sub)}
+#boardPanel{padding:14px;margin:12px 0;border:1px solid var(--desk-edge);border-radius:12px;background:var(--desk-tint)}
+#boardPanelTitle{font-size:1.03rem;line-height:1.55;margin-bottom:6px}
+.board-modes{border:1px solid var(--desk-edge);border-radius:12px;padding:3px;background:var(--desk-paper);margin:14px 0}
+#boardDialog .board-modes button{flex:1;border:0;background:transparent;border-radius:9px;padding-inline:4px}
+#boardDialog .board-modes button[aria-pressed=true]{background:#2455c3;color:white}
+#boardPanel label{font-size:.92rem;font-weight:700;display:block;margin:10px 0 4px}
+#boardPanel input:not([type=checkbox]),#boardBody{
+  padding:10px 12px;background:var(--desk-paper);border:1px solid var(--blue-mid);border-radius:9px;
+  display:block;width:100%;min-width:0;min-height:46px;font:inherit;font-size:16px;color:var(--ink)
+}
+#boardBody{resize:vertical;line-height:1.65}
+#boardBody::placeholder{color:var(--desk-sub);opacity:1}
+#boardConfirmText{white-space:pre-line;overflow-wrap:anywhere}
+#boardCount{text-align:right;font-variant-numeric:tabular-nums}
+#boardPanel .board-agree{display:flex;gap:8px;align-items:center;min-height:44px;margin:0 0 5px;cursor:pointer}
+#boardAgree{flex:none;width:21px;height:21px;accent-color:#2455c3}
+#boardDialog #boardReset{padding:4px 0;border:0;background:none;text-decoration:underline;font-size:.85rem}
+.board-controls{margin-top:14px;justify-content:flex-end}
+#boardFeedback:empty{display:none}
+#boardFeedback{font-size:.9rem;font-weight:700;color:var(--desk-link);background:var(--desk-tint);padding:10px;border-radius:8px}
+#boardFeedback[data-error=true]{color:var(--ink);border-left:4px solid #e37237}
+#boardDialog .board-row-actions{gap:4px;justify-content:flex-end;margin:4px 0 -10px}
+#boardDialog .board-row-actions button,#boardDialog #boardUnblock{border:0;background:transparent;padding:4px 9px;font-size:.85rem}
+.board-help details{width:100%}
+.board-help summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:700;color:var(--desk-link)}
+.board-help details p{margin-bottom:8px}
+#boardDialog:has(#boardPanel:not([hidden])) :is(.board-actions,.board-bar,#boardPosts,.board-rooms,.board-empty,#boardRetry,#boardMore,#boardContext,#boardUnblock){display:none}
+#boardDialog .board-help{margin-bottom:0}
+@media(max-width:450px){
+  #boardPanel{padding:11px 10px;margin-top:0}
+  #boardLoginHint{font-size:.8rem}
+  #boardDialog .board-actions button{padding-inline:10px}
+  .board-actions{justify-content:flex-start;gap:6px 10px}
+  #boardDialog .board-controls button{flex:1;padding-inline:4px}
 }
 </style>
 <style id="pin-comparison">
@@ -2717,6 +2781,10 @@ html.season-autumn .autumn-sky{display:none}
           <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5M12 7v5l3 2"/></svg>供給変更の確認</strong>
           <span>履歴を確認中</span><small id="supplyReviewCue" hidden>包装別の案内に更新あり</small>
         </a>
+        <button type="button" id="boardHome" aria-haspopup="dialog" aria-controls="boardDialog" hidden>
+          <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+          <span class="board-new" hidden>NEW</span>
+        </button>
       </div>
     </section>
     <template id="searchContextHome"></template>
@@ -3020,7 +3088,7 @@ html.season-autumn .autumn-sky{display:none}
     <p class="sec-eyebrow">TOPICS</p>
     <button type="button" id="boardOpen" aria-haspopup="dialog" aria-controls="boardDialog" hidden>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>
-      医療従事者向け掲示板
+      医療従事者向け掲示板<span class="board-new" hidden>NEW</span>
     </button>
   </div>
   <div class="official-news" role="group" aria-labelledby="officialNewsTitle">
@@ -3589,7 +3657,7 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.27</div>
-      <div class="news-body"><span class="news-tag">掲示板</span>「ニュース」上部の「医療従事者向け掲示板」から、iOS版と同じ4つの部屋の投稿を読めるようになりました。Web版では投稿者名を表示しません。</div>
+      <div class="news-body"><span class="news-tag">掲示板</span>ホームからも掲示板が開けるようになりました。メールで登録・ログインすると、iOS版と同じ4部屋に投稿できます。初回の閲覧後は新着を「NEW」でお知らせします。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.27</div>
@@ -3798,7 +3866,7 @@ html.season-autumn .autumn-sky{display:none}
       <p>調剤台でも、卸との電話中でも。スマホに最適化された UI で、PC を開かずにその場で確認が終わります。</p>
     </div>
   </div>
-  <p class="compare-note">「ニュース」からiOS版と共通の掲示板を閲覧できます。掲示板への投稿・通報とプッシュ通知はiOSアプリ限定です。Web版の監視リストは、再訪時に変化を確認する機能です。</p>
+  <p class="compare-note">ホームと「ニュース」からiOS版と共通の掲示板を開けます。閲覧はログイン不要で、投稿・通報にはメールでのログインが必要です。プッシュ通知はiOSアプリ限定です。Web版の監視リストは、再訪時に変化を確認する機能です。</p>
 </section>
 
 <section id="compare" class="reveal">
@@ -3897,7 +3965,7 @@ html.season-autumn .autumn-sky{display:none}
     </details>
     <details class="faq-item">
       <summary>Web版とiOSアプリ版で機能に違いはありますか？</summary>
-      <p>検索・供給ステータスの確認・監視リスト登録による定点観測（ブラウザ保存）・CSV保存はWeb版でもご利用いただけます。Web版の監視リストは再訪時に変化を確認する機能で、「ニュース」からiOS版と共通の掲示板を閲覧できます。掲示板への投稿・通報とプッシュ通知はiOSアプリ限定です。</p>
+      <p>検索・供給ステータスの確認・監視リスト登録による定点観測（ブラウザ保存）・CSV保存はWeb版でもご利用いただけます。Web版の監視リストは再訪時に変化を確認する機能で、ホームと「ニュース」からiOS版と共通の掲示板を開けます。閲覧はログイン不要で、投稿・通報にはメールでのログインが必要です。プッシュ通知はiOSアプリ限定です。</p>
     </details>
     <details class="faq-item">
       <summary>Android版のアプリはありますか？</summary>
@@ -3982,17 +4050,68 @@ html.season-autumn .autumn-sky{display:none}
 <dialog id="boardDialog" aria-labelledby="boardTitle" aria-describedby="boardContext">
   <div class="board-head">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>
-    <h2 id="boardTitle">掲示板</h2><span>閲覧専用</span>
+    <h2 id="boardTitle">掲示板</h2><span>iOS版と共通</span>
     <button type="button" id="boardClose" aria-label="掲示板を閉じる"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
   </div>
   <div class="board-scroll">
     <div class="board-rooms" role="group" aria-label="部屋を選ぶ">
-      <button type="button" data-board-room="room_001" aria-pressed="true">欠品・出荷調整速報</button>
-      <button type="button" data-board-room="room_002" aria-pressed="false">医薬品卸部屋</button>
-      <button type="button" data-board-room="room_003" aria-pressed="false">メーカー部屋</button>
-      <button type="button" data-board-room="room_004" aria-pressed="false">薬剤師部屋</button>
+      <button type="button" data-board-room="room_001" aria-pressed="true" data-room-title="欠品・出荷調整速報">欠品・出荷調整速報<span class="board-new" hidden>NEW</span></button>
+      <button type="button" data-board-room="room_002" aria-pressed="false" data-room-title="医薬品卸部屋">医薬品卸部屋<span class="board-new" hidden>NEW</span></button>
+      <button type="button" data-board-room="room_003" aria-pressed="false" data-room-title="メーカー部屋">メーカー部屋<span class="board-new" hidden>NEW</span></button>
+      <button type="button" data-board-room="room_004" aria-pressed="false" data-room-title="薬剤師部屋">薬剤師部屋<span class="board-new" hidden>NEW</span></button>
     </div>
     <p id="boardContext" class="board-context">利用者からの投稿です。供給状況は地域や取引先によって異なります。公式情報は厚労省やメーカーの発表でご確認ください。</p>
+    <div class="board-actions">
+      <button id="boardCompose" class="board-primary" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4M12 20h9"/></svg>投稿する
+      </button>
+      <button id="boardLogout" type="button" hidden>ログアウト</button>
+      <button id="boardLoginHint" type="button">ログイン・新規登録</button>
+    </div>
+    <section id="boardPanel" hidden aria-labelledby="boardPanelTitle">
+      <h3 id="boardPanelTitle" tabindex="-1">掲示板の操作</h3>
+      <div id="boardPanelBody"></div>
+    </section>
+    <p id="boardFeedback" role="status" aria-atomic="true"></p>
+    <template id="boardAuthView">
+      <p>iOS版で登録したメールアドレスでもログインできます。AppleでのサインインはiOS版をご利用ください。</p>
+      <div class="board-modes" role="group" aria-label="ログイン方法">
+        <button type="button" id="boardSignInMode" aria-pressed="true">ログイン</button>
+        <button type="button" id="boardSignUpMode" aria-pressed="false">新規登録</button>
+      </div>
+      <form id="boardAuth" method="dialog">
+        <label for="boardEmail">メールアドレス</label>
+        <input id="boardEmail" type="email" inputmode="email" autocomplete="email" required maxlength="254">
+        <label for="boardPassword">パスワード</label>
+        <input id="boardPassword" type="password" autocomplete="current-password" required maxlength="256">
+        <button type="button" id="boardReset">パスワード再設定メールを送る</button>
+        <label class="board-agree"><input type="checkbox" id="boardAgree" required>掲示板の利用規約に同意する</label>
+        <p>ログインはこのタブを閉じるまで有効です。共用端末では利用後にログアウトしてください。</p>
+        <div class="board-controls">
+          <button type="button" data-panel-back>戻る</button>
+          <button type="submit" class="board-primary" id="boardAuthSubmit">ログイン</button>
+        </div>
+      </form>
+    </template>
+    <template id="boardWriteView">
+      <form id="boardWrite" method="dialog">
+        <label for="boardBody">投稿内容</label>
+        <textarea id="boardBody" required rows="5" aria-describedby="boardGuidance boardCount" placeholder="確認した日・地域・規格や包装など"></textarea>
+        <div id="boardCount">0 / 500文字</div>
+        <p id="boardGuidance">本文はWeb版とiOS版の全員に公開されます。iOS版では「匿名ユーザー」と表示されます。患者名・個人の連絡先・取引先の機密情報は書かないでください。</p>
+        <div class="board-controls">
+          <button type="button" id="boardCancelWrite" data-panel-back>キャンセル</button>
+          <button type="submit" class="board-primary" id="boardPublish" disabled>投稿する</button>
+        </div>
+      </form>
+    </template>
+    <template id="boardConfirmView">
+      <p id="boardConfirmText"></p>
+      <div class="board-controls">
+        <button type="button" data-panel-back>キャンセル</button>
+        <button type="button" id="boardConfirmYes" class="board-primary">確認</button>
+      </div>
+    </template>
     <div class="board-bar">
       <span id="boardStatus" role="status" aria-atomic="true"></span>
       <button type="button" id="boardRefresh">
@@ -4002,14 +4121,22 @@ html.season-autumn .autumn-sky{display:none}
     <div class="board-empty" id="boardEmpty" hidden>
       <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 19h4a5 5 0 0 1 5 5v12l-6-4H19a5 5 0 0 1-5-5v-4"/><path d="M9 5h14a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H11l-7 5V10a5 5 0 0 1 5-5Z" fill="var(--desk-paper)"/><path d="M11 12h10m-10 5h6"/></svg>
       <strong id="boardEmptyRoom"></strong>
-      <p>iOS版に投稿があると、ここで読めます。</p>
+      <p>この部屋に届いた投稿がここに表示されます。</p>
     </div>
     <ol id="boardPosts" aria-label="新しい順の投稿"></ol>
     <button type="button" id="boardRetry" hidden>再読み込み</button>
     <button type="button" id="boardMore" hidden>過去の投稿をもっと見る</button>
     <div class="board-help">
-      <span>投稿者名は非表示です。投稿・通報はiOS版で。</span>
-      <a href="privacy.html" target="_blank" rel="noopener noreferrer">投稿情報の取り扱い ↗</a>
+      <span>閲覧はログイン不要です。投稿者名は表示しません。</span>
+      <button type="button" id="boardUnblock" hidden>ブロックをすべて解除</button>
+      <details id="boardRules">
+        <summary>掲示板の利用規約</summary>
+        <p>患者名や連絡先などの個人情報、機密情報、誹謗中傷、嫌がらせ、わいせつな内容、違法な情報、迷惑投稿は禁止です。確認した事実と伝聞を区別してください。</p>
+        <p>投稿・通報・ブロックにはログインが必要です。ブロックすると運営にも通報され、このタブでのログイン中はその人の投稿を表示しません。</p>
+        <p>通報は運営が確認し、原則24時間以内に対応します。違反投稿は予告なく削除し、悪質な場合は利用を停止することがあります。</p>
+        <p>退会はiOS版の「アカウントを削除」から手続きできます。Web版のみの方は下記の窓口にご相談ください。</p>
+      </details>
+      <a href="privacy.html" target="_blank" rel="noopener noreferrer">投稿情報の取り扱い・お問い合わせ ↗</a>
     </div>
   </div>
 </dialog>
@@ -13407,7 +13534,7 @@ if($watchDashboard.open) renderTools();
 })();
 </script>
 <script id="communityBoard">
-/* iOSの4部屋を読み取り専用で共有する。投稿は供給情報・解析・永続ストレージに渡さない。 */
+/* iOSの4部屋を共有する。投稿は供給情報・解析・永続ストレージに渡さない。 */
 (()=>{
   const byId = id=>document.getElementById(id);
   const dialog = byId("boardDialog"), open = byId("boardOpen");
@@ -13422,12 +13549,418 @@ if($watchDashboard.open) renderTools();
     timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
   });
   let active = rooms[0], pending = null, cursor = null;
+  // 初回の掲示板閲覧までは照会しない。本文や利用者情報は保存せず、既読はブラウザ単位。
+  const badges = (()=>{
+    const key = "drugSupplyNaviBoardActivityV1", interval = 15*60*1000;
+    const ids = rooms.map(button=>button.dataset.boardRoom);
+    const entrances = [byId("boardHome"),byId("boardOpen")];
+
+    // FirestoreはUTC、小数秒0/3/6/9桁。同一ミリ秒内の前後も比較できる形にそろえる。
+    function stamp(raw){
+      const m = typeof raw==="string" && /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z$/.exec(raw);
+      return m && Number.isFinite(Date.parse(raw)) ? m[1]+"."+(m[2]||"").padEnd(9,"0")+"Z" : "";
+    }
+    function read(){
+      try{
+        const s = JSON.parse(localStorage.getItem(key));
+        if(!s || !Number.isSafeInteger(s.checkedAt) || s.checkedAt<=0 || !s.seen || !s.unread) return null;
+        const clean = {checkedAt:s.checkedAt,since:stamp(s.since),seen:{},unread:{}};
+        for(const id of ids){
+          if(stamp(s.seen[id]) || s.seen[id]==="") clean.seen[id] = stamp(s.seen[id]);
+          if(stamp(s.unread[id])) clean.unread[id] = stamp(s.unread[id]);
+        }
+        return clean;
+      }catch{ return null; }
+    }
+    function render(state){
+      const any = ids.some(id=>state?.unread[id]);
+      for(const button of entrances) button.querySelector(".board-new").hidden = !any;
+      for(const button of rooms) button.querySelector(".board-new").hidden = !state?.unread[button.dataset.boardRoom];
+    }
+    function save(state){
+      try{ localStorage.setItem(key,JSON.stringify(state)); }
+      catch{ render(null);return false; }
+      render(state);
+      return true;
+    }
+    function seen(id,latest,readTime){
+      if(!ids.includes(id) || (latest!==null && !stamp(latest))) return;
+      // 初めて開いた時点より前の投稿を、新着として通知しない。
+      const state = read() || {checkedAt:Date.now(),since:stamp(readTime),seen:{},unread:{}};
+      const cutoff = [stamp(latest),stamp(readTime)].sort()[1];
+      if(cutoff>(state.seen[id]||"") || state.seen[id]===undefined) state.seen[id] = cutoff;
+      if(state.unread[id]<=state.seen[id] || (latest===null && !cutoff)) delete state.unread[id];
+      save(state);
+    }
+    async function newest(id,signal){
+      const response = await fetch("https://firestore.googleapis.com/v1/"+root+":runQuery",{
+        method:"POST",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error",
+        signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{
+          select:{fields:[{fieldPath:"createdAt"}]},from:[{collectionId:"posts"}],
+          where:{fieldFilter:{field:{fieldPath:"roomId"},op:"EQUAL",value:{stringValue:id}}},
+          orderBy:[{field:{fieldPath:"createdAt"},direction:"DESCENDING"}],limit:1
+        }})
+      });
+      if(!response.ok) throw Error("board check");
+      const rows = await response.json();
+      if(!Array.isArray(rows) || rows.length!==1 || !rows[0] || rows[0].error) throw Error("board result");
+      if(!("document" in rows[0]) && stamp(rows[0].readTime)) return "";
+      const at = stamp(rows[0].document?.fields?.createdAt?.timestampValue);
+      if(!at) throw Error("board date");
+      return at;
+    }
+    async function check(){
+      if(document.hidden || dialog.open || navigator.onLine===false) return;
+      const state = read(), now = Date.now();
+      if(!state || (now>=state.checkedAt && now-state.checkedAt<interval)) return;
+      // 他のタブからの重複取得を減らし、通信失敗時にも連続照会しない。
+      state.checkedAt = now;
+      if(!save(state)) return;
+      const controller = new AbortController();
+      const timer = setTimeout(()=>controller.abort(),10000);
+      const results = await Promise.allSettled(ids.map(id=>newest(id,controller.signal)));
+      clearTimeout(timer);
+      const current = read();
+      if(!current || current.checkedAt!==now) return;
+      // 通信中に読んだ部屋は最新の既読時刻で判定。取得失敗した部屋の印はそのまま残す。
+      results.forEach((result,i)=>{
+        if(result.status!=="fulfilled") return;
+        const id = ids[i], latest = result.value;
+        const cutoff = current.seen[id] ?? (current.since || latest);
+        if(!current.since && current.seen[id]===undefined) current.seen[id] = latest;
+        if(latest>cutoff) current.unread[id] = latest;
+        else delete current.unread[id];
+      });
+      save(current);
+    }
+    function start(){
+      render(read());
+      window.addEventListener("storage",event=>{ if(event.key===key || event.key===null) render(read()); });
+      window.addEventListener("pageshow",()=>{render(read());check();});
+      window.addEventListener("online",check);
+      document.addEventListener("visibilitychange",check);
+      dialog.addEventListener("close",check);
+      setInterval(check,interval);
+      check();
+    }
+    return {start,seen};
+  })();
+  const home = byId("boardHome"), compose = byId("boardCompose"), logout = byId("boardLogout");
+  const panel = byId("boardPanel"), panelBody = byId("boardPanelBody"), feedback = byId("boardFeedback");
+  const unblock = byId("boardUnblock");
+  const roomTitle = button=>button.dataset.roomTitle;
+  let opener = open, operation = null, panelReturn = null;
+  const loginKey = "drugSupplyNaviBoardTabV1";
+  const dbURL = "https://firestore.googleapis.com/v1/"+root;
+  // FirebaseのWebクライアント用公開設定。権限はFirebase AuthenticationとFirestoreルールで判定する。
+  const clientKey = "AIzaSyCO0tllToxMP3c12ZOjT_ulj9F6p438ypM";
+  const identityURL = method=>"https://identitytoolkit.googleapis.com/v1/accounts:"+method+"?key="+clientKey;
+  function validSession(data){
+    return data && [data.uid,data.token,data.refresh].every(s=>typeof s==="string" && s.length>0)
+      && Number.isFinite(data.expires) && Array.isArray(data.blocked) && data.blocked.every(x=>typeof x==="string");
+  }
+  function restore(){
+    try{
+      const data = JSON.parse(sessionStorage.getItem(loginKey));
+      return validSession(data) ? data : null;
+    }catch{ return null; }
+  }
+  let account = restore();
+  function setAccount(value){
+    account = value;
+    // 共有PCで次の利用者に渡さない。保存が制限された環境では現在の画面だけで使う。
+    try{
+      sessionStorage.removeItem(loginKey);
+      if(value) sessionStorage.setItem(loginKey,JSON.stringify(value));
+    }catch{}
+    logout.hidden = !account;
+    byId("boardLoginHint").hidden = !!account;
+    unblock.hidden = !account?.blocked.length;
+  }
+  function notify(message="",error=false){
+    feedback.textContent = message;
+    feedback.dataset.error = String(error);
+    if(error) feedback.scrollIntoView({block:"nearest"});
+  }
+  // 取得中にログイン画面や別タブへ移った場合は、一覧に戻るまで既読にしない。
+  let received = null;
+  function markVisible(){
+    if(!received || document.hidden || !dialog.open || !panel.hidden || received.room!==active.dataset.boardRoom) return;
+    badges.seen(received.room,received.latest,received.readTime);
+    received = null;
+  }
+  document.addEventListener("visibilitychange",markVisible);
+  function clearPanel(){
+    operation?.abort();
+    operation = null;
+    panel.hidden = true;
+    panelBody.replaceChildren();
+    byId("boardRules").open = false;
+    notify();
+  }
+  function returnToRoom(){
+    clearPanel();
+    markVisible();
+    (panelReturn?.isConnected ? panelReturn : compose).focus({preventScroll:true});
+    panelReturn = null;
+  }
+  function showPanel(template,title,backTo=compose){
+    clearPanel();
+    panelReturn = backTo;
+    byId("boardPanelTitle").textContent = title;
+    panelBody.append(byId(template).content.cloneNode(true));
+    panel.hidden = false;
+    panelBody.querySelector("[data-panel-back]").addEventListener("click",returnToRoom);
+    scroll.scrollTop = 0;
+    byId("boardPanelTitle").focus({preventScroll:true});
+  }
+
+  async function requestJSON(url,body,signal,token=""){
+    const form = body instanceof URLSearchParams;
+    const headers = {"Content-Type":form?"application/x-www-form-urlencoded":"application/json"};
+    if(token) headers.Authorization = "Bearer "+token;
+    const res = await fetch(url,{
+      method:"POST",headers,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
+      redirect:"error",signal,body:form ? body.toString() : JSON.stringify(body)
+    });
+    const result = await res.json();
+    if(!res.ok || result?.error){
+      const code = result?.error?.message?.split(" ")[0];
+      const err = new Error("board request");
+      err.code = code;
+      err.status = res.status;
+      throw err;
+    }
+    return result;
+  }
+  function credentials(data,previous){
+    const value = {
+      uid:data.localId || data.user_id,token:data.idToken || data.id_token,
+      refresh:data.refreshToken || data.refresh_token,blocked:previous?.blocked || [],
+      expires:Date.now()+Number(data.expiresIn || data.expires_in)*1000
+    };
+    if(!validSession(value) || (previous && previous.uid!==value.uid)) throw Error("invalid login");
+    return value;
+  }
+  function actionError(err,kind){
+    if(kind==="auth"){
+      if(err.code==="WEAK_PASSWORD") return "パスワードは6文字以上で設定してください。";
+      if(err.code==="TOO_MANY_ATTEMPTS_TRY_LATER" || err.status===429) return "しばらく待ってからもう一度お試しください。";
+      if(err.code==="INVALID_EMAIL") return "メールアドレスを確認してください。";
+      if(err.status===400) return "登録・ログインができませんでした。入力内容や登録済みのアドレスをご確認ください。";
+      return "認証に接続できませんでした。通信状況を確認してください。";
+    }
+    if(kind==="reset") return "メールを送信できませんでした。アドレスを確認し、時間をおいてお試しください。";
+    if(!account) return "ログイン期限が切れました。もう一度ログインしてください。";
+    if(err.status===403) return "操作できませんでした。利用制限や対象の投稿をご確認ください。";
+    if(err.status===404 || err.status===409) return "投稿の状態が変わりました。戻って更新してください。";
+    return "処理結果を確認できませんでした。再送する前に一覧を更新して確認してください。";
+  }
+  // 同時送信を防ぐ。キャンセル後や別の部屋に移った後に遅れて届いた応答を反映しない。
+  async function perform(kind,send,done){
+    if(operation || !dialog.open) return;
+    const op = new AbortController();
+    operation = op;
+    const close = byId("boardClose");
+    if(kind==="write") close.disabled = true;
+    const timer = setTimeout(()=>op.abort(),16000);
+    const controls = [...panelBody.querySelectorAll("input,textarea,button")].filter(n=>!n.disabled);
+    for(const control of controls) control.disabled = true;
+    notify("通信中です…");
+    try{
+      const result = await send(op.signal);
+      if(operation===op && dialog.open) done(result);
+    }catch(err){
+      if(operation===op && dialog.open){
+        if(kind==="write" && (err.status===401 || err.code==="SESSION_EXPIRED")){
+          setAccount(null);
+          returnToRoom();
+          loadRoom(active);
+        }
+        notify(actionError(err,kind),true);
+      }
+    }finally{
+      clearTimeout(timer);
+      if(operation===op) operation = null;
+      if(kind==="write") close.disabled = false;
+      for(const control of controls) control.disabled = false;
+    }
+  }
+  function loginPanel(writing=true){
+    showPanel("boardAuthView",writing?"投稿するにはログインしてください":"掲示板にログイン",writing?compose:byId("boardLoginHint"));
+    const email = byId("boardEmail"), password = byId("boardPassword");
+    const signup = byId("boardSignUpMode"), signin = byId("boardSignInMode");
+    const submit = byId("boardAuthSubmit"), forgot = byId("boardReset");
+    let register = false;
+    function mode(create){
+      register = create;
+      signup.setAttribute("aria-pressed",String(create));
+      signin.setAttribute("aria-pressed",String(!create));
+      password.autocomplete = create ? "new-password" : "current-password";
+      password.minLength = create ? 6 : 1;
+      password.placeholder = create ? "6文字以上" : "";
+      password.value = "";
+      forgot.hidden = create;
+      submit.textContent = create ? "登録する" : "ログイン";
+      byId("boardPanelTitle").textContent = create ? "掲示板の新規登録" : writing ? "投稿するにはログインしてください" : "掲示板にログイン";
+      notify();
+    }
+    signup.onclick = ()=>mode(true);
+    signin.onclick = ()=>mode(false);
+    forgot.onclick = ()=>{
+      if(!email.reportValidity()) return;
+      perform("reset",signal=>requestJSON(identityURL("sendOobCode"),{
+        requestType:"PASSWORD_RESET",email:email.value.trim()
+      },signal).catch(e=>{ if(e.code!=="EMAIL_NOT_FOUND") throw e; }),()=>{
+        notify("登録済みの場合はパスワード再設定用のメールが届きます。");
+        feedback.scrollIntoView({block:"nearest"});
+      });
+    };
+    byId("boardAuth").onsubmit = event=>{
+      event.preventDefault();
+      if(!byId("boardAgree").checked || !email.value.trim() || !password.value) return;
+      perform("auth",async signal=>credentials(await requestJSON(identityURL(register?"signUp":"signInWithPassword"),{
+        email:email.value.trim(),password:password.value,returnSecureToken:true
+      },signal)),value=>{
+        setAccount(value);
+        loadRoom(active);
+        if(writing) writePanel();
+        else {returnToRoom();compose.focus({preventScroll:true});notify("ログインしました。");}
+      });
+      password.value = "";
+    };
+  }
+  function makeId(){
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  const field = stringValue=>({stringValue});
+  function create(collection,id,fields){
+    return {update:{name:root+"/"+collection+"/"+id,fields},currentDocument:{exists:false},
+      updateTransforms:[{fieldPath:"createdAt",setToServerValue:"REQUEST_TIME"}]};
+  }
+  async function commit(write,signal){
+    const user = account;
+    if(!user) throw Error("signed out");
+    if(user.expires < Date.now()+60000){
+      try{
+        const refreshed = await requestJSON("https://securetoken.googleapis.com/v1/token?key="+clientKey,
+          new URLSearchParams({grant_type:"refresh_token",refresh_token:user.refresh}),signal);
+        if(signal.aborted || account!==user) throw Error("cancelled");
+        setAccount(credentials(refreshed,user));
+      }catch(err){
+        if(err.status===400) err.code = "SESSION_EXPIRED";
+        throw err;
+      }
+    }
+    const result = await requestJSON(dbURL+":commit",{writes:[write]},signal,account.token);
+    if(!result.commitTime || result.writeResults?.length!==1) throw Error("missing acknowledgement");
+  }
+  // iOS版の上限・禁止語・サーバー時刻・匿名表示にそろえる。
+  function writePanel(){
+    const room = active.dataset.boardRoom;
+    showPanel("boardWriteView",roomTitle(active)+"に投稿");
+    const input = byId("boardBody"), send = byId("boardPublish");
+    const id = makeId();
+    function checkText(){
+      const length = Array.from(input.value.trim()).length;
+      byId("boardCount").textContent = length+" / 500文字";
+      send.disabled = !length || length>500 || !!operation;
+      return length>0 && length<=500;
+    }
+    input.oninput = ()=>{checkText();notify();};
+    byId("boardWrite").onsubmit = event=>{
+      event.preventDefault();
+      if(!account || !checkText() || active.dataset.boardRoom!==room) return;
+      const body = input.value.trim();
+      if(/死ね|殺す|ぶっ殺|キチガイ|気違い|クズが|ブス|デブが/.test(body.normalize("NFKC"))){
+        notify("不適切な表現が含まれています。内容を見直してください。",true);
+        return;
+      }
+      perform("write",signal=>commit(create("posts",id,{
+        roomId:field(room),userId:field(account.uid),userName:field("匿名ユーザー"),
+        profession:field("利用者"),body:field(body)
+      }),signal),()=>{
+        returnToRoom();
+        loadRoom(active);
+        notify("投稿しました。");
+      });
+    };
+  }
+  byId("boardLoginHint").onclick = ()=>loginPanel(false);
+  compose.onclick = ()=>account ? writePanel() : loginPanel();
+  logout.onclick = ()=>{
+    setAccount(null);
+    loadRoom(active);
+    compose.focus({preventScroll:true});
+    notify("ログアウトしました。");
+  };
+  function confirmAction(title,message,caption,button,run){
+    showPanel("boardConfirmView",title,button);
+    byId("boardConfirmText").textContent = message;
+    const confirm = byId("boardConfirmYes");
+    confirm.textContent = caption;
+    confirm.onclick = run;
+  }
+  unblock.onclick = ()=>{
+    if(!panel.hidden || operation) return;
+    confirmAction("ブロックをすべて解除しますか？","このタブで非表示にした投稿を再び表示します。","解除する",unblock,()=>{
+      setAccount({...account,blocked:[]});
+      returnToRoom();
+      loadRoom(active);
+      notify("ブロックを解除しました。");
+    });
+  };
+  function postActions(item,doc){
+    if(!account) return;
+    const user = account.uid;
+    const f = doc.fields, owner = f.userId?.stringValue;
+    if(!owner || typeof owner!=="string") return;
+    const actions = document.createElement("div");
+    actions.className = "board-row-actions";
+    const id = doc.name.split("/").pop();
+    const addAction = (action,caption,help,success)=>{
+      const button = document.createElement("button");
+      button.type="button";
+      button.dataset.boardAction=action;
+      button.textContent=caption;
+      button.onclick = ()=>{
+        const reportId = action==="delete" ? null : makeId();
+        const text = Array.from(f.body.stringValue);
+        const excerpt = text.slice(0,64).join("")+(text.length>64?"…":"");
+        const summary = roomTitle(active)+"　"+clock.format(new Date(f.createdAt.timestampValue))+"\n「"+excerpt+"」";
+        confirmAction(caption+"しますか？",summary+"\n"+help,caption+"する",button,()=>{
+          if(user!==account?.uid || f.roomId.stringValue!==active.dataset.boardRoom) return;
+          const write = action==="delete"
+            ? {delete:doc.name,currentDocument:doc.updateTime ? {updateTime:doc.updateTime} : {exists:true}}
+            : create("reports",reportId,{
+                postId:field(id),roomId:f.roomId,reportedUserId:field(owner),reportedBody:f.body,reporterId:field(user),
+                expiresAt:{timestampValue:new Date(Date.now()+90*86400000).toISOString()},
+                ...(action==="block" ? {action:field("block")} : {})
+              });
+          perform("write",signal=>commit(write,signal),()=>{
+            returnToRoom();
+            if(action==="block") setAccount({...account,blocked:[...new Set([...account.blocked,owner])]});
+            if(action!=="report") loadRoom(active);
+            else { button.textContent="通報済み";button.disabled=true; }
+            notify(success);
+          });
+        });
+      };
+      actions.append(button);
+    };
+    if(owner===user) addAction("delete","削除","この投稿はWeb版とiOS版の両方から削除され、元に戻せません。","投稿を削除しました。");
+    else{
+      addAction("report","通報","この投稿の内容と投稿者・通報者の識別子を運営に送ります。","通報を受け付けました。");
+      addAction("block","ブロック","この投稿を運営に通報し、このタブでのログイン中はこの人の投稿を非表示にします。","通報し、この投稿者をブロックしました。");
+    }
+    item.append(actions);
+  }
 
   // 取得するフィールドを送信時点で限定する。同時刻の投稿も読み飛ばさないよう文書順を併用。
   function query(room, after){
     const order = fieldPath=>({field:{fieldPath},direction:"DESCENDING"});
     const structuredQuery = {
-      select:{fields:["body","createdAt","profession","roomId"].map(fieldPath=>({fieldPath}))},
+      select:{fields:["body","createdAt","profession","roomId",...(account?["userId"]:[])].map(fieldPath=>({fieldPath}))},
       from:[{collectionId:"posts"}],
       where:{fieldFilter:{field:{fieldPath:"roomId"},op:"EQUAL",value:{stringValue:room}}},
       orderBy:[order("createdAt"),order("__name__")],limit:pageSize
@@ -13441,7 +13974,7 @@ if($watchDashboard.open) renderTools();
     const body = f?.body?.stringValue, stamp = f?.createdAt?.timestampValue;
     if(f?.roomId?.stringValue!==room || typeof body!=="string" || !body.trim()
         || typeof stamp!=="string" || !Number.isFinite(Date.parse(stamp))
-        || !doc.name?.startsWith(root+"/posts/")) throw Error("invalid post");
+        || !doc.name?.startsWith(root+"/posts/") || !/^[^/]+$/.test(doc.name.slice((root+"/posts/").length))) throw Error("invalid post");
     // 古い投稿の自由入力欄も、職種として分かる表記だけ表示する。
     const role = f.profession?.stringValue?.trim();
     const label = /^(薬剤師|医師|歯科医師|看護師|登録販売者|薬学生|医薬品卸|医療従事者|メーカー|調剤事務|医療事務|MS|MR)$/.test(role)
@@ -13456,10 +13989,12 @@ if($watchDashboard.open) renderTools();
     text.textContent = body;
     meta.append(job,time);
     item.append(meta,text);
+    postActions(item,doc);
     return item;
   }
 
   function reset(){
+    received = null;
     pending?.abort();
     pending = null;
     cursor = null;
@@ -13472,7 +14007,7 @@ if($watchDashboard.open) renderTools();
 
   async function loadRoom(button,append=false){
     if(!dialog.open) return;
-    if(!append) reset();
+    if(!append){reset();notify();}
     if(pending) return;
     active = button;
     const room = button.dataset.boardRoom;
@@ -13496,16 +14031,19 @@ if($watchDashboard.open) renderTools();
       if(!Array.isArray(rows) || !rows.length || rows.some(row=>!row || row.error
          || (!row.document && !Number.isFinite(Date.parse(row.readTime))))) throw Error("invalid result");
       const docs = rows.filter(row=>row.document).map(row=>row.document);
-      const entries = docs.map(doc=>postItem(doc,room));
+      const entries = docs.filter(doc=>!account?.blocked.includes(doc.fields?.userId?.stringValue)).map(doc=>postItem(doc,room));
+      if(!append) received = {room,latest:docs[0]?.fields.createdAt.timestampValue??null,readTime:rows.find(r=>r.readTime)?.readTime};
       const last = docs.at(-1);
       cursor = docs.length===pageSize ? [{timestampValue:last.fields.createdAt.timestampValue},{referenceValue:last.name}] : null;
       posts.append(...entries);
       more.hidden = !cursor;
       const total = posts.childElementCount;
-      empty.hidden = total>0;
-      if(!total) byId("boardEmptyRoom").textContent = button.textContent;
+      empty.hidden = total>0 || !!docs.length;
+      if(!total) byId("boardEmptyRoom").textContent = roomTitle(button);
       status.textContent = total ? (total+"件を表示中　新しい順") : "まだ投稿はありません";
-      if(append && !entries.length) status.textContent = "これより前の投稿はありません";
+      if(!total && docs.length) status.textContent = "表示できる投稿がありません（ブロック中の投稿を除く）";
+      if(append && !docs.length) status.textContent = "これより前の投稿はありません";
+      if(!append) markVisible();
       if(append && entries.length){
         entries[0].tabIndex = -1;
         entries[0].focus({preventScroll:true});
@@ -13525,7 +14063,9 @@ if($watchDashboard.open) renderTools();
       }
     }
   }
-  open.addEventListener("click",()=>{
+  for(const entry of [open,home]) entry.addEventListener("click",()=>{
+    opener = entry;
+    setAccount(restore() || account);
     dialog.showModal();
     loadRoom(rooms[0]);
   });
@@ -13534,15 +14074,19 @@ if($watchDashboard.open) renderTools();
   more.addEventListener("click",()=>loadRoom(active,true));
   retry.addEventListener("click",()=>loadRoom(active,Boolean(cursor)));
   function closeBoard(){
+    clearPanel();
+    panelReturn = null;
     reset();
     dialog.close();
-    open.focus({preventScroll:true});
+    opener.focus({preventScroll:true});
   }
   byId("boardClose").addEventListener("click",closeBoard);
-  dialog.addEventListener("cancel",event=>{event.preventDefault();closeBoard();});
+  dialog.addEventListener("cancel",event=>{event.preventDefault();if(!byId("boardClose").disabled) closeBoard();});
   dialog.addEventListener("close",()=>{ if(!dialog.open && (pending || posts.childElementCount)) reset(); });
-  window.addEventListener("pagehide",()=>{ if(dialog.open){dialog.close();reset();} });
-  open.hidden = false;
+  window.addEventListener("pagehide",()=>{ if(dialog.open) closeBoard(); });
+  window.addEventListener("pageshow",e=>{ if(e.persisted) account = restore(); });
+  open.hidden = home.hidden = false;
+  badges.start();
 })();
 </script>
 <script data-goatcounter="https://kt1007.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
