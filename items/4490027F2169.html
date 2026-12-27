@@ -141,6 +141,16 @@ footer a{color:var(--sub)}
 #watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
 .watch-quick:has(#watchQuick[aria-pressed=true])+#watchQuickStatus{color:var(--blue);font-weight:700}
 :is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style><style>
+a[data-board-entry]{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin:16px 0;padding:11px 14px;border:1px solid #abc4fc;border-radius:10px;background:#eff5ff;color:#1747ab;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+a[data-board-entry] strong{display:flex;align-items:center;gap:7px;color:inherit}
+a[data-board-entry] svg{flex:none}
+a[data-board-entry] small{display:block;color:#3f5579;font-size:13px;margin-top:3px}
+a[data-board-entry]>b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+a[data-board-entry]:focus-visible{outline:3px solid #2f63e8;outline-offset:3px}
+a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media(prefers-color-scheme:dark){a[data-board-entry]{background:#162f54;color:#c5dcff;border-color:#587db6}a[data-board-entry] small{color:#c9d8ed}}
+@media print{a[data-board-entry]{display:none}}
 </style>
 </head>
 <body>
@@ -158,6 +168,7 @@ footer a{color:var(--sub)}
       <p>厚労省基準日　<time>2026-12-25</time></p><p>厚生労働省公表データ上の供給区分は「<strong>通常出荷</strong>」です。品目行の更新日：2026-12-11。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p>
     </div>
 
+
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
       <h2 id="itemFreshnessTitle">このページが参照したデータ</h2>
       <p class="dataset-context">厚労省原Excelの基準日：<span class="mhlw-excel-date" aria-live="polite">2026-12-25</span><br>サイト全体の公開データ基準日（サイト取込日）：<span class="dataset-date" aria-live="polite">2026-12-27</span><br><span class="dataset-date-context">HTML生成時の確認情報です。</span>品目行の更新日やメーカー補足の確認日とは別の情報です。</p>
@@ -171,6 +182,11 @@ footer a{color:var(--sub)}
       </div>
     </section>
 <p class="supp-checked">メーカー補足情報の確認日：2026-12-27</p><section class="manufacturer-notices" aria-labelledby="manufacturerNoticesTitle"><h2 id="manufacturerNoticesTitle">確認済みメーカー案内</h2><p>厚生労働省の現在の供給区分と分けて掲載しています。対象包装・販売経路・予定時期は原文でご確認ください。</p><article class="supp supp-notice" data-notice-id="towa-loratadine-od10-package-consolidation-202212" data-source-sha256="b63ca32241312df0692c2d8708d3a96963aeaf73e96c7513e7130ffa988b31c8"><h3>ロラタジンOD錠10mg「トーワ」の包装集約と当時の代替候補（2022年12月）</h3><p>対象範囲：一部包装｜対象包装：PTP500錠／PTP140錠／PTP100錠／バラ100錠</p><p>原典の案内年月日：2022-12｜原文確認日：2026-11-18</p><p>原典の自動再確認：対象外</p><p>メーカー説明の理由：東和薬品の2022年12月の案内では、受注を満たす数量を準備できなかったため、供給の安定と生産効率の改善に向けて包装を集約すると説明しています。</p><div class="package-supply"><h4>包装別のメーカー情報</h4><p>この案内に記載された包装の情報です。厚労省区分・卸の在庫や受注可否とは別です。予定時期を過ぎても、停止・再開の実施を確認した意味ではありません。</p><dl class="package-supply-list"><div class="package-supply-row"><dt>PTP500錠</dt><dd><p><strong>案内の補足：</strong>2022年12月の案内で在庫消尽後に一時出荷停止の対象とされた包装です。当時の在庫消尽見込みは2023年3月。</p><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div><div class="package-supply-row"><dt>PTP140錠</dt><dd><p><strong>案内の補足：</strong>2022年12月の案内で在庫消尽後に一時出荷停止の対象とされた包装です。当時の在庫消尽見込みは2023年4月以降。</p><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div><div class="package-supply-row"><dt>PTP100錠</dt><dd><p><strong>案内の補足：</strong>2022年12月の原文で供給継続包装として案内されました。</p><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div><div class="package-supply-row"><dt>バラ100錠</dt><dd><p><strong>案内の補足：</strong>2022年12月の原文で供給継続包装として案内されました。</p><p><strong>案内時点の出荷対応：</strong>未確認</p></dd></div></dl><p>掲載のない包装の出荷対応は未確認です。上記の文書年月日・原文確認日と、原典をご確認ください。</p></div><p><a href="https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=76621&amp;t=4" target="_blank" rel="noopener" data-dsn-event="official-source-open">メーカー公式案内の原文を確認</a></p><h4>代替候補（メーカー資料）</h4><p><strong>この情報だけでは切替可否を判断できません。</strong> <a href="https://med.towayakuhin.co.jp/medical/product/fileloader.php?id=76621&amp;t=4" target="_blank" rel="noopener" data-dsn-event="official-source-open">代替候補の原典を確認</a></p><div class="notice-alternatives"><p>東和薬品が対象包装の採用先に当時案内した供給継続包装</p><ul><li><a href="https://kyokyu-navi.jp/#item=4490027F2169" data-dsn-event="item-web-open">ロラタジンＯＤ錠１０ｍｇ「トーワ」</a><span>｜対象規格・包装：同一品目のPTP100錠（155512021）・バラ100錠（155512014）。</span></li></ul><ul><li>2022年12月にPTP500錠・PTP140錠を採用していた医療機関向けの案内です。候補包装の現在の出荷・受注状況は未確認です。</li></ul></div><ul><li>対象包装の出荷停止や在庫消尽は資料時点の予定です。厚労省の現在の限定出荷に関する具体的なメーカー説明は未確認です。</li></ul></article></section>
+<a href="../#board-item" data-board-entry="item">
+<span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+<small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
+<b>欠品・出荷調整速報を開く <span aria-hidden="true">›</span></b>
+</a>
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="ロラタジンOD錠10mg「トーワ」" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>

@@ -219,6 +219,16 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
 #watchQuickStatus:not(:empty){flex-basis:100%;font-size:.875rem;color:var(--ink);margin:0}
 .watch-quick:has(#watchQuick[aria-pressed=true])+#watchQuickStatus{color:var(--blue);font-weight:700}
 :is(.watch-heading,.watch-card) :is(button,a):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+</style><style>
+a[data-board-entry]{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin:16px 0;padding:11px 14px;border:1px solid #abc4fc;border-radius:10px;background:#eff5ff;color:#1747ab;font-size:15px;line-height:1.55;text-decoration:none;overflow-wrap:anywhere}
+a[data-board-entry] strong{display:flex;align-items:center;gap:7px;color:inherit}
+a[data-board-entry] svg{flex:none}
+a[data-board-entry] small{display:block;color:#3f5579;font-size:13px;margin-top:3px}
+a[data-board-entry]>b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+a[data-board-entry]:focus-visible{outline:3px solid #2f63e8;outline-offset:3px}
+a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media(prefers-color-scheme:dark){a[data-board-entry]{background:#162f54;color:#c5dcff;border-color:#587db6}a[data-board-entry] small{color:#c9d8ed}}
+@media print{a[data-board-entry]{display:none}}
 </style>
 </head>
 <body>
@@ -256,6 +266,11 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
 </div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><small id="watchScope" class="watch-purpose">次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</small></div><nav class="other-strengths" aria-label="同じ剤形のほかの規格"><span>サイト内検索でほかの規格を確認</span><a href="../#item=6250047F1022" data-dsn-event="related-item-open">10mgを開く</a></nav><nav aria-label="製品の供給状況" class="supply-navigation"><a href="../products/xofluza.html" data-dsn-event="related-item-open">ゾフルーザの供給状況を剤形・規格別に比較</a></nav><dsn-package-jans id="item-jans" data-yj="6250047F2029" data-name="ゾフルーザ錠２０ｍｇ" data-maker="塩野義製薬" data-seller="塩野義製薬" data-spec="２０ｍｇ１錠" data-detail></dsn-package-jans>
+<a href="../#board-item" data-board-entry="item">
+<span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+<small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
+<b>欠品・出荷調整速報を開く <span aria-hidden="true">›</span></b>
+</a>
 <section id="xofluza-questions" class="quick-answers" aria-labelledby="xofluza-faq-title">
 <h2 id="xofluza-faq-title">出荷に関するよくある質問</h2>
 <p>塩野義製薬の2026年12月24日・25日付案内に基づく内容です。</p>
@@ -286,6 +301,7 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
       </div>
     </section>
 <p class="supp-checked">メーカー補足情報の確認日：2026-12-27</p>
+
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="ゾフルーザ錠20mg" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>

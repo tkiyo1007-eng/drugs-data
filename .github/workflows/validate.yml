@@ -98,3 +98,12 @@ jobs:
           # 新規ファイル（未追跡）も検出するため git diff ではなく status を使う
           changes=$(git status --porcelain -- featured-package-guide.json topics products guides ingredients categories reports sitemap-curated.xml)
           if [ -n "$changes" ]; then echo "$changes"; exit 1; fi
+      - name: 公開対象の品目ページの確認候補を集計（読み取り専用）
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          if ! python3 scripts/review_item_candidates.py --summary; then
+            echo "::warning::品目ページの確認候補を集計できませんでした"
+            echo "品目ページの確認候補は集計失敗のため未確認です。" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
