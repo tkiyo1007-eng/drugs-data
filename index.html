@@ -2021,6 +2021,19 @@ html:has(#boardDialog[open]){overflow:hidden}
   box-shadow:0 18px 70px #06163536;overflow:hidden;overflow-wrap:anywhere;line-height:1.6
 }
 #boardDialog[open]{display:flex;flex-direction:column}
+#mBoardOpen{
+  display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap;
+  width:100%;text-align:left;cursor:pointer;font:inherit;font-size:15px;line-height:1.55;
+  margin:16px 0;padding:11px 14px;background:var(--desk-tint);color:var(--desk-link);
+  border:1px solid var(--desk-edge);border-radius:10px
+}
+#mBoardOpen[hidden]{display:none}
+#mBoardOpen strong{display:flex;align-items:center;gap:7px}
+#mBoardOpen svg{flex:none}
+#mBoardOpen small{display:block;color:var(--desk-sub);font-size:13px;margin-top:3px}
+#mBoardOpen b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#mBoardOpen:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media print{#mBoardOpen{display:none}}
 #boardDialog::backdrop{background:rgba(8,24,60,.46)}
 .board-head{
   display:flex;align-items:center;gap:10px;flex:none;padding:16px 20px;
@@ -3657,7 +3670,7 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.27</div>
-      <div class="news-body"><span class="news-tag">掲示板</span>ホームからも掲示板が開けるようになりました。メールで登録・ログインすると、iOS版と同じ4部屋に投稿できます。初回の閲覧後は新着を「NEW」でお知らせします。</div>
+      <div class="news-body"><span class="news-tag">掲示板</span>ホーム、品目詳細、品目別ページ、規格比較から掲示板を開けます。閉じると元の品目に戻れます。メールで登録・ログインすると、iOS版と同じ4部屋に投稿できます。初回の閲覧後は新着を「NEW」でお知らせします。</div>
     </div>
     <div class="news-item">
       <div class="news-date num">2026.12.27</div>
@@ -4187,11 +4200,18 @@ html.season-autumn .autumn-sky{display:none}
       </details>
     </div>
     <div id="mWinterOverview" class="snowlight-only"></div>
-    <nav class="detail-shortcuts" id="mDetailShortcuts" aria-label="品目詳細内の移動" hidden>
-      <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
-      <button type="button" id="mRelatedJump" aria-controls="mRelated" hidden>同成分を比較 ↓</button>
-      <button type="button" id="mPackageJump" aria-controls="mManufacturerNotes" hidden>包装別の案内へ ↓</button>
-    </nav>
+    <div id="mDetailShortcuts">
+      <nav class="detail-shortcuts" id="mJumpList" aria-label="品目詳細内の移動" hidden>
+        <button type="button" id="mReferenceJump" aria-controls="mSupplyReference" hidden>原因と代替案 <span aria-hidden="true">↓</span></button>
+        <button type="button" id="mRelatedJump" aria-controls="mRelated" hidden>同成分を比較 ↓</button>
+        <button type="button" id="mPackageJump" aria-controls="mManufacturerNotes" hidden>包装別の案内へ ↓</button>
+      </nav>
+      <button type="button" id="mBoardOpen" aria-haspopup="dialog" aria-controls="boardDialog" hidden>
+        <span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
+          <small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
+        <b>欠品・出荷調整速報を開く <span aria-hidden="true">›</span></b>
+      </button>
+    </div>
     <div class="modal-note" id="mDataProvenance" role="group" aria-labelledby="mDataProvenanceTitle">
       <h4 id="mDataProvenanceTitle">供給区分の出典・日付</h4>
       <p id="mSecondaryMhlw" class="invega-mhlw" hidden></p>
@@ -10064,7 +10084,7 @@ function openDetail(d, opts={}){
   packageJump.hidden = !sourceHasPackages && !manufacturerNotes.querySelector(".package-supply h5");
   referenceJump.hidden = document.getElementById("mSupplyReference").hidden;
   relatedJump.hidden = $mRel.hidden;
-  document.getElementById("mDetailShortcuts").hidden = packageJump.hidden && referenceJump.hidden && relatedJump.hidden;
+  document.getElementById("mJumpList").hidden = packageJump.hidden && referenceJump.hidden && relatedJump.hidden;
 
   document.getElementById("mNote").textContent = d.delist
     ? "※ 厚生労働省の公表データ上、薬価削除予定の区分または経過措置期限が収録されています。販売・製造の終了や終了日とは別の情報です。薬価の扱い・期限は厚生労働省、販売予定はメーカー原文でそれぞれ確認してください。"
@@ -10157,6 +10177,8 @@ function closeDetail(opts={}){
   else focusSearchResultSummary();
 }
 window.addEventListener("popstate", ()=>{
+  // 同じ品目の上で掲示板だけを開閉した場合、包装の選択や詳細のスクロールを保つ。
+  if(window.dsnBoardTraversal?.()) return;
   const found = detailItemFromHash();
   if(found){
     const picked = [...$list.querySelectorAll("[data-switch-pack]")].find(el=>el.dataset.yj===found.yj)?.selectedPackage;
@@ -10172,7 +10194,10 @@ window.addEventListener("popstate", ()=>{
 });
 function tryOpenFromHash(){
   const found = detailItemFromHash();
-  if(found) openDetail(found, {route:false});
+  if(!found) return;
+  openDetail(found, {route:false});
+  // 掲示板を開いたまま再読込した場合、履歴の一段分も復元する。再開は集計しない。
+  if(history.state?.boardDetail) window.dsnBoardTraversal?.();
 }
 function jumpInsideDetail(selector){
   const target = $mBack.querySelector(selector);
@@ -13788,6 +13813,7 @@ if($watchDashboard.open) renderTools();
   }
   function loginPanel(writing=true){
     showPanel("boardAuthView",writing?"投稿するにはログインしてください":"掲示板にログイン",writing?compose:byId("boardLoginHint"));
+    dsnTrack("board-login-view");
     const email = byId("boardEmail"), password = byId("boardPassword");
     const signup = byId("boardSignUpMode"), signin = byId("boardSignInMode");
     const submit = byId("boardAuthSubmit"), forgot = byId("boardReset");
@@ -13859,6 +13885,7 @@ if($watchDashboard.open) renderTools();
   function writePanel(){
     const room = active.dataset.boardRoom;
     showPanel("boardWriteView",roomTitle(active)+"に投稿");
+    dsnTrack("board-compose-view");
     const input = byId("boardBody"), send = byId("boardPublish");
     const id = makeId();
     function checkText(){
@@ -13883,6 +13910,7 @@ if($watchDashboard.open) renderTools();
         returnToRoom();
         loadRoom(active);
         notify("投稿しました。");
+        dsnTrack("board-post-success");
       });
     };
   }
@@ -14063,29 +14091,103 @@ if($watchDashboard.open) renderTools();
       }
     }
   }
-  for(const entry of [open,home]) entry.addEventListener("click",()=>{
+  const detail = byId("mBoardOpen");
+  // 個別・比較ページからのリンクは入口の種類だけを持つ。戻り先URLをパラメータで受け取らない。
+  const landing = location.hash === "#board-item" ? "items" : location.hash === "#board-product" ? "products" : "";
+  let linkedPage = false;
+  if(landing){
+    // 参照元が省略されても、同じタブの直前のページを確認できれば戻れる。
+    const nav = window.navigation;
+    const previous = nav?.currentEntry && nav.entries()[nav.currentEntry.index - 1];
+    const source = previous?.url || document.referrer;
+    if(source){
+      const ref = new URL(source);
+      const directory = new URL("./"+landing+"/",location.href);
+      linkedPage = ref.origin === directory.origin && ref.pathname.startsWith(directory.pathname) &&
+        /^[^/]+\.html$/.test(ref.pathname.slice(directory.pathname.length));
+    }
+  }
+  function showBoard(entry,track=true){
+    if(dialog.open) return;
     opener = entry;
     setAccount(restore() || account);
     dialog.showModal();
     loadRoom(rooms[0]);
+    if(!track) return;
+    if(entry===home) dsnTrack("board-open-home");
+    else if(entry===open) dsnTrack("board-open-news");
+    else if(entry===detail) dsnTrack("board-open-detail");
+    else if(landing==="items") dsnTrack("board-open-item");
+    else if(landing==="products") dsnTrack("board-open-product");
+  }
+  for(const entry of [open,home,detail]) entry.addEventListener("click",()=>{
+    if(entry===detail){
+      try{history.pushState({...history.state,boardDetail:true},"");}catch{}
+    }
+    showBoard(entry);
   });
-  for(const tab of rooms) tab.addEventListener("click",()=>{ if(active!==tab) loadRoom(tab); });
+  for(const tab of rooms) tab.addEventListener("click",()=>{
+    if(active===tab) return;
+    loadRoom(tab);
+    dsnTrack("board-room-switch");
+  });
   refresh.addEventListener("click",()=>loadRoom(active));
   more.addEventListener("click",()=>loadRoom(active,true));
   retry.addEventListener("click",()=>loadRoom(active,Boolean(cursor)));
-  function closeBoard(){
+  function dismiss(){
     clearPanel();
     panelReturn = null;
     reset();
     dialog.close();
-    opener.focus({preventScroll:true});
+    opener?.focus({preventScroll:true});
   }
+  function closeBoard(){
+    if(opener===detail && history.state?.boardDetail){
+      history.back();
+      return;
+    }
+    dismiss();
+    if(!opener){
+      if(linkedPage && history.length > 1) history.back();
+      else {
+        history.replaceState(history.state,"",location.pathname+location.search);
+        home.focus();
+      }
+    }
+  }
+  window.dsnBoardTraversal = ()=>{
+    if(!byId("mBack").classList.contains("open")) return false;
+    const target = detailItemFromHash();
+    const sameDetail = !!target && itemKey(target) === currentDetailKey;
+    if(history.state?.boardDetail && sameDetail){
+      showBoard(detail,false);
+      return true;
+    }
+    if(dialog.open && opener===detail){
+      // 戻る操作でも、送信中だけは閉じるボタンと同様に処理結果を待つ。
+      if(sameDetail && byId("boardClose").disabled){
+        try{history.pushState({...history.state,boardDetail:true},"");return true;}catch{}
+      }
+      dismiss();
+      return sameDetail;
+    }
+    return false;
+  };
+  // ネイティブダイアログのTabとEscapeを、背面の品目詳細に渡さない。
+  dialog.addEventListener("keydown",e=>{ if(e.key==="Tab" || e.key==="Escape") e.stopPropagation(); });
   byId("boardClose").addEventListener("click",closeBoard);
   dialog.addEventListener("cancel",event=>{event.preventDefault();if(!byId("boardClose").disabled) closeBoard();});
   dialog.addEventListener("close",()=>{ if(!dialog.open && (pending || posts.childElementCount)) reset(); });
-  window.addEventListener("pagehide",()=>{ if(dialog.open) closeBoard(); });
-  window.addEventListener("pageshow",e=>{ if(e.persisted) account = restore(); });
-  open.hidden = home.hidden = false;
+  window.addEventListener("pagehide",()=>{ if(dialog.open) dismiss(); });
+  window.addEventListener("pageshow",e=>{
+    if(!e.persisted) return;
+    account = restore();
+    if(landing && location.hash.startsWith("#board-")) showBoard(null,false);
+    if(history.state?.boardDetail) window.dsnBoardTraversal();
+  });
+  open.hidden = home.hidden = detail.hidden = false;
+  // URLの直接入力や再読み込みは、品目ページからの開封件数に含めない。
+  if(landing) showBoard(null,linkedPage && performance.getEntriesByType("navigation")[0]?.type === "navigate");
   badges.start();
 })();
 </script>

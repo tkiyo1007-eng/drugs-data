@@ -3,6 +3,42 @@
 (function () {
   const entry = document.currentScript;
   if (!entry || !/\/(?:items|products)\/[^/]+\.html$/.test(location.pathname)) return;
+  // 掲示板から戻るときの位置とフォーカス。履歴内に相対位置だけを保持し、解析には渡さない。
+  document.addEventListener("click", function(event){
+    const link = event.target.closest?.("a[data-board-entry]");
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    try { history.replaceState({...history.state, boardTop:link.getBoundingClientRect().top}, ""); } catch {}
+  });
+  window.addEventListener("pageshow", function(event){
+    const y = history.state?.boardTop;
+    if (!Number.isFinite(y) || (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward")) return;
+    const {boardTop, ...state} = history.state;
+    try { history.replaceState(state, ""); } catch {}
+    const link = document.querySelector("a[data-board-entry]");
+    if (!link) return;
+    link.focus({preventScroll:true});
+    // 復帰直後にJANや基準日が読み込まれて上の段が広がっても、利用者の次の操作を妨げない。
+    function align(){
+      const delta = link.getBoundingClientRect().top - y;
+      if (Math.abs(delta) > 1) window.scrollBy({top:delta,behavior:"instant"});
+    }
+    align();
+    if (!window.ResizeObserver) return;
+    // WebKitでは寸法の監視中に同じ画面をスクロールせず、次の描画にまとめる。
+    let frame = 0;
+    const resize = new ResizeObserver(()=>{
+      if(!frame) frame = requestAnimationFrame(()=>{ frame = 0; align(); });
+    });
+    const events = ["wheel","pointerdown","keydown","pagehide"];
+    function stop(){
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      events.forEach(type=>window.removeEventListener(type,stop,true));
+    }
+    resize.observe(document.body);
+    events.forEach(type=>window.addEventListener(type,stop,{capture:true,passive:true}));
+    setTimeout(stop, 1800);
+  });
   const script = document.createElement("script");
   script.setAttribute("blocking", "render");
   script.src = new URL("seasons.js", entry.src).href;
@@ -55,6 +91,8 @@
     "item-web-open", "item-share-success", "item-app-store-open", "item-watchlist-add",
     "search-cta-open", "official-source-open", "related-item-open", "topic-to-search",
     "static-page-share-success",
+    "board-open-home", "board-open-news", "board-open-detail", "board-open-item", "board-open-product",
+    "board-room-switch", "board-login-view", "board-compose-view", "board-post-success",
   ]);
   const queue = [];
   window.dsnTrack = function(name){
