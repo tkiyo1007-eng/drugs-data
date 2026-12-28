@@ -16,13 +16,16 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync(process.argv[1], "utf8");
 
-function page(time, search = "") {
+function page(time, search = "", pathname = "/") {
   let now = Date.parse(time), timer, delay;
   const classes = new Set(), events = {};
   const on = (name, handler) => { events[name] = handler; };
   const document = {
     currentScript: {src: "https://example.test/seasons.js"},
-    documentElement: {classList: {toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); }}},
+    documentElement: {
+      dataset: {},
+      classList: {toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); }}
+    },
     head: {append() {}},
     createElement: () => ({setAttribute() {}, addEventListener() {}}),
     addEventListener: on,
@@ -30,12 +33,13 @@ function page(time, search = "") {
   };
   vm.runInNewContext(source, {
     document, window: {addEventListener: on}, URL, URLSearchParams,
-    location: {search, pathname: "/", hostname: "example.test"},
+    location: {search, pathname, hostname: "example.test"},
     Date: class extends Date {static now() { return now; }},
     setTimeout(callback, ms) { timer = callback; delay = ms; return 1; }, clearTimeout() {}
   });
   return {
     active: () => [...classes],
+    mascot: () => document.documentElement.dataset.konpasu,
     midnight() { now += delay; timer(); },
     revisit(time, event) { now = Date.parse(time); events[event](); }
   };
@@ -58,5 +62,25 @@ open.revisit("2026-10-31T14:59:59Z", "pageshow");
 assert.deepEqual(open.active(), ["season-halloween"]);
 open.revisit("2026-12-01T00:00:01Z", "visibilitychange");
 assert.deepEqual(open.active(), ["season-winter"]);
+
+const before = "2026-12-31T14:59:59Z", after = "2026-12-31T15:00:00Z";
+const home = page("2026-12-27T14:59:59Z");
+assert.equal(home.mascot(), undefined);
+home.midnight();
+assert.equal(home.mascot(), "bow");
+home.revisit(before, "pageshow");
+assert.equal(home.mascot(), "bow");
+home.midnight();
+assert.equal(home.mascot(), "guide");
+assert.equal(page(after, "", "/index.html").mascot(), "guide");
+for (const event of ["visibilitychange", "pageshow", "online"]) {
+  const suspended = page(before);
+  suspended.revisit(after, event);
+  assert.equal(suspended.mascot(), "guide");
+}
+assert.equal(page(before, "?season=off").mascot(), undefined);
+assert.equal(page(before, "?season=autumn").mascot(), undefined);
+assert.equal(page(before, "", "/about.html").mascot(), undefined);
+assert.equal(page("2027-12-30T09:00:00Z").mascot(), "guide");
 """
         subprocess.run(["node", "-e", script, str(ROOT / "seasons.js")], check=True)

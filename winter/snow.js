@@ -60,7 +60,7 @@
     if (!document.documentElement.classList.contains("season-winter")) return;
     const targets = [];
     const hero = document.querySelector("#top.search-intro");
-    if (hero) targets.push(addSnowmanScene(hero));
+    if (hero && !document.documentElement.dataset.konpasu) targets.push(addSnowmanScene(hero));
     for (const id of ["meta", "officialNewsTitle", "watchDashboardTitle"]) {
       const heading = document.getElementById(id);
       if (heading) {

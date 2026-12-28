@@ -59,7 +59,7 @@ html.season-winter[data-winter-appearance="dark"] {
   border: 1px solid var(--winter-edge);
   box-shadow: var(--winter-shadow);
 }
-/* The search page uses the snowman panorama as a single shallow band. */
+/* The search page uses a single shallow panorama. */
 .season-winter .site-nav {
   top: 0;
   background: var(--winter-paper);
@@ -114,6 +114,21 @@ html.season-winter[data-winter-appearance="dark"] {
   --scene-wash: #2a4380;
   --scene-shade: #16264873;
 }
+/* こんぱすはホームの通常の高さの帯だけに表示。検索中の細い帯は従来どおり。 */
+.season-winter[data-konpasu="bow"] #top.search-intro {
+  --mascot-art: url("konpasu-bow.webp");
+}
+.season-winter[data-konpasu="guide"] #top.search-intro {
+  --mascot-art: url("konpasu-guide.webp");
+}
+.season-winter[data-konpasu] body:not(:has(#demo.search-active)) #top.search-intro::before {
+  background: linear-gradient(var(--scene-shade),var(--scene-shade)),
+              var(--mascot-art) right center / auto 100% no-repeat;
+  background-blend-mode: normal;
+  mask-image: linear-gradient(90deg,transparent max(0px,calc(100% - 3 * var(--scene-height))),#000 calc(100% - 1.93 * var(--scene-height)));
+}
+/* 冬景色の切り替え前に作られた雪だるま用の装飾も隠す。 */
+.season-winter[data-konpasu] #top .snow-study { display: none; }
 .season-winter .search-intro .standard-heading,
 .season-winter .search-intro .eyebrow,
 .season-winter .search-intro .lede { display: none; }
