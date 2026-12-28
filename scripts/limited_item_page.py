@@ -31,6 +31,37 @@ def comparison_html(rows, note):
             f'<tbody>{"".join(body)}</tbody></table></section></section>')
 
 
+def other_forms_html(ingredient, form, rows, source_date):
+    """別剤形は比較表から分け、説明も各品目も初期状態では折りたたむ。"""
+    entries = []
+    for name, href, spec, maker, status, reason, outlook in rows:
+        identity = "｜".join(escape(value) for value in (spec, maker) if value)
+        # 通常出荷で理由や解除時期が対象外の場合、原表の記号だけの行を作らない。
+        facts = "".join(f'<span>{label}　{escape(value)}</span>'
+                        for label, value in (("公表理由", reason), ("解除・解消見込み", outlook))
+                        if value and value.strip() not in {"７．－", "エ. －"})
+        entries.append(f'<li><a href="{escape(href)}" data-dsn-event="related-item-open">{escape(name)}</a>'
+                       f'<span>{identity}</span><strong>{escape(status)}</strong>{facts}</li>')
+    basis = escape(source_date) + "基準" if source_date else "基準日未確認"
+    return ('<details id="other-forms"><summary>別の剤形を見る</summary>'
+            f'<p><strong>{escape(ingredient)}の{escape(form)}（{len(rows)}品目）</strong></p>'
+            f'<p>厚労省・品目全体　{basis}</p>'
+            '<p>剤形・濃度・適応が異なることがあります。供給状況を確認するための一覧で、'
+            '代替の可否や実在庫を示すものではありません。</p>'
+            f'<ul>{"".join(entries)}</ul></details>')
+
+
+OTHER_FORMS_STYLE = """<style>
+#other-forms{margin:12px 0;scroll-margin:16px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--paper,#fff);overflow-wrap:anywhere}
+#other-forms summary{padding:12px 0;color:var(--blue);font-size:1rem;line-height:1.5;font-weight:700;cursor:pointer}
+#other-forms :is(summary,a):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#other-forms ul{list-style:none;padding:0;margin:10px 0}
+#other-forms li{border-top:1px solid var(--line);padding-bottom:10px}
+#other-forms a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+#other-forms :is(span,strong){display:block;font-size:.94rem}
+</style>"""
+
+
 def overview_html(row, name, maker, release, source_date, imported, version, updated,
                   delist, notices, shortcuts, spec_note, discontinuation_labels=(), package_overview="",
                   strength_selector="", *, product_supply_link="", item_release_outlook=None,
