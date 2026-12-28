@@ -5,6 +5,10 @@
   const root = document.documentElement;
   const names = ["halloween", "autumn", "winter"];
   const winter = { starts: Date.parse("2026-12-01T00:00:00+09:00"), ends: null };
+  const home = location.pathname === base.pathname || location.pathname === base.pathname + "index.html";
+  // こんぱすの初登場。年末の挨拶は今回のみ。供給データの基準日とは独立。
+  const debut = Date.parse("2026-12-28T00:00:00+09:00");
+  const newYear = Date.parse("2027-01-01T00:00:00+09:00");
   const preview = new URLSearchParams(location.search).get("season");
   let override = names.includes(preview) || preview === "off" ? preview : null;
 
@@ -51,13 +55,17 @@
       else if (month === 10) active = "halloween";
     }
     for (const name of names) root.classList.toggle("season-" + name, name === active);
+    if (home && active === "winter" && now >= debut) {
+      root.dataset.konpasu = now < newYear ? "bow" : "guide";
+    } else {
+      delete root.dataset.konpasu;
+    }
     if (active === "winter" && !stylesheet) {
       stylesheet = document.createElement("link");
       stylesheet.rel = "stylesheet";
       stylesheet.setAttribute("blocking", "render");
       stylesheet.href = new URL("winter/theme.css", base).href;
       stylesheet.addEventListener("load", () => {
-        const home = location.pathname === base.pathname || location.pathname === base.pathname + "index.html";
         if (!home && !root.hasAttribute("data-supply-detail")) return;
         const script = document.createElement("script");
         script.src = new URL("winter/snow.js", base).href;
