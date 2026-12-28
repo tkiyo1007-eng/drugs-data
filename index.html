@@ -1281,6 +1281,8 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 /* 先頭の9品目は、品目名と詳細へのリンクを表示する。 */
 .trending-list:not(.show-all){grid-template-columns:repeat(3,minmax(0,1fr))}
 .trending-list:not(.show-all) .trending-hint{display:none}
+[data-trending-slug="lagnos-nf"] .trending-chip,
+[data-trending-slug="hilnamin-25mg"] .trending-full-label{text-wrap:balance}
 /* ゾフルーザの包装案内も品名と同じリンクに含める。展開時の詳細リンクは別に操作できる。 */
 [data-trending-slug="xofluza-20mg"],[data-trending-slug="xofluza-20mg"] .trending-reference{position:relative}
 [data-trending-slug="xofluza-20mg"] .trending-chip::before{content:"";position:absolute;inset:0}
@@ -2415,6 +2417,8 @@ html:has(#boardDialog[open]){overflow:hidden}
 }
 #mRelated .rel-group{margin-top:18px;font-weight:700;color:var(--blue-deep);font-size:.95rem}
 #mRelated .pkg-note{font-size:.9rem;color:var(--detail-sub);line-height:1.65}
+#mRelated .rel-form{margin-top:12px;padding:0 12px;border:1px solid var(--detail-line);border-radius:10px;background:var(--mix)}
+#mRelated .rel-form[open]{padding-bottom:12px}
 #mRelated summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center;color:var(--blue-deep)}
 @media (min-width:768px){
   #mBack .modal{width:min(690px,100%);max-height:min(88vh,940px)}
@@ -2597,7 +2601,7 @@ html.season-autumn .autumn-sky{display:none}
 <noscript>
   <style>
     html .reveal{opacity:1;transform:none}
-    #demo > .demo-shell{display:none}
+    #demo > .demo-shell > :not(#searchContext),#searchContext > :not(#trending),#trendingToggle{display:none!important}
     #noScriptSearch{padding:24px}
     #noScriptSearch a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue-deep);font-weight:700;text-underline-offset:3px}
     #noScriptSearch a:focus-visible{outline:3px solid var(--blue-mid);outline-offset:3px}
@@ -2821,9 +2825,27 @@ html.season-autumn .autumn-sky{display:none}
   <h3 id="trendingHeading">問い合わせが多い品目</h3>
   <div class="trending-list" id="trendingList">
     <div class="trending-entry" data-trending-slug="xofluza-20mg"><a class="trending-chip" href="items/6250047F2029.html">ゾフルーザ錠20mg</a><p class="trending-hint">10錠・2錠の出荷案内とJAN</p></div>
+    <div class="trending-entry" data-trending-slug="levotomin-25mg"><a class="trending-chip" href="items/1172014F2120.html">レボトミン錠25mg</a></div>
+    <div class="trending-entry" data-trending-slug="hilnamin-25mg"><a class="trending-chip" href="items/1172014F2139.html">ヒルナミン錠25mg</a></div>
+    <div class="trending-entry" data-trending-slug="lagnos-nf"><a class="trending-chip" href="items/3999001Q6029.html">ラグノスNF経口ゼリー分包12g</a></div>
     <div class="trending-entry" data-trending-slug="invega"><a class="trending-chip" href="products/invega.html">インヴェガ錠</a><p class="trending-hint">メーカー在庫がなくなり次第、出荷一時停止</p></div>
+    <div class="trending-entry" data-trending-slug="movicol"><a class="trending-chip" href="products/movicol.html">モビコール</a></div>
+    <div class="trending-entry" data-trending-slug="juvela-ointment"><a class="trending-chip" href="products/juvela-ointment.html">ユベラ軟膏</a></div>
+    <div class="trending-entry" data-trending-slug="teramuro"><a class="trending-chip" href="products/teramuro.html">テラムロ</a></div>
+    <div class="trending-entry" data-trending-slug="kenacort-a-injection"><a class="trending-chip" href="products/kenacort-a-injection.html">ケナコルト</a></div>
   </div>
   <button type="button" id="trendingToggle" class="trending-toggle" aria-expanded="false" aria-controls="trendingList">ほかの製品を見る</button>
+  <noscript>
+    <details class="trending-names">
+      <summary>ほかの製品を見る</summary>
+      <ul>
+        <li><a class="trending-formal-link" href="products/ludiomil.html">ルジオミール</a></li>
+        <li><a class="trending-formal-link" href="products/zictor-tape-75mg.html">ジクトルテープ75mg</a></li>
+        <li><a class="trending-formal-link" href="products/hilnamin.html">ヒルナミン全5規格</a></li>
+        <li><a class="trending-formal-link" href="products/index.html">注目製品の一覧を見る</a></li>
+      </ul>
+    </details>
+  </noscript>
   <p class="topic-note"><a href="products/index.html">注目製品の一覧を見る</a></p>
 </section>
 
@@ -3668,6 +3690,10 @@ html.season-autumn .autumn-sky{display:none}
 <section id="news" class="reveal">
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
+    <div class="news-item">
+      <div class="news-date num">2026.12.28</div>
+      <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」から、レボトミン錠25mg、ヒルナミン錠25mg、ラグノスNF経口ゼリー分包12gの供給状況を直接確認できます。ルジオミールとジクトルは「ほかの製品を見る」に移しました。</div>
+    </div>
     <div class="news-item">
       <div class="news-date num">2026.12.27</div>
       <div class="news-body"><span class="news-tag">掲示板</span>ホーム、品目詳細、品目別ページ、規格比較から掲示板を開けます。閉じると元の品目に戻れます。メールで登録・ログインすると、iOS版と同じ4部屋に投稿できます。初回の閲覧後は新着を「NEW」でお知らせします。</div>
@@ -9642,6 +9668,13 @@ function comparisonForm(item){
   const markers = name.match(/口腔内崩壊|OD(?=錠|フィルム)|(?:CR|SR|XR|LA|L|R)(?=錠|カプセル|顆粒)|徐放|腸溶|持続性|舌下|チュアブル|静脈内|点滴静注|静注|皮下注|筋注|関節腔内|筋肉内|点眼|点耳|点鼻|吸入|内服|外用|軟膏|クリーム|ローション|ゲル/g) || [];
   return [isWarmPatch(item), patchKind(item), ...markers].join("/");
 }
+// ラクツロースは経口ゼリーとシロップでYJ先頭8文字も共通。判別できない剤形を同一としない。
+function lactuloseForm(d){
+  if(d.g !== "ラクツロース" || !d.yj.startsWith("3999001Q")) return null;
+  const name = d.n.normalize("NFKC").split("「")[0];
+  const forms = name.match(/経口ゼリー|シロップ/g) || [];
+  return forms.length === 1 ? forms[0] : "";
+}
 function comparisonSpec(d){
   if(specificationDifference(d)) return "";
   const targetSpec = norm(d.spec || "");
@@ -9652,15 +9685,22 @@ function relatedSupplyHtml(d){
   const form = comparisonForm(d);
   const yj8 = d.yj.slice(0,8);
   const spec = comparisonSpec(d);
-  const matched = [], other = [];
+  const dosage = lactuloseForm(d);
+  if(dosage === "") return "";
+  const matched = [], other = [], separate = [];
   for(const item of ITEMS){
     if(item.g !== d.g || item.yj === d.yj || !FORMAL_ITEM_YJ.test(item.yj)
       || !item.yj.startsWith(yj8) || comparisonForm(item) !== form) continue;
+    if(dosage){
+      const candidate = lactuloseForm(item);
+      if(!candidate) continue;
+      if(candidate !== dosage){ separate.push(item); continue; }
+    }
     // 規格欄が単価の単位だけの品目もある。規格記号と表記の両方を比較する。
     const same = spec && item.yj[8] === d.yj[8] && comparisonSpec(item) === spec;
     (same ? matched : other).push(item);
   }
-  if(!matched.length && !other.length) return "";
+  if(!matched.length && !other.length && !separate.length) return "";
   const severity = x=>x.delist ? SEV.ended : SEV[x.s];
   const row = x=>{
     const st = STATUS[x.s];
@@ -9678,10 +9718,14 @@ function relatedSupplyHtml(d){
     return `<p class="rel-group">${label}　${items.length}品目</p>` + items.slice(0,6).map(row).join("")
       + (items.length>6 ? `<details><summary>残り${items.length-6}品目を表示</summary>${items.slice(6).map(row).join("")}</details>` : "");
   };
-  return `<h4 class="rel-title">同成分・同剤形の供給状況</h4>
+  const heading = matched.length || other.length ? "同成分・同剤形の供給状況" : "同成分の別の剤形";
+  const forms = separate.length ? `<details class="rel-form"><summary>別の剤形を見る</summary>
+    <p class="pkg-note">同じ成分でも剤形が異なります。切り替えの可否は判断できません。</p>
+    ${group(dosage === "経口ゼリー" ? "シロップ" : "経口ゼリー",separate)}</details>` : "";
+  return `<h4 class="rel-title">${heading}</h4>
     <p class="pkg-note">${esc(d.g)}${isWarmPatch(d) ? "（温感タイプ）" : ""}。一般名とYJコード先頭8文字が一致する品目です。現在の厚労省公表区分と薬価削除予定を考慮した順で、実在庫や代替の可否は示しません。剤形・適応は各添付文書でご確認ください。</p>`
     + group("規格の表記・記号が一致",matched)
-    + group("別規格・一致未確認",other);
+    + group("別規格・一致未確認",other) + forms;
 }
 // 公開側 generate_item_pages.py の strength_identity と同条件。検索では個別URLの有無を問わない。
 const doseNumber = String.raw`(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?`;
@@ -10611,6 +10655,8 @@ function renderTrending(){
   // 専用ページがある製品はそこへ、それ以外は品目詳細か規格を選べる検索結果へ。
   const landingPages = new Map([
     ["xofluza-20mg", "items/6250047F2029.html"],
+    ["levotomin-25mg", "items/1172014F2120.html"],
+    ["hilnamin-25mg", "items/1172014F2139.html"],
     ["invega", "products/invega.html"],
     ["movicol", "products/movicol.html"],
     ["teramuro", TERAMURO_PRODUCT_PAGE],
@@ -10625,11 +10671,15 @@ function renderTrending(){
   ]);
   const shortLabels = {
     "xofluza-20mg":"ゾフルーザ錠20mg",
+    "levotomin-25mg":"レボトミン錠25mg", "hilnamin-25mg":"ヒルナミン錠25mg",
+    "lagnos-nf":"ラグノスNF経口ゼリー分包12g",
     movicol:"モビコール", "juvela-ointment":"ユベラ軟膏", teramuro:"テラムロ",
     "zictor-tape-75mg":"ジクトル", "kenacort-a-injection":"ケナコルト", hilnamin:"ヒルナミン",
   };
   const details = {
     "xofluza-20mg":"6250047F2029",
+    "levotomin-25mg":"1172014F2120",
+    "hilnamin-25mg":"1172014F2139",
     "lagnos-nf":"3999001Q6029",
     "pekiron":"2659711N1033",
     'juvela-ointment':'2649805M1026',
@@ -10646,6 +10696,9 @@ function renderTrending(){
   // Webの入口だけを製品群へまとめる。共通データや規格別の既存URLは変更しない。
   const webEntries = [
     {slug:"xofluza-20mg",label:"ゾフルーザ錠20mg",q:"ゾフルーザ錠20mg",hint:"10錠・2錠の出荷案内とJAN"},
+    {slug:"levotomin-25mg",label:"レボトミン錠25mg",q:"レボトミン錠25mg"},
+    {slug:"hilnamin-25mg",label:"ヒルナミン錠25mg",q:"ヒルナミン錠25mg",hint:"25mg錠の包装別の出荷状況"},
+    {slug:"lagnos-nf",label:"ラグノスNF経口ゼリー分包12g",q:"ラグノスNF"},
     {slug:"invega",label:"インヴェガ錠",q:"インヴェガ",hint:"メーカー在庫がなくなり次第、出荷一時停止"},
     {slug:"ludiomil",label:"ルジオミール",q:"ルジオミール"},
     {slug:"kenacort-a-injection",label:"ケナコルト－Ａ注",q:"ケナコルト"},
@@ -10658,7 +10711,6 @@ function renderTrending(){
     {slug:"antebate-lotion",label:"アンテベートローション０．０５％",q:"アンテベートローション"},
     {slug:"erythrocin",label:"エリスロシン",q:"エリスロシン"},
     {slug:"etanercept-nichiiko",label:"エタネルセプトBS「日医工」",q:"エタネルセプト 日医工"},
-    {slug:"lagnos-nf",label:"ラグノスNF経口ゼリー分包12g",q:"ラグノスNF"},
     {slug:"pekiron",label:"ペキロンクリーム0.5％",q:"ペキロン",hint:"10g×10本・50本の出荷案内とJAN"},
     {slug:"pentasa",label:"ペンタサ",q:"ペンタサ"},
     {slug:"eperisone-towa",label:"エペリゾン塩酸塩錠50mg「トーワ」",q:"エペリゾン トーワ"},
@@ -10671,8 +10723,9 @@ function renderTrending(){
     && !/^amaluet-[1-4]$/.test(t.slug) && !/^predonine-soluble-(10|20)mg$/.test(t.slug)
     && t.slug !== "fentos").concat(webEntries);
   // 表示順は編集上の選定であり、問い合わせの集計順位ではない。
-  const featuredFirst = ["xofluza-20mg", "invega", "movicol", "juvela-ointment", "hilnamin", "teramuro", "kenacort-a-injection",
-    "ludiomil", "zictor-tape-75mg", "erythrocin", "etanercept-nichiiko", "lagnos-nf", "pekiron",
+  const featuredFirst = ["xofluza-20mg", "levotomin-25mg", "hilnamin-25mg", "lagnos-nf",
+    "invega", "movicol", "juvela-ointment", "teramuro", "kenacort-a-injection",
+    "ludiomil", "zictor-tape-75mg", "hilnamin", "erythrocin", "etanercept-nichiiko", "pekiron",
     "pentasa", "eperisone-towa", "memantine-od-towa", "tamsulosin-towa",
     "antebate-lotion", "micardis", "amaluet"];
   entries.sort((a,b)=>{
