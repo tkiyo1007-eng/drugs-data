@@ -1,7 +1,7 @@
 {
   "classes": {
     "I": {
-      "status": "ok",
+      "status": "failed",
       "last_success_date": "2026-12-28",
       "items": [
         {
@@ -87,7 +87,7 @@
       ]
     },
     "II": {
-      "status": "ok",
+      "status": "failed",
       "last_success_date": "2026-12-28",
       "items": [
         {
@@ -117,7 +117,7 @@
       ]
     },
     "III": {
-      "status": "ok",
+      "status": "failed",
       "last_success_date": "2026-12-28",
       "items": []
     }
