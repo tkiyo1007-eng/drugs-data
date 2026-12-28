@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import calendar
+import hashlib
 import json
 import re
 import unicodedata
@@ -286,22 +287,43 @@ def add_insert_reference(key, item, matches, packages, index_record):
         packages.append(candidate)
 
 
+def public_box(box):
+    """配信互換用の共通項目を検査し、照合にはJANと包装だけを渡す。"""
+    if (not isinstance(box, dict) or set(box) != {"jan", "package", "source", "version", "checked"}
+            or box["source"] != "https://kyokyu-navi.jp/" or box["version"] != "配信形式1（索引検査日）"
+            or not isinstance(box["checked"], str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", box["checked"])
+            or not isinstance(box["jan"], str) or not isinstance(box["package"], str)
+            or not box["package"].strip() or "://" in box["package"]):
+        raise ValueError("販売包装JAN索引の包装項目が不正です")
+    try:
+        date.fromisoformat(box["checked"])
+    except ValueError:
+        raise ValueError("販売包装JAN索引の検査日が不正です") from None
+    return {"jan": box["jan"], "package": box["package"]}
+
+
 def read_boxes(site, keys):
     directory = site / "barcode-index"
     if not (directory / "manifest.json").is_file():
         return {}
     manifest = json.loads((directory / "manifest.json").read_bytes())
-    if manifest["schema"] != 1:
+    if type(manifest["schema"]) is not int or manifest["schema"] != 1:
         raise ValueError("JAN索引の版が不明です")
     boxes = {}
     for bucket, filename in manifest["items"].items():
         if not re.fullmatch(r"[0-9]{2}", bucket) or not re.fullmatch(rf"yj-{bucket}-[0-9a-f]{{64}}\.json", filename):
             raise ValueError("販売包装JAN索引ファイル名が不正です")
-        for key, item in json.loads((directory / filename).read_bytes()).items():
+        payload = (directory / filename).read_bytes()
+        if filename != f"yj-{bucket}-{hashlib.sha256(payload).hexdigest()}.json":
+            raise ValueError("販売包装JAN索引の内容が一致しません")
+        for key, item in json.loads(payload).items():
             if key in keys:
                 if key in boxes:
                     raise ValueError("販売包装JAN索引に同一YJの複数行があります")
-                boxes[key] = item
+                if (not isinstance(item, dict) or set(item) != {*IDENTITY, "boxes"}
+                        or not isinstance(item["boxes"], list) or not item["boxes"]):
+                    raise ValueError("販売包装JAN索引の項目が不正です")
+                boxes[key] = {**item, "boxes": [public_box(b) for b in item["boxes"]]}
     return boxes
 
 

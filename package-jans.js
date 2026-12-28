@@ -84,10 +84,10 @@
   'use strict';
   const root = new URL('barcode-index/', document.currentScript.src);
   const pending = new Map();
-  function load(filename) {
+  function load(filename, reload = false) {
     if (!pending.has(filename)) {
-      const response = fetch(new URL(filename, root), {cache: 'no-cache'}).then(r => {
-        if (!r.ok) throw new Error('JAN index unavailable');
+      const response = fetch(new URL(filename, root), {cache: reload ? 'reload' : 'no-cache'}).then(r => {
+        if (!r.ok) throw Object.assign(new Error('JAN index unavailable'), {status:r.status});
         return r.json();
       }).catch(error => {
         pending.delete(filename);
@@ -149,7 +149,7 @@
   }
 
   function validJan(code) {
-    return /^(?:45|49)[0-9]{11}$/.test(code)
+    return typeof code === 'string' && /^(?:45|49)[0-9]{11}$/.test(code)
       && [...code].reduce((sum, c, i) => sum + Number(c) * (i % 2 ? 3 : 1), 0) % 10 === 0;
   }
 
@@ -441,6 +441,59 @@
     selectBox(initial);
   }
 
+  // A cached manifest can outlive its shards. Refresh it once across concurrent rows.
+  async function itemRecord(yj, key, reload = false) {
+    const request = load('manifest.json', reload);
+    const manifest = await request;
+    if (manifest.schema === 1 && manifest.items && typeof manifest.items === 'object'
+        && !Array.isArray(manifest.items)) {
+      if (!Object.hasOwn(manifest.items, key)) return;
+      const file = manifest.items[key];
+      if (typeof file !== 'string' || !/^yj-[0-9]{2}-[a-f0-9]{64}\.json$/.test(file)
+          || !file.startsWith('yj-' + key + '-')) throw new Error('Invalid item index');
+      try {
+        const items = await load(file);
+        if (!Object.hasOwn(items, yj)) return;
+        const record = items[yj];
+        // A stale schema-1 shard can use the same keys with an older payload.
+        if (Array.isArray(record?.boxes) && record.boxes.every(publicBox)) {
+          return {...record, boxes:record.boxes.map(box => ({jan:box.jan, package:box.package}))};
+        }
+      } catch (error) {
+        if (error.status !== 404 && error.status !== 410) throw error;
+      }
+    } else if (manifest.schema !== 2) {
+      throw new Error('Invalid JAN manifest');
+    }
+    if (pending.get('manifest.json') === request) pending.delete('manifest.json');
+    if (reload) throw new Error('JAN index unavailable');
+    return itemRecord(yj, key, true);
+  }
+
+  // The schema-1 envelope is for reader compatibility. Only the two box fields
+  // required by the picker, copy control and notice matcher are passed on.
+  function publicBox(box) {
+    if (!box || typeof box !== 'object' || Object.keys(box).length !== 5
+        || box.source !== 'https://kyokyu-navi.jp/' || box.version !== '配信形式1（索引検査日）'
+        || typeof box.checked !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(box.checked)) return false;
+    const stamp = Date.parse(box.checked);
+    return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === box.checked;
+  }
+
+  function isPublicItem(record, fields) {
+    const keys = ['name','maker','seller','spec'];
+    if (!record || typeof record !== 'object' || Array.isArray(record)
+        || Object.keys(record).length !== keys.length + 1
+        || !keys.every(k => typeof record[k] === 'string' && !/:\/\//.test(record[k])
+          && (k === 'seller' || record[k].trim())
+          && record[k] === (fields[k] || '').normalize('NFKC').trim())) return false;
+    const boxes = record.boxes;
+    return Array.isArray(boxes) && boxes.length > 0 && boxes.every(b =>
+      b && typeof b === 'object' && Object.keys(b).length === 2 && validJan(b.jan)
+      && typeof b.package === 'string' && b.package.trim() && !/:\/\//.test(b.package))
+      && new Set(boxes.map(b => b.jan)).size === boxes.length;
+  }
+
   class PackageJans extends HTMLElement {
     async connectedCallback() {
       const fields = this.dataset;
@@ -452,21 +505,9 @@
         let bucket = 0;
         for (const ch of yj) bucket = (bucket * 31 + ch.charCodeAt(0)) % 32;
         const key = String(bucket).padStart(2, '0');
-        const manifest = await load('manifest.json');
-        if (manifest.schema !== 1 || !manifest.items) return;
-        const file = manifest.items[key];
-        if (!file) return;
-        if (!/^yj-[0-9]{2}-[a-f0-9]{64}\.json$/.test(file) || !file.startsWith('yj-' + key + '-')) {
-          throw new Error('Invalid item index');
-        }
-        const record = (await load(file))[yj];
-        if (!record || !this.isConnected || this.request !== request || !['name','maker','seller','spec'].every(k =>
-          (k === 'seller' || record[k]) && record[k] === (fields[k] || '').normalize('NFKC').trim())) return;
+        const record = await itemRecord(yj, key);
+        if (!this.isConnected || this.request !== request || !isPublicItem(record, fields)) return;
         const boxes = record.boxes;
-        if (!Array.isArray(boxes) || !boxes.length || !boxes.every(b =>
-          validJan(b.jan) && b.package && b.checked && b.version &&
-          (/^https:\/\//.test(b.source) || (b.source === '' && b.version.startsWith('医薬品商品マスター（'))))) return;
-        if (new Set(boxes.map(b => b.jan)).size !== boxes.length) return;
         if (this.hasAttribute('data-switch-pack')) {
           quickPicker(this, record);
           return;
