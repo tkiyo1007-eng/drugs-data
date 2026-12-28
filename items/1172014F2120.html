@@ -22,7 +22,7 @@
 <meta name="twitter:image:alt" content="医薬品供給ナビの供給状況サマリー">
 <meta name="apple-itunes-app" content="app-id=6777696446, app-argument=drugsupplynavi://search?q=1172014F2120">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"医薬品供給ナビ","item":"https://kyokyu-navi.jp/"},{"@type":"ListItem","position":2,"name":"品目別の供給状況","item":"https://kyokyu-navi.jp/items/index.html"},{"@type":"ListItem","position":3,"name":"レボトミン錠２５ｍｇ","item":"https://kyokyu-navi.jp/items/1172014F2120.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"レボトミン錠２５ｍｇ（２５ｍｇ１錠）｜製造販売中止予定（包装別）｜厚労省：供給停止｜医薬品供給ナビ","description":"レボトミン錠２５ｍｇ（２５ｍｇ１錠）。2026年7月付の田辺ファーマの製造販売中止予定。対象はPTP100錠（10錠×10）・PTP1,000錠（10錠×100）・バラ1,000錠（ボトル）。厚労省の公表区分は「供給停止」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/1172014F2120.html","inLanguage":"ja","dateModified":"2026-12-21","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"レボトミン錠２５ｍｇ（２５ｍｇ１錠）｜製造販売中止予定（包装別）｜厚労省：供給停止｜医薬品供給ナビ","description":"レボトミン錠２５ｍｇ（２５ｍｇ１錠）。2026年7月付の田辺ファーマの製造販売中止予定。対象はPTP100錠（10錠×10）・PTP1,000錠（10錠×100）・バラ1,000錠（ボトル）。厚労省の公表区分は「供給停止」。対象包装・出典と供給状況を確認できます。","url":"https://kyokyu-navi.jp/items/1172014F2120.html","inLanguage":"ja","dateModified":"2026-12-28","isPartOf":{"@type":"WebSite","name":"医薬品供給ナビ","url":"https://kyokyu-navi.jp/"}}</script>
 <script src="../analytics.js"></script>
 <style>
 :root{--blue:#2F63E8;--ink:#1C2A44;--sub:#5A6B8C;--line:#E3EAF6}
@@ -127,7 +127,56 @@ footer a{color:var(--sub)}
 .wrap .card h1:has(.sc-unit){font-size:clamp(1.3rem,5.7vw,1.8rem);line-height:1.5}
 .wrap .card h1 .tag{margin:4px 6px 0 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .wrap .card h1 .tag.discontinuation{border-radius:8px;text-wrap:balance}
-</style><style>nav.supply-navigation{display:flex;flex-wrap:wrap;gap:0 20px}nav.supply-navigation a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}summary.supply-navigation-title{padding:10px 0;cursor:pointer;font-weight:700}</style><style>.strength-switch .strength-ok{color:#227D4F;background:#E7F6EE}.strength-switch .strength-limited{color:#9F5E11;background:#FCF0DF}.strength-switch .strength-stopped{color:#B03434;background:#FBE7E7}.strength-switch .strength-ended{color:#7A5E49;background:#F2EBE4}
+</style><style>
+#comparison-25mg{--lp-paper:#fff;--lp-ink:#152e51;--lp-muted:#435c7a;--lp-link:#184ca8;--lp-line:#c7d8ec;
+margin:14px 0;padding:clamp(8px,2vw,16px);color:var(--lp-ink);background:var(--lp-paper);border:1px solid var(--lp-line);
+border-radius:12px;scroll-margin-top:14px;line-height:1.48;font-size:.92rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#comparison-25mg h2,#comparison-25mg h3,#comparison-25mg p,#comparison-25mg small{
+padding:0;margin:0;color:inherit;font-size:inherit;line-height:inherit;border:0}
+#comparison-25mg h2{font-size:1.08rem}#comparison-25mg h3{font-size:1rem}
+#comparison-25mg small,#comparison-25mg>p{display:block;font-size:.85rem;color:var(--lp-muted)}
+#comparison-25mg .lp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 6px;
+border-block:1px solid var(--lp-line)}
+#comparison-25mg .lp-drug{min-width:0;display:grid;gap:5px;padding:9px 0 0;align-items:start}
+#comparison-25mg .lp-drug:first-child{padding-right:9px;border-right:1px solid var(--lp-line)}
+#comparison-25mg .lp-drug+.lp-drug{padding-left:9px}
+@supports(grid-template-rows:subgrid){#comparison-25mg .lp-drug{grid-row:span 7;grid-template-rows:subgrid}
+#comparison-25mg .lp-pending{grid-row:span 4}}
+#comparison-25mg strong{display:inline-block;border-radius:5px;padding:3px 8px;background:#eef4fb;color:#1e436e}
+#comparison-25mg .lp-limited{color:#854907;background:#fff1dc}
+#comparison-25mg .lp-stopped,#comparison-25mg .lp-ended{color:#9b2635;background:#ffeaef}
+#comparison-25mg .lp-ok{color:#176741;background:#e2f7ec}
+#comparison-25mg .lp-boxes{border-top:1px dashed var(--lp-line);padding-top:6px}
+#comparison-25mg b{display:block}#comparison-25mg p,#comparison-25mg b,#comparison-25mg small{text-wrap:pretty}#comparison-25mg p span{display:inline-block;max-width:100%}
+#comparison-25mg>p:last-child{text-wrap:balance}
+#comparison-25mg h3>span{display:flex;align-items:center;min-height:44px}
+#comparison-25mg a{display:inline-flex;min-height:44px;align-items:center;font-weight:700;
+color:var(--lp-link);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+#comparison-25mg a:focus-visible{outline:3px solid var(--lp-link);outline-offset:2px}
+#comparison-25mg .lp-links{display:flex;gap:0 14px;flex-wrap:wrap;align-items:center;font-size:.85rem}
+#comparison-25mg .lp-original{display:flex;flex-wrap:wrap;align-self:stretch;justify-content:center;padding:4px;min-height:44px;
+line-height:1.4;text-align:center;background:#1d4fab;color:white;border-radius:8px;text-decoration:none;box-sizing:border-box}
+@media(max-width:480px){
+#comparison-25mg .lp-original{flex-direction:column;font-size:.86rem}
+#comparison-25mg .lp-links{justify-content:space-around}
+#comparison-25mg .lp-drug{font-size:.88rem}}
+@media(max-width:360px){
+#comparison-25mg .lp-drug:first-child{padding-right:4px}
+#comparison-25mg .lp-drug+.lp-drug{padding-left:4px}
+#comparison-25mg .lp-boxes{font-size:.8rem}
+#comparison-25mg .lp-original span[aria-hidden]{display:none}}
+@media(prefers-color-scheme:dark){#comparison-25mg{--lp-paper:#12223d;--lp-ink:#f0f5ff;--lp-muted:#c5d6f0;--lp-link:#a8d2ff;--lp-line:#476080}}
+.season-winter #comparison-25mg{--lp-paper:var(--winter-paper);--lp-ink:var(--winter-ink);--lp-muted:var(--winter-sub);
+--lp-link:var(--winter-link);--lp-line:var(--winter-edge)}
+</style><style>
+main .card #package-supply.package-brief{margin-inline:0}
+.lp-jumps{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;
+margin:10px 0;border-block:1px solid var(--winter-search-edge,#9bb9fa)}
+.lp-jumps a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;
+color:var(--winter-link,#164bae);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lp-jumps a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(prefers-color-scheme:dark){.lp-jumps a{color:var(--winter-link,#aed0ff)}}
+</style><style>.strength-switch .strength-ok{color:#227D4F;background:#E7F6EE}.strength-switch .strength-limited{color:#9F5E11;background:#FCF0DF}.strength-switch .strength-stopped{color:#B03434;background:#FBE7E7}.strength-switch .strength-ended{color:#7A5E49;background:#F2EBE4}
 .strength-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:34rem;margin:14px 0;color:var(--winter-ink,var(--ink,#132f5a));line-height:1.4}
 .strength-switch>small{grid-column:1/-1;color:var(--winter-sub,var(--muted,#455e7f));margin-top:-4px}
 .strength-switch>[aria-current="page"] small{color:#264675}
@@ -195,8 +244,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
     <div class="watch-heading"><p class="maker">田辺ファーマ｜２５ｍｇ１錠</p><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
-</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><small id="watchScope" class="watch-purpose">監視対象はこの規格の品目全体です。次回このブラウザで供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</small></div><nav class="strength-switch" data-layout="three" aria-label="公開中の規格を切り替える"><p>規格を選ぶ<span>厚労省 2026-12-25 基準</span></p><small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small><a href="1172014F1043.html" data-dsn-event="related-item-open"><b>5mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>25mg</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div><a href="1172014F3070.html" data-dsn-event="related-item-open"><b>50mg</b><span aria-hidden="true">›</span><strong class="strength-stopped">供給停止</strong></a></nav><nav aria-label="製品の供給状況" class="supply-navigation"><a href="../products/levotomin.html" data-dsn-event="related-item-open">レボトミンの供給状況を規格別に比較</a></nav>
-<dsn-package-jans data-yj="1172014F2120" data-name="レボトミン錠２５ｍｇ" data-maker="田辺ファーマ" data-seller="田辺ファーマ" data-spec="２５ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
+</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><small id="watchScope" class="watch-purpose">監視対象はこの規格の品目全体です。次回このブラウザで供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</small></div><nav class="lp-jumps" aria-label="25mgの包装と供給状況"><a href="#comparison-25mg">ヒルナミン錠25mgと比較 ↓</a><a href="#item-jans">JAN・コピー</a></nav><nav class="strength-switch" data-layout="three" aria-label="公開中の規格を切り替える"><p>規格を選ぶ<span>厚労省 2026-12-25 基準</span></p><small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small><a href="1172014F1043.html" data-dsn-event="related-item-open"><b>5mg</b><span aria-hidden="true">›</span><strong class="strength-ok">通常出荷</strong></a><div aria-current="page"><b>25mg</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div><a href="1172014F3070.html" data-dsn-event="related-item-open"><b>50mg</b><span aria-hidden="true">›</span><strong class="strength-stopped">供給停止</strong></a></nav>
+<section id="comparison-25mg" aria-labelledby="lp-title"><h2 id="lp-title">25mg錠の供給状況を比較</h2><p>厚労省・品目全体　<span>2026-12-25基準</span></p><div class="lp-grid"><div class="lp-drug"><div><h3><span><span>レボトミン錠<wbr>25mg</span></span></h3><small>田辺ファーマ</small></div><div><strong class="lp-stopped">供給停止</strong><small>薬価削除予定</small></div><small class="lp-boxes">2026年7月<br>製造販売中止予定</small><p><b>PTP100錠・<span>PTP1,000錠</span></b>在庫消尽済み</p><p><b>バラ1,000錠</b>当時の消尽予定は<span>2026年10月末頃。</span>包装別の現況は未確認です。</p><a class="lp-original" href="https://medical.tanabe-pharma.com/di/file/info/ifn_5716_P20615.pdf" data-dsn-event="official-source-open" aria-label="メーカー原文（PDF）田辺ファーマ 2026年7月 レボトミンの製造販売中止予定と錠剤の限定出荷解除（P20615）"><span>メーカー原文</span><span>（PDF）<span aria-hidden="true">↗</span></span></a><div class="lp-links"><a href="#item-jans" aria-label="レボトミン錠25mgの包装別JANとコピー">JAN・コピー</a><a href="../products/levotomin.html" aria-label="レボトミン錠25mgの全規格を見る" data-dsn-event="related-item-open">全規格を見る</a></div></div><div class="lp-drug"><div><h3><a href="1172014F2139.html" data-dsn-event="related-item-open"><span>ヒルナミン錠<wbr>(25mg) ›</span></a></h3><small>共和薬品工業</small></div><div><strong class="lp-limited">限定出荷</strong><small>出荷量減少</small></div><small class="lp-boxes">2026年12月1日<br>包装別の供給一覧</small><p><b>PTP100錠</b>出荷停止。案内時の再開予定は<span>2027年1月頃。</span>再開の実施は未確認です。</p><p><b>瓶・バラ1,000錠</b>限定出荷</p><a class="lp-original" href="https://www.amel-di.com/medical/di/download/supplystatuslist" data-dsn-event="official-source-open" aria-label="メーカー原文（随時更新）共和薬品工業 2026年12月1日 ヒルナミン錠5mg・25mg・50mg　3規格のPTP100錠が出荷停止"><span>メーカー原文</span><span>（随時更新）<span aria-hidden="true">↗</span></span></a><div class="lp-links"><a href="1172014F2139.html#item-jans" aria-label="ヒルナミン錠(25mg)の包装別JANとコピー">JAN・コピー</a><a href="../products/hilnamin.html" aria-label="ヒルナミン錠(25mg)の全規格を見る" data-dsn-event="related-item-open">全規格を見る</a></div></div></div><p>包装別の情報は各資料の時点です。卸・薬局の実在庫は未確認です。薬の切り替えを勧めるものではありません。</p></section><dsn-package-jans id="item-jans" data-yj="1172014F2120" data-name="レボトミン錠２５ｍｇ" data-maker="田辺ファーマ" data-seller="田辺ファーマ" data-spec="２５ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-25</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>６．薬価削除</strong>」です。品目行の更新日：2026-09-02。</p><p>メーカー説明の理由（レボトミンの製造販売中止予定と錠剤の限定出荷解除（P20615））：製造販売中止予定のレボトミンについて、田辺ファーマは在庫を確保できる見込みとなった一部の錠剤包装を、2026年8月3日から通常出荷に移すと案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p>メーカー説明の理由（弊社製品の製造販売中止予定（包装更新版・P20597））：田辺ファーマは諸般の事情により、製造販売中止に向けた手続きを始めると案内しました。 <a href="#manufacturerNoticesTitle">メーカー原文・公表年月日・確認日を見る</a></p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><p>供給停止・販売中止・製造中止・薬価削除は別の情報です。<a href="../guides/how-to-check-discontinuation-and-delisting.html">終了案内と薬価の確認手順</a>で確認先を分けて説明しています。</p><p><strong>解消見込み（厚労省の公表区分）</strong>　エ. －</p>
     </div><section class="package-brief stbox supp-notice" aria-labelledby="packageBriefTitle"><h2 id="packageBriefTitle">メーカー案内　製造販売中止予定と対象包装</h2><p>7月の案内では、PTPの2包装は在庫消尽済みです。バラ1,000錠は8月3日から通常出荷へ移行する対象でした。下の在庫消尽時期は同案内時点の見込みです。</p><ul><li><strong>PTP100錠（10錠×10）</strong>　<span class="package-timing">在庫消尽済み（メーカー案内）</span></li><li><strong>PTP1,000錠（10錠×100）</strong>　<span class="package-timing">在庫消尽済み（メーカー案内）</span></li><li><strong>バラ1,000錠（ボトル）</strong>　<span class="package-timing">2026年10月末頃</span></li></ul><a class="source-link" data-dsn-event="official-source-open" href="https://medical.tanabe-pharma.com/di/file/info/ifn_5716_P20615.pdf">田辺ファーマの案内原文（PDF）</a></section>
 

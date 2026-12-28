@@ -42,6 +42,7 @@ import xofluza_item
 import daiphen_packages
 import item_package_overview as pack_view
 import inquiry_item
+import levomepromazine_comparison as levo_pair
 from inquiry_products import is_inquiry_row
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
@@ -1324,11 +1325,24 @@ def eff_sev(row: dict) -> int:
     return max(SEV["ended"], base) if is_delist(row) else base
 
 
-def pick_siblings(row: dict, candidates: list) -> list:
-    """同成分・同剤形の他社品を、同規格・厚労省公表区分の順に返す。"""
+def lactulose_form(row):
+    # ラクツロースではゼリーとシロップが同じYJ先頭8文字になる。
+    if (normalized_text(row.get("一般名")) != "ラクツロース"
+            or not re.fullmatch(r"3999001Q[0-9]{4}", (row.get("YJコード") or "").strip())):
+        return ""
+    name = normalized_text(row.get("商品名")).split("「")[0]
+    forms = [form for form in ("経口ゼリー", "シロップ") if form in name]
+    return forms[0] if len(forms) == 1 else ""
+
+
+def pick_siblings(row: dict, candidates: list, *, other_forms=False) -> list:
+    """同成分・同剤形を優先。別剤形の欄には両者の剤形を確認できたものだけを返す。"""
     yj8 = re.sub(r"[^0-9A-Za-z]", "", row.get("YJコード", "") or "")[:8]
     warm = is_warm_patch(row)
     kind = patch_kind(row)
+    form = lactulose_form(row) if yj8 == "3999001Q" else ""
+    if not form and (other_forms or yj8 == "3999001Q"):
+        return []
     out = []
     for x in candidates:
         if x is row or (x.get("商品名") or "") == (row.get("商品名") or ""):
@@ -1336,6 +1350,10 @@ def pick_siblings(row: dict, candidates: list) -> list:
         x_yj8 = re.sub(r"[^0-9A-Za-z]", "", x.get("YJコード", "") or "")[:8]
         if yj8 and x_yj8 != yj8:
             continue                       # 薬効細分類・成分・剤形まで一致するものだけ
+        if form:
+            candidate_form = lactulose_form(x)
+            if not candidate_form or (form != candidate_form) != other_forms or item_key(row) == item_key(x):
+                continue
         if is_warm_patch(x) != warm:
             continue                       # 温感品には温感のみ（逆も同様）
         x_kind = patch_kind(x)
@@ -3254,7 +3272,7 @@ def featured_item_links(site, rows, generated_keys):
     return {key: link for key, link in links.items() if key not in ambiguous}
 
 
-def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=(), *, comparison_link=None, package_review=False) -> str:
+def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_notices=(), manufacturer_bulletins=None, related_topics=(), *, comparison_link=None, package_review=False, pair_edited="") -> str:
     """品目データまたは静的ページテンプレートの実質改訂日の新しい方。"""
     lifecycle = lifecycle_for_display(lifecycle, manufacturer_notices, manufacturer_bulletins)
     dates = [ITEM_PAGE_TEMPLATE_LASTMOD,
@@ -3267,6 +3285,10 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append(pack_view.EDITED)
     if is_inquiry_row(row):
         dates.append(inquiry_item.EDITED)
+    if pair_edited and item_key(row) in levo_pair.KEYS:
+        dates.append(pair_edited)
+    if item_key(row) in {LAGNOS_NF_KEY, answers.MONILAC}:
+        dates.append("2026-12-28")  # ゼリーとシロップの比較を分離
     if daiphen_packages.matches(row):
         dates.append(daiphen_packages.EDITED)
     if item_key(row) in focus.REVIEWS:
@@ -3724,7 +3746,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
               manufacturer_bulletins=None, version_metadata=None, product_variants=(), related_topics=(),
               specification_comparison=None, share_card=item_share_cards.DEFAULT, zictor_listing=None,
               mhlw_source=None, has_package_jan=False, strength_choices=(), comparison_link=None,
-              other_strengths=(), transition=None, package_item=None):
+              other_strengths=(), transition=None, package_item=None, comparison_25mg="", pair_edited=""):
     image_path, image_alt = share_card
     limited_layout = strict_status(row.get("供給状況")) == "limited"
     name = row["商品名"].strip()
@@ -3950,16 +3972,21 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                           f'<p>{SAWAI_PARTIAL_END_SCOPE}。現在の出荷状況はこの資料では確認できません。</p>'
                           f'<a href="{SAWAI_PARTIAL_END_URL}" data-dsn-event="official-source-open">'
                           '沢井製薬の一部包装販売中止のお知らせ（PDF）</a></section>')
-    # 自動収集の警告は保持する。別途手動で照合した日付付き原文だけを当時の情報として表示。
-    if (key == LAGNOS_NF_KEY and not supplemental_trusted and not (mhlw_package or title_qualifier or delist)
+    # 更新・照合待ちや区分変更時は12月版の回答を検索見出しに残さない。
+    # 自動収集の警告は保持し、別途手動で照合した版だけを当時の情報として表示。
+    lagnos_lead = ""
+    if (key == LAGNOS_NF_KEY and limited_layout and is_inquiry_row(row)
+            and gen == "ラクツロース" and public_metadata.get("解除・解消見込み") == "ウ. 未定"
+            and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
             and not (row.get("経過措置期限") or "").strip()):
         manual = package_overview_notice(key, matching_manufacturer_notices(
             row, manufacturer_notices, manufacturer_bulletins), manufacturer_bulletins)
-        if (focus.reviewed(key, manual, row.get("販売メーカー"), status)
-                and focus.lagnos_december(manual) and manual["notice"]["verified_at"] <= jst_today):
-            _, _, package_overview = package_overview_content(key, manual, search_name, st["label"])
+        if focus.reviewed(key, manual, row.get("販売メーカー"), status):
+            lagnos_lead = focus.lagnos_lead(manual, manufacturer_bulletins, jst_today, manufacturer_notices)
+        if lagnos_lead:
             title, desc = focus.metadata(key, name, st["label"])
-    if (key in focus.REVIEWS and supplemental_trusted and not (mhlw_package or title_qualifier)
+            display_name = unicodedata.normalize("NFKC", name)
+    if (key in focus.REVIEWS and key != LAGNOS_NF_KEY and supplemental_trusted and not (mhlw_package or title_qualifier)
             and delist == (key in {focus.ACT, ZESTAC_KEY}) and not (row.get("経過措置期限") or "").strip()):
         candidate = package_overview_notice(
             key, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
@@ -3971,7 +3998,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             elif key == focus.ACT:
                 package_overview = focus.overview(key, candidate)
     answer = None
-    top_packages = ""
+    top_packages = lagnos_lead
     checked = answers.ANSWERS.get(key)
     if (checked and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
             and status == checked.status and delist == (key not in answers.SUPPLY_FACTS)):
@@ -4149,6 +4176,10 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
                     f'<tr><th scope="row">{esc(shown_col)}</th><td>{esc(shown_value)}</td></tr>')
 
     # 同成分(一般名が同じ)の他社品。生成済みページがあれば内部リンク、なければLPの詳細へ
+    different_forms = pick_siblings(row, product_variants or siblings, other_forms=True)
+    if lactulose_form(row):
+        # 呼び出し元が共通の成分一覧を渡した場合も別剤形を比較表に重ねない。
+        siblings = pick_siblings(row, siblings)
     related_heading = (f"同成分・同剤形（{esc(gen)}）のほかの品目の供給状況"
                        if gen else "同成分・同剤形のほかの品目の供給状況")
     if siblings:
@@ -4195,6 +4226,23 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
   <h2>{related_heading}</h2>
   <p class="sib-note">現在の公開データから、同成分・同剤形の確認候補は見つかりませんでした。候補がないことは、代替品が存在しないことや実在庫がないことを意味しません。メーカー・卸の最新情報もご確認ください。</p>
 </section>"""
+    if different_forms:
+        others = []
+        for candidate in different_forms:
+            other_key = item_key(candidate)
+            href = (f"{other_key}.html" if other_key in generated_keys
+                    else "../#item=" + quote(other_key, safe=""))
+            handling = candidate.get("供給状況") or "記載なし"
+            if is_delist(candidate):
+                handling += "（薬価削除予定）"
+            others.append(((display_names or {}).get(other_key, candidate["商品名"]), href,
+                           candidate.get("規格"), candidate.get("販売メーカー") or candidate.get("製造メーカー"),
+                           handling, candidate.get("理由") or "記載なし",
+                           supply_metadata_values(candidate).get("解除・解消見込み", "記載なし")))
+        if not siblings:
+            sib_html = ('<section id="compare"><h2>同じ成分の供給状況</h2>'
+                        '<p>掲載中の品目に、同じ成分・剤形で比較できる他の製品はありません。</p></section>')
+        sib_html += limited_item_page.other_forms_html(gen, lactulose_form(different_forms[0]), others, excel_date)
     ingredient_slug = (ingredient_slugs or {}).get(gen)
     ingredient_html = (f"""
 <section>
@@ -4222,7 +4270,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         "@context": "https://schema.org", "@type": "WebPage",
         "name": title, "description": desc, "url": url, "inLanguage": "ja",
         "dateModified": item_page_lastmod(row, lifecycle_match, discrepancy_match, manufacturer_notices, manufacturer_bulletins, related_topics,
-                                          comparison_link=comparison_link, package_review=bool(package_item)),
+                                          comparison_link=comparison_link, package_review=bool(package_item),
+                                          pair_edited=pair_edited),
         "isPartOf": {"@type": "WebSite", "name": "医薬品供給ナビ", "url": SITE_ROOT},
     })
     quick_answers = quick_answers_html(row, status, display_name,
@@ -4304,15 +4353,21 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             f'<a href="../products/teramuro.html#comparison-{esc(key)}" data-dsn-event="related-item-open">'
             'テラムロの供給状況を販売元別に比較</a></nav>'
         )
-    elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega:
+    # 25mg比較欄があるときは両製品の全規格リンクを欄内にまとめる。
+    elif comparison_link and key not in PRODUCT_SUPPLY_LINKS and not invega and not comparison_25mg:
         comparison_nav = navigation_html("products", [comparison_link], use_classes=True)
         comparison_style += f"<style>{NAVIGATION_CSS}</style>"
-    if key in PRODUCT_SUPPLY_LINKS:
+    if key in PRODUCT_SUPPLY_LINKS and not comparison_25mg:
         slug, text = PRODUCT_SUPPLY_LINKS[key]
         product_supply_link = (f'<nav class="hub-links" aria-label="製品の供給状況">'
                                f'<a href="../products/{slug}.html" data-dsn-event="related-item-open">{text}</a></nav>')
     # 限定出荷のページでは長いメーカー案内より前に規格比較を案内する。
     switch = strength_switch(key, strength_choices, excel_date)
+    if comparison_25mg:
+        other_name = "ヒルナミン" if key == levo_pair.LEVO else "レボトミン"
+        jan_jump = '<a href="#item-jans">JAN・コピー</a>' if has_package_jan else ""
+        switch = (f'<nav class="lp-jumps" aria-label="25mgの包装と供給状況">'
+                  f'<a href="#comparison-25mg">{other_name}錠25mgと比較 ↓</a>{jan_jump}</nav>' + switch)
     overview_link = comparison_nav
     if switch and key in MOVICOL_STRENGTHS:
         product_supply_link = ""
@@ -4334,7 +4389,7 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
     inquiry = ""
     inquiry_docs = ""
     inquiry_row = key == (row.get("YJコード") or "").strip() and is_inquiry_row(row)
-    if inquiry_row:
+    if inquiry_row and not lagnos_lead:
         # 既存の専用案内（モビコールのJAN一体表示など）はそのまま使う。
         if not (top_packages or maker_lead or key in MOVICOL_STRENGTHS or (answer and key in answers.PACK_COMPARISONS)):
             inquiry_docs = inquiry_item.sources(
@@ -4381,7 +4436,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         if topic_box:
             shortcuts.append(("relatedTopicTitle", "過去の記録"))
         if siblings:
-            shortcuts.append(("compare", "規格を比較"))
+            shortcuts.append(("compare", "同じ剤形を比較" if different_forms else "規格を比較"))
+        if different_forms:
+            shortcuts.append(("other-forms", "別の剤形の供給状況"))
         headline_labels = discontinuation_labels or [
             label for label in supplements if label.startswith("メーカー：製造")
         ]
@@ -4561,6 +4618,16 @@ footer a{{color:var(--sub)}}
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
 """
 
+    if comparison_25mg:
+        styles += levo_pair.STYLE + """<style>
+main .card #package-supply.package-brief{margin-inline:0}
+.lp-jumps{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;
+margin:10px 0;border-block:1px solid var(--winter-search-edge,#9bb9fa)}
+.lp-jumps a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;
+color:var(--winter-link,#164bae);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lp-jumps a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(prefers-color-scheme:dark){.lp-jumps a{color:var(--winter-link,#aed0ff)}}
+</style>"""
     if inquiry:
         styles += inquiry_item.STYLE
     if top_packages:
@@ -4575,6 +4642,19 @@ footer a{{color:var(--sub)}}
                 intro += top_packages
             package_overview = ""
     styles += comparison_style
+    if lagnos_lead:
+        styles += """<style>
+main .intro h1{text-wrap:balance}
+main .card .lagnos-answer{border-top:3px solid #4f80f4}
+main .card .lagnos-answer h2{font-size:1.05rem;line-height:1.5}
+main .card .lagnos-answer :is(summary,a){display:flex;align-items:center;min-height:44px;line-height:1.55}
+main .card .lagnos-answer summary{display:list-item;align-content:center;text-wrap:balance}
+main .card .lagnos-answer .source-link{flex-wrap:wrap;align-content:center;gap:0 .4em}
+main .card .lagnos-answer .source-link span{display:inline-block}
+main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px}
+</style>"""
+    if different_forms:
+        styles += limited_item_page.OTHER_FORMS_STYLE
     if tavneos:
         styles += tavneos_item.STYLE
     if key == answers.MONILAC:
@@ -4619,7 +4699,7 @@ footer a{{color:var(--sub)}}
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
-    if jan_component and (inquiry or (top_packages and (limited_layout or xofluza))):
+    if jan_component and (comparison_25mg or inquiry or (top_packages and (limited_layout or xofluza))):
         jan_component = jan_component.replace("<dsn-package-jans ", '<dsn-package-jans id="item-jans" ', 1)
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
@@ -4680,7 +4760,7 @@ footer a{{color:var(--sub)}}
 <div class="wrap">
 {header}  <main{main_attr}>
   <div class="card">
-{intro}{early_packages}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{tavneos_item.DETAILS if tavneos else ""}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
+{intro}{early_packages}{comparison_25mg}{jan_component}{package_overview if key == HILNAMIN_POWDER_KEY and not limited_layout else ""}{official_package_section}{promoted_sections}{status_panel}{tavneos_item.DETAILS if tavneos else ""}{package_overview if not limited_layout and key != HILNAMIN_POWDER_KEY else ""}
 {board if not board_after_notice else ""}
 {xofluza_questions}{pricing_notice}{tagamet_links}{early_hub_link}{product_supply_link}{variants_html}
     <section class="item-freshness" aria-labelledby="itemFreshnessTitle">
@@ -5703,6 +5783,11 @@ def main():
         entries.append(entry)
 
     page_packages = pack_view.for_pages(site, rows, notice_index, manufacturer_bulletins)
+    paired = levo_pair.build(rows, generated_keys, notice_index, manufacturer_bulletins,
+                             trusted=supplemental_state["trusted"], excel_date=excel_date,
+                             jan_keys=jan_keys)
+    # 相手の供給区分が変わった場合も両ページの比較に反映される。
+    pair_edited = max([levo_pair.EDITED, *(official_row_date(targets[k][0]) or "" for k in paired)])
     share_cards = item_share_cards.prepare(site, targets, excel_date)
     for entry in entries:
         k = entry["key"]
@@ -5738,6 +5823,7 @@ def main():
                 zictor_listing=zictor_listing,
                 mhlw_source=mhlw_source,
                 has_package_jan=k in jan_keys, package_item=page_packages.get(k),
+                comparison_25mg=paired.get(k, ""), pair_edited=pair_edited if k in paired else "",
             ), encoding="utf-8")
 
     limited_item_page.prepare_assets(site)
@@ -5748,7 +5834,8 @@ def main():
             hub_html(slug, entries, dataset_date, version_doc), encoding="utf-8")
     key_dates = {
         k: item_page_lastmod(r, lifecycle_products.get(k), discrepancy_products.get(k), notice_index.get(k, []), manufacturer_bulletins, topic_index.get(k, []),
-                             comparison_link=comparison_links.get(k), package_review=k in page_packages)
+                             comparison_link=comparison_links.get(k), package_review=k in page_packages,
+                             pair_edited=pair_edited if k in paired else "")
         for k, (r, _) in targets.items()
     }
     (site / "sitemap-items.xml").write_text(
