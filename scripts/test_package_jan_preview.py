@@ -247,7 +247,48 @@ async function checkEnemaTransfer() {
   }
 }
 
+async function checkPublicBoxes() {
+  const yj = '3999018F2141', jan = '4987080231011';
+  const identity = {name:'試験錠<5mg>', maker:'A', seller:'', spec:'5mg1錠'};
+  const box = {jan, package:'PTP20錠\n(10錠×2)', source:'https://kyokyu-navi.jp/',
+    version:'配信形式1（索引検査日）', checked:'2026-12-28'};
+  const record = {...identity, boxes:[box]};
+  async function probe(entry, versions = [1], missing = false) {
+    const calls = [];
+    const PackageJans = components(path => {
+      calls.push(path);
+      if (path.endsWith('/manifest.json')) return {...manifest, schema:versions.shift()};
+      if (missing && calls.length === 2) throw Object.assign(new Error(), {status:404});
+      return {[yj]:entry};
+    })['dsn-package-jans'];
+    const host = new PackageJans();
+    host.dataset = {yj, ...identity};
+    host.isConnected = true;
+    host.setAttribute('data-switch-pack', '');
+    await host.connectedCallback();
+    if (host.selectedPackage) {
+      assert.deepEqual({...host.selectedPackage.record}, {yj, ...identity, package:box.package});
+      for (const value of [box.source, box.version, box.checked]) assert(!JSON.stringify(host).includes(value));
+    }
+    return {values:codes(host), calls:calls.length};
+  }
+  assert.deepEqual(await probe(record), {values:[jan], calls:2});
+  assert.deepEqual(await probe(record, [2,1]), {values:[jan], calls:3});
+  assert.deepEqual(await probe(record, [2,2]), {values:[], calls:2});
+  assert.deepEqual(await probe(record, [1,1], true), {values:[jan], calls:4});
+  assert.deepEqual(await probe(record, [3]), {values:[], calls:1});
+  for (const malformed of [
+    {...record, extra:'private'}, {...record, name:'別の製品'}, {...record, seller:'別の販売元'},
+    ...[{extra:'private'}, {source:'https://example.invalid/'}, {version:'private'}, {checked:'2026-02-30'},
+        {checked:'2026-12-28T10:15:00'}, {jan:Number(jan)}, {jan:'4987080231012'}, {package:'  '},
+        {package:'https://example.invalid/'}].map(diff => ({...record,boxes:[{...box,...diff}]}))
+  ]) {
+    assert.deepEqual((await probe(malformed)).values, []);
+  }
+}
+
 async function check() {
+  await checkPublicBoxes();
   await checkArchivedNotice();
   await checkEnemaTransfer();
   await checkFeaturedNotice();

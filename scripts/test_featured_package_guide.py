@@ -1,8 +1,12 @@
 """JANの完全照合・変更判定・原文の再確認待ちを検証する。"""
 from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from featured_package_guide import applicable_packages, box_matches, match_jans, add_insert_reference
+from featured_package_guide import applicable_packages, box_matches, match_jans, add_insert_reference, read_boxes
 
 
 ROW = {"YJコード": "1172014F1027", "製造メーカー": "共和薬品工業", "販売メーカー": "共和薬品工業"}
@@ -22,6 +26,38 @@ def record(day, state, *, pack="PTP100錠", code="058682036", timing="2027年1�
 
 
 class FeaturedPackageGuideTests(unittest.TestCase):
+    def test_read_boxes_checks_current_format_and_file_identity(self):
+        key = ROW["YJコード"]
+        box = {"jan": "4987058682036", "package": "PTP100錠"}
+        envelope = dict(box, source="https://kyokyu-navi.jp/", version="配信形式1（索引検査日）", checked="2026-12-28")
+        entry = dict(ITEM, boxes=[envelope])
+        with TemporaryDirectory() as temp:
+            site = Path(temp)
+            directory = site / "barcode-index"
+            directory.mkdir()
+
+            def write(record, schema=1):
+                raw = json.dumps({key: record}).encode()
+                name = f"yj-00-{hashlib.sha256(raw).hexdigest()}.json"
+                (directory / name).write_bytes(raw)
+                manifest = {"schema": schema, "items": {"00": name}}
+                (directory / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                return directory / name
+
+            valid = write(entry)
+            self.assertEqual(read_boxes(site, [key]), {key: dict(ITEM, boxes=[box])})
+            valid.write_bytes(b"{}")
+            with self.assertRaises(ValueError):
+                read_boxes(site, [key])
+            for record, schema in [(entry, 2), (dict(entry, extra="private"), 1),
+                                   (dict(entry, boxes=[dict(envelope, extra="private")]), 1),
+                                   (dict(entry, boxes=[dict(envelope, source="https://example.invalid/")]), 1),
+                                   (dict(entry, boxes=[dict(envelope, version="private")]), 1),
+                                   (dict(entry, boxes=[dict(envelope, checked="2026-02-30")]), 1)]:
+                write(record, schema)
+                with self.assertRaises(ValueError):
+                    read_boxes(site, [key])
+
     def test_history_requires_a_matching_box_and_code(self):
         for yj, jan, label, source, wrong in (
             ("2646730Q1026", "4987158143215", "10g×10瓶", "10g×10本", "10g×50瓶"),
