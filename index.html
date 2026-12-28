@@ -5011,17 +5011,35 @@ function janQuery(raw){
 }
 async function janJSON(filename){
   const response = await fetch(new URL("barcode-index/"+filename, document.baseURI), {cache:"no-cache"});
-  if(!response.ok) throw Error("JAN index unavailable");
+  if(!response.ok) throw Error("JAN index unavailable", {cause:response.status});
   return response.json();
 }
-async function lookupJan(code){
+// 検索と監視CSVで同じ照合を通し、画面に必要な6項目だけを渡す。
+function janLookupFields(row,schema){
+  const keys = ["yj","name","maker","seller","spec","package"];
+  if(!row || Array.isArray(row) || typeof row!=="object"
+    || keys.some(k=>!Object.hasOwn(row,k) || typeof row[k]!=="string" || (k!=="seller" && !row[k].trim()) || /https?:\/\//i.test(row[k]))
+    || !/^(?:[0-9][A-Z0-9]{11}|X[0-9]{5})$/.test(row.yj)) throw Error("JAN record format");
+  if(schema===1){
+    // 切替中の旧配信にも対応。付随情報は照合後に引き継がない。
+    if(Object.keys(row).length!==9 || !/^\d{4}-\d{2}-\d{2}$/.test(row.checked)
+      || typeof row.version!=="string" || !row.version.trim() || typeof row.source!=="string"
+      || (row.source==="" ? !/^.+（[^）]+）$/.test(row.version) : new URL(row.source).protocol!=="https:"))
+      throw Error("JAN record format");
+  }else if(schema!==2 || Object.keys(row).length!==keys.length){
+    throw Error("JAN record format");
+  }
+  return Object.fromEntries(keys.map(k=>[k,row[k]]));
+}
+async function lookupJan(code,retry=true){
   if(!janManifest){
     janManifest = janJSON("manifest.json").then(m=>{
-      if(m.schema!==1 || !m.shards || typeof m.shards!=="object" || Array.isArray(m.shards)) throw Error("JAN index format");
-      return m.shards;
+      if(![1,2].includes(m.schema) || !m.shards || typeof m.shards!=="object" || Array.isArray(m.shards)) throw Error("JAN index format");
+      return m;
     }).catch(error=>{janManifest=null; throw error;});
   }
-  const key = code.slice(-3,-1), shards = await janManifest;
+  const manifest = janManifest;
+  const key = code.slice(-3,-1), {schema,shards} = await manifest;
   if(!Object.hasOwn(shards,key)) return null;
   const filename = shards[key];
   if(typeof filename!=="string" || !/^[0-9]{2}-[a-f0-9]{64}\.json$/.test(filename) || !filename.startsWith(key+"-")) throw Error("JAN shard format");
@@ -5030,9 +5048,13 @@ async function lookupJan(code){
   try{
     const entries = await shard.data;
     if(!entries || typeof entries!=="object" || Array.isArray(entries)) throw Error("JAN shard format");
-    return Object.hasOwn(entries,code) ? entries[code] : null;
+    return Object.hasOwn(entries,code) ? janLookupFields(entries[code],schema) : null;
   }catch(error){
     if(janShard===shard) janShard=null;
+    if(retry && (error.cause===404 || error.cause===410)){
+      if(janManifest===manifest) janManifest=null;
+      return lookupJan(code,false);
+    }
     throw error;
   }
 }
@@ -5403,9 +5425,6 @@ function showJan(query){
       janResult.textContent = "包装を特定できません。掲載済みのJANのみ検索できます。";
       return;
     }
-    const url = record.source === "" ? null : new URL(record.source);
-    if((url ? url.protocol!=="https:" : !record.version?.startsWith("医薬品商品マスター（"))
-      || !record.checked || !record.version) throw Error("JAN source format");
     run.record = record;
     janResult.innerHTML = '<small>販売包装</small><strong>'+esc(item.n)+"　"+esc(record.package)+'</strong>'
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
@@ -8692,12 +8711,6 @@ async function watchJanRecords(rows, column, request){
         // 同じ分割ファイルを各行で再試行しない。取得失敗は未登録と区別する。
         break;
       }
-      if(record){
-        if(!record.checked || !record.version) continue;
-        try{
-          if(record.source === "" ? !String(record.version).startsWith("医薬品商品マスター（") : new URL(record.source).protocol !== "https:") continue;
-        }catch{ continue; }
-      }
       records.set(code,record);
     }
   }
@@ -9562,7 +9575,7 @@ function renderDetailPackage(panel, html, preserve){
   detailPackageInputs.set(panel, html);
 }
 
-// 既存のJAN欄が品目と出典を検証して描いた行だけを使う。数量や並び順では照合しない。
+// 既存のJAN欄が品目と包装を照合して描いた行だけを使う。数量や並び順では照合しない。
 let detailInquiry;
 function createDetailInquiry(){
   const panel = document.getElementById("mInquiry");
