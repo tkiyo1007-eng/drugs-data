@@ -1,5 +1,29 @@
 [
  {
+  "date": "2026/12/28",
+  "title": "年末年始期間中の回収情報臨時ページを開設しました",
+  "url": "https://www.pmda.go.jp/safety/page002-15-000008.html",
+  "tag": "回収"
+ },
+ {
+  "date": "2026/12/28",
+  "title": "新医薬品の承認品目一覧（2026年12月24日承認分まで）を掲載しました",
+  "url": "https://www.pmda.go.jp/review-services/drug-reviews/review-information/p-drugs/0040.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/28",
+  "title": "人道的見地から実施される治験の情報（医薬品、機器・再生）を更新しました",
+  "url": "https://www.pmda.go.jp/review-services/trials/0016.html",
+  "tag": "承認審査"
+ },
+ {
+  "date": "2026/12/28",
+  "title": "2026年4月から9月に結果通知された都道府県・PMDAによるGMP調査結果の一覧を公表しました",
+  "url": "https://www.pmda.go.jp/review-services/gmp-qms-gctp/gmp/0025.html",
+  "tag": "承認審査"
+ },
+ {
   "date": "2026/12/25",
   "title": "[イベント]「2026年度マスターファイル講習会」の資料を掲載しました",
   "url": "https://www.pmda.go.jp/review-services/symposia/0208.html",
@@ -33,30 +57,6 @@
   "date": "2026/12/24",
   "title": "医薬品安全性相談（ICH S1B（R1）ガイドラインに係る相談）の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
   "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0117.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "カルタヘナ法関連相談（対面助言）の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/cartagena/0002.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "医薬品/再生医療等製品添付文書改訂相談の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0079.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "医薬品疫学調査相談の月初受付日（2028年1月まで）・資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0076.html",
-  "tag": "承認審査"
- },
- {
-  "date": "2026/12/24",
-  "title": "新医薬品の申請電子データの提出に係る相談の資料搬入日（2028年5月実施分まで）を掲載しました",
-  "url": "https://www.pmda.go.jp/review-services/f2f-pre/consultations/0040.html",
   "tag": "承認審査"
  }
 ]
