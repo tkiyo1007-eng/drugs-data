@@ -43,6 +43,7 @@ import daiphen_packages
 import item_package_overview as pack_view
 import inquiry_item
 import levomepromazine_comparison as levo_pair
+from comparison_watch import WATCH_SCOPE
 from inquiry_products import is_inquiry_row
 from mhlw_supply_source import ptp_stop_note, release_outlook_is_expected, workbook_url
 from invega_item_summary import invega_item_content, is_invega_item, manual_invega_confirmation_note
@@ -2645,7 +2646,7 @@ def package_overview_content(key, match, display_name, status_label, official_re
                 + '<p>メーカーの案内時点の見込みです。実際の販売終了日は未確認です。</p>'
                 + source)
     elif key == ZESTAC_KEY:
-        heading = "メーカーが案内した販売中止の理由"
+        heading = "販売中止の理由と対象包装"
         hint = "販売中止の理由・対象包装"
         description = f'{day}の{notice["maker"]}の案内。{notice["reason"]}'
         body = f'<p>{esc(notice["reason"])}</p>'
@@ -2667,7 +2668,8 @@ def package_overview_content(key, match, display_name, status_label, official_re
             for product in group["products"]
         )
         if alternatives:
-            body += f'<p><strong>メーカーが示した代替候補</strong>　{esc("、".join(alternatives))}</p>'
+            body += ('<details><summary>メーカーが示した代替候補</summary>'
+                     f'<p>{esc("、".join(alternatives))}。切り替えの可否は医師・薬剤師にご確認ください。</p></details>')
     css_class = "package-brief stbox supp-notice" if key in BOXED_PACKAGE_BRIEF_KEYS else "package-brief"
     section = (f'<section class="{css_class}" aria-labelledby="packageBriefTitle">'
                f'<h2 id="packageBriefTitle">{heading}</h2>{body}</section>')
@@ -3291,6 +3293,8 @@ def item_page_lastmod(row: dict, lifecycle=None, discrepancy=None, manufacturer_
         dates.append("2026-12-28")  # ゼリーとシロップの比較を分離
     if daiphen_packages.matches(row):
         dates.append(daiphen_packages.EDITED)
+    if item_key(row) in focus.PACKAGE_KEYS:
+        dates.append(focus.PACKAGE_EDITED)
     if item_key(row) in focus.REVIEWS:
         dates.append(focus.EDITED)
     if item_key(row) in answers.ANSWERS:
@@ -3724,7 +3728,10 @@ WATCH_STYLE = """<style>
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
-.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading details.watch-purpose{flex-basis:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;font-size:.875rem;line-height:1.55}
+.watch-heading .watch-purpose summary{color:var(--winter-link,var(--blue));min-height:44px;align-content:center;cursor:pointer;font-weight:700;line-height:1.55}
+.watch-heading .watch-purpose small{display:block;color:var(--winter-ink,var(--ink));font-size:inherit;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading .watch-purpose summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6;--tint:#edf3ff}
 .watch-quick:not([hidden]){gap:4px 8px}
@@ -3986,13 +3993,17 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         if lagnos_lead:
             title, desc = focus.metadata(key, name, st["label"])
             display_name = unicodedata.normalize("NFKC", name)
-    if (key in focus.REVIEWS and key != LAGNOS_NF_KEY and supplemental_trusted and not (mhlw_package or title_qualifier)
+    package_guide = False
+    if (key in focus.SOURCES and supplemental_trusted and not (mhlw_package or title_qualifier or discrepancy_match)
+            and not (lifecycle_match or {}).get("source_changed")
             and delist == (key in {focus.ACT, ZESTAC_KEY}) and not (row.get("経過措置期限") or "").strip()):
         candidate = package_overview_notice(
             key, matching_manufacturer_notices(row, manufacturer_notices, manufacturer_bulletins),
             manufacturer_bulletins)
         if focus.reviewed(key, candidate, row.get("販売メーカー"), status):
             title, desc = focus.metadata(key, name, st["label"])
+            package_guide = True
+            display_name = unicodedata.normalize("NFKC", name)
             if key == focus.CAF:
                 early_packages = focus.overview(key, candidate)
             elif key == focus.ACT:
@@ -4006,6 +4017,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         answer = answers.reviewed_answer(row, matches, manufacturer_bulletins, lifecycle_match, jst_today,
                                          dated_pdf_check=dated_pdf_unchanged_before_daily_limit)
         if answer:
+            package_guide = key in focus.PACKAGE_KEYS
+            if package_guide:
+                display_name = answer.name
             first = key == answers.PEKIRON
             title, desc, brief = answers.content(answer, st["label"], packaging_first=first)
             if first:
@@ -4027,7 +4041,6 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         maker_lead = (f'<div class="tavneos-ingredient"><span>一般名　{esc(gen)}</span>{tags}</div>'
                       + maker_lead)
     daiphen = key == row.get("YJコード") and daiphen_packages.matches(row)
-    package_watch = daiphen or xofluza or package_item is not None or key in answers.PACK_COMPARISONS
     # 登録済みの同じ資料は冒頭だけに表示。別の案内や原典の変更があれば通常の確認欄に戻す。
     xofluza_panel = (xofluza and not (mhlw_package or title_qualifier or delist or lifecycle_match or discrepancy_match)
                      and (not manufacturer_notices or reviewed_xofluza_set(manufacturer_notices, manufacturer_bulletins)))
@@ -4054,7 +4067,11 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             package_overview = brief
         else:
             early_packages = brief
-    if top_packages and (limited_layout or xofluza):
+    # 既存の案内を上に移す。未照合時には通常の品目表示／確認待ちの案内を維持する。
+    if package_guide:
+        top_packages = package_overview if limited_layout else early_packages
+        early_packages = ""
+    if top_packages and (limited_layout or xofluza or package_guide):
         links = '<a class="pack-jan-link" href="#item-jans">包装別のJAN・コピーへ ↓</a>' if has_package_jan else ""
         if xofluza_questions:
             links = f'<div class="pack-links">{links}<a href="#xofluza-questions">出荷に関するよくある質問へ ↓</a></div>'
@@ -4340,13 +4357,8 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
 .watch-heading .recent-transition{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%;border-inline-start:3px solid #4f80f4;padding-inline-start:10px;margin-bottom:4px}
 .recent-transition span{font-size:.875rem;font-variant-numeric:tabular-nums}
 </style>"""
-    if package_watch:
-        purpose = '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。'
-    elif comparison_link and comparison_link[0] in STRENGTH_SLUGS:
-        purpose = '監視対象はこの規格の品目全体です。次回このブラウザで供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。'
-    else:
-        purpose = 'このブラウザで品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。'
-    watch_control += f'<small id="watchScope" class="watch-purpose">{purpose}</small>'
+    watch_control += ('<details class="watch-purpose"><summary>次回「監視」で供給区分の変更を確認</summary>'
+                      f'<small id="watchScope">{WATCH_SCOPE}</small></details>')
     if teramuro_strength(name):
         comparison_nav = (
             '<nav class="hub-links" aria-label="テラムロの供給状況">'
@@ -4444,8 +4456,6 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
         ]
         if package_headline:
             headline_labels = [package_headline, *headline_labels]
-        if key == focus.ACT and package_overview and 'id="packageBriefTitle"' in package_overview:
-            headline_labels = ["マルホ取扱分：在庫消尽後に販売中止"]
         if answer and key in answers.PACK_COMPARISONS:
             maker_lead = answers.package_panel(key, answer, matched_notices)
             styles += answers.PACK_COMPARISON_STYLE
@@ -4454,7 +4464,9 @@ def page_html(row, key, status, jst_today, siblings, generated_keys,
             headline_labels = [answer.headline]
         elif answer and key == answers.ECLAR:
             headline_labels = ["久光製薬から3包装の販売中止案内"]
-        if key == ZESTAC_KEY and package_overview:
+        if package_guide:
+            headline_labels = []  # 販売中止の時期・範囲は直下に一度だけ表示
+        elif key == ZESTAC_KEY and package_overview:
             headline_labels = ["メーカー：販売中止の案内"]
         comparison_item = key == answers.MONILAC or bool(comparison_link and comparison_link[0] in STRENGTH_SLUGS)
         if comparison_item and not item_release_outlook:
@@ -4578,6 +4590,10 @@ footer a{{color:var(--sub)}}
         identity = esc(maker) + ("｜" + esc(spec) if spec else "")
         maker_line = (f'<div class="maker bonzol-meta"><span>{identity}</span>{strength_selector}</div>'
                       if strength_selector else f'<p class="maker">{identity}</p>')
+        # このレイアウトでは品目全体の区分の直下、監視登録よりも前にメーカー案内を置く。
+        before_watch = ""
+        if package_guide:
+            before_watch, top_packages = top_packages, ""
         status_tags = ("" if maker_lead else f'<span class="tag status-{status}">厚労省：{st["label"]}</span>' + supplemental_tags)
         if xofluza and top_packages:
             intro = (f'<h1>{esc(display_name)}</h1><p class="maker">一般名　{esc(gen)}　／　{esc(maker)}</p>'
@@ -4598,7 +4614,7 @@ footer a{{color:var(--sub)}}
             intro = (f'<h1>{heading}</h1>{lead}{inquiry}<div class="answer-status">'
                      f'<span class="tag status-{status}">厚労省：{st["label"]}</span>{delist_tag}'
                      f'<span>基準日 <time>{esc(excel_date or "確認できません")}</time></span></div>'
-                     f'<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{comparison_nav}')
+                     f'{before_watch}<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{comparison_nav}')
         else:
             heading = esc(display_name)
             if search_links or (comparison_link and comparison_link[0] in STRENGTH_SLUGS):
@@ -4612,7 +4628,7 @@ footer a{{color:var(--sub)}}
 .wrap .card h1 .tag.discontinuation{border-radius:8px;text-wrap:balance}
 </style>"""
             intro = f"""    <h1>{heading}{status_tags}{delist_tag}</h1>{inquiry}
-    <div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{maker_lead}{comparison_nav}
+    {before_watch}<div class="watch-heading">{maker_line}{watch_control}</div>{switch}{search_links}{maker_lead}{comparison_nav}
 """
         legacy_share = """    <button class="share" id="shareButton" type="button">この品目ページを共有</button>
     <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
@@ -4678,7 +4694,7 @@ main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px
             styles += answers.LEAD_STYLE
         if key in answers.REVIEWED_HANDLING:
             styles += answers.PACKAGE_STYLE
-    if official_package_section or (early_packages and not answer) or 'class="package-status-list"' in package_overview:
+    if official_package_section or ((early_packages or package_guide) and not answer) or 'class="package-status-list"' in package_overview:
         styles += """<style>
 .official-packages h2{font-size:1.1rem;margin:0 0 .6rem}.official-packages p{margin:.5rem 0}
 .official-packages a{display:inline-block;padding:.45em 0;min-height:44px;font-weight:700;color:inherit}.package-status-list{margin:0}
@@ -4687,6 +4703,8 @@ main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px
 .package-brief .package-status-list dt{min-width:6.4em;font-variant-numeric:tabular-nums}
 .package-brief .package-status-list dd{border-radius:5px;padding:0 6px}
 </style>"""
+    if package_guide:
+        styles += focus.PACKAGE_STYLE
     if strength_selector:
         styles += """<style>
 .bonzol-meta,.bonzol-strengths{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
@@ -4699,7 +4717,7 @@ main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px
     if 'class="package-timing"' in package_overview:
         styles += '<style>.package-timing{white-space:nowrap}</style>'
     jan_assets, jan_component = package_jan_markup(row, key) if has_package_jan else ("", "")
-    if jan_component and (comparison_25mg or inquiry or (top_packages and (limited_layout or xofluza))):
+    if jan_component and (comparison_25mg or inquiry or package_guide or (top_packages and (limited_layout or xofluza))):
         jan_component = jan_component.replace("<dsn-package-jans ", '<dsn-package-jans id="item-jans" ', 1)
     if (key in MOVICOL_STRENGTHS and switch and jan_component and supplemental_trusted
             and not (delist or delist_box or lifecycle_box or discrepancy_box or spec_difference_html or maker_lead)):
@@ -4780,7 +4798,7 @@ main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="{esc(watch_name)}" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>
-      <p class="watch-note" id="watchNote">このブラウザに保存し、品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</p>
+      <p class="watch-note" id="watchNote">{WATCH_SCOPE}</p>
       <p class="watch-status" id="watchStatus" role="status" aria-atomic="true"></p>
     </div>
     {quick_answers}{topic_box}
@@ -4878,7 +4896,7 @@ main .card .lagnos-answer .source-link{font-weight:700;text-underline-offset:3px
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }}
     watchKeys = next;
-    syncWatchButton(watchName + (adding ? "をこのブラウザの監視リストに追加しました。" : "の監視を解除しました。"), quick);
+    syncWatchButton(watchName + (adding ? "を監視に追加しました。" : "の監視を解除しました。"), quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }}
   if(watchButton && watchQuick){{

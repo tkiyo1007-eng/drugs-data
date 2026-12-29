@@ -56,8 +56,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
-.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+[data-comparison-watch] :is([role=status]:not(:empty),[data-watch-target]){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~:is([role=status]:not(:empty),[data-watch-target]){color:var(--blue);font-weight:600}
 </style></head><body>
 <div class="wrap"><header class="site"><a href="../">💊 医薬品供給ナビ</a></header>
 <nav class="crumb" aria-label="パンくず"><a href="../">トップ</a> › <a href="index.html">注目製品</a> › マンジャロ皮下注</nav><main>
@@ -69,24 +69,24 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 <a href="../items/limited.html">限定出荷の品目一覧</a>
 </nav>
 <div class="page-share"><button type="button" data-dsn-share-page>この供給状況を共有</button><p class="page-share-status" role="status" aria-live="polite"></p></div></section>
-<h2 id="productItems">規格別の品目</h2><p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p><div class="products"><div class="product">
+<h2 id="productItems">規格別の品目</h2><p class="sc-help" id="watchScope"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</p><div class="products"><div class="product">
   <div><a href="../#item=2499422G4023" data-dsn-event="related-item-open">マンジャロ皮下注１０ｍｇアテオス</a><div class="meta">１０ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G4023" data-watch-name="マンジャロ皮下注10mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注10mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G4023" data-watch-name="マンジャロ皮下注10mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注10mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注10mgアテオス</span></span>
 </div><div class="product">
   <div><a href="../#item=2499422G5020" data-dsn-event="related-item-open">マンジャロ皮下注１２．５ｍｇアテオス</a><div class="meta">１２．５ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G5020" data-watch-name="マンジャロ皮下注12.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注12.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G5020" data-watch-name="マンジャロ皮下注12.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注12.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注12.5mgアテオス</span></span>
 </div><div class="product">
   <div><a href="../#item=2499422G6026" data-dsn-event="related-item-open">マンジャロ皮下注１５ｍｇアテオス</a><div class="meta">１５ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G6026" data-watch-name="マンジャロ皮下注15mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注15mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G6026" data-watch-name="マンジャロ皮下注15mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注15mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注15mgアテオス</span></span>
 </div><div class="product">
   <div><a href="../#item=2499422G1024" data-dsn-event="related-item-open">マンジャロ皮下注２．５ｍｇアテオス</a><div class="meta">２．５ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G1024" data-watch-name="マンジャロ皮下注2.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注2.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G1024" data-watch-name="マンジャロ皮下注2.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注2.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注2.5mgアテオス</span></span>
 </div><div class="product">
   <div><a href="../#item=2499422G2020" data-dsn-event="related-item-open">マンジャロ皮下注５ｍｇアテオス</a><div class="meta">５ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G2020" data-watch-name="マンジャロ皮下注5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G2020" data-watch-name="マンジャロ皮下注5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注5mgアテオス</span></span>
 </div><div class="product">
   <div><a href="../#item=2499422G3027" data-dsn-event="related-item-open">マンジャロ皮下注７．５ｍｇアテオス</a><div class="meta">７．５ｍｇ０．５ｍＬ１キット</div></div>
-  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G3027" data-watch-name="マンジャロ皮下注7.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注7.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+  <div class="meta">田辺ファーマ<br>更新 2024-06-04</div><div><span class="tag" style="color:#227D4F;background:#E7F6EE">通常出荷</span></div><span data-comparison-watch hidden><button type="button" data-watch-key="2499422G3027" data-watch-name="マンジャロ皮下注7.5mgアテオス" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="マンジャロ皮下注7.5mgアテオスの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　マンジャロ皮下注7.5mgアテオス</span></span>
 </div></div><nav aria-label="成分の供給状況" style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="../ingredients/2499422.html" data-dsn-event="related-item-open" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere">一般名「チルゼパチド」の供給状況を見る</a></nav>
 <a href="../#board-product" data-board-entry="product">
 <span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
@@ -102,7 +102,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   const storageKey = "favDrugKeysV2";
   const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
     root, button: root.querySelector("[data-watch-key]"),
-    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]"),
+    target: root.querySelector("[data-watch-target]")
   }));
   if(!controls.length) return;
 
@@ -119,7 +120,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   let keys;
   function sync(next, source, message = ""){
     keys = next;
-    for(const {root, button, link, status} of controls){
+    for(const {root, button, link, status, target} of controls){
       const watching = keys !== null && keys.has(button.dataset.watchKey);
       if(keys === null) button.removeAttribute("aria-pressed");
       else button.setAttribute("aria-pressed", String(watching));
@@ -129,6 +130,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
       root.hidden = false;
       status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
         : source === button ? message : "";
+      // 操作した行だけ結果を読み上げ、他の登録規格は再訪時にも確認できるようにする。
+      target.hidden = !watching || !!status.textContent;
     }
   }
 

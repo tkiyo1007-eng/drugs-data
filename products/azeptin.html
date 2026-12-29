@@ -107,7 +107,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
  .sc-row [data-comparison-watch]:not([hidden]){display:contents}
  .sc-row [data-watch-key]{grid-area:watch;justify-self:end;max-width:min(148px,43vw)}
  .sc-row [data-watch-link]{grid-row:4;grid-column:2;justify-self:end}
- .sc-row [role=status]:not(:empty){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target]){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
  .sc .intent{padding:15px}.sc .sc-help{font-size:13px}.sc-row small{font-size:12px}
  .sc-row .sc-date small{font-size:13px}.sc-date{margin-bottom:4px}
 }
@@ -121,7 +121,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
  .sc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name name' 'status watch' 'date date' 'source source'}
  .sc-status{text-align:left}.sc-status small{display:inline-block;margin-left:4px}.sc-date{margin:0}
  .sc-status .tag{margin-inline-start:0}
- .sc-row [role=status]:not(:empty),.sc-row [data-watch-link]{grid-row:5}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target],[data-watch-link]){grid-row:5}
  .sc-row [data-watch-key]{max-width:138px}
 }
 @media print{.sc [data-comparison-watch],.sc .page-share{display:none}.sc-row{break-inside:avoid}}
@@ -140,8 +140,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
-.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+[data-comparison-watch] :is([role=status]:not(:empty),[data-watch-target]){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~:is([role=status]:not(:empty),[data-watch-target]){color:var(--blue);font-weight:600}
 </style></head><body>
 <div class="wrap sc"><header class="site"><a href="../">医薬品供給ナビ</a><a href="index.html">注目製品一覧 <span aria-hidden="true">›</span></a></header>
 <main><section class="sc-intro" aria-labelledby="sc-title">
@@ -151,19 +151,19 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 </section>
 <section aria-labelledby="productItems">
 <h2 id="productItems">剤形・規格別の供給区分</h2>
-<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p>
+<p class="sc-help" id="watchScope"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</p>
 <div class="sc-labels" aria-hidden="true"><span>販売名・メーカー案内</span><span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div><ul class="sc-list" role="list"><li class="sc-row" id="comparison-4490004F1021" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/4490004F1021.html" data-dsn-event="related-item-open">アゼプチン錠0.5mg</a>
 <small class="sc-source">包装別案内は未確認</small></div>
 <div class="sc-status"><strong class="sc-badge sc-stopped">供給停止</strong></div>
 <div class="sc-date"><span>出荷停止</span><small>公表行更新 <time datetime="2024-03-04">2024-03-04</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="4490004F1021" data-watch-name="アゼプチン錠0.5mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="アゼプチン錠0.5mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="4490004F1021" data-watch-name="アゼプチン錠0.5mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="アゼプチン錠0.5mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　アゼプチン錠0.5mg</span></span>
 </li><li class="sc-row" id="comparison-4490004F2028" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../#item=4490004F2028" data-dsn-event="related-item-open">アゼプチン錠1mg</a>
 <a class="sc-source" href="#azeptin-1mg-history"><span>一部包装の販売中止案内</span><span>2021年2月9日掲載 <span aria-hidden="true">↓</span></span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date sc-caution"><span>出荷量減少</span><small>公表行更新 <time datetime="2024-03-04">2024-03-04</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="4490004F2028" data-watch-name="アゼプチン錠1mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="アゼプチン錠1mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="4490004F2028" data-watch-name="アゼプチン錠1mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="アゼプチン錠1mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　アゼプチン錠1mg</span></span>
 </li></ul>
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -193,7 +193,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   const storageKey = "favDrugKeysV2";
   const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
     root, button: root.querySelector("[data-watch-key]"),
-    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]"),
+    target: root.querySelector("[data-watch-target]")
   }));
   if(!controls.length) return;
 
@@ -210,7 +211,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   let keys;
   function sync(next, source, message = ""){
     keys = next;
-    for(const {root, button, link, status} of controls){
+    for(const {root, button, link, status, target} of controls){
       const watching = keys !== null && keys.has(button.dataset.watchKey);
       if(keys === null) button.removeAttribute("aria-pressed");
       else button.setAttribute("aria-pressed", String(watching));
@@ -220,6 +221,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
       root.hidden = false;
       status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
         : source === button ? message : "";
+      // 操作した行だけ結果を読み上げ、他の登録規格は再訪時にも確認できるようにする。
+      target.hidden = !watching || !!status.textContent;
     }
   }
 

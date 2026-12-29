@@ -55,6 +55,18 @@ class UpdateWorkflowContractTests(unittest.TestCase):
             self.workflow,
         )
 
+    def test_hourly_state_independent_after_import_preview(self):
+        start = self.workflow.index("取込直後のメーカー案内を実行概要に表示")
+        end = self.workflow.index("販売中止案内をYJコード別ライフサイクルへ変換")
+        self.assertLess(self.workflow.index("id: maker_refresh"), start)
+        self.assertLess(start, end)
+        step = self.workflow[start:end]
+        self.assertIn("if: steps.maker_refresh.outputs.updated == 'true'", step)
+        self.assertIn("continue-on-error: true", step)
+        self.assertIn("python3 scripts/review_daily_maker_cache.py --after-import", step)
+        for forbidden in ("git add", "actions/cache", "daily.json", "MAKER_REVIEWED_IDS", "fetch_"):
+            self.assertNotIn(forbidden, step)
+
     def test_fallback_skips_all_downstream_manufacturer_derived_steps(self):
         self.assertIn("id: maker_refresh", self.workflow)
         condition = "if: steps.maker_refresh.outputs.updated == 'true'"

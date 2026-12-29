@@ -5,6 +5,7 @@ import subprocess
 import unittest
 
 from generate_item_pages import map_status, page_html
+from comparison_watch import WATCH_SCOPE
 
 
 def detail(label):
@@ -27,7 +28,10 @@ class ItemWatchEntryTest(unittest.TestCase):
                 self.assertIn('data-watch-name="テスト錠10mg"', page)
                 self.assertIn('aria-describedby="watchScope"', page)
                 scope = page.split('id="watchScope"', 1)[1].split('</small>', 1)[0]
-                for cue in ('品目全体', '供給区分の変更', '包装別', '入荷通知', 'このブラウザ'):
+                self.assertIn(WATCH_SCOPE, scope)
+                self.assertIn(f'id="watchNote">{WATCH_SCOPE}</p>', page)
+                for cue in ('供給の回復', '新たな制限', '品目全体', '供給区分の変更', '包装別の変更は対象外',
+                            '入荷通知は届きません', '次回はこのブラウザの「監視」'):
                     self.assertIn(cue, scope)
 
     def test_watch_name_uses_the_same_escaped_strength_as_the_heading(self):

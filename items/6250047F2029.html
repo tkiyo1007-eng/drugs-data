@@ -208,7 +208,10 @@ html.season-winter[data-winter-appearance="dark"] :is(main .card #package-supply
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
-.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading details.watch-purpose{flex-basis:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;font-size:.875rem;line-height:1.55}
+.watch-heading .watch-purpose summary{color:var(--winter-link,var(--blue));min-height:44px;align-content:center;cursor:pointer;font-weight:700;line-height:1.55}
+.watch-heading .watch-purpose small{display:block;color:var(--winter-ink,var(--ink));font-size:inherit;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading .watch-purpose summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6;--tint:#edf3ff}
 .watch-quick:not([hidden]){gap:4px 8px}
@@ -265,7 +268,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
     </div><div class="watch-heading"><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
-</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><small id="watchScope" class="watch-purpose">次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</small></div><nav class="other-strengths" aria-label="同じ剤形のほかの規格"><span>サイト内検索でほかの規格を確認</span><a href="../#item=6250047F1022" data-dsn-event="related-item-open">10mgを開く</a></nav><nav aria-label="製品の供給状況" class="supply-navigation"><a href="../products/xofluza.html" data-dsn-event="related-item-open">ゾフルーザの供給状況を剤形・規格別に比較</a></nav><dsn-package-jans id="item-jans" data-yj="6250047F2029" data-name="ゾフルーザ錠２０ｍｇ" data-maker="塩野義製薬" data-seller="塩野義製薬" data-spec="２０ｍｇ１錠" data-detail></dsn-package-jans>
+</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><details class="watch-purpose"><summary>次回「監視」で供給区分の変更を確認</summary><small id="watchScope"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</small></details></div><nav class="other-strengths" aria-label="同じ剤形のほかの規格"><span>サイト内検索でほかの規格を確認</span><a href="../#item=6250047F1022" data-dsn-event="related-item-open">10mgを開く</a></nav><nav aria-label="製品の供給状況" class="supply-navigation"><a href="../products/xofluza.html" data-dsn-event="related-item-open">ゾフルーザの供給状況を剤形・規格別に比較</a></nav><dsn-package-jans id="item-jans" data-yj="6250047F2029" data-name="ゾフルーザ錠２０ｍｇ" data-maker="塩野義製薬" data-seller="塩野義製薬" data-spec="２０ｍｇ１錠" data-detail></dsn-package-jans>
 <a href="../#board-item" data-board-entry="item">
 <span><strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4zM7 8h10M7 13h6"/></svg>医療従事者向け掲示板</strong>
 <small>利用者の投稿<wbr>（公式情報ではありません）</small></span>
@@ -305,7 +308,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="ゾフルーザ錠20mg" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>
-      <p class="watch-note" id="watchNote">このブラウザに保存し、品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</p>
+      <p class="watch-note" id="watchNote"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-atomic="true"></p>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
@@ -428,7 +431,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(watchName + (adding ? "をこのブラウザの監視リストに追加しました。" : "の監視を解除しました。"), quick);
+    syncWatchButton(watchName + (adding ? "を監視に追加しました。" : "の監視を解除しました。"), quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){

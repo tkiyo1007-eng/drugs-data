@@ -160,7 +160,10 @@ footer a{color:var(--sub)}
 .watch-heading,.watch-quick:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .watch-heading{justify-content:space-between;margin-bottom:8px;overflow-wrap:anywhere}
 .watch-heading .maker,.watch-heading h2{margin:0}
-.watch-heading .watch-purpose{flex-basis:100%;font-size:.875rem;line-height:1.55;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading details.watch-purpose{flex-basis:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;font-size:.875rem;line-height:1.55}
+.watch-heading .watch-purpose summary{color:var(--winter-link,var(--blue));min-height:44px;align-content:center;cursor:pointer;font-weight:700;line-height:1.55}
+.watch-heading .watch-purpose small{display:block;color:var(--winter-ink,var(--ink));font-size:inherit;text-wrap:pretty;border-left:3px solid #4f80f4;padding-inline-start:9px}
+.watch-heading .watch-purpose summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .watch-heading:has(.watch-quick[hidden],#watchQuick[aria-pressed=true]) .watch-purpose{display:none}
 .mvc .watch-heading{--winter-ink:#142e55;--blue:#174db6;--ink:#142e55;--paper:#fff;--winter-edge:#a2b9e6;--tint:#edf3ff}
 .watch-quick:not([hidden]){gap:4px 8px}
@@ -193,7 +196,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
     <div class="watch-heading"><p class="maker">沢井製薬｜２００ｍｇ１錠</p><div class="watch-quick" hidden>
 <button id="watchQuick" type="button" aria-pressed="false" aria-describedby="watchScope">☆ 監視に追加</button>
 <a id="watchQuickLink" href="../#watchDashboard" hidden>監視リストへ</a>
-</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><span class="change-label">厚労省の品目区分</span><span class="recent-transition"><strong>限定出荷 → 供給停止</strong> <span><time datetime="2026-12-09">2026-12-09</time> 検知</span></span><small id="watchScope" class="watch-purpose">このブラウザで品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</small></div><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>規格を選ぶ<span>厚労省 2026-12-28 基準</span></p><small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small><a href="1149032F1132.html" data-dsn-event="related-item-open"><b>100mg</b><span aria-hidden="true">›</span><strong class="strength-stopped">供給停止</strong></a><div aria-current="page"><b>200mg</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div></nav>
+</div><p id="watchQuickStatus" role="status" aria-atomic="true"></p><span class="change-label">厚労省の品目区分</span><span class="recent-transition"><strong>限定出荷 → 供給停止</strong> <span><time datetime="2026-12-09">2026-12-09</time> 検知</span></span><details class="watch-purpose"><summary>次回「監視」で供給区分の変更を確認</summary><small id="watchScope"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</small></details></div><nav class="strength-switch" data-layout="two" aria-label="公開中の規格を切り替える"><p>規格を選ぶ<span>厚労省 2026-12-28 基準</span></p><small>同じ剤形の供給区分（個別ページのある規格のみ表示）</small><a href="1149032F1132.html" data-dsn-event="related-item-open"><b>100mg</b><span aria-hidden="true">›</span><strong class="strength-stopped">供給停止</strong></a><div aria-current="page"><b>200mg</b><small>表示中</small><strong class="strength-stopped">供給停止</strong></div></nav>
 <dsn-package-jans data-yj="1149032F2171" data-name="エトドラク錠２００ｍｇ「ＳＷ」" data-maker="沢井製薬" data-seller="沢井製薬" data-spec="２００ｍｇ１錠" data-detail></dsn-package-jans>    <div class="stbox status-stopped">
       <p>厚労省基準日　<time>2026-12-28</time></p><p>厚生労働省公表データ上の供給区分は「<strong>供給停止</strong>」です。公表理由は「<strong>８．その他の理由</strong>」です。品目行の更新日：2026-12-08。</p><p><a href="#manufacturerNoticesTitle">メーカーが案内した原因・代替候補を見る</a></p><p><strong>解消見込み（厚労省の公表区分）</strong>　ウ. 未定</p>
     </div>
@@ -220,7 +223,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
     <div class="watch-card">
       <button class="watch-button" id="watchButton" type="button" aria-pressed="false" aria-describedby="watchNote" data-watch-name="エトドラク錠200mg「SW」" hidden>☆ 監視に追加</button>
       <a href="../#watchDashboard">監視リストへ</a>
-      <p class="watch-note" id="watchNote">このブラウザに保存し、品目全体の供給区分の変更を確認できます。包装別の変更・入荷通知は対象外です。</p>
+      <p class="watch-note" id="watchNote"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</p>
       <p class="watch-status" id="watchStatus" role="status" aria-atomic="true"></p>
     </div>
     <section class="quick-answers" aria-labelledby="quickAnswerTitle">
@@ -343,7 +346,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
       return syncWatchButton("保存できませんでした。ブラウザの設定や空き容量をご確認ください。", quick);
     }
     watchKeys = next;
-    syncWatchButton(watchName + (adding ? "をこのブラウザの監視リストに追加しました。" : "の監視を解除しました。"), quick);
+    syncWatchButton(watchName + (adding ? "を監視に追加しました。" : "の監視を解除しました。"), quick);
     if(adding && window.dsnTrack) window.dsnTrack("item-watchlist-add");
   }
   if(watchButton && watchQuick){
