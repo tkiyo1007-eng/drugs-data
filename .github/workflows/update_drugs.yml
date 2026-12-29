@@ -394,6 +394,15 @@ jobs:
             --min-count 300 --pages 2 --deepen-limit 60 \
             --fallback-to-previous
 
+      - name: 取込直後のメーカー案内を実行概要に表示（追加取得・自動掲載なし）
+        if: steps.maker_refresh.outputs.updated == 'true'
+        continue-on-error: true
+        run: |
+          if ! python3 scripts/review_daily_maker_cache.py --after-import; then
+            echo "::warning::取込直後のメーカー案内は比較できませんでした。毎時監視の概要もご確認ください。"
+            exit 1
+          fi
+
       - name: 販売中止案内をYJコード別ライフサイクルへ変換
         if: steps.maker_refresh.outputs.updated == 'true'
         run: |

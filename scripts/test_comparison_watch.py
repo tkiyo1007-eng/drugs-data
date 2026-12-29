@@ -46,8 +46,10 @@ class ComparisonWatchTest(unittest.TestCase):
         self.assertIn('data-watch-name="テスト錠5mg「A&amp;B」&quot;&gt;&lt;script&gt;"', html)
         self.assertIn('href="../#watchDashboard"', html)
         self.assertIn('aria-describedby="watchScope"', html)
+        self.assertIn('<span data-watch-target hidden>監視対象　テスト錠5mg「A&amp;B」&quot;&gt;&lt;script&gt;</span>', html)
         self.assertIn('id="watchScope"', WATCH_HINT)
-        for cue in ("このブラウザ", "品目全体の供給区分", "包装別の変更", "入荷通知"):
+        for cue in ("供給の回復", "新たな制限", "次回はこのブラウザの「監視」", "品目全体の供給区分",
+                    "包装別の変更は対象外", "入荷通知は届きません"):
             self.assertIn(cue, WATCH_HINT)
         self.assertIn('aria-label="テスト錠5mg「A&amp;B」&quot;&gt;&lt;script&gt;の監視リストへ"', html)
         self.assertIn('role="status"', html)
@@ -75,9 +77,9 @@ function makeRow(key, name){
     addEventListener(type,fn){this[type]=()=>fn({currentTarget:this});},
     setAttribute(k,v){this[k]=v;}, removeAttribute(k){delete this[k];}
   };
-  const link = {}, status = {};
-  return {hidden:true, button, link, status, querySelector(s){
-    return {"[data-watch-key]":button,"[data-watch-link]":link,"[role=status]":status}[s];
+  const link = {}, status = {}, target = {};
+  return {hidden:true, button, link, status, target, querySelector(s){
+    return {"[data-watch-key]":button,"[data-watch-link]":link,"[role=status]":status,"[data-watch-target]":target}[s];
   }};
 }
 const a = makeRow(first,"テスト錠5mg"), b = makeRow(second,"テスト錠10mg");
@@ -90,14 +92,17 @@ function state(row, pressed){
   assert.equal(row.hidden,false);
   assert.equal(row.button["aria-pressed"],pressed === null ? undefined : String(pressed));
   assert.equal(row.link.hidden,!pressed);
+  assert.equal(row.target.hidden,!pressed || !!row.status.textContent);
   assert(row.button["aria-label"].includes(row.button.dataset.watchName));
   assert(row.button["aria-label"].includes(row.button.textContent));
 }
 state(a,false); state(b,true); assert.equal(writes,0);
+assert.equal(b.target.hidden,false);
 a.button.click(); state(a,true); state(b,true);
 assert.deepEqual(JSON.parse(raw),[...old,second,first]);
 assert.match(a.status.textContent,/追加しました/); assert.equal(b.status.textContent,"");
 assert.match(a.status.textContent,/テスト錠5mgを監視に追加しました/);
+assert.equal(a.target.hidden,true); assert.equal(b.target.hidden,false);
 full=true; b.button.click(); state(b,true); assert.match(b.status.textContent,/保存できません/);
 full=false; b.button.click(); state(b,false); state(a,true);
 assert.match(b.status.textContent,/テスト錠10mgの監視を解除しました/);
@@ -108,6 +113,7 @@ assert.match(b.status.textContent,/別の画面/); assert.equal(writes,2);
 raw=null; handlers.storage({key:"unrelated"}); state(b,true);
 handlers.storage({key:null}); state(a,false); state(b,false);
 raw=JSON.stringify([...old,first]); handlers.pageshow({persisted:true}); state(a,true);
+assert.equal(a.target.hidden,false); assert.equal(a.status.textContent,"");
 locked=true; a.button.click(); state(a,null); state(b,null);
 assert.match(a.status.textContent,/読み込めません/); locked=false;
 for(const malformed of ["","{","null","{}",'[1]','["valid"," "]']){

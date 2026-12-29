@@ -73,6 +73,21 @@ class SearchFocusTest(unittest.TestCase):
                     other = dict(self.notices[spec.notice_id], id="later", announced_at=date)
                     assert_standard(self.render(key, extra=[other]))
 
+    def test_reviewed_packaging_precedes_watch_and_links_only_to_present_jans(self):
+        for key, (url, _) in focus.SOURCES.items():
+            with self.subTest(key=key):
+                doc = self.render(key, has_package_jan=True, today=focus.PACKAGE_EDITED)
+                panel = doc.split('id="packageBriefTitle"')[1].split('</section>')[0]
+                self.assertIn('href="' + url + '"', panel)
+                self.assertIn('href="#item-jans"', panel)
+                self.assertEqual(doc.count('id="item-jans"'), 1)
+                self.assertLess(doc.index('id="packageBriefTitle"'), doc.index('id="watchQuick"'))
+                self.assertNotIn('href="#item-jans"', self.render(key, has_package_jan=False))
+                for patch in (dict(url="https://example.org/new.pdf"), dict(reason="訂正後")):
+                    changed = self.render(key, mutate=lambda n,t,r: n.update(patch))
+                    self.assertNotIn(focus.REVIEWS[key].subject, changed.split("</title>")[0])
+                    self.assertNotIn(focus.PACKAGE_STYLE, changed)
+
     def test_lagnos_archived_manual_report_has_strict_scope(self):
         def render(mutate=None):
             return self.render(focus.LAG, trusted=False, today="2026-12-22", mutate=mutate)

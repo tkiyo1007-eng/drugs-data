@@ -16,6 +16,7 @@ PENTASA_GRANULES = "2399009D2020"
 PACK_COMPARISONS = {MONILAC, PENTASA_GRANULES}
 PACK_EDITED = "2026-12-24"
 ECLAR = "2646729M1048"
+PROBUCOL = "2189008F1465"
 ECLAR_PATCH = "2646729S2035"
 ECLAR_LOTION = "2646729Q1031"
 NEOMEDROL = "1319807M1025"
@@ -389,12 +390,12 @@ ANSWERS = {
                 "32b568910851d3f61afd35445d5927d334312b3b7e3c78cc615dcfa7a317bfde")),
         "sawai-nalfurafine-od-20261208", ("PTP14錠", "PTP140錠"),
         headline="PTP14錠・PTP140錠　2026年12月7日に限定出荷で再開"),
-    "2189008F1465": Answer(
+    PROBUCOL: Answer(
         "プロブコール錠250mg「サワイ」", "沢井製薬", "沢井製薬", "stopped", "",
-        "販売中止の理由と経過措置の予定",
-        "沢井製薬は安定供給と生産効率の改善に向けて製品構成を見直し、PTP100錠の販売中止を案内しました。",
-        "2026年8月の案内では、在庫消尽は2026年10月、経過措置の満了は2028年3月の予定です。実際の販売終了日は未確認です。",
-        (Source("沢井製薬の販売中止案内（2026年8月）", "https://med.sawai.co.jp/file/pr28_198_3.pdf",
+        "販売中止の理由は？PTP100錠の経過措置は2028年3月満了予定",
+        "沢井製薬は安定供給と生産効率の改善に向け、品目構成を見直してPTP100錠の販売中止を案内しました。",
+        "在庫消尽は2026年10月の見込みとされていました。実際の販売終了日は未確認です。",
+        (Source("沢井製薬の原文（2026年8月・販売中止）", "https://med.sawai.co.jp/file/pr28_198_3.pdf",
                 "af1207fca63483f98e9452062322f44580be485f3d232995684d4e8efc92dfce"),),
         "sawai-probucol-202608", ("PTP100錠",)),
     "2669701Q1040": Answer(
@@ -466,10 +467,10 @@ ANSWERS = {
         "discontinuation-reviewed-a97dda39a897e7cc"),
     ECLAR: Answer(
         "エクラー軟膏0.3%", "久光製薬", "鳥居薬品・久光製薬", "limited", "",
-        "販売中止の対象3包装と経過措置期限",
-        "久光製薬が販売中止を案内したのは5g×10本、10g×10本、500gボトルです。経過措置期限は2027年3月31日です。",
-        "9月の案内では2026年11月の最終供給をもって販売中止の予定です。具体的な理由と実際の販売終了日は未確認です。",
-        (Source("久光製薬の販売中止案内（2026年4月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260403.pdf",
+        "販売中止の対象は？軟膏3包装の経過措置は2027年3月31日まで",
+        "久光製薬が販売中止を案内した軟膏は5g×10本、10g×10本、500gボトルです。",
+        "9月の案内では最終供給は2026年11月の予定でした。実際の販売終了日と具体的な中止理由は未確認です。",
+        (Source("久光製薬の原文（2026年4月・販売中止）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260403.pdf",
                 "e31f085027aa2ed41bfbbfebce48c5f8d1e81fb80a478b3de8f890ec4327a12b"),
          Source("最終供給予定（2026年9月）", "https://www.hisamitsu-pharm.jp/product/whatsnew/pdf/260901.pdf",
                 "cf46e588a4ecd8a7324f6538f8a6547ec77ff5610977a5ac982cdffd3d72afaf"),
@@ -490,7 +491,7 @@ ADDITIONAL_NOTICES = {
     BETASELEMIN: ("towa-supply-list-20261119",),
     MONILAC: MONILAC_HISTORY,
     "2649801M1028": ("fujinaga-glymesason-discontinued-202605",),
-    "2189008F1465": ("sawai-supply-list-20261124",),
+    PROBUCOL: ("sawai-supply-list-20261124",),
 }
 
 
@@ -561,7 +562,7 @@ SUPPLY_FACTS = {
 REVIEW_THROUGH = {
     ILUAMIX: "2027-01-31",
     RINDERON: "2027-03-31",
-    "2189008F1465": "2028-03-31",
+    PROBUCOL: "2028-03-31",
     BREDININ: "2027-03-31",
     BETASELEMIN: "2027-06-30",
     CLEARAMIN: "2027-03-31",
@@ -697,9 +698,10 @@ def reviewed_answer(row, matches, bulletins, lifecycle, day, *, dated_pdf_check=
 
 
 def content(a, status_label, *, packaging_first=False):
-    separator = "の" if a.subject.endswith("？") else "｜"
+    separator = "の" if "？" in a.subject else "｜"
     title = f"{a.name}{separator}{a.subject}｜医薬品供給ナビ"
-    desc = f"{a.name}。{a.summary}厚労省の品目全体の区分は「{status_label}」です。"
+    lead = f"{a.name}の{a.subject}" if a in (ANSWERS[PROBUCOL], ANSWERS[ECLAR]) else a.name
+    desc = f"{lead}。{a.summary}厚労省の品目全体の区分は「{status_label}」です。"
     references = [(s.label, s.url) for s in a.sources]
     if a.manual_link:
         references.insert(0, a.manual_link)

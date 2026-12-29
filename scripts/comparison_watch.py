@@ -6,10 +6,12 @@ from html import escape
 from unicodedata import normalize
 
 
-WATCH_HINT = (
-    '<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。'
-    '包装別の変更や入荷通知は対象外です。</p>'
+WATCH_SCOPE = (
+    '<strong>供給の回復や新たな制限を追う</strong>　'
+    '次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。'
+    '包装別の変更は対象外です。入荷通知は届きません。'
 )
+WATCH_HINT = f'<p class="sc-help" id="watchScope">{WATCH_SCOPE}</p>'
 
 
 def watch_control(key: str, name: str) -> str:
@@ -22,7 +24,8 @@ def watch_control(key: str, name: str) -> str:
         f'<button type="button" data-watch-key="{key}" data-watch-name="{escape(name)}" aria-describedby="watchScope">'
         '☆ 監視に追加</button>'
         f'<a data-watch-link href="../#watchDashboard" aria-label="{escape(name)}の監視リストへ" hidden>監視リストへ</a>'
-        '<span role="status" aria-atomic="true"></span></span>'
+        '<span role="status" aria-atomic="true"></span>'
+        f'<span data-watch-target hidden>監視対象　{escape(name)}</span></span>'
     )
 
 
@@ -63,8 +66,8 @@ WATCH_STYLE = """
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
-.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+[data-comparison-watch] :is([role=status]:not(:empty),[data-watch-target]){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~:is([role=status]:not(:empty),[data-watch-target]){color:var(--blue);font-weight:600}
 """
 
 
@@ -74,7 +77,8 @@ WATCH_SCRIPT = """
   const storageKey = "favDrugKeysV2";
   const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
     root, button: root.querySelector("[data-watch-key]"),
-    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]"),
+    target: root.querySelector("[data-watch-target]")
   }));
   if(!controls.length) return;
 
@@ -91,7 +95,7 @@ WATCH_SCRIPT = """
   let keys;
   function sync(next, source, message = ""){
     keys = next;
-    for(const {root, button, link, status} of controls){
+    for(const {root, button, link, status, target} of controls){
       const watching = keys !== null && keys.has(button.dataset.watchKey);
       if(keys === null) button.removeAttribute("aria-pressed");
       else button.setAttribute("aria-pressed", String(watching));
@@ -101,6 +105,8 @@ WATCH_SCRIPT = """
       root.hidden = false;
       status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
         : source === button ? message : "";
+      // 操作した行だけ結果を読み上げ、他の登録規格は再訪時にも確認できるようにする。
+      target.hidden = !watching || !!status.textContent;
     }
   }
 

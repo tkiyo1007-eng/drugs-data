@@ -507,7 +507,7 @@ STYLE = """
  .sc-row [data-comparison-watch]:not([hidden]){display:contents}
  .sc-row [data-watch-key]{grid-area:watch;justify-self:end;max-width:min(148px,43vw)}
  .sc-row [data-watch-link]{grid-row:4;grid-column:2;justify-self:end}
- .sc-row [role=status]:not(:empty){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target]){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
  .sc .intent{padding:15px}.sc .sc-help{font-size:13px}.sc-row small{font-size:12px}
  .sc-row .sc-date small{font-size:13px}.sc-date{margin-bottom:4px}
 }
@@ -521,7 +521,7 @@ STYLE = """
  .sc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name name' 'status watch' 'date date' 'source source'}
  .sc-status{text-align:left}.sc-status small{display:inline-block;margin-left:4px}.sc-date{margin:0}
  .sc-status .tag{margin-inline-start:0}
- .sc-row [role=status]:not(:empty),.sc-row [data-watch-link]{grid-row:5}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target],[data-watch-link]){grid-row:5}
  .sc-row [data-watch-key]{max-width:138px}
 }
 @media print{.sc [data-comparison-watch],.sc .page-share{display:none}.sc-row{break-inside:avoid}}

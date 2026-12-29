@@ -113,6 +113,21 @@ class ItemSupplyAnswersTest(unittest.TestCase):
                                manufacturer_notices=notices, manufacturer_bulletins=bulletins or {"status": "ok", "items": []},
                                **options)
 
+    def test_sales_end_historical_schedule_is_not_an_actual_date(self):
+        for key, timing in ((answers.PROBUCOL, "2028年3月満了予定"), (answers.ECLAR, "2027年3月31日まで")):
+            with self.subTest(key=key):
+                doc = self.render(key, has_package_jan=True, day="2026-12-29")
+                self.assertEqual(doc.count('id="packageBriefTitle"'), 1)
+                panel = doc.split('id="packageBriefTitle"')[1].split('</section>')[0]
+                self.assertLess(doc.index('id="packageBriefTitle"'), doc.index('id="watchQuick"'))
+                self.assertIn(timing, panel)
+                self.assertRegex(panel, r"実際の販売終了日.*未確認")
+                self.assertIn('href="#item-jans"', panel)
+                for source in ANSWERS[key].sources:
+                    self.assertIn('href="' + source.url + '"', panel)
+                self.assertEqual(doc.count('id="item-jans"'), 1)
+                self.assertNotIn('href="#item-jans"', self.render(key, has_package_jan=False))
+
     def test_visible_evidence_matches_metadata(self):
         for key, answer in ANSWERS.items():
             with self.subTest(key=key):

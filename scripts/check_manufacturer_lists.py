@@ -14,7 +14,8 @@ import time
 from urllib.parse import quote, urlsplit
 
 import fetch_manufacturer_bulletins as feeds
-from manufacturer_review_queue import ReviewQueue
+from fetch_maker_announcements import classify_event
+from manufacturer_review_queue import REVIEW_ORDER, ReviewDocument, ReviewQueue, review_kind
 
 ROOT = Path(__file__).resolve().parents[1]
 # Daily sources are NOT implicitly permitted for additional checks. Re-review moved URLs.
@@ -211,6 +212,7 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
     now = now.astimezone(feeds.JST).replace(microsecond=0)
     stamp = now.isoformat()
     queue = ReviewQueue(history, {v[0] for v in APPROVED.values()}, now)
+    documents = {}
     lines = ["## メーカー公式一覧の確認", f"{now:%Y/%m/%d %H:%M}（日本時間）",
              "新規は前回の一覧になかったリンク、改訂候補は同じリンクの掲載日・見出しの変化です。"
              "本数はリンク単位です。出荷調整・停止の確定やPDF本文の変更を示すものではありません。"]
@@ -277,6 +279,17 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
                     latest = max(day for _, day, _ in entries.values()
                                  if feeds.valid_date(day) and day <= now.date().isoformat())
                     report(f"取得 {len(entries)}本　最新掲載日 {latest}")
+                if key == "sanwa":
+                    # サンドは本数と最新日のみ。三和の原文リンクは既存どおり検知時の概要に限定。
+                    for row in rows:
+                        k = feeds.digest(feeds.normalized_url(row["url"]))
+                        fingerprint, date, _ = entries[k]
+                        code = review_kind(classify_event(row["title"]), row["title"])
+                        rank = list(REVIEW_ORDER).index(code) if code in REVIEW_ORDER else len(REVIEW_ORDER)
+                        documents[maker, k, fingerprint] = ReviewDocument(
+                            rank, 0, "", REVIEW_ORDER.get(code, "要確認"),
+                            date if feeds.valid_date(date, month=True) else "",
+                            fallback="原文は検知時の概要から確認")
                 if not previous or recovering:
                     cause = "復旧後の初回のため" if recovering else "比較元がないため"
                     report(f"{cause}基準を保存しました。差分は未算出です。")
@@ -286,7 +299,7 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
                     lines.append("")
                     for label, candidates in (("新規", added), ("改訂候補", revised)):
                         keys = (feeds.digest(url) for _, url in candidates)
-                        queue.add(maker, label, [(k, entries[k][0]) for k in keys])
+                        queue.add(maker, label, [(k, entries[k][0]) for k in keys], recheck=key == "sanwa")
                         lines += report_changes(key, label, candidates)
                 continue
         failed += 1
@@ -297,7 +310,7 @@ def run(config, history, *, now, transport=feeds.fetch_http, sleep=time.sleep, o
         if on_failure:
             on_failure(f"::warning::{maker}　{problem}。差分未確認です。{prior_note}。手動確認先 {index}")
         lines.append(f"**未確認**　{problem}。差分は未算出です。")
-    lines[2:2] = ["", *queue.finish(saved), "", *manual_review(registered, now.date().isoformat()),
+    lines[2:2] = ["", *queue.finish(saved, documents=documents), "", *manual_review(registered, now.date().isoformat()),
                   "", "### 毎時監視の結果", ""]
     lines += ["", "### 毎時の確認対象外", ""]
     for key, reason in MANUAL.items():

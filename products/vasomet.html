@@ -108,7 +108,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
  .sc-row [data-comparison-watch]:not([hidden]){display:contents}
  .sc-row [data-watch-key]{grid-area:watch;justify-self:end;max-width:min(148px,43vw)}
  .sc-row [data-watch-link]{grid-row:4;grid-column:2;justify-self:end}
- .sc-row [role=status]:not(:empty){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target]){grid-row:4;grid-column:1;font-size:13px;color:var(--sub)}
  .sc .intent{padding:15px}.sc .sc-help{font-size:13px}.sc-row small{font-size:12px}
  .sc-row .sc-date small{font-size:13px}.sc-date{margin-bottom:4px}
 }
@@ -122,7 +122,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
  .sc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name name' 'status watch' 'date date' 'source source'}
  .sc-status{text-align:left}.sc-status small{display:inline-block;margin-left:4px}.sc-date{margin:0}
  .sc-status .tag{margin-inline-start:0}
- .sc-row [role=status]:not(:empty),.sc-row [data-watch-link]{grid-row:5}
+ .sc-row :is([role=status]:not(:empty),[data-watch-target],[data-watch-link]){grid-row:5}
  .sc-row [data-watch-key]{max-width:138px}
 }
 @media print{.sc [data-comparison-watch],.sc .page-share{display:none}.sc-row{break-inside:avoid}}
@@ -141,8 +141,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 [data-comparison-watch] a[data-watch-link]{text-decoration:underline;text-underline-offset:3px}
 [data-comparison-watch] :focus-visible{outline:3px solid var(--winter-link,#214da7);outline-offset:2px}
 [data-comparison-watch] [role=status]:empty{position:absolute}
-[data-comparison-watch] [role=status]:not(:empty){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
-.sc-row [data-watch-key][aria-pressed=true]~[role=status]:not(:empty){color:var(--blue);font-weight:600}
+[data-comparison-watch] :is([role=status]:not(:empty),[data-watch-target]){flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.sc-row [data-watch-key][aria-pressed=true]~:is([role=status]:not(:empty),[data-watch-target]){color:var(--blue);font-weight:600}
 
 .sc .sc-pack h2{font-size:18px;margin-bottom:8px}
 .sc .sc-row a.sc-source{flex-wrap:nowrap;max-width:100%;font-size:14px}
@@ -169,31 +169,31 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
 </section>
 <section aria-labelledby="productItems">
 <h2 id="productItems">剤形・規格別の供給区分</h2>
-<p class="sc-help" id="watchScope">☆で登録すると、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。</p>
+<p class="sc-help" id="watchScope"><strong>供給の回復や新たな制限を追う</strong>　次回はこのブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更は対象外です。入荷通知は届きません。</p>
 <div class="sc-labels" aria-hidden="true"><span>販売名・メーカー案内</span><span>厚労省の区分</span><span>出荷量状況・更新日</span><span>監視リスト</span></div><ul class="sc-list" role="list"><li class="sc-row" id="comparison-2149023F1030" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2149023F1030.html" data-dsn-event="related-item-open">バソメット錠0.25mg</a>
 <a class="sc-source" href="#packages-2149023F1030" aria-label="バソメット錠0.25mgの2026年3月、販売中止案内・JAN"><span class="sc-captions"><span>2026年3月</span><span>販売中止案内・JAN</span></span><span aria-hidden="true">↓</span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-stopped">供給停止</strong><span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span></div>
 <div class="sc-date"><span>出荷停止</span><small>公表行更新 <time datetime="2026-12-23">2026-12-23</time></small><span class="recent-transition"><strong>通常出荷 → 供給停止</strong> <span><time datetime="2026-12-23">2026-12-23</time> 検知</span></span></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F1030" data-watch-name="バソメット錠0.25mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠0.25mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F1030" data-watch-name="バソメット錠0.25mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠0.25mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　バソメット錠0.25mg</span></span>
 </li><li class="sc-row" id="comparison-2149023F2037" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2149023F2037.html" data-dsn-event="related-item-open">バソメット錠0.5mg</a>
 <a class="sc-source" href="#packages-2149023F2037" aria-label="バソメット錠0.5mgの2026年3月、販売中止案内・JAN"><span class="sc-captions"><span>2026年3月</span><span>販売中止案内・JAN</span></span><span aria-hidden="true">↓</span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date"><span>薬価削除予定</span><small>公表行更新 <time datetime="2025-12-02">2025-12-02</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F2037" data-watch-name="バソメット錠0.5mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠0.5mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F2037" data-watch-name="バソメット錠0.5mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠0.5mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　バソメット錠0.5mg</span></span>
 </li><li class="sc-row" id="comparison-2149023F3033" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2149023F3033.html" data-dsn-event="related-item-open">バソメット錠1mg</a>
 <a class="sc-source" href="#packages-2149023F3033" aria-label="バソメット錠1mgの2026年3月、販売中止案内・JAN"><span class="sc-captions"><span>2026年3月</span><span>販売中止案内・JAN</span></span><span aria-hidden="true">↓</span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-stopped">供給停止</strong><span class="tag" style="color:#7A5E49;background:#F2EBE4">薬価削除予定</span></div>
 <div class="sc-date"><span>出荷停止</span><small>公表行更新 <time datetime="2026-12-23">2026-12-23</time></small><span class="recent-transition"><strong>通常出荷 → 供給停止</strong> <span><time datetime="2026-12-23">2026-12-23</time> 検知</span></span></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F3033" data-watch-name="バソメット錠1mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠1mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F3033" data-watch-name="バソメット錠1mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠1mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　バソメット錠1mg</span></span>
 </li><li class="sc-row" id="comparison-2149023F4030" tabindex="-1">
 <div class="sc-drug"><a class="sc-name" href="../items/2149023F4030.html" data-dsn-event="related-item-open">バソメット錠2mg</a>
 <a class="sc-source" href="#packages-2149023F4030" aria-label="バソメット錠2mgの2026年3月、販売中止案内・JAN"><span class="sc-captions"><span>2026年3月</span><span>販売中止案内・JAN</span></span><span aria-hidden="true">↓</span></a></div>
 <div class="sc-status"><strong class="sc-badge sc-ok">通常出荷</strong></div>
 <div class="sc-date"><span>薬価削除予定</span><small>公表行更新 <time datetime="2025-12-02">2025-12-02</time></small></div>
-<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F4030" data-watch-name="バソメット錠2mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠2mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span></span>
+<span data-comparison-watch hidden><button type="button" data-watch-key="2149023F4030" data-watch-name="バソメット錠2mg" aria-describedby="watchScope">☆ 監視に追加</button><a data-watch-link href="../#watchDashboard" aria-label="バソメット錠2mgの監視リストへ" hidden>監視リストへ</a><span role="status" aria-atomic="true"></span><span data-watch-target hidden>監視対象　バソメット錠2mg</span></span>
 </li></ul>
 <p class="sc-disclaimer">厚労省の区分は品目全体が対象です。通常出荷でも卸・薬局の在庫は別途ご確認ください。</p>
 </section>
@@ -214,7 +214,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   const storageKey = "favDrugKeysV2";
   const controls = Array.from(document.querySelectorAll("[data-comparison-watch]"), root => ({
     root, button: root.querySelector("[data-watch-key]"),
-    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]")
+    link: root.querySelector("[data-watch-link]"), status: root.querySelector("[role=status]"),
+    target: root.querySelector("[data-watch-target]")
   }));
   if(!controls.length) return;
 
@@ -231,7 +232,7 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
   let keys;
   function sync(next, source, message = ""){
     keys = next;
-    for(const {root, button, link, status} of controls){
+    for(const {root, button, link, status, target} of controls){
       const watching = keys !== null && keys.has(button.dataset.watchKey);
       if(keys === null) button.removeAttribute("aria-pressed");
       else button.setAttribute("aria-pressed", String(watching));
@@ -241,6 +242,8 @@ a[data-board-entry]:hover{box-shadow:inset 0 0 0 1px currentColor}
       root.hidden = false;
       status.textContent = keys === null ? "監視リストを読み込めません。ブラウザの保存設定をご確認ください。"
         : source === button ? message : "";
+      // 操作した行だけ結果を読み上げ、他の登録規格は再訪時にも確認できるようにする。
+      target.hidden = !watching || !!status.textContent;
     }
   }
 
