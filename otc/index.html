@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>OTC類似薬・追加負担対象の検索｜医薬品供給ナビ</title>
+  <meta name="description" content="厚生労働省の対象医薬品リストを品名、成分、規格、メーカー、YJコード、薬価コードで検索。別途の負担がかからない場合や原表の参考額、供給情報を確認できます。">
+  <link rel="canonical" href="https://kyokyu-navi.jp/otc/">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="search.css">
+  <script defer src="search.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a href="../" class="brand"><span aria-hidden="true">✚</span>医薬品供給ナビ</a>
+    <a class="back" href="../#demo">薬の検索へ</a>
+  </div></header>
+  <main class="wrap">
+    <section class="finder" aria-labelledby="title">
+      <div class="titlerow">
+        <h1 id="title">OTC類似薬・<wbr>追加負担対象</h1>
+        <a href="https://www.mhlw.go.jp/content/001754379.xlsx" id="source">厚労省の原表（Excel）</a>
+      </div>
+      <form role="search" id="search">
+        <label for="q">品名・成分・規格・メーカー・YJコード・薬価コード・JANで検索</label>
+        <div class="query">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>
+          <input type="search" id="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="例　ロキソニン 60mg">
+          <button id="clear" type="button" aria-label="検索語を消す" hidden>消去</button>
+          <button class="primary" type="submit">検索</button>
+        </div>
+      </form>
+      <div class="tips"><span>スペースで絞り込み</span><button type="button" data-query="アレグラ 60mg">アレグラ 60mg</button><button type="button" data-query="ヒルドイド">ヒルドイド</button></div>
+      <div class="policy">
+        <p id="period">開始日・適用条件は厚労省の案内をご確認ください。</p>
+        <p><strong>一覧に掲載されていても、追加負担がかからない場合があります。</strong> 使用目的や診療内容により医師が判断します。</p>
+        <details id="conditions">
+          <summary>追加負担がかからない9つの場合</summary>
+          <p>通常の保険診療の自己負担は別です。次のいずれかに該当するかは医師にご確認ください。</p>
+          <ol>
+            <li>18歳に達した日以後、最初の3月31日までの方。</li>
+            <li>がんの治療や、がん治療に関連して生じた症状などに使う場合。</li>
+            <li>指定難病・小児慢性特定疾病や、それらに関連する状態に使う場合。ここでの小児慢性特定疾病は18歳から20歳までの方が対象です。</li>
+            <li>国の公費負担医療で使う場合。自治体独自の助成だけではこの条件に該当しません。</li>
+            <li>入院中の使用や退院時の処方。入院先以外の外来を受診した場合は別に判断します。</li>
+            <li>体への侵襲を伴う検査・処置・手術が主な原因で新たに生じた症状に対し、実施後の同日に14日分以内で処方される場合。</li>
+            <li>通年の症状と治療の継続を医師が確認し、長期使用を医療上必要と判断した場合。内服は計画的に毎日服用し、6か月以上の継続実績が必要です。外用は薬の種類、疾患、使用実績などの条件が異なり、一部は経過措置です。</li>
+            <li>同様の市販薬で承認された効能・効果では対応できない状態に使う場合。<a href="https://www.mhlw.go.jp/content/001786651.xlsx">効能・効果と傷病名の例（別添2・訂正済みExcel）</a>は参考例です。病名の記載だけで負担の有無は決まりません。</li>
+            <li>妊娠中、妊娠の可能性がある方、授乳中の方が、それぞれの<a href="https://www.mhlw.go.jp/content/001754397.xlsx">指定医薬品（別添3・Excel）</a>を使う場合。</li>
+          </ol>
+          <p>施行日前に交付された処方箋を施行日以降に薬局に提出した場合は、施行前の取扱いです。<a href="https://www.mhlw.go.jp/content/001786654.pdf#page=21">処方日の扱い（厚労省PDF）</a></p>
+          <p><a href="https://www.mhlw.go.jp/content/001786654.pdf#page=7">適用条件の詳細（厚労省・医療関係者向けPDF）</a>　<a href="https://www.mhlw.go.jp/content/001786648.pdf#page=5">12月25日の訂正通知（PDF）</a></p>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="listHeading" class="catalog">
+      <h2 id="listHeading">対象医薬品一覧 <span id="count" aria-live="polite" aria-atomic="true"></span></h2>
+      <div id="status" role="status">検索を準備しています。表示されないときは上の原表をご確認ください。</div>
+      <div id="supplyCount"></div>
+      <p id="notice" role="status" hidden></p>
+      <button type="button" id="retry" hidden>再読み込み</button>
+      <noscript><p>検索にはJavaScriptが必要です。上の厚労省の原表をご確認ください。</p></noscript>
+      <div id="results"></div>
+      <button id="more" type="button" hidden>さらに表示</button>
+    </section>
+    <aside aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading">資料と照合方法</h2>
+      <p>制度の対象は厚労省の別添1で確認しています。供給区分は品目全体の情報です。通常出荷でも薬局や卸の在庫は分かりません。照合にはYJコードの完全一致を使います。JAN検索は、包装と照合できた13桁に対応しています。</p>
+      <p><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/otc.html">厚労省の制度案内</a>　<a href="https://www.mhlw.go.jp/iryouhoken_otc/">厚労省の公式検索</a>　<a href="https://www.mhlw.go.jp/content/001754645.pdf">対象リストの事務連絡（PDF）</a></p>
+      <p><a href="https://www.mhlw.go.jp/content/001754370.pdf#page=3">料金の算出方法（PDF）</a>　<a href="https://www.mhlw.go.jp/content/001786653.pdf">消費税の取扱い（PDF）</a></p>
+      <details><summary>原表の取得記録</summary><div id="record">取得記録を確認できません。</div></details>
+      <a class="return" href="#title">検索欄へ戻る ↑</a>
+    </aside>
+  </main>
+  <template id="row">
+    <article class="item">
+      <div class="basic">
+        <h3>品名</h3><p class="maker"></p><p class="ingredient"></p>
+        <p class="codes"><span>YJ <bdi></bdi></span><span>薬価コード <bdi></bdi></span></p>
+      </div>
+      <div class="availability"></div>
+      <details class="prices">
+        <summary>原表の参考額</summary>
+        <p class="price-unit"></p>
+        <dl><div><dt>薬価</dt><dd></dd></div><div><dt>別途負担の基準額（薬価の1/4）</dt><dd></dd></div><div><dt>保険外併用療養費の算定用価格（残りの3/4）</dt><dd></dd></div></dl>
+        <p>原表の規格単位あたりの参考額です。保険適用部分の自己負担が別にあります。数量、端数処理、薬価改定、税の取扱いなどを含む窓口の支払額や増加額は計算していません。</p>
+        <a href="https://www.mhlw.go.jp/content/001754370.pdf#page=3">厚労省の算出方法（PDF）</a>
+      </details>
+    </article>
+  </template>
+</body>
+</html>
