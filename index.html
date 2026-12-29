@@ -817,6 +817,35 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
 .modal-report label{display:block;font-weight:700}
 .modal-report textarea{display:block;width:100%;min-width:0;max-width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 #mReportStatus:empty{display:none}
+/* ☆だけの表示でも、登録前に対象範囲を確認できる。結果のないときは案内を出さない。 */
+.watch-guide{color:var(--ink);font-size:.86rem;line-height:1.55;overflow-wrap:anywhere}
+.watch-guide summary{min-height:44px;align-content:center;cursor:pointer;color:var(--blue-deep);font-weight:700}
+.watch-guide p{margin:0 0 10px}
+#daily-update:not(:has(~ #list .fav-btn)) #watchSearchGuide,.watch-guide .watch-short{display:none}
+#watchSearchGuide{flex-basis:100%}
+/* 小さい画面では検索件数の隣で開けるようにし、供給区分まで見える高さを保つ。 */
+@media(max-height:680px) and (max-width:640px){
+  .has-search-term .result-bar{column-gap:8px}
+  .has-search-term #watchSearchGuide:not([open]){flex:0 0 auto}
+  .has-search-term #watchSearchGuide:not([open]) .watch-short{display:inline}
+  .has-search-term #watchSearchGuide:not([open]) .watch-long{display:none}
+  .has-search-term #watchSearchGuide summary{font-size:13px}
+}
+@media(max-height:680px) and (max-width:389px){
+  .has-search-term #daily-update:has(#watchSearchGuide:not([hidden]):not([open])):has(~ #list .fav-btn) .result-label{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.watch-jump:not([hidden]){display:inline-flex;min-height:44px;align-items:center;color:var(--blue-deep);font-size:.86rem;font-weight:700;text-underline-offset:3px}
+.watch-jump:focus-visible,.watch-guide summary:focus-visible{outline:3px solid var(--blue-mid);outline-offset:2px;border-radius:4px}
+.watch-confirm:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:.86rem;color:var(--ink);font-weight:650}
+.watch-confirm [role="status"]{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}
+.drug-head:has(.watch-jump){flex-wrap:wrap;row-gap:0}
+.drug-head .watch-jump{flex-basis:100%;justify-content:flex-end}
+#mWatchConfirm{order:4;flex-basis:100%;min-width:0}
+#mBack .modal:has(#mWatchConfirm:not([hidden])){scroll-padding-top:9rem}
+#janWatch{margin-top:8px;padding-top:6px;border-top:1px solid var(--stroke);font-size:.86rem}
+#janWatch :is(button,a){color:var(--blue-deep);font-weight:700}
+@media print{.watch-guide,.watch-confirm,.watch-jump,#janWatch{display:none!important}}
 /* 1件目の監視登録時だけ、次回訪問でのメリットをその場で伝える */
 .watch-first-add{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -824,7 +853,7 @@ h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-botto
   color:var(--ink);background:rgba(47,174,110,.1);border:1px solid rgba(47,174,110,.34);
 }
 .watch-first-add[hidden]{display:none}
-.watch-first-add-message{font-size:12.5px;line-height:1.7}
+.watch-first-add-message{font-size:.86rem;line-height:1.6;overflow-wrap:anywhere;min-width:0}
 .watch-first-add-message strong{display:block;font-size:13.5px;color:#176B43}
 .watch-first-add-actions{display:flex;align-items:center;gap:8px;flex:none}
 .watch-first-add button{
@@ -2369,7 +2398,7 @@ html:has(#boardDialog[open]){overflow:hidden}
   overscroll-behavior:contain;scroll-padding-block:76px 16px;padding-top:0;
 }
 #mBack .modal-controls{
-  position:sticky;top:0;z-index:5;background:var(--mix);margin:0;padding:12px 0;gap:6px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:5;background:var(--mix);margin:0;padding:12px 0 4px;gap:6px;flex-wrap:wrap;
 }
 #mTitle{font-size:clamp(1.2rem,4.6vw,1.45rem);line-height:1.45;letter-spacing:.01em}
 #mMaker,#mVolume,#mGrid dt,#mRelated .rel-facts,#mRelated .rel-spec{font-size:.875rem;line-height:1.6;color:var(--detail-sub)}
@@ -2980,14 +3009,18 @@ html.season-autumn .autumn-sky{display:none}
         </div>
         <p class="search-share-status" id="searchShareStatus" role="status" aria-live="polite"></p>
       </details>
+      <details class="watch-guide" id="watchSearchGuide">
+        <summary><span class="watch-long">☆で登録、次回「監視」で供給区分の変更を確認</span><span class="watch-short">☆監視とは</span></summary>
+        <p>このブラウザに保存し、供給の回復や新たな制限をまとめて確認できます。対象は品目全体の供給区分です。包装別の変更は対象外です。入荷通知は届きません。</p>
+      </details>
     </div>
     <div class="watch-first-add" id="watchFirstAdd" hidden>
       <p class="watch-first-add-message" id="watchFirstAddMessage" role="status" aria-live="polite" aria-atomic="true">
-        <strong>監視リストに追加しました</strong>
-        次回アクセス時、この品目の変化をまとめて確認できます。
+        <strong><span id="watchFirstName"></span>を監視リストに追加しました</strong>
+        次回、このブラウザの「監視」で品目全体の供給区分の変更を確認できます。包装別の変更や入荷通知は対象外です。
       </p>
       <div class="watch-first-add-actions">
-        <button type="button" id="watchFirstAddOpen">監視リストを見る</button>
+        <button type="button" id="watchFirstAddOpen">監視リストへ</button>
         <button type="button" class="secondary" id="watchFirstAddClose">閉じる</button>
       </div>
     </div>
@@ -3691,6 +3724,10 @@ html.season-autumn .autumn-sky{display:none}
   <h2>サイトの更新情報</h2>
   <div class="news-list glass">
     <div class="news-item">
+      <div class="news-date num">2026.12.29</div>
+      <div class="news-body"><span class="news-tag">品目別の案内・監視</span>一部の品目ページで、対象包装や時期とメーカーの原文をまとめて確認できるようにしました。☆で登録した後は「監視リストへ」から、品目全体の供給区分の変更を確認できます。</div>
+    </div>
+    <div class="news-item">
       <div class="news-date num">2026.12.28</div>
       <div class="news-body"><span class="news-tag">品目検索</span>「問い合わせが多い品目」から、レボトミン錠25mg、ヒルナミン錠25mg、ラグノスNF経口ゼリー分包12gの供給状況を直接確認できます。ルジオミールとジクトルは「ほかの製品を見る」に移しました。</div>
     </div>
@@ -4186,10 +4223,14 @@ html.season-autumn .autumn-sky{display:none}
     <div class="modal-controls" role="group" aria-label="品目詳細の操作">
       <button type="button" id="mHistoryJump" aria-controls="mHistoryPanel">区分の履歴<span aria-hidden="true"> ↓</span></button>
       <button type="button" class="modal-close" id="mClose" aria-label="閉じる">✕</button>
-      <button type="button" class="modal-fav" id="mFav" aria-label="監視リストに追加" aria-pressed="false">☆ 監視に追加</button>
+      <button type="button" class="modal-fav" id="mFav" aria-label="監視リストに追加" aria-pressed="false" aria-describedby="mWatchGuide">☆ 監視に追加</button>
       <button type="button" class="modal-share" id="mShare" aria-label="この品目へのリンクを共有" title="リンクを共有">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       </button>
+      <div class="watch-confirm" id="mWatchConfirm" hidden>
+        <span role="status" aria-atomic="true"></span>
+        <a href="#watchDashboard" class="watch-jump">監視リストへ</a>
+      </div>
     </div>
     <div class="modal-share-feedback" id="mShareFeedback">
       <p id="mShareStatus" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -4891,6 +4932,10 @@ activeTerms.addEventListener("click",event=>{
   else activeTerms.firstElementChild.focus({preventScroll:true});
 });
 function syncSearchPriority(){
+  // 直前に追加した規格の案内を、別の検索や絞り込みに持ち越さない。
+  if(!$watchFirstAdd.hidden && ($watchFirstAdd.dataset.query !== $q.value || $watchFirstAdd.dataset.filter !== filter)){
+    $watchFirstAdd.hidden = true;
+  }
   $searchClear.hidden = !$q.value;
   syncActiveTerms();
   syncTrendingSearchState();
@@ -5410,7 +5455,10 @@ function janCopyHtml(value, pack, name){
 function showJan(query){
   document.getElementById("demo").classList.add("jan-search");
   janResult.hidden = false;
-  if(janRun?.value===query.value && janRun.items===ITEMS && janRun.sourceDate===SOURCE_DATE) return;
+  if(janRun?.value===query.value && janRun.items===ITEMS && janRun.sourceDate===SOURCE_DATE){
+    if(janRun.record) syncJanWatch(findByKey(janRun.record.yj));
+    return;
+  }
   const run = {value:query.value, items:ITEMS, sourceDate:SOURCE_DATE};
   janRun = run;
   if(!query.valid){
@@ -5433,12 +5481,38 @@ function showJan(query){
       + (isInquiryItem(item) ? '<div data-jan-outlook>'+supplyOutlookHtml(item,true)+'</div>' : "")
       + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj) || usesInquiryPanel(item)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
-      + window.comparisonPins.button(item,query.value) + packageComparisonLink(item);
+      + window.comparisonPins.button(item,query.value) + packageComparisonLink(item)
+      + '<div id="janWatch"><button type="button" aria-describedby="janWatchGuide"></button>'
+      + '<div class="watch-confirm" hidden><span role="status" aria-atomic="true"></span>'
+      + '<a href="#watchDashboard" class="watch-jump">監視リストへ</a></div></div>';
+    const guide = $watchSearchGuide.cloneNode(true);
+    guide.id = "janWatchGuide";
+    guide.hidden = guide.open = false;
+    janResult.querySelector("#janWatch").append(guide);
+    syncJanWatch(item);
   }).catch(()=>{
     if(janRun===run) janResult.innerHTML = '包装を特定できません。照合データを読み込めませんでした。 <button type="button" data-retry>再試行</button>';
   });
 }
+function syncJanWatch(item){
+  const area = document.getElementById("janWatch");
+  if(!area || !item) return;
+  const button = area.querySelector("button");
+  const watching = isFav(item);
+  button.setAttribute("aria-pressed", String(watching));
+  button.textContent = watching ? "★ 監視中（解除）" : "☆ 品目全体を監視に追加";
+  button.setAttribute("aria-label", button.textContent + "　" + item.n);
+  syncWatchConfirmation(area.querySelector(".watch-confirm"), area.querySelector(".watch-guide"), item);
+}
 janResult.addEventListener("click", e=>{
+  if(e.target.closest(".watch-jump")) return openRegisteredWatch(e);
+  if(e.target.closest("#janWatch button")){
+    if(janRun?.record && janQuery($q.value)?.value === janRun.value){
+      const item = findByKey(janRun.record.yj);
+      if(janMatchesItem(janRun.record,item)) toggleFav(item);
+    }
+    return;
+  }
   if(e.target.closest("[data-retry]")){
     janManifest=null;
     janShard=null;
@@ -5927,6 +6001,8 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
     const favorite = isFav(d);
     const favoriteAction = favorite ? "監視リストから解除" : "監視リストに追加";
     const favoriteLabel = favorite ? "★ 監視中" : "★ 監視に追加";
+    const watchJump = favorite
+      ? `<a class="watch-jump" href="#watchDashboard" aria-label="${esc(d.n)}の監視リストへ">監視リストへ</a>` : "";
     const pinButton = globalThis.window?.comparisonPins?.button(d) || "";
     const comparisonLink = showComparisons && /^2149117F[0-9]{4}$/.test(d.yj)
       && supplyReferenceId(d) === "teramuroResearchReference"
@@ -5939,7 +6015,8 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       const label = favorite ? "★" : "☆";
       return `<article class="drug-card featured-result-row" data-i="${i}" style="--sc:${st.color}">
         <div class="drug-head"><div class="drug-name"><button type="button" class="drug-open" aria-haspopup="dialog">${drugTitleHtml(d.n)}</button></div>
-          <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}" title="${favoriteAction}">${label}</button></div>
+          <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}" title="${favoriteAction}">${label}</button>
+          ${watchJump}</div>
         ${featuredPackageFactsHtml(record, comparison, stoppedByItem?.get(d.yj))}
         ${itemJanHtml(d, "quick-copy")}
         <div class="featured-result-authority">厚労省・品目全体<br><b>${esc(st.label)}</b><div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>${supplyOutlookHtml(d, true)}</div>
@@ -5960,6 +6037,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
       <div class="drug-head">
         <div class="drug-name"><button type="button" class="drug-open" aria-haspopup="dialog">${drugTitleHtml(d.n)}</button></div>
         <button type="button" class="fav-btn${favorite?" on":""}" data-key="${esc(itemKey(d))}" aria-label="${esc(d.n)}を${favoriteAction}" aria-pressed="${favorite}">${favoriteLabel}</button>
+        ${watchJump}
       </div>
       <div class="drug-maker">${esc(d.m)}${spec}</div>
       ${tavneosRegulatoryHtml(d,"list")}
@@ -8355,25 +8433,47 @@ const $watchFirstAdd = document.getElementById("watchFirstAdd");
 const $watchFirstAddOpen = document.getElementById("watchFirstAddOpen");
 const $watchFirstAddClose = document.getElementById("watchFirstAddClose");
 let watchFirstAddShown = false;
-function maybeShowWatchFirstAdd(beforeSize, added){
+const $watchSearchGuide = document.getElementById("watchSearchGuide");
+const $modalWatchConfirm = document.getElementById("mWatchConfirm");
+const $modalWatchGuide = $watchSearchGuide.cloneNode(true);
+$modalWatchGuide.id = "mWatchGuide";
+$modalWatchConfirm.parentElement.after($modalWatchGuide);
+
+function maybeShowWatchFirstAdd(beforeSize, added, item){
   if(!added || beforeSize !== 0 || FAVS.size !== 1 || !$watchFirstAdd) return;
   let alreadySeen = watchFirstAddShown;
   try{ alreadySeen = alreadySeen || localStorage.getItem("watchFirstAddSeenV1") === "1"; }catch(e){}
   if(alreadySeen) return;
   watchFirstAddShown = true;
   try{ localStorage.setItem("watchFirstAddSeenV1", "1"); }catch(e){}
-  $watchFirstAdd.hidden = false;
+  // 詳細とJANは操作した場所で案内する。背後の検索結果には重ねて出さない。
+  if(!currentDetailKey && !janRun){
+    document.getElementById("watchFirstName").textContent = item.n;
+    $watchFirstAdd.dataset.key = itemKey(item);
+    $watchFirstAdd.dataset.query = $q.value;
+    $watchFirstAdd.dataset.filter = filter;
+    $watchFirstAdd.hidden = false;
+  }
   dsnTrack("watchlist-first-add");
 }
-$watchFirstAddOpen.addEventListener("click", ()=>{
+function openRegisteredWatch(event){
+  if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
   $watchFirstAdd.hidden = true;
   const title = document.getElementById("watchDashboardTitle");
+  if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
+  if(currentDetailKey){
+    // 詳細の履歴だけを置換する。「戻る」で元の検索結果へ1回で戻れる。
+    closeDetail({route:false, focus:false});
+    history.replaceState(null, "", "#watchDashboard");
+  }else if(location.hash !== "#watchDashboard") location.hash = "watchDashboard";
   $watchDashboard.open = true;
-  if(location.hash !== "#watchDashboard") location.hash = "watchDashboard";
   $watchDashboard.scrollIntoView({behavior:pageScrollBehavior(), block:"start"});
   title.focus({preventScroll:true});
   dsnTrack("watchlist-dashboard-open");
-});
+}
+$watchFirstAddOpen.addEventListener("click", openRegisteredWatch);
+$modalWatchConfirm.querySelector("a").addEventListener("click", openRegisteredWatch);
 $watchFirstAddClose.addEventListener("click", ()=>{ $watchFirstAdd.hidden = true; });
 let currentDetailName = null;
 let currentDetailKey = null;
@@ -8407,6 +8507,9 @@ function setFilter(f, {historyOrder=true, visibleLimit=PAGE_SIZE, updateHash=tru
 // 「★ 監視中」ピル: 登録が1件以上あるときだけ表示（件数付き）
 function updateFavPill(){
   const $pf = document.getElementById("pillFav");
+  $watchSearchGuide.hidden = FAVS.size > 0;
+  if(FAVS.size) $watchSearchGuide.open = false;
+  if(FAVS.size !== 1 || !FAVS.has($watchFirstAdd.dataset.key)) $watchFirstAdd.hidden = true;
   if(FAVS.size){
     $pf.textContent = `★ 監視中 ${FAVS.size}`;
     $pf.style.display = "";
@@ -8472,7 +8575,7 @@ function captureSearchResultFocus(element){
   if(element?.dataset?.shiftKey) return {key:element.dataset.shiftKey,control:"shift"};
   if(!element || !$list.contains(element)) return null;
   const card = element.closest(".drug-card"), favorite = card?.querySelector(".fav-btn");
-  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link", ".compare-pin"].find(selector=>element.matches(selector));
+  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link", ".compare-pin", ".watch-jump"].find(selector=>element.matches(selector));
   return favorite && control ? {key:favorite.dataset.key, control} : null;
 }
 function searchResultFocusTarget(saved){
@@ -8491,7 +8594,8 @@ function searchResultFocusTarget(saved){
     return [...document.querySelectorAll("#shiftList [data-shift-key]")].find(el=>el.dataset.shiftKey === saved.key);
   }
   const favorite = [...$list.querySelectorAll(".fav-btn")].find(button=>button.dataset.key === saved.key);
-  return favorite?.closest(".drug-card")?.querySelector(saved.control);
+  return favorite?.closest(".drug-card")?.querySelector(saved.control)
+    || (saved.control === ".watch-jump" ? favorite : null);
 }
 function renderSupplementalSearchResults(shouldSyncHash){
   const resultFocus = captureSearchResultFocus(document.activeElement);
@@ -8521,7 +8625,7 @@ function toggleFav(item){
   }
   clearStorageSaveError("favorites");
   maybeTrackWatchActivation(beforeSize);
-  maybeShowWatchFirstAdd(beforeSize, added);
+  maybeShowWatchFirstAdd(beforeSize, added, item);
   updateFavPill();
   renderWatchDashboard();
   renderFavNotice();
@@ -8586,6 +8690,14 @@ function syncModalFavorite(item){
     ? `${item.n}を${favorite ? "監視リストから解除" : "監視リストに追加"}`
     : "監視リストに追加");
   button.textContent = favorite ? "★ 監視中" : "☆ 監視に追加";
+  syncWatchConfirmation($modalWatchConfirm, $modalWatchGuide, item);
+}
+function syncWatchConfirmation(panel, guide, item){
+  const watching = isFav(item);
+  panel.hidden = !watching;
+  panel.querySelector('[role="status"]').textContent = watching ? "監視中　" + item.n : "";
+  guide.querySelector("summary").textContent = watching
+    ? "次回「監視」で確認できること" : $watchSearchGuide.querySelector(".watch-long").textContent;
 }
 updateFavPill();
 
@@ -10198,6 +10310,7 @@ function closeDetail(opts={}){
   currentDetailName = null;
   currentDetailKey = null;
   currentDetailPackage = null;
+  if(opts.focus === false) return;
   let returnFocus = lastFocus !== document.body && canRestoreHistoryFocus(lastFocus) ? lastFocus : null;
   if(!returnFocus && lastFocus?.matches(".fav-chg")){
     returnFocus = [...$favNotice.querySelectorAll(".fav-chg")].find(row=>row.dataset.key === lastFocus.dataset.key)
@@ -10336,6 +10449,7 @@ $list.addEventListener("dsn-package-change", e=>{
   facts.replaceChildren(...template.content.firstElementChild.childNodes);
 });
 $list.addEventListener("click", e=>{
+  if(e.target.closest(".watch-jump")) return openRegisteredWatch(e);
   if(e.target.closest("dsn-package-jans,.featured-result-comparison summary,.featured-source,.compare-pin")) return;
   const detailLink = e.target.closest(".drug-detail-link");
   if(detailLink?.hasAttribute("aria-haspopup")){
