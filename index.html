@@ -1758,6 +1758,17 @@ footer a:hover{color:var(--blue)}
 #demo .drug-card .drug-date .drug-ago{display:none}
 #demo .drug-card .drug-volume{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
 #demo .drug-card .drug-card-actions{margin-top:5px}
+#otcHome{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;min-height:44px;padding:7px 12px;margin:0 0 8px;border:1px solid var(--desk-edge);border-radius:10px;background:var(--desk-paper);color:var(--desk-link);font-size:.93rem;line-height:1.45;font-weight:700;overflow-wrap:anywhere}
+#otcHome small{font-size:.86rem;font-weight:600}
+#otcHome:hover strong{text-decoration:underline;text-underline-offset:3px}
+#demo.search-active #otcHome,#demo:has(#q:not(:placeholder-shown)) #otcHome,#demo.jan-search #otcUnavailable{display:none}
+@media(max-width:520px){#otcHome small{display:none}#otcHome{padding:6px 10px;font-size:.9rem}}
+@media print{#otcHome{display:none}}
+:is(#demo,#mBack) .otc-note{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;grid-column:1/-1;flex-basis:100%;min-width:0;line-height:1.55;font-size:.85rem;overflow-wrap:anywhere;color:var(--desk-sub);margin:5px 0;padding:4px 10px;border-inline-start:3px solid var(--blue-mid);background:var(--desk-tint);text-align:left}
+:is(#demo,#mBack) .otc-note strong{display:block;font-weight:700;color:var(--desk-link)}
+:is(#demo,#mBack) .otc-note a{display:inline-flex;align-items:center;min-height:40px;color:var(--desk-link);font-weight:700;margin:0;text-decoration:underline;text-underline-offset:3px}
+#mBack .otc-note a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#otcHome .otc-action{display:flex;align-items:center;gap:10px;margin-left:auto}
 #demo #list{grid-template-columns:minmax(0,1fr);gap:10px}
 @media(min-width:960px){
   #demo .drug-card:not(.featured-result-row){display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1.12fr) minmax(0,.84fr) minmax(0,1.45fr);align-items:start;column-gap:14px;padding:16px 19px 9px}
@@ -2773,6 +2784,7 @@ html.season-autumn .autumn-sky{display:none}
     <button type="button" class="search-results-jump" id="searchResultsJump" aria-controls="meta list" hidden disabled>結果へ</button>
     </div>
     <div id="quickPicks" role="group" aria-label="検索候補から品目詳細を開く" hidden></div>
+    <a id="otcHome" href="./otc/"><strong>OTC類似薬・追加負担対象</strong><span class="otc-action"><small>対象一覧と制度を確認</small><span aria-hidden="true">→</span></span></a>
     <div id="janResult" class="jan-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <div class="data-update-notice" id="dataUpdateNotice" role="status" aria-live="polite" hidden>
       <span>公開データに変更が見つかりました。</span>
@@ -3036,6 +3048,7 @@ html.season-autumn .autumn-sky{display:none}
     </details>
     <div class="search-visually-hidden" role="status" id="pinStatus"></div>
     <div class="drug-list" id="list"></div>
+    <div id="otcUnavailable" role="status" hidden></div>
     <button type="button" class="load-more" id="loadMore" hidden></button>
     <template id="searchContextBelowResults"></template>
     <p class="demo-note" id="demoNote">※ 厚生労働省公表の最新データを読み込んでいます。読み込み完了後、この画面で全品目を検索できます。</p>
@@ -3725,6 +3738,10 @@ html.season-autumn .autumn-sky{display:none}
   <div class="news-list glass">
     <div class="news-item">
       <div class="news-date num">2026.12.29</div>
+      <div class="news-body"><span class="news-tag">OTC類似薬</span>検索欄の下から<a href="./otc/">追加負担の対象医薬品一覧と制度</a>を確認できます。検索結果と品目詳細では、厚労省の一覧とYJコードが一致した品目に掲載の目印を付けました。個人の負担の有無は別途ご確認ください。</div>
+    </div>
+    <div class="news-item">
+      <div class="news-date num">2026.12.29</div>
       <div class="news-body"><span class="news-tag">品目別の案内・監視</span>一部の品目ページで、対象包装や時期とメーカーの原文をまとめて確認できるようにしました。☆で登録した後は「監視リストへ」から、品目全体の供給区分の変更を確認できます。</div>
     </div>
     <div class="news-item">
@@ -4248,6 +4265,7 @@ html.season-autumn .autumn-sky{display:none}
     </div>
     <p class="data-load-error" id="mStorageSaveError" role="alert" hidden></p>
     <h3 id="mTitle">品目詳細</h3>
+    <div id="mOtc"></div>
     <p class="modal-maker" id="mMaker"></p>
     <div id="mDoseSwitch" role="group" aria-label="同じ製品の規格" hidden></div>
     <div id="mSearchedPackage" hidden></div>
@@ -5452,6 +5470,74 @@ function janNoticeHtml(record, value, sourceDate, expanded = true, detail = fals
 function janCopyHtml(value, pack, name){
   return '<dsn-copy-jan data-name="'+esc(name)+'" data-jan="'+esc(value)+'" data-pack="'+esc(pack)+'">'+esc(value)+'</dsn-copy-jan>';
 }
+// 制度の対象一覧は供給区分・監視履歴・JANの包装情報とは別に照合する。
+const otcDirectory = (() => {
+  const columns = ["薬価基準収載\n医薬品コード","YJコード","品名","成分名","規格","メーカー名",
+    "薬価","対象医薬品の価格の４分の１","保険外併用療養費の算出に用いる価格"];
+  const unavailable = '<div class="otc-note">OTC類似薬の一覧を照合できません。<a href="./otc/">専用ページで確認</a></div>';
+  let codes = null, failed = false;
+  async function validate(data){
+    if(data?.schema !== 1 || data.published !== "2026-09-30" || data.verified !== "2026-12-25"
+      || data.source !== "https://www.mhlw.go.jp/content/001754379.xlsx"
+      || data.sha256 !== "f1592c1f1c9b5a1390528607dd25e7aa9a299aec513eec200002c3a295ab699e"
+      || typeof data.retrieved !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(data.retrieved)
+      || !validSupplyDate(data.retrieved.slice(0,10).replaceAll("-","/"))
+      || !(Date.parse(data.retrieved) >= Date.parse(data.verified+"T00:00:00+09:00"))
+      || JSON.stringify(data.columns) !== JSON.stringify(columns) || !Array.isArray(data.rows) || data.rows.length !== 1042
+      || data.rowsSha256 !== "c0be58b5e5430604e6c5756cb6db8638d03891335d1ed45eb06f33863da92bbb") return null;
+    const result = new Set();
+    for(const row of data.rows){
+      if(!Array.isArray(row) || row.length !== columns.length || row.some(s=>typeof s!=="string" || !s.trim())
+        || !FORMAL_ITEM_YJ.test(row[0]) || !FORMAL_ITEM_YJ.test(row[1]) || result.has(row[1])
+        || row.slice(6).some(s=>!/^\d+(?:\.\d+)?$/.test(s))) return null;
+      result.add(row[1]); // 薬価コード（先頭列）や名称では品目を特定しない。
+    }
+    const actual = await reviewFingerprint(new TextEncoder().encode(JSON.stringify(data.rows)));
+    return actual?.sha256 === data.rowsSha256 ? result : null;
+  }
+  function html(yj, scope){
+    if(failed) return scope === "list" ? "" : unavailable;
+    if(!codes) return '<span hidden data-otc-wait="'+esc(yj)+'" data-otc-scope="'+scope+'"></span>';
+    if(!codes.has(yj)) return "";
+    return '<div class="otc-note"><span><strong>厚労省の対象医薬品一覧に掲載</strong>追加負担がかからない場合があります。</span>'
+      + '<a class="otc-link" href="./otc/#yj='+yj+'">OTC類似薬の制度と対象を確認</a></div>';
+  }
+  function apply(result){
+    if(historySearchComposing || searchJumpComposing){
+      $q.addEventListener("compositionend",()=>queueMicrotask(()=>apply(result)),{once:true});
+      return;
+    }
+    codes = result;
+    failed = !codes;
+    // 既に開いたカード・包装やJANのコピーボタンを作り直さず、現在の照合欄だけを差し替える。
+    const x = scrollX, y = scrollY;
+    const anchor = historyReadingAnchor(document.activeElement,y);
+    const top = anchor?.getBoundingClientRect().top;
+    const modal = anchor?.closest("#mBack .modal");
+    for(const target of document.querySelectorAll("[data-otc-wait]")){
+      target.outerHTML = html(target.dataset.otcWait, target.dataset.otcScope);
+    }
+    if(failed){
+      const note = document.getElementById("otcUnavailable");
+      note.innerHTML = unavailable;
+      note.hidden = false;
+    }
+    const drift = anchor?.isConnected ? anchor.getBoundingClientRect().top - top : 0;
+    if(modal) modal.scrollTop += drift;
+    else if(drift && y>0) window.scrollTo({left:x,top:scrollY+drift,behavior:"instant"});
+  }
+  async function load(){
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),12000);
+    let result = null;
+    try{
+      const response = await fetch("./otc/list.json",{cache:"no-cache",mode:"same-origin",redirect:"error",signal:controller.signal});
+      if(response.ok && !responseUsesCachedData(response)) result = await validate(await response.json());
+    }catch{}finally{ clearTimeout(timer); }
+    apply(result);
+  }
+  return {html,load};
+})();
 function showJan(query){
   document.getElementById("demo").classList.add("jan-search");
   janResult.hidden = false;
@@ -5478,6 +5564,7 @@ function showJan(query){
       + '<p>'+esc(record.maker)+(record.seller && record.seller!==record.maker ? " ／ 品目の販売元　"+esc(record.seller) : "")+'</p>'
       + '<p class="searched-package-code">JAN '+janCopyHtml(query.value,record.package,record.name)+xofluzaPacks.janBadge(record,query.value)+'</p>'
       + tavneosRegulatoryHtml(item,"jan")
+      + otcDirectory.html(item.yj,"jan")
       + (isInquiryItem(item) ? '<div data-jan-outlook>'+supplyOutlookHtml(item,true)+'</div>' : "")
       + ((record.maker==="サンド" || reviewedJanBindings.has(record.yj) || usesInquiryPanel(item)) ? '<div data-paired-package>'+janNoticeHtml(record,query.value,run.sourceDate)+'</div>' : janNoticeHtml(record,query.value,run.sourceDate))
       + '<button type="button" data-item="'+esc(item.yj)+'" aria-haspopup="dialog">品目の供給情報を開く</button>'
@@ -6020,6 +6107,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         ${featuredPackageFactsHtml(record, comparison, stoppedByItem?.get(d.yj))}
         ${itemJanHtml(d, "quick-copy")}
         <div class="featured-result-authority">厚労省・品目全体<br><b>${esc(st.label)}</b><div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>${supplyOutlookHtml(d, true)}</div>
+        ${otcDirectory.html(d.yj,"list")}
         <div class="featured-result-actions">
           ${pinButton}
           <a class="drug-detail-link" href="#item=${encodeURIComponent(itemKey(d))}" data-yj="${esc(d.yj)}" aria-label="${esc(d.n)}の品目詳細を開く" aria-haspopup="dialog">品目詳細 ›</a>
@@ -6048,6 +6136,7 @@ function render(shouldSyncHash = !isOrdinaryPageAnchor()){
         ${xofluzaPacks.flags(d)}
       </div>`}
       <div class="drug-volume">${rowVolumeHtml(d,volumeBadge)}</div>
+      ${otcDirectory.html(d.yj,"list")}
       ${xofluzaPacks.summary(d)}
       ${reviewedPackNotices.summary(d)}
       ${keneiMagnesium.summary(d)}
@@ -8575,7 +8664,7 @@ function captureSearchResultFocus(element){
   if(element?.dataset?.shiftKey) return {key:element.dataset.shiftKey,control:"shift"};
   if(!element || !$list.contains(element)) return null;
   const card = element.closest(".drug-card"), favorite = card?.querySelector(".fav-btn");
-  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link", ".compare-pin", ".watch-jump"].find(selector=>element.matches(selector));
+  const control = [".fav-btn", ".drug-open", ".drug-detail-link", ".drug-compare-link", ".compare-pin", ".watch-jump", ".otc-link"].find(selector=>element.matches(selector));
   return favorite && control ? {key:favorite.dataset.key, control} : null;
 }
 function searchResultFocusTarget(saved){
@@ -9975,6 +10064,7 @@ function openDetail(d, opts={}){
   document.getElementById("mDiscontinuation").innerHTML = discontinuationBadgesHtml(d);
   document.getElementById("mDelist").hidden = !d.delist;
   document.getElementById("mTitle").textContent = d.n;
+  renderDetailPackage(document.getElementById("mOtc"), otcDirectory.html(d.yj,"detail"), opts.preserveView);
   const advisory = document.querySelector("#mBack .regulatory-alert");
   if(!opts.preserveView || !isTavneos(d)) advisory?.remove();
   if(isTavneos(d) && !advisory?.isConnected){
@@ -10455,7 +10545,7 @@ $list.addEventListener("click", e=>{
   if(detailLink?.hasAttribute("aria-haspopup")){
     if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-  }else if(detailLink || e.target.closest(".regulatory-alert a") || e.target.closest(".drug-compare-link") || e.target.closest(".drug-packages a")){
+  }else if(detailLink || e.target.closest(".regulatory-alert a") || e.target.closest(".drug-compare-link, .otc-link") || e.target.closest(".drug-packages a")){
     if(detailLink) dsnTrack("detail-open");
     // 比較へ移動して戻ったとき、直前に入力した検索条件を復元できるようにする。
     if(hashTimer !== null){ clearTimeout(hashTimer); hashTimer = null; syncHash(); }
@@ -12194,6 +12284,7 @@ function failDataLoad(message){
   tryOpenFromHash();
   // 補助情報の例外を外側のCSV失敗処理へ伝播させない。
   void loadStatusHistory();
+  queueMicrotask(otcDirectory.load);
   queueMicrotask(startNewsContent);
   document.getElementById("demoNote").textContent =
     "出典：厚生労働省の公表データ";
