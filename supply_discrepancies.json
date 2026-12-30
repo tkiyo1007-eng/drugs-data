@@ -2,8 +2,8 @@
   "schema_version": 1,
   "generated_at": "2026-12-30",
   "source": {
-    "mhlw_version": 202612300610,
-    "mhlw_note": "2026年12月30日厚労省データ反映",
+    "mhlw_version": 202612310545,
+    "mhlw_note": "2026年12月31日厚労省データ反映",
     "manufacturer_checked_through": "2026-12-30"
   },
   "counts": {
