@@ -9,14 +9,14 @@
  {
   "maker": "沢井製薬",
   "title": "2026/12/08 供給関連 PDF 一部製品 限定出荷解除のお知らせ PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_1176_2.pdf",
+  "url": "https://med.sawai.co.jp/file/pr27_4615_3.pdf",
   "event_type": "resumed",
   "announced_at": "2026-12-08"
  },
  {
   "maker": "沢井製薬",
   "title": "2026/11/09 供給関連 PDF 一部製品 限定出荷解除のお知らせ PDF",
-  "url": "https://med.sawai.co.jp/file/pr27_235_1.pdf",
+  "url": "https://med.sawai.co.jp/file/pr27_234_1.pdf",
   "event_type": "resumed",
   "announced_at": "2026-11-09"
  },
@@ -26,13 +26,6 @@
   "url": "https://www.nichiiko.co.jp/medicine/files/20260916cI6.pdf",
   "event_type": "discontinued",
   "announced_at": "2026-09-17"
- },
- {
-  "maker": "日本ジェネリック",
-  "title": "2021/11/30 重要なお知らせ 弊社西日本物流センター火災に伴う供給に関するご案内",
-  "url": "https://medical.nihon-generic.co.jp/a.php?id=504",
-  "event_type": "supply",
-  "announced_at": "2021-11-30"
  },
  {
   "maker": "第一三共エスファ",
@@ -1050,356 +1043,6 @@
   "announced_at": "2026-01-13"
  },
  {
-  "maker": "高田製薬",
-  "title": "2025/12/03 出荷停止に関するお知らせとお詫び_硝酸イソソルビド注「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b000000a2s3-att/SYOUSANISOSO.pdf",
-  "event_type": "stopped",
-  "announced_at": "2025-12-03"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/12/03 出荷停止に関するお知らせとお詫び_オザグレルNa 点滴静注20/40/80mg「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b000000a2pa-att/OZAGURE.pdf",
-  "event_type": "stopped",
-  "announced_at": "2025-12-03"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/11/26 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009zon-att/KAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-11-26"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/11/14 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009v1v-att/2025.11.14.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-11-14"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/11/06 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009ubl-att/2025.11.06.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-11-06"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/10/21 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009s8c-att/GENTEIKAJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-10-21"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/10/21 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009s5l-att/2025.10.21.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-10-21"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/10/20 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009ryu-att/2025.10.20.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-10-20"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/09/24 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009ijp-att/2025.09.24.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-09-24"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/09/24 供給に関するお知らせとお詫び_オザグレルNa 点滴静注80mg「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009igg-att/OZAGGURERU.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-09-24"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/09/24 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009idk-att/GENTEISYUKKAKAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-09-24"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/09/10 供給に関するお知らせとお詫び_ﾈｵｸﾘﾃｨｹｱ製薬株式会社 製造委託製品",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009grd-att/NEOKURITHI.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-09-10"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/09/10 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009gok-att/2025.09.10.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-09-10"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/08/08 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009fbp-att/2025.08.08.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-08-08"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/08/08 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009ch1-att/GENTEIKAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-08-08"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/07/15 シオゾール注_製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000096wg-att/SIOZORU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-07-15"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/07/15 エバスチン錠_製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000096qj-att/EBASUTIN.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-07-15"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/07/15 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000096ck-att/2025.07.15.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-07-15"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/06/25 フェキソフェナジン塩酸塩錠_自主回収に関するお詫びとご協力のお願い",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009566-att/FEKISOFENAJINJ.pdf",
-  "event_type": "other",
-  "announced_at": "2025-06-25"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/06/25 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000009503-att/2025.06.25.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-06-25"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/06/13 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000093yz-att/2025.0613.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-06-13"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/06/04 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008zrq-att/MONTERUKASUTO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-06-04"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/29 デスモプレシン点鼻スプレー0.01％「ILS」_製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008z5f-att/DESUMOPURESIN.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-05-29"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/29 インドメタシンパップ70mg「ハラサワ」_取扱い中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008xe6-att/INDOMETASIN.pdf",
-  "event_type": "handling_discontinued",
-  "announced_at": "2025-05-29"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/23 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008yka-att/KAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-05-23"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/23 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008yfd-att/2025.05.23.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-05-23"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/16 ボグリボースOD錠製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008zc5-att/BOGURIBOSU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-05-16"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/16 ゲフィチニブ錠製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008xhd-att/GEFITINIBU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-05-16"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/05/16 レボフロキサシン点滴静注バッグ製造販売中止のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008xbg-att/REBOFUROTENTEKI.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-05-16"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/28 供給に関するお知らせとお詫び_プランルカストDS",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008low-att/PURANRUKASUTO.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-03-28"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/28 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008lly-att/KAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-03-28"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/28 出荷停止に関するお知らせ_ピタバスタチン2㎎",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008lgc-att/PITAPASUTA.pdf",
-  "event_type": "stopped",
-  "announced_at": "2025-03-28"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/28 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008ldj-att/2025.3.28.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-03-28"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/10 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008hzr-att/2025.03.10.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-03-10"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/05 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008h08-att/ANBUROKISORUHOKA.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-03-05"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/03/05 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008gxh-att/2025.03.05.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-03-05"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/26 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008g17-att/2025.02.26.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-02-26"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/18 製造販売中止品のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008f61-att/ZORUPIDEMU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-02-18"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/18 製造販売中止品のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008f3b-att/SERUTORARIN.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-02-18"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/18 製造販売中止品のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008f0l-att/ENTEKABIRU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-02-18"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/18 製造販売中止品のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008exv-att/ARIPIPURAZORU.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-02-18"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/18 製造販売中止品のご案内",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008ev5-att/BURONANNSERINN.pdf",
-  "event_type": "discontinued",
-  "announced_at": "2025-02-18"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/07 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008dhp-att/2025.02.07.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-02-07"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/04 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008d84-att/GENTEISYUKKAKAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-02-04"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/02/04 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008d5d-att/2025.02.04.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-02-04"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/01/29 限定出荷解除に関するお知らせ",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008bu2-att/SYUKKAKAIJYO.pdf",
-  "event_type": "resumed",
-  "announced_at": "2025-01-29"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/01/29 供給に関するお知らせとお詫び_モンテルカストOD 錠10mg「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008bj2-att/MONTERUKASUTOOD.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-01-29"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/01/29 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b0000008b82-att/2025.01.29.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-01-29"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/01/15 供給に関するお知らせとお詫び リスペリドン内用液1mg「タカタ」",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000089yp-att/RISUPERI.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-01-15"
- },
- {
-  "maker": "高田製薬",
-  "title": "2025/01/07 供給状況品目一覧表",
-  "url": "https://www.takata-seiyaku.co.jp/medical/topics/hpj79b00000086fb-att/2025.01.07.pdf",
-  "event_type": "supply",
-  "announced_at": "2025-01-07"
- },
- {
   "maker": "ニプロ",
   "title": "2026年10月1日 一覧案内_販売中止品・包装中止品のご案内",
   "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q800001P4JDGIA3",
@@ -1433,5 +1076,12 @@
   "url": "https://med.nipro.co.jp/sfsites/c/sfc/servlet.shepherd/version/download/068Q8000012YRk6IAG",
   "event_type": "resumed",
   "announced_at": "2026-04-01"
+ },
+ {
+  "maker": "日本ジェネリック",
+  "title": "2021/11/30 重要なお知らせ 弊社西日本物流センター火災に伴う供給に関するご案内",
+  "url": "https://medical.nihon-generic.co.jp/a.php?id=504",
+  "event_type": "supply",
+  "announced_at": "2021-11-30"
  }
 ]
