@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "month": "2026-12",
+  "snapshot_date": "2027-01-01",
+  "changes": {
+    "items": 212,
+    "days_with_changes": 18,
+    "to_limited": 56,
+    "to_stopped": 66,
+    "to_ok": 87,
+    "other": 3
+  },
+  "previous_month": {
+    "month": "2026-11",
+    "items": 105,
+    "to_limited": 44,
+    "to_stopped": 20,
+    "to_ok": 35,
+    "other": 6
+  },
+  "top_new_restriction_categories": [
+    {
+      "name": "血圧降下剤",
+      "code": "214",
+      "count": 13
+    },
+    {
+      "name": "精神神経用剤",
+      "code": "117",
+      "count": 8
+    },
+    {
+      "name": "その他の中枢神経系用薬",
+      "code": "119",
+      "count": 7
+    },
+    {
+      "name": "脳下垂体ホルモン剤",
+      "code": "241",
+      "count": 7
+    },
+    {
+      "name": "他に分類されない代謝性医薬品",
+      "code": "399",
+      "count": 4
+    },
+    {
+      "name": "その他の化学療法剤",
+      "code": "629",
+      "count": 3
+    },
+    {
+      "name": "その他の腫瘍用薬",
+      "code": "429",
+      "count": 3
+    },
+    {
+      "name": "その他の診断用薬（体外診断用医薬品を除く。）",
+      "code": "729",
+      "count": 3
+    },
+    {
+      "name": "主としてグラム陽性・陰性菌に作用するもの",
+      "code": "613",
+      "count": 3
+    },
+    {
+      "name": "消化性潰瘍用剤",
+      "code": "232",
+      "count": 3
+    }
+  ],
+  "snapshot_status": {
+    "total": 16521,
+    "ok": 14514,
+    "limited": 939,
+    "stopped": 1068
+  },
+  "crisis_index": {
+    "date": "2027-01-01",
+    "score": 93,
+    "level": "厳重警戒"
+  },
+  "resolution": {
+    "updated_at": "2027-01-01",
+    "limited": {
+      "count": 13,
+      "medianDays": 50,
+      "avgDays": 41.4
+    },
+    "stopped": null
+  }
+}
