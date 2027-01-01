@@ -6,21 +6,21 @@
    "ok": true,
    "count": 20,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_nichiiko",
    "ok": true,
    "count": 9,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_nichiiko_excel",
    "ok": true,
    "count": 515,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_nihon_generic",
@@ -34,14 +34,14 @@
    "ok": true,
    "count": 1,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_dsep",
    "ok": true,
    "count": 1316,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_kemifa",
@@ -55,33 +55,33 @@
    "ok": true,
    "count": 39,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_takata",
    "ok": true,
    "count": 167,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_hisamitsu",
    "ok": true,
    "count": 40,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   },
   {
    "source": "parse_nipro",
    "ok": true,
    "count": 80,
    "error": "",
-   "last_success": "2027-01-01"
+   "last_success": "2027-01-02"
   }
  ],
  "total": 2417,
  "last_attempt": {
-  "checked": "2027-01-01",
+  "checked": "2027-01-02",
   "status": "partial",
   "sources": [
    {
@@ -89,21 +89,21 @@
     "ok": true,
     "count": 20,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_nichiiko",
     "ok": true,
     "count": 9,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_nichiiko_excel",
     "ok": true,
     "count": 515,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_nihon_generic",
@@ -119,20 +119,22 @@
     "ok": true,
     "count": 1,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_dsep",
     "ok": true,
     "count": 1316,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_kemifa",
-    "ok": true,
-    "count": 109,
-    "error": "",
+    "ok": false,
+    "count": 0,
+    "error": "取得件数が0件",
+    "retained": true,
+    "retained_count": 109,
     "last_success": "2027-01-01"
    },
    {
@@ -140,33 +142,34 @@
     "ok": true,
     "count": 39,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_takata",
     "ok": true,
     "count": 167,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_hisamitsu",
     "ok": true,
     "count": 40,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    },
    {
     "source": "parse_nipro",
     "ok": true,
     "count": 80,
     "error": "",
-    "last_success": "2027-01-01"
+    "last_success": "2027-01-02"
    }
   ],
-  "total": 2296,
+  "total": 2187,
   "errors": [
-   "parse_nihon_generic: <urlopen error timed out>"
+   "parse_nihon_generic: <urlopen error timed out>",
+   "parse_kemifa: 取得件数が0件"
   ]
  }
 }
