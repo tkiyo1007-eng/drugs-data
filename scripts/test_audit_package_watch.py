@@ -109,3 +109,93 @@ class PackageWatchTests(unittest.TestCase):
         self.assertIn("品目未照合", first["headline/one"]["match"])
         self.assertEqual(first, get([other, dict(item, last_checked="2026-12-01")]))
         self.assertEqual(len(list(audit.differences(first, get([item]), "index"))), 1)
+
+
+class PackageScanRetryTests(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        self.workbook = "https://www.mhlw.go.jp/content/1/261228iyakuhinkyoukyu.xlsx"
+        kenei_pdf = "https://www.kenei-pharm.com/cms/wp-content/uploads/2026/12/latest.pdf"
+        self.bodies = {
+            audit.MHLW_SUPPLY_PAGE: f'<a href="{self.workbook}">Excel</a>'.encode(),
+            self.workbook: b"workbook",
+            audit.KENEI_INDEX: f'<a href="{kenei_pdf}">出荷状況一覧表</a>'.encode(),
+            audit.KENEI_PRODUCT: "重質酸化マグネシウム<table>販売包装単位 商品コード</table>".encode(),
+            kenei_pdf: b"%PDF-1.7",
+            **{url: b"%PDF-1.7" for url in audit.PDFS.values()},
+        }
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        digest = audit.digest(self.bodies[self.workbook])
+        for name, body in {
+            "mhlw_source.json": f'{{"excel_date":"2026-12-28","sha256":"{digest}"}}',
+            "drugs_app_ready.csv": "YJコード\n",
+            "manufacturer_notices.json": '{"notices":[]}',
+            "maker_announcement_events.json": '{}',
+            "manufacturer_bulletins.json": '{"sources":[]}',
+        }.items():
+            (self.root / name).write_text(body, encoding="utf-8")
+
+    def scan(self, failures):
+        from datetime import date
+        from io import BytesIO
+        from unittest.mock import Mock, call, patch
+        from urllib.error import URLError
+
+        calls = dict.fromkeys(self.bodies, 0)
+
+        def open_source(request, timeout):
+            url = request.full_url
+            calls[url] += 1
+            if calls[url] <= failures.get(url, 0):
+                raise URLError(TimeoutError("timed out"))
+            response = BytesIO(self.bodies[url])
+            response.status = 200
+            response.headers = {}
+            return response
+
+        # CIにpypdfはないため、PDF形式の検査は残し、本文抽出のみ模擬する。
+        pdf = Mock()
+        pdf.PdfReader.return_value.pages = [Mock(extract_text=lambda: "供給状況一覧")]
+        with patch.dict("sys.modules", pypdf=pdf), patch.object(audit.time, "sleep") as sleep, \
+             patch.multiple(audit, ROOT=self.root, urlopen=open_source, jst_today=lambda: date(2027, 1, 2),
+                            read_sheet=lambda _: ({}, 1),
+                            notice_candidates=lambda *_: {}, index_candidates=lambda *_: {}):
+            report = audit.scan()
+        self.assertEqual(calls, {url: 2 if url in failures else 1 for url in self.bodies})
+        self.assertEqual(sleep.call_args_list, [call(15)] * len(failures))
+        return report
+
+    def test_each_source_recovers_independently_without_false_changes(self):
+        previous = self.scan({})
+        report = self.scan(dict.fromkeys(self.bodies, 1))
+        self.assertEqual(report["errors"], {})
+        self.assertTrue(report["imported"])
+        self.assertEqual(set(report["documents"]), {*audit.PDFS, "健栄製薬", "健栄製薬 製品コード表"})
+        changes = audit.compare(report, previous)
+        self.assertFalse(any(changes.values()))
+        summary = audit.summary(report, changes, previous)
+        recovered = [line for line in summary.splitlines() if "再試行で取得" in line]
+        self.assertEqual(len(recovered), len(self.bodies))
+        for source in ["厚労省", "健栄製薬", "製品コード表", *audit.PDFS]:
+            self.assertTrue(any(source in line for line in recovered), source)
+
+    def test_failed_pdf_is_held_while_another_change_is_detected(self):
+        previous = self.scan({})
+        self.bodies[audit.PDFS["大正製薬"]] += b" updated"
+        report = self.scan({audit.PDFS["日本ジェネリック"]: 2})
+        self.assertEqual(set(report["errors"]), {"日本ジェネリック"})
+        changes = audit.compare(report, previous)
+        self.assertEqual([(row["key"], row["kind"]) for row in changes["documents"]], [("大正製薬", "変更")])
+        self.assertNotIn("再試行で取得", audit.summary(report, changes, previous))
+
+    def test_invalid_pdf_after_retry_is_not_a_recovery(self):
+        target = audit.PDFS["日本ジェネリック"]
+        self.bodies[target] = b"<html>Unavailable</html>"
+        report = self.scan({target: 1})
+        self.assertIn("PDF形式", report["errors"]["日本ジェネリック"])
+        self.assertNotIn("日本ジェネリック", report["documents"])
+        self.assertNotIn("再試行で取得", audit.summary(report, None, None))
