@@ -9,8 +9,12 @@ import io
 import json
 import os
 import re
+import socket
+import time
 from collections import Counter, defaultdict
+from http.client import IncompleteRead
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
@@ -24,6 +28,10 @@ from mhlw_supply_source import (MHLW_SUPPLY_PAGE, decode_supply_page, supply_not
 
 
 ROOT = Path(__file__).resolve().parents[1]
+REQUEST_TIMEOUT = 35
+RETRY_DELAY = 15
+# 10分のジョブのうち、環境準備・照合・結果保存に余裕を残す。
+SCAN_SECONDS = 8 * 60
 KENEI_INDEX = "https://www.kenei-pharm.com/medical/"
 KENEI_PRODUCT = KENEI_INDEX + "products/2581/"
 PDFS = {
@@ -44,13 +52,67 @@ def digest(data):
 def fetch(url):
     request = Request(url, headers={"User-Agent": "DrugSupplyNavi-package-review/1.0"})
     limit = 24 * 1024 * 1024
-    with urlopen(request, timeout=35) as response:
+    with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
         if response.status != 200:
             raise ValueError(f"HTTP {response.status}")
+        length = response.headers.get("Content-Length")
+        expected = int(length) if length and length.isdigit() else None
+        if expected is not None and expected > limit:
+            raise ValueError("原文がサイズ上限超過")
         data = response.read(limit + 1)
+    if expected is not None and len(data) < expected:
+        raise IncompleteRead(data, expected - len(data))
     if not 0 < len(data) <= limit:
         raise ValueError("原文が空またはサイズ上限超過")
     return data
+
+
+def retry_reason(error):
+    # HTTPError は URLError の一種。アクセス制限や取得間隔の指定を優先する。
+    if isinstance(error, HTTPError):
+        if error.code in (408, 500, 502, 503, 504) and not (error.headers or {}).get("Retry-After"):
+            return f"HTTP {error.code}"
+        return None
+    if isinstance(error, URLError):
+        error = error.reason
+    if isinstance(error, (TimeoutError, socket.timeout)):
+        return "タイムアウト"
+    if isinstance(error, (ConnectionError, IncompleteRead)):
+        return "通信の中断"
+    if isinstance(error, socket.gaierror) and error.errno == socket.EAI_AGAIN:
+        return "一時的な名前解決エラー"
+    return None
+
+
+class Downloads:
+    """資料ごとに最大1回。再試行の履歴は差分の比較対象から分離する。"""
+
+    def __init__(self, report):
+        self.retries = report["retries"] = {}
+        self.deadline = time.monotonic() + SCAN_SECONDS
+        # 厚労省の掲載ページと原表、健栄の一覧・コード表・PDF、固定URLの各PDF。
+        self.remaining = 2 + 3 + len(PDFS)
+
+    def get(self, source, url, label=None):
+        self.remaining -= 1
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError("確認時間の上限に達したため未取得")
+        try:
+            return fetch(url)
+        except (OSError, IncompleteRead) as error:
+            reason = retry_reason(error)
+            if not reason:
+                raise
+            if isinstance(error, HTTPError) and error.fp is not None:
+                error.close()
+            # ほかの資料の初回確認を、同じ資料の再試行より優先する。
+            needed = RETRY_DELAY + (1 + self.remaining) * REQUEST_TIMEOUT
+            allowed = time.monotonic() + needed <= self.deadline
+            self.retries[label or source] = {"source": source, "reason": reason, "attempted": allowed}
+            if not allowed:
+                raise
+        time.sleep(RETRY_DELAY)
+        return fetch(url)
 
 
 def source_rows(rows):
@@ -206,9 +268,11 @@ def scan():
     report = {"schema": 1, "checked": jst_today().isoformat(), "errors": {},
               "documents": {}, "notes": {}, "notices": {}, "index": {}}
     errors = report["errors"]
+    downloads = Downloads(report)
     try:
-        meta = supply_source_from_page(decode_supply_page(fetch(MHLW_SUPPLY_PAGE)), jst_today())
-        data = fetch(meta["url"])
+        page = downloads.get("厚労省原表", MHLW_SUPPLY_PAGE, "厚労省 掲載ページ")
+        meta = supply_source_from_page(decode_supply_page(page), jst_today())
+        data = downloads.get("厚労省原表", meta["url"])
         normal, count = read_sheet(data)
         source = json.loads((ROOT / "mhlw_source.json").read_text(encoding="utf-8"))
         report.update(date=meta["excel_date"], sha256=digest(data), total=count, normal=len(normal),
@@ -234,16 +298,18 @@ def scan():
     docs = report["documents"]
     pdfs = dict(PDFS)
     try:
-        pdfs["健栄製薬"] = kenei_link(fetch(KENEI_INDEX).decode("utf-8"))
+        page = downloads.get("健栄製薬", KENEI_INDEX, "健栄製薬 一覧ページ")
+        pdfs["健栄製薬"] = kenei_link(page.decode("utf-8"))
     except Exception as e:
         errors["健栄製薬"] = str(e)
     try:
-        docs["健栄製薬 製品コード表"] = kenei_codes(fetch(KENEI_PRODUCT).decode("utf-8"))
+        page = downloads.get("健栄製薬 製品コード表", KENEI_PRODUCT)
+        docs["健栄製薬 製品コード表"] = kenei_codes(page.decode("utf-8"))
     except Exception as e:
         errors["健栄製薬 製品コード表"] = str(e)
     for issuer, url in pdfs.items():
         try:
-            docs[issuer] = pdf_record(url, fetch(url))
+            docs[issuer] = pdf_record(url, downloads.get(issuer, url, f"{issuer} PDF"))
         except Exception as e:
             errors[issuer] = str(e)
     return report
@@ -324,6 +390,17 @@ def summary(report, changes, previous):
     if report["errors"]:
         out += ["**取得・照合に失敗した資料があります。該当箇所は比較を保留し、前回の成功記録を残します。**",
                 *[f"- {safe(k)}　{safe(v)}" for k, v in report["errors"].items()], ""]
+    if report.get("retries"):
+        out += ["### 通信エラー後の確認", ""]
+        for label, retry in report["retries"].items():
+            if not retry["attempted"]:
+                status = "残り時間が少ないため再試行を見送り、未確認"
+            elif retry["source"] in report["errors"]:
+                status = "再試行後も資料の確認が未完了"
+            else:
+                status = "再試行で取得・確認済み"
+            out.append(f"- {safe(label)}　{safe(retry['reason'])} → {status}")
+        out.append("")
     if "date" in report:
         out.append(f"厚労省原表 {report['date']}　全{report['total']:,}品目のうち通常出荷 {report['normal']:,}品目")
         if not report["imported"]:
